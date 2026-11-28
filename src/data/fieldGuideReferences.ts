@@ -1,5 +1,8 @@
 import type { GuidePhoto, GuideSource } from './fieldGuide';
 
+export const cc0: GuideSource = { label: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+export const ccBy2: GuideSource = { label: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0/' };
+export const ccBy4: GuideSource = { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
 export const ccBySa3: GuideSource = { label: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0/' };
 export const ccBySa4: GuideSource = { label: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 
@@ -14,7 +17,6 @@ export const foodHygiene: GuideSource = {
 };
 
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';
-export const recipeIllustration = '盛り付けイメージ（AI生成）';
 
 export const fieldGuidePlantSources = {
   shepherdsPurse: {

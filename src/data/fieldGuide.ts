@@ -2,9 +2,12 @@ import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
+import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
+import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
-import { ccBySa3, ccBySa4, foodHygiene, recipeIllustration, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
+import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
+import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
 import type { ObservationEnvironment } from './observationPlaces';
 
 export type GuideSource = { label: string; url: `https://${string}` };
@@ -13,7 +16,7 @@ export type GuidePhoto = {
   source: ImageSourcePropType;
   description: string;
   resizeMode?: 'contain';
-  credit?: { author: string; original: GuideSource; license: GuideSource };
+  credit: { author: string; original: GuideSource; license: GuideSource };
 };
 
 type GuideSection = { title: string; paragraphs: string[]; photo?: GuidePhoto };
@@ -62,7 +65,9 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
+  ...FIELD_GUIDE_SEASONAL_PLANTS,
   ...otherPlantReadings,
   ...FIELD_GUIDE_CHAPTERS,
   {
@@ -116,20 +121,16 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     summary: '深く切れ込む葉と、草餅に残る春の食文化。',
     searchTerms: ['蓬', '草もち', 'くさもち'],
     relatedIds: ['yomogi-shiratama', 'wild-lookalikes'],
-    photo: {
-      source: require('../../assets/field-guide/mugwort.jpg'),
-      description: '羽状に切れ込んだ葉が重なるヨモギ',
-      credit: {
-        author: 'Sphl',
-        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Yomogi.jpg' },
-        license: ccBySa3,
-      },
-    },
+    photo: fieldGuideFoodPhotos.mugwortLeaves,
     note: wildPlantNote,
     sections: [
       { title: '葉の輪郭を観察する', paragraphs: ['葉には羽のように切れ込みが入り、茎に沿って交互につきます。葉の形だけで判断せず、葉が茎のどこから出ているかも記録しておくと、資料と見比べやすくなります。'] },
       { title: '表と裏で色が違って見える', paragraphs: ['葉裏には白い毛が密に生えます。風で葉がめくれたときは、表しか見えない葉との色の違いを眺めてみましょう。触れたり折ったりせず、写真に写った葉の面を記録すると役立ちます。'] },
-      { title: '草餅とひな節句', paragraphs: ['ヨモギを使う草餅は、栃木県ではひな節句に食べる習慣が伝わっています。同じ植物を、葉の形からも、地域の食文化からも知ることができます。'] },
+      {
+        title: '草餅とひな節句',
+        paragraphs: ['ヨモギを使う草餅は、栃木県ではひな節句に食べる習慣が伝わっています。同じ植物を、葉の形からも、地域の食文化からも知ることができます。'],
+        photo: fieldGuideFoodPhotos.kusamochi,
+      },
     ],
     sources: [
       { label: '熊本大学薬学部薬用植物園 ｜ ヨモギ', url: 'https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003442.php' },
@@ -152,15 +153,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     summary: '色や使われ方はさまざま。茎をはさんで向かい合う葉に注目。',
     searchTerms: ['紫蘇', 'シソ', '大葉', 'おおば'],
     relatedIds: ['shiso-onigiri'],
-    photo: {
-      source: require('../../assets/field-guide/shiso.jpg'),
-      description: '茎とギザギザした緑色の葉が見える青じそ',
-      credit: {
-        author: 'ChrisRuvolo',
-        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Shiso_detail.jpg' },
-        license: { label: 'CC BY-SA 2.5', url: 'https://creativecommons.org/licenses/by-sa/2.5/' },
-      },
-    },
+    photo: fieldGuideFoodPhotos.shisoLeaves,
     note: wildPlantNote,
     sections: [
       { title: '葉の縁と並び方', paragraphs: ['シソの葉は、茎をはさんで向かい合うように出ます。葉先はとがり、縁にはギザギザがあります。'] },
@@ -198,7 +191,11 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     note: wildPlantNote,
     sections: [
       { title: '地面の近くにも目を向ける', paragraphs: ['ミョウガは先が長くとがった葉を伸ばします。花穂は地下茎から伸びる別の茎につき、重なった苞（ほう）の間から淡い黄色の花が咲きます。'] },
-      { title: '「花みょうが」と「みょうがたけ」', paragraphs: ['一般に薬味として売られている「花みょうが」は花穂です。「みょうがたけ」は、光をあまり当てずに育てた若い芽を指します。'] },
+      {
+        title: '「花みょうが」と「みょうがたけ」',
+        paragraphs: ['一般に薬味として売られている「花みょうが」は花穂です。「みょうがたけ」は、光をあまり当てずに育てた若い芽を指します。'],
+        photo: fieldGuideFoodPhotos.myogaBud,
+      },
       { title: '庭の植物にも注意', paragraphs: ['庭に生えていた有毒なイヌサフランの球根をミョウガと誤認した食中毒が報告されています。料理には食用として販売されている食材を使いましょう。'] },
     ],
     sources: [
@@ -287,7 +284,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     summary: '市販の青じそと白ごまの香りを楽しむおにぎり。',
     searchTerms: ['大葉', 'おおば', 'シソ', 'おむすび'],
     relatedIds: ['shiso'],
-    photo: { source: require('../../assets/field-guide/shiso-onigiri.jpg'), description: recipeIllustration },
+    photo: { ...fieldGuideFoodPhotos.shisoLeaves, description: '材料になる青じそ。縁にギザギザがある緑の葉。' },
     note: '青じそは、食用として販売されているものを使ってください。',
     yield: 'おにぎり2個分',
     ingredients: ['温かいごはん 240 g', '青じそ（大葉） 6枚', '白いりごま 小さじ2', '塩 少々'],
@@ -306,7 +303,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     summary: '市販のミョウガを細切りに。さっぱりした香りを冷たい豆腐に。',
     searchTerms: ['冷奴', '豆腐', 'とうふ', '茗荷'],
     relatedIds: ['myoga'],
-    photo: { source: require('../../assets/field-guide/myoga-tofu.jpg'), description: recipeIllustration },
+    photo: fieldGuideFoodPhotos.myogaBud,
     note: 'ミョウガは、食用として販売されている花みょうがを使ってください。',
     yield: '2人分',
     ingredients: ['絹ごし豆腐 300 g', 'ミョウガ 2個', 'かつお節 ひとつまみ', 'しょうゆ 小さじ2'],

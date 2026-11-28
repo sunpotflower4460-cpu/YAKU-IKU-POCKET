@@ -1,7 +1,6 @@
 import type { GuidePhoto, GuideSource } from './fieldGuide';
-import { ccBySa3, ccBySa4 } from './fieldGuideReferences';
+import { ccBy2, ccBySa3, ccBySa4 } from './fieldGuideReferences';
 
-const ccBy2: GuideSource = { label: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0/' };
 const ccBySa2: GuideSource = { label: 'CC BY-SA 2.0', url: 'https://creativecommons.org/licenses/by-sa/2.0/' };
 
 export const fieldGuidePlantPhotos = {

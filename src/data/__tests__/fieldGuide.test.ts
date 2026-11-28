@@ -43,12 +43,13 @@ describe('field guide discovery', () => {
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);
+      expect(article.photo.credit.author.trim()).not.toBe('');
+      expect(article.photo.credit.original.url).toMatch(/^https:\/\//);
+      expect(article.photo.credit.license.url).toMatch(/^https:\/\//);
       if (article.kind === 'recipe') {
         expect(article.note).toContain('食用として販売');
-        expect(article.photo.description).toContain('AI生成');
         continue;
       }
-      expect(article.photo.credit).toBeDefined();
       for (const section of article.sections) {
         if (section.photo) expect(section.photo.credit).toBeDefined();
       }

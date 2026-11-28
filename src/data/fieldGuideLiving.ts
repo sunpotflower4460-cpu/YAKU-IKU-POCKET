@@ -1,6 +1,7 @@
 import type { FieldReading, GuideSource } from './fieldGuide';
+import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { fieldGuidePlantPhotos as photos } from './fieldGuidePlantPhotos';
-import { fieldGuidePlantSources as sources, foodHygiene, recipeIllustration, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
+import { fieldGuidePlantSources as sources, foodHygiene, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 
 const yuzuDaikonTradition: GuideSource = {
   label: '農林水産省 ｜ 茨城県の柚子大根',
@@ -19,11 +20,8 @@ export const FIELD_GUIDE_LIVING_READINGS: readonly FieldReading[] = [
     title: 'ユズ香る大根の甘酢和え',
     summary: '大根の薄切りに、ユズの果汁と黄色い皮を合わせる冬の小鉢。',
     searchTerms: ['柚子', 'ゆず', '柚子大根', '甘酢', 'だいこん', '冬の副菜', '茨城'],
-    relatedIds: ['yuzu', 'winter-solstice-yuzu'],
-    photo: {
-      source: require('../../assets/field-guide/yuzu-daikon.jpg'),
-      description: recipeIllustration,
-    },
+    relatedIds: ['yuzu', 'winter-solstice-yuzu', 'yuzu-miso-daikon'],
+    photo: fieldGuideFoodPhotos.yuzuDaikon,
     note: '食用として販売されている大根と、皮も料理に使えるユズを使います。調理後は冷蔵し、早めに食べましょう。',
     yield: '2人分',
     ingredients: [
@@ -103,10 +101,7 @@ export const FIELD_GUIDE_LIVING_READINGS: readonly FieldReading[] = [
     summary: 'レンコンの穴が見える輪切りを、ごま油と甘辛い味付けで炒める。',
     searchTerms: ['蓮根', 'れんこん', 'きんぴら', '茨城', '副菜', 'ごま'],
     relatedIds: ['lotus-root-holes', 'lotus'],
-    photo: {
-      source: require('../../assets/field-guide/lotus-root-kinpira.jpg'),
-      description: recipeIllustration,
-    },
+    photo: fieldGuideFoodPhotos.lotusRootKinpira,
     note: '食用として販売されているレンコンを使います。流水で洗い、食べる前に十分加熱しましょう。',
     yield: '2人分',
     ingredients: [
@@ -191,10 +186,7 @@ export const FIELD_GUIDE_LIVING_READINGS: readonly FieldReading[] = [
     summary: 'だしの中で卵をふんわり固め、ミツバの香りを添える。',
     searchTerms: ['三つ葉', 'みつば', '卵', 'たまご', 'かき玉', '吸い物', '汁物'],
     relatedIds: ['mitsuba'],
-    photo: {
-      source: require('../../assets/field-guide/mitsuba-egg-soup.jpg'),
-      description: recipeIllustration,
-    },
+    photo: fieldGuideFoodPhotos.mitsubaLeaves,
     note: '食用として販売されているミツバを使い、卵は全体が固まるまで十分に加熱します。',
     yield: '2人分',
     ingredients: [

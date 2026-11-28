@@ -181,13 +181,11 @@ function ReadingFigure({ photo, aspectRatio }: { photo: GuidePhoto; aspectRatio:
         />
       </View>
       <Text style={[styles.caption, { color: colors.textSecondary }]}>{photo.description}</Text>
-      {credit && (
-        <View style={styles.credit}>
-          <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author}（縮小・圧縮）</Text>
-          <GuideLink href={credit.original.url} label={credit.original.label} external />
-          <GuideLink href={credit.license.url} label={credit.license.label} external />
-        </View>
-      )}
+      <View style={styles.credit}>
+        <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author}（縮小・圧縮）</Text>
+        <GuideLink href={credit.original.url} label={credit.original.label} external />
+        <GuideLink href={credit.license.url} label={credit.license.label} external />
+      </View>
     </View>
   );
 }

@@ -1,7 +1,6 @@
 import type { FieldReading, GuidePhoto, GuideSource } from './fieldGuide';
-import { ccBySa3, ccBySa4, foodHygiene, recipeIllustration, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
-
-const ccBy2: GuideSource = { label: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0/' };
+import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
+import { ccBy2, ccBySa3, ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 const publicDomain: GuideSource = { label: 'パブリックドメイン', url: 'https://commons.wikimedia.org/wiki/Template:PD-self' };
 
 const photos = {
@@ -302,7 +301,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     summary: '食用のよもぎ粉を白玉粉に混ぜ、きな粉を添えた小さなおやつ。',
     searchTerms: ['ヨモギ', '蓬', '白玉団子', 'きなこ', 'きな粉', '和菓子'],
     relatedIds: ['mugwort'],
-    photo: { source: require('../../assets/field-guide/yomogi-shiratama.jpg'), description: recipeIllustration },
+    photo: { ...fieldGuideFoodPhotos.mugwortLeaves, description: 'よもぎ粉の原料になるヨモギの葉（植物の写真）' },
     note: 'よもぎ粉は食用として販売されている粉末を使ってください。白玉粉の袋にある加熱時間も確認しましょう。',
     yield: '2人分',
     ingredients: ['白玉粉 100 g', '食用よもぎ粉 2 g', '水 90 ml程度', 'きな粉 大さじ2', '砂糖 大さじ1'],
@@ -324,7 +323,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     summary: '食用の本葛粉に水と砂糖を合わせ、透明感のある葛もちに。',
     searchTerms: ['くず餅', '葛餅', 'くずもち', 'きなこ', '和菓子', '吉野葛'],
     relatedIds: ['kuzu-food-culture', 'kudzu'],
-    photo: { source: require('../../assets/field-guide/kuzu-mochi.jpg'), description: recipeIllustration },
+    photo: fieldGuideFoodPhotos.kuzuMochi,
     note: '食用として販売されている本葛粉を使ってください。加熱中に粘りが強くなるので、火を弱めて混ぜましょう。',
     yield: '2人分',
     ingredients: ['本葛粉 40 g', '水 200 ml', '砂糖 25 g', 'きな粉 大さじ2'],
@@ -368,8 +367,16 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     relatedIds: ['kudzu', 'kuzu-mochi'],
     photo: photos.kudzu,
     sections: [
-      { title: '奈良の葛餅と葛粉', paragraphs: ['奈良の葛餅には、クズの根に含まれるでんぷんから作られた葛粉が使われてきました。加熱した葛粉で作るお菓子には、透明感とやわらかな食感が出ます。'] },
-      { title: '関東で親しまれる久寿餅', paragraphs: ['東京や神奈川などで親しまれる久寿餅には、発酵させた小麦でんぷんを使うものがあります。歯切れのよさが特徴で、「くずもち」と呼んでも素材や食感に違いがあります。'] },
+      {
+        title: '奈良の葛餅と葛粉',
+        paragraphs: ['奈良の葛餅には、クズの根に含まれるでんぷんから作られた葛粉が使われてきました。加熱した葛粉で作るお菓子には、透明感とやわらかな食感が出ます。'],
+        photo: fieldGuideFoodPhotos.kuzuMochi,
+      },
+      {
+        title: '関東で親しまれる久寿餅',
+        paragraphs: ['東京や神奈川などで親しまれる久寿餅には、発酵させた小麦でんぷんを使うものがあります。歯切れのよさが特徴で、「くずもち」と呼んでも素材や食感に違いがあります。'],
+        photo: fieldGuideFoodPhotos.kantoKuzumochi,
+      },
       { title: '売り場では原材料を読む', paragraphs: ['同じ音の名前でも、原材料が違うことがあります。お菓子を買うときは表示を見て、どんなでんぷんが使われているかと、食感の違いを一緒に楽しんでみましょう。'] },
     ],
     sources: [
@@ -403,7 +410,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '似た葉の取り違えを防ぐ',
     summary: 'スイセンとニラなどの誤食事例から、判断を保留して観察する方法を知ります。',
     searchTerms: ['スイセン', 'ニラ', '誤食', '食中毒', '有毒植物', 'イヌサフラン', '安全', '未特定'],
-    relatedIds: ['spider-lily', 'observation-photos', 'nanakusa-porridge'],
+    relatedIds: ['chives-and-daffodils', 'spider-lily', 'observation-photos', 'nanakusa-porridge'],
     photo: photos.daffodil,
     note: '食用と確実に判断できない植物は、採らず、食べず、人にも渡さないでください。',
     sections: [
