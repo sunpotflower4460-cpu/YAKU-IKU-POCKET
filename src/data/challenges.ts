@@ -49,7 +49,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'q6', icon: 'leaf-outline', title: 'みどりの観察',
-    desc: '「一般に食用とされる」植物を観察する', xpReward: 40,
+    desc: '図鑑の一般区分に登録された植物を観察する', xpReward: 40,
     type: 'find_green', target: 1,
   },
   {

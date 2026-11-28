@@ -35,23 +35,29 @@ describe('determineMaxGate (v3 §10.3)', () => {
     }
   });
 
-  it('does NOT cap at gate0 for a dangerous look-alike when the origin is store-bought/verified — the specimen was not field-identified', () => {
-    // A species can have a dangerous WILD look-alike (e.g. ゴボウ vs チョウセンアサガオ)
-    // without that risk applying to a specimen bought at a grocery store.
-    for (const origin of ['store_bought_food', 'store_bought_herb', 'home_grown_verified', 'nursery_plant'] as const) {
+  it('opens gate2 only when an expert verified a GREEN specimen with a non-field origin', () => {
+    for (const plantDanger of ['GREEN', 'YELLOW', undefined] as const) {
       expect(
-        determineMaxGate({ origin, identificationState: 'expert_verified', hasDangerousLookalike: true })
-      ).toBe('gate2');
+        determineMaxGate({
+          origin: 'store_bought_food',
+          identificationState: 'expert_verified',
+          hasDangerousLookalike: false,
+          plantDanger,
+        })
+      ).toBe(plantDanger === 'GREEN' ? 'gate2' : 'gate1');
     }
   });
 
-  it('reaches gate2 for store-bought or verified-home-grown specimens once confirmed', () => {
-    for (const origin of ['store_bought_food', 'store_bought_herb', 'home_grown_verified', 'nursery_plant'] as const) {
-      expect(
-        determineMaxGate({ origin, identificationState: 'user_selected', hasDangerousLookalike: false })
-      ).toBe('gate2');
+  it.each(['store_bought_food', 'store_bought_herb', 'home_grown_verified', 'nursery_plant'] as const)(
+    'keeps self-reported %s candidates separate from expert verification',
+    (origin) => {
+      for (const identificationState of ['user_selected', 'community_supported'] as const) {
+        expect(determineMaxGate({ origin, identificationState, hasDangerousLookalike: true, plantDanger: 'GREEN' })).toBe('gate0');
+        expect(determineMaxGate({ origin, identificationState, hasDangerousLookalike: false, plantDanger: 'GREEN' })).toBe('gate1');
+      }
+      expect(determineMaxGate({ origin, identificationState: 'expert_verified', hasDangerousLookalike: true, plantDanger: 'GREEN' })).toBe('gate2');
     }
-  });
+  );
 
   it('caps wild observation/collection at gate1 (no gate3 harvest instructions in this release)', () => {
     expect(

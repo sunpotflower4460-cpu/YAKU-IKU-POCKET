@@ -3,7 +3,7 @@ import { CapturedPhoto } from '../../types/capture';
 import { PLANTS } from '../../data/plants';
 
 function photo(id: string, organ: CapturedPhoto['organ'] = 'auto'): CapturedPhoto {
-  return { id, uri: `file://${id}.jpg`, base64: `base64-${id}`, organ };
+  return { id, uri: `file://${id}.jpg`, base64: '/9j/2Q==', organ };
 }
 
 function mockFetchOnce(responseText: string, ok = true, status = 200) {
@@ -34,6 +34,39 @@ describe('recognizePlantWithClaude', () => {
     const body = JSON.parse(call[1].body);
     const imageBlocks = body.messages[0].content.filter((c: any) => c.type === 'image');
     expect(imageBlocks).toHaveLength(3);
+  });
+
+  it('sends web PNG and native JPEG with matching media types and raw base64', async () => {
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII=';
+    mockFetchOnce(candidateBody([{ plantName: PLANTS[0].name, confidence: 90 }]));
+    await recognizePlantWithClaude(
+      [photo('native'), { ...photo('web', 'leaf'), base64: `data:image/png;base64,${png}` }],
+      'test-key'
+    );
+
+    const [, request] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(JSON.parse(request.body).messages[0].content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photo('native').base64 } },
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: png } },
+      expect.objectContaining({ text: expect.stringContaining('写真1: 部位の指定なし、写真2: 葉') }),
+    ]);
+  });
+
+  it('ships the organ tag for a single photo', async () => {
+    mockFetchOnce(candidateBody([]));
+    await recognizePlantWithClaude([photo('single', 'flower')], 'test-key');
+    const [, request] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(JSON.parse(request.body).messages[0].content[1].text).toContain('写真1: 花');
+  });
+
+  it('returns the invalid photo position without calling the API', async () => {
+    mockFetchOnce(candidateBody([]));
+    const outcome = await recognizePlantWithClaude(
+      [photo('valid'), { ...photo('bad'), base64: 'data:image/png;base64,/9j/2Q==' }],
+      'test-key'
+    );
+    expect(outcome).toEqual({ status: 'invalid_photo', photoIndex: 1 });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('returns a single candidate when Claude names one plant in our database', async () => {
@@ -72,16 +105,16 @@ describe('recognizePlantWithClaude', () => {
     const [a, b, c, d] = PLANTS;
     mockFetchOnce(
       candidateBody([
+        { plantName: d.name, confidence: 50 },
         { plantName: a.name, confidence: 95 },
         { plantName: b.name, confidence: 90 },
         { plantName: c.name, confidence: 85 },
-        { plantName: d.name, confidence: 80 },
       ])
     );
     const outcome = await recognizePlantWithClaude([photo('a')], 'test-key');
     expect(outcome.status).toBe('identified');
     if (outcome.status === 'identified') {
-      expect(outcome.candidates).toHaveLength(3);
+      expect(outcome.candidates.map(({ plant }) => plant.id)).toEqual([a.id, b.id, c.id]);
     }
   });
 
@@ -123,9 +156,23 @@ describe('recognizePlantWithClaude', () => {
 
   it('drops a candidate with missing/invalid confidence (never fabricates one)', async () => {
     const target = PLANTS[0];
-    mockFetchOnce(candidateBody([{ plantName: target.name, confidence: 'high' as any }]));
+    mockFetchOnce(candidateBody([
+      { plantName: target.name, confidence: 'high' },
+      { plantName: target.name, confidence: 1 },
+      { plantName: target.name, confidence: 39.9 },
+      { plantName: target.name, confidence: 100 },
+    ]));
     const outcome = await recognizePlantWithClaude([photo('a')], 'test-key');
     expect(outcome.status).toBe('unidentified');
+  });
+
+  it('does not choose a growth stage based on a scientific name shared by two entries', async () => {
+    mockFetchOnce(candidateBody([{ plantName: 'Equisetum arvense', confidence: 95 }]));
+    expect(await recognizePlantWithClaude([photo('a')], 'test-key')).toEqual({ status: 'unidentified' });
+
+    mockFetchOnce(candidateBody([{ plantName: 'ツクシ', confidence: 95 }]));
+    const outcome = await recognizePlantWithClaude([photo('a')], 'test-key');
+    expect(outcome).toMatchObject({ status: 'identified', candidates: [{ plant: { id: 'p009' } }] });
   });
 
   it('throws (never silently substitutes) on a non-2xx API response', async () => {

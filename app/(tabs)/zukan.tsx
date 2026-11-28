@@ -12,8 +12,9 @@ import {
   Modal,
   Platform,
   ScrollView,
-  useWindowDimensions,
 } from 'react-native';
+import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
+import { PageMasthead } from '../../src/ui/PageMasthead';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -65,8 +66,8 @@ export default function ZukanScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
-  const { width, fontScale } = useWindowDimensions();
-  const { filterEffect: initialFilterEffect } = useLocalSearchParams<{ filterEffect?: string }>();
+  const { width, fontScale } = useLayoutDimensions();
+  const { filterEffect: initialFilterEffect, season: initialSeason, from } = useLocalSearchParams<{ filterEffect?: string; season?: string; from?: string }>();
   const { discoveredPlantIds, scanHistory, favoritePlantIds, toggleFavorite, plantNotes } = useGameStore();
 
   const workspaceWidth = Math.min(width, CONTENT_MAX_WIDTH);
@@ -99,7 +100,7 @@ export default function ZukanScreen() {
   const [filterDiscovered, setFilterDiscovered] = useState<FilterDiscovered>('all');
   const [filterDanger, setFilterDanger] = useState<FilterDanger>('all');
   const [filterCategory, setFilterCategory] = useState<FilterCategory>('all');
-  const [filterSeason, setFilterSeason] = useState<FilterSeason>('all');
+  const [filterSeason, setFilterSeason] = useState<FilterSeason>(initialSeason === 'current' ? 'current' : 'all');
   const [filterFamily, setFilterFamily] = useState<string>('all');
   const [onlyLookalikeRisk, setOnlyLookalikeRisk] = useState(false);
   const [sortRarity, setSortRarity] = useState<SortRarity>('none');
@@ -111,6 +112,10 @@ export default function ZukanScreen() {
   const hintCloseButtonRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const previousWebFocusRef = useRef<WebFocusable | null>(null);
   const hintWasVisibleRef = useRef(false);
+
+  useEffect(() => {
+    if (initialSeason === 'current') setFilterSeason('current');
+  }, [initialSeason, from]);
 
   useEffect(() => {
     if (initialFilterEffect && initialFilterEffect !== appliedEffectParam.current) {
@@ -279,41 +284,15 @@ export default function ZukanScreen() {
     }
   }
 
-  return (
-    <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <View style={styles.headerTitleRow}>
-          <Ionicons name="leaf-outline" size={20} color="#FFFFFF" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-          <Text style={styles.headerTitle}>観察図鑑</Text>
-        </View>
-        <Text style={styles.headerSub}>{discoveredCount}/{PLANTS.length} 種類を記録</Text>
-
-        <View style={styles.rarityRow}>
-          {([1, 2, 3, 4, 5] as const).map((rarity) => {
-            const rarityColor = rarityColors[rarity - 1];
-            const total = PLANTS.filter((p) => p.rarity === rarity).length;
-            const found = PLANTS.filter((p) => p.rarity === rarity && discoveredPlantIds.includes(p.id)).length;
-            const pct = total > 0 ? found / total : 0;
-            return (
-              <View key={rarity} style={styles.rarityItem} accessible accessibilityRole="text" accessibilityLabel={`珍しさ5段階中${rarity}、${total}種類中${found}種類を記録`}>
-                <View style={styles.rarityStarsRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  {Array.from({ length: rarity }, (_, i) => <Ionicons key={i} name="star" size={9} color={rarityColor} />)}
-                </View>
-                <View style={styles.rarityMiniBar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <View style={[styles.rarityMiniFill, { width: `${pct * 100}%`, backgroundColor: rarityColor }]} />
-                </View>
-                <Text maxFontSizeMultiplier={1.5} style={styles.rarityCount} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{found}/{total}</Text>
-              </View>
-            );
-          })}
-        </View>
-
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={18} color="rgba(255,255,255,0.84)" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+  const listHeader = (
+    <View>
+      <View style={styles.header}>
+        <View style={[styles.searchBox, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderStrong }]}>
+          <Ionicons name="search-outline" size={18} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: theme.colors.textPrimary }]}
             placeholder="記録済みの植物を検索"
-            placeholderTextColor="rgba(255,255,255,0.78)"
+            placeholderTextColor={theme.colors.textTertiary}
             value={search}
             onChangeText={setSearch}
             onSubmitEditing={() => commitSearch(search)}
@@ -321,53 +300,47 @@ export default function ZukanScreen() {
             accessibilityLabel="記録済みの植物を検索。和名、英名、学名に対応"
           />
           {search.length > 0 && (
-            <Pressable style={({ pressed }) => [styles.searchClearBtn, pressed && styles.headerPressed]} onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="検索文字をクリア">
-              <Ionicons name="close" size={18} color="#FFFFFF" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Pressable style={({ pressed }) => [styles.searchClearBtn, pressed && styles.rowPressed]} onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="検索文字をクリア">
+              <Ionicons name="close" size={18} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             </Pressable>
           )}
         </View>
 
         {search.length === 0 && recentSearches.length > 0 && (
           <View style={styles.recentSearchRow}>
-            <Ionicons name="time-outline" size={13} color="rgba(255,255,255,0.84)" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Ionicons name="time-outline" size={13} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             {recentSearches.map((q) => (
-              <Pressable key={q} style={({ pressed }) => [styles.recentSearchChip, pressed && styles.headerPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSearch(q); }} accessibilityRole="button" accessibilityLabel={`最近の検索 ${q}`}>
-                <Text style={styles.recentSearchChipText} numberOfLines={2}>{q}</Text>
+              <Pressable key={q} style={({ pressed }) => [styles.recentSearchChip, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSearch(q); }} accessibilityRole="button" accessibilityLabel={`最近の検索 ${q}`}>
+                <Text style={[styles.recentSearchChipText, { color: theme.colors.textPrimary }]} numberOfLines={2}>{q}</Text>
               </Pressable>
             ))}
           </View>
         )}
       </View>
 
-      <View style={[styles.statsContainer, { backgroundColor: theme.colors.surfacePrimary, borderBottomColor: theme.colors.borderSubtle }]}>
-        <Pressable style={({ pressed }) => [styles.statsToggleRow, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setStatsOpen((v) => !v); }} accessibilityRole="button" accessibilityLabel="観察の内訳" accessibilityState={{ expanded: statsOpen }}>
-          <Ionicons name="stats-chart-outline" size={17} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-          <Text style={[styles.statsToggleText, { color: theme.colors.textPrimary }]}>観察の内訳</Text>
-          <Ionicons name={statsOpen ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        </Pressable>
-        {statsOpen && (
-          <View style={styles.statsGrid}>
-            <StatMini label="一般食用区分" value={`${statsGreen}`} color={theme.colors.statusObserved} />
-            <StatMini label="要注意" value={`${statsYellow}`} color={theme.colors.statusCaution} />
-            <StatMini label="危険" value={`${statsRed}`} color={theme.colors.statusDanger} />
-            <StatMini label="野草" value={`${statsWild}/${PLANTS.filter((p) => p.category === '野草').length}`} color={theme.colors.accentPrimary} />
-            <StatMini label="ハーブ" value={`${statsHerb}/${PLANTS.filter((p) => p.category === 'スパイス・ハーブ').length}`} color={theme.colors.rarityLegendary} />
-            {([1, 2, 3, 4, 5] as const).map((r) => {
-              const total = PLANTS.filter((p) => p.rarity === r).length;
-              const found = PLANTS.filter((p) => p.rarity === r && discoveredPlantIds.includes(p.id)).length;
-              return <StatMini key={r} label={`珍しさ ${r}`} value={`${found}/${total}`} color={rarityColors[r - 1]} />;
-            })}
-          </View>
-        )}
+      <View style={styles.quickFilters}>
+        <FilterChip label="記録済み" active={filterDiscovered === 'discovered'} onPress={() => setFilterDiscovered(filterDiscovered === 'discovered' ? 'all' : 'discovered')} activeColor={theme.colors.accentPrimary} />
+        <FilterChip label={`${currentSeason}の植物`} active={filterSeason === 'current'} onPress={() => setFilterSeason(filterSeason === 'current' ? 'all' : 'current')} activeColor={theme.colors.accentPrimary} />
+        <FilterChip label="お気に入り" active={filterDiscovered === 'favorites'} onPress={() => setFilterDiscovered(filterDiscovered === 'favorites' ? 'all' : 'favorites')} activeColor={theme.colors.accentPrimary} />
       </View>
 
-      <View style={[styles.filtersContainer, { backgroundColor: theme.colors.surfacePrimary, borderBottomColor: theme.colors.borderSubtle }]}>
+      <View style={[styles.filtersContainer, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
         <View style={styles.filterToggleRow}>
           <Pressable style={({ pressed }) => [styles.filterToggleBtn, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setFiltersOpen((v) => !v); }} accessibilityRole="button" accessibilityLabel="フィルター" accessibilityState={{ expanded: filtersOpen }}>
             <Ionicons name="options-outline" size={17} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <Text style={[styles.filterToggleText, { color: theme.colors.textPrimary }]}>フィルター</Text>
+            <Text style={[styles.filterToggleText, { color: theme.colors.textPrimary }]}>詳しい絞り込み</Text>
             {activeFilterCount > 0 && <View style={[styles.filterBadge, { backgroundColor: theme.colors.accentPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.filterBadgeText, { color: theme.colors.textOnAccent }]}>{activeFilterCount}</Text></View>}
             <Ionicons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.filterResetBtn, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
+            onPress={() => setStatsOpen((open) => !open)}
+            accessibilityRole="button"
+            accessibilityLabel="観察の内訳"
+            accessibilityState={{ expanded: statsOpen }}
+          >
+            <Ionicons name="stats-chart-outline" size={17} color={theme.colors.accentPrimary} />
+            <Text style={[styles.filterResetText, { color: theme.colors.textSecondary }]}>内訳</Text>
           </Pressable>
           {activeFilterCount > 0 && (
             <Pressable style={({ pressed }) => [styles.filterResetBtn, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]} onPress={resetFilters} accessibilityRole="button" accessibilityLabel="すべてのフィルターをリセット">
@@ -382,7 +355,7 @@ export default function ZukanScreen() {
               {([['all', 'すべて'], ['discovered', '記録済み'], ['undiscovered', '未記録'], ['favorites', 'お気に入り'], ['noted', 'メモあり']] as [FilterDiscovered, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDiscovered === val} onPress={() => setFilterDiscovered(val)} activeColor={val === 'favorites' ? '#C03568' : val === 'noted' ? '#795548' : theme.colors.accentPrimary} />)}
             </FilterRow>
             <FilterRow label="注意区分">
-              {([['all', 'すべて'], ['GREEN', '一般食用区分'], ['YELLOW', '要注意'], ['RED', '危険・有毒']] as [FilterDanger, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDanger === val} onPress={() => setFilterDanger(val)} activeColor={val === 'RED' ? theme.colors.statusDanger : val === 'YELLOW' ? theme.colors.statusCaution : val === 'GREEN' ? theme.colors.statusObserved : theme.colors.accentPrimary} />)}
+              {([['all', 'すべて'], ['GREEN', '一般区分'], ['YELLOW', '要注意'], ['RED', '危険・有毒']] as [FilterDanger, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDanger === val} onPress={() => setFilterDanger(val)} activeColor={val === 'RED' ? theme.colors.statusDanger : val === 'YELLOW' ? theme.colors.statusCaution : val === 'GREEN' ? theme.colors.statusObserved : theme.colors.accentPrimary} />)}
             </FilterRow>
             <FilterRow label="種類">
               {([['all', 'すべて'], ['野草', '野草'], ['スパイス・ハーブ', 'ハーブ']] as [FilterCategory, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterCategory === val} onPress={() => setFilterCategory(val)} activeColor={theme.colors.rarityLegendary} />)}
@@ -396,8 +369,25 @@ export default function ZukanScreen() {
         )}
       </View>
 
+      {statsOpen && (
+        <View style={styles.statsContainer}>
+          <View style={styles.statsGrid}>
+            <StatMini label="一般区分" value={`${statsGreen}`} color={theme.colors.statusObserved} />
+            <StatMini label="要注意" value={`${statsYellow}`} color={theme.colors.statusCaution} />
+            <StatMini label="危険" value={`${statsRed}`} color={theme.colors.statusDanger} />
+            <StatMini label="野草" value={`${statsWild}/${PLANTS.filter((p) => p.category === '野草').length}`} color={theme.colors.accentPrimary} />
+            <StatMini label="ハーブ" value={`${statsHerb}/${PLANTS.filter((p) => p.category === 'スパイス・ハーブ').length}`} color={theme.colors.rarityLegendary} />
+            {([1, 2, 3, 4, 5] as const).map((r) => {
+              const total = PLANTS.filter((p) => p.rarity === r).length;
+              const found = PLANTS.filter((p) => p.rarity === r && discoveredPlantIds.includes(p.id)).length;
+              return <StatMini key={r} label={`珍しさ ${r}`} value={`${found}/${total}`} color={rarityColors[r - 1]} />;
+            })}
+          </View>
+        </View>
+      )}
+
       <View style={styles.countRow}>
-        <Text style={[styles.countText, { color: theme.colors.textTertiary }]}>{filtered.length}種類を表示</Text>
+        <Text style={[styles.countText, { color: theme.colors.textPrimary }]} accessibilityLiveRegion="polite">{filtered.length} 種類</Text>
         <View style={[styles.viewModeRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]} accessibilityRole="tablist">
           <ViewModeBtn icon="grid-outline" active={viewMode === 'grid'} onPress={() => setViewMode('grid')} label="グリッド" />
           <ViewModeBtn icon="list-outline" active={viewMode === 'list'} onPress={() => setViewMode('list')} label="リスト" />
@@ -418,6 +408,20 @@ export default function ZukanScreen() {
         </View>
       )}
 
+    </View>
+  );
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
+      <PageMasthead
+        title="観察図鑑"
+        icon="book-outline"
+        action={
+          <Text style={[styles.collectionCount, { color: theme.colors.textSecondary, backgroundColor: theme.colors.surfaceSecondary }]}>
+            {discoveredCount} / {PLANTS.length} 種を記録
+          </Text>
+        }
+      />
       <Modal visible={hintPlant !== null} transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={closeHint}>
         <View style={[styles.hintOverlay, { backgroundColor: theme.colors.overlay }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} accessible={false} />
@@ -459,6 +463,7 @@ export default function ZukanScreen() {
           keyboardShouldPersistTaps="handled"
           renderSectionHeader={({ section }) => <View style={[styles.familySectionHeader, { backgroundColor: theme.colors.canvas }]}><Text style={[styles.familySectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{section.title}</Text><Text style={[styles.familySectionCount, { color: theme.colors.textTertiary }]}>{section.data.length}種</Text></View>}
           renderItem={({ item }) => <PlantListRow plant={item} discovered={discoveredPlantIds.includes(item.id)} isFavorite={favoritePlantIds.includes(item.id)} onPress={() => handlePlantPress(item)} />}
+          ListHeaderComponent={listHeader}
           ListEmptyComponent={<EmptyState canReset={hasActiveDiscoveryQuery} onReset={resetSearchAndFilters} />}
           ListFooterComponent={<View style={styles.footerPad}><DisclaimerBanner compact /></View>}
         />
@@ -472,10 +477,10 @@ export default function ZukanScreen() {
           contentContainerStyle={styles.grid}
           columnWrapperStyle={viewMode === 'grid' && gridColumns > 1 ? styles.gridRow : undefined}
           keyboardShouldPersistTaps="handled"
-          removeClippedSubviews
           maxToRenderPerBatch={15}
           windowSize={10}
           renderItem={({ item }) => viewMode === 'list' ? <PlantListRow plant={item} discovered={discoveredPlantIds.includes(item.id)} isFavorite={favoritePlantIds.includes(item.id)} onPress={() => handlePlantPress(item)} /> : <View style={[styles.gridItem, { width: gridItemWidth }]}><PlantCard plant={item} discovered={discoveredPlantIds.includes(item.id)} imageUri={imageUriMap[item.id]} isFavorite={favoritePlantIds.includes(item.id)} hasNote={!!plantNotes[item.id]} familyHint={getPlantDefinitionById(item.id)?.taxonomy.family} onPress={() => handlePlantPress(item)} onFavorite={() => toggleFavorite(item.id)} /></View>}
+          ListHeaderComponent={listHeader}
           ListEmptyComponent={<EmptyState canReset={hasActiveDiscoveryQuery} onReset={resetSearchAndFilters} />}
           ListFooterComponent={<View style={styles.footerPad}><DisclaimerBanner compact /></View>}
         />
@@ -515,8 +520,8 @@ function PlantListRow({ plant, discovered, isFavorite, onPress }: { plant: Plant
     : `未記録の植物。${family ?? 'ヒントなし'}。珍しさ5段階中${plant.rarity}。ヒントを見る`;
   return (
     <Pressable style={({ pressed }) => [styles.listRow, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }, pressed && styles.cardPressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-      <View style={[styles.listEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={styles.listEmoji}>{discovered ? plant.emoji : '？'}</Text></View>
-      <View style={styles.listInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.listName, { color: theme.colors.textPrimary }]} numberOfLines={2}>{discovered ? plant.name : '？？？'}</Text><Text style={[styles.listSub, { color: theme.colors.textTertiary }]} numberOfLines={2}>{discovered ? plant.nameLatin : (family ?? '未記録')}</Text></View>
+      <View style={[styles.listEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{discovered ? <Text style={styles.listEmoji}>{plant.emoji}</Text> : <Ionicons name="leaf-outline" size={20} color={theme.colors.accentSecondary} />}</View>
+      <View style={styles.listInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.listName, { color: theme.colors.textPrimary }]} numberOfLines={2}>{discovered ? plant.name : '未記録の植物'}</Text><Text style={[styles.listSub, { color: theme.colors.textTertiary }]} numberOfLines={2}>{discovered ? plant.nameLatin : (family ?? '未記録')}</Text></View>
       <RarityStars rarity={plant.rarity} size="sm" accessible={false} />
       {discovered && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
       {discovered && isFavorite && <Ionicons name="heart" size={16} color="#D9363E" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />}
@@ -552,47 +557,28 @@ function FilterChip({ label, active, onPress, activeColor }: { label: string; ac
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    width: '100%',
-    maxWidth: CONTENT_MAX_WIDTH,
-    alignSelf: 'center',
-    backgroundColor: '#174F2A',
-    paddingBottom: 18,
-    paddingHorizontal: 16,
-    borderBottomLeftRadius: 26,
-    borderBottomRightRadius: 26,
-  },
-  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 22, lineHeight: 29, fontWeight: '900', color: '#FFFFFF' },
-  headerSub: { fontSize: 13, lineHeight: 18, color: '#D9E9DA', marginTop: 2, marginBottom: 12 },
-  rarityRow: { flexDirection: 'row', gap: 6, marginBottom: 12 },
-  rarityItem: { flex: 1, alignItems: 'center', gap: 3 },
-  rarityStarsRow: { flexDirection: 'row', gap: 1 },
-  rarityMiniBar: { width: '100%', height: 4, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 2, overflow: 'hidden' },
-  rarityMiniFill: { height: '100%', borderRadius: 2 },
-  rarityCount: { fontSize: 11, lineHeight: 14, color: '#E7F3E8', fontWeight: '700' },
-  searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.24)', borderRadius: 15, paddingLeft: 13, minHeight: 48, gap: 8 },
-  searchInput: { flex: 1, color: '#FFFFFF', fontSize: 15, paddingVertical: 0 },
+  header: { paddingHorizontal: 5, paddingTop: 19, paddingBottom: 12, gap: 12 },
+  collectionCount: { maxWidth: '45%', flexShrink: 1, fontSize: 12, lineHeight: 18, fontWeight: '700', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 6 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 14, paddingLeft: 14, minHeight: 52, gap: 9 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 8, paddingRight: 8 },
   searchClearBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
-  headerPressed: { backgroundColor: 'rgba(255,255,255,0.16)' },
-  recentSearchRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  recentSearchChip: { minHeight: 44, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.22)', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6, justifyContent: 'center', maxWidth: 220 },
-  recentSearchChipText: { fontSize: 12, lineHeight: 17, color: '#FFFFFF', fontWeight: '600' },
-  statsContainer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
-  statsToggleRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  statsToggleText: { flex: 1, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  recentSearchRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  recentSearchChip: { minHeight: 44, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6, justifyContent: 'center', maxWidth: 220 },
+  recentSearchChipText: { fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  quickFilters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 5, paddingBottom: 12 },
+  statsContainer: { paddingHorizontal: 10, paddingTop: 10 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingBottom: 6 },
   statMiniCard: { minWidth: 68, minHeight: 58, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 8, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', flexGrow: 1 },
   statMiniDot: { width: 7, height: 7, borderRadius: 4, marginBottom: 3 },
   statMiniValue: { fontSize: 15, lineHeight: 19, fontWeight: '900' },
   statMiniLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', marginTop: 2, textAlign: 'center' },
-  filtersContainer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  filtersContainer: { marginHorizontal: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1 },
   filterToggleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  filterToggleBtn: { flex: 1, minWidth: 190, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  filterToggleBtn: { flex: 1, minWidth: 130, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7 },
   filterToggleText: { flex: 1, fontSize: 13, lineHeight: 18, fontWeight: '700' },
   filterBadge: { borderRadius: 999, minWidth: 20, height: 20, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 5 },
   filterBadgeText: { fontSize: 10, fontWeight: '900' },
-  filterResetBtn: { minHeight: 44, borderRadius: 13, paddingHorizontal: 12, justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  filterResetBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
   filterResetText: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
   filterPanel: { paddingTop: 4, paddingBottom: 6, gap: 9 },
   filterRow: { gap: 5 },
@@ -600,8 +586,8 @@ const styles = StyleSheet.create({
   filterChips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   chip: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   chipText: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
-  countRow: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 7, gap: 8, flexWrap: 'wrap' },
-  countText: { fontSize: 12, lineHeight: 17, flexShrink: 1 },
+  countRow: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 5, paddingTop: 12, paddingBottom: 7, gap: 8, flexWrap: 'wrap' },
+  countText: { fontSize: 16, lineHeight: 22, flexShrink: 1, fontWeight: '800' },
   viewModeRow: { flexDirection: 'row', gap: 2, borderRadius: 14, padding: 2, borderWidth: StyleSheet.hairlineWidth, maxWidth: '100%', flexShrink: 1 },
   viewModeBtn: { minWidth: 72, minHeight: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 5, paddingHorizontal: 10, paddingVertical: 6 },
   viewModeBtnText: { flexShrink: 1, fontSize: 12, lineHeight: 16, fontWeight: '700', textAlign: 'center' },

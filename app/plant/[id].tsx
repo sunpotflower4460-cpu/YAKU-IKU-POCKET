@@ -18,6 +18,7 @@ import * as Haptics from '../../src/utils/haptics';
 import { getPlantById, PLANTS } from '../../src/data/plants';
 import { RarityStars } from '../../src/components/RarityStars';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
+import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
 import { RARITY_XP, useGameStore } from '../../src/store/useGameStore';
@@ -39,7 +40,7 @@ import { READING_MAX_WIDTH } from '../../src/theme/layout';
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
   wild_collected: '野生で採取した',
-  home_grown_verified: '自宅で栽培（確認済み）',
+  home_grown_verified: '自宅で栽培',
   nursery_plant: '苗・種から購入',
   store_bought_food: '購入した食材',
   store_bought_herb: '購入したハーブ',
@@ -190,7 +191,7 @@ export default function PlantDetailScreen() {
 
   function handleSetOrigin() {
     if (!latestScan) return;
-    Alert.alert('入手経路を選択', '安全性と用途の案内に使います。', [
+    Alert.alert('入手経路を選択', 'この観察のメモとして保存します。', [
       { text: 'キャンセル', style: 'cancel' },
       ...(Object.keys(ORIGIN_LABEL) as SourceOrigin[]).map((origin) => ({
         text: ORIGIN_LABEL[origin],
@@ -247,10 +248,10 @@ export default function PlantDetailScreen() {
     : plant.danger === 'YELLOW'
       ? theme.mode === 'dark'
         ? ['#24180B', '#553713', '#76501B']
-        : ['#5A350F', '#936016', '#B5771B']
+        : ['#523110', '#744716', '#81561D']
       : theme.mode === 'dark'
         ? ['#0D2314', '#183821', '#24542E']
-        : ['#174C25', '#286634', '#377A40'];
+        : ['#112D24', '#1B4030', '#315740'];
 
   const showHeroImage = !!plantImageUri && !heroImgError;
   const gradientWithAlpha: [string, string, string] = showHeroImage
@@ -266,6 +267,7 @@ export default function PlantDetailScreen() {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
+      <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.heroOuter}>
       <View style={[styles.heroWrapper, { backgroundColor: heroGradient[0] }]}>
         {showHeroImage && (
           <Image
@@ -296,22 +298,21 @@ export default function PlantDetailScreen() {
             </View>
           )}
 
-          <View style={[styles.emojiCircle, plant.danger === 'RED' && styles.emojiCircleDanger]}>
-            <Text style={styles.emoji}>{plant.emoji}</Text>
+          <View style={styles.identityRow}>
+            <View style={[styles.emojiCircle, plant.danger === 'RED' && styles.emojiCircleDanger]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Text style={styles.emoji}>{plant.emoji}</Text>
+            </View>
+            <View style={styles.identityCopy}>
+              <Text style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
+              <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
+              <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
+            </View>
           </View>
-          <Text style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
-          <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
-          <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
-
-          <View style={styles.badgeRow}>
-            <RarityStars rarity={plant.rarity} size="lg" />
-            <DangerBadge danger={plant.danger} />
-          </View>
-
           <View style={styles.heroMetaRow}>
             <View style={styles.categoryChip}>
               <Text style={styles.categoryText}>{plant.category}</Text>
             </View>
+            <RarityStars rarity={plant.rarity} size="lg" />
             {showHeroImage && (
               <View style={styles.photoIndicator}>
                 <Ionicons name="camera-outline" size={14} color="#F2F8F2" />
@@ -335,6 +336,22 @@ export default function PlantDetailScreen() {
           </Pressable>
         </LinearGradient>
       </View>
+      </ResponsiveFrame>
+
+      <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.safetyStrip}>
+        {latestScan && (
+          <View style={[styles.safetyCard, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+            <Ionicons name="bookmark-outline" size={16} color={theme.colors.accentPrimary} />
+            <Text style={[styles.observationContext, { color: theme.colors.textSecondary }]}>
+              観察ノートに保存した候補です。種や安全性は確認されていません。
+            </Text>
+          </View>
+        )}
+        <View style={[styles.safetyCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+          <Text style={[styles.safetyLabel, { color: theme.colors.textSecondary }]}>図鑑の注意区分</Text>
+          <DangerBadge danger={plant.danger} />
+        </View>
+      </ResponsiveFrame>
 
       {scanCount > 0 && (
         <View style={[styles.discoveryBar, { backgroundColor: theme.colors.surfacePrimary, borderBottomColor: theme.colors.borderSubtle }]}>
@@ -445,7 +462,7 @@ export default function PlantDetailScreen() {
               ))}
             </>
           ) : (
-            <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>登録されている危険な類似種はありません。</Text>
+            <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>この図鑑では、危険な類似種の情報が未登録です。</Text>
           )}
           <Pressable
             style={({ pressed }) => [styles.compareCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
@@ -474,7 +491,7 @@ export default function PlantDetailScreen() {
 
           {plant.effects.length > 0 && (
             <>
-              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>伝統的な用途・言い伝え</Text>
+              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>用途・言い伝え（根拠未確認）</Text>
               <View style={styles.effectTags}>
                 {plant.effects.map((effect) => (
                   <Pressable
@@ -497,7 +514,7 @@ export default function PlantDetailScreen() {
                 ))}
               </View>
               <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>
-                伝統的な言い伝え・慣習的な利用の紹介です。医学的な効果を保証するものではありません。
+                個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。
               </Text>
             </>
           )}
@@ -532,7 +549,7 @@ export default function PlantDetailScreen() {
         <ExpandableTier
           icon="home-outline"
           title="暮らしに活かす"
-          subtitle="確認レベルに応じた用途"
+          subtitle="観察記録と参考情報"
           expanded={expandedTier === 'living'}
           onToggle={() => setExpandedTier((tier) => (tier === 'living' ? null : 'living'))}
         >
@@ -540,7 +557,7 @@ export default function PlantDetailScreen() {
             <View style={[styles.emptyCallout, { backgroundColor: theme.colors.surfaceSecondary }]}>
               <Ionicons name="camera-outline" size={18} color={theme.colors.textTertiary} />
               <Text style={[styles.tierEmptyText, { color: theme.colors.textSecondary, flex: 1 }]}>
-                観察を記録すると、この植物の入手経路に応じた案内を確認できます。
+                観察を記録すると、入手経路をメモできます。
               </Text>
             </View>
           ) : (
@@ -556,9 +573,9 @@ export default function PlantDetailScreen() {
                   <Text style={[styles.originBtnText, { color: theme.colors.textPrimary }]}>{bestOrigin ? ORIGIN_LABEL[bestOrigin] : '入手経路を選ぶ'}</Text>
                   <Ionicons name="chevron-forward" size={17} color={theme.colors.textTertiary} />
                 </Pressable>
-                <View style={styles.gateRow} accessible accessibilityLabel={`現在の確認レベル ${USE_GATE_LABEL[achievedGate]}`}>
-                  <Ionicons name="shield-checkmark-outline" size={15} color={theme.colors.statusVerified} />
-                  <Text style={[styles.gateText, { color: theme.colors.textSecondary }]}>確認レベル {USE_GATE_LABEL[achievedGate]}</Text>
+                <View style={styles.gateRow} accessible accessibilityLabel={`表示範囲 ${USE_GATE_LABEL[achievedGate]}`}>
+                  <Ionicons name="information-circle-outline" size={15} color={theme.colors.textSecondary} />
+                  <Text style={[styles.gateText, { color: theme.colors.textSecondary }]}>表示範囲 {USE_GATE_LABEL[achievedGate]}</Text>
                 </View>
               </View>
 
@@ -578,7 +595,9 @@ export default function PlantDetailScreen() {
                       </Text>
                     ) : (
                       <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>
-                        「{USE_GATE_LABEL[requiredGateForCategory(use.category)]}」以上の確認レベルで表示されます。
+                        {requiredGateForCategory(use.category) === 'gate2'
+                          ? '対象の植物を専門家が確認した記録が必要です。'
+                          : 'この観察では学習情報を表示します。'}
                       </Text>
                     )}
                     {unlocked && use.warnings.map((warning) => (
@@ -832,21 +851,23 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 28 },
   notFound: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, padding: 24 },
   notFoundText: { fontSize: 16, lineHeight: 22, fontWeight: '700', textAlign: 'center' },
-  heroWrapper: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', position: 'relative', overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  hero: { position: 'relative', paddingTop: 28, paddingBottom: 24, paddingHorizontal: 20, alignItems: 'center' },
+  heroOuter: { paddingHorizontal: 16, paddingTop: 16 },
+  heroWrapper: { position: 'relative', overflow: 'hidden', borderRadius: 24 },
+  hero: { position: 'relative', padding: 20, alignItems: 'flex-start' },
+  identityRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 13 },
+  identityCopy: { flex: 1, minWidth: 0 },
   heroContrastScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.18)' },
   alertBanner: { width: '100%', maxWidth: 720, minHeight: 52, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.40)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },
   alertBannerText: { flex: 1, color: '#FFF2F0', fontWeight: '800', fontSize: 13, lineHeight: 19 },
   warningBanner: { width: '100%', maxWidth: 720, minHeight: 50, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.34)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },
   warningBannerText: { flex: 1, color: '#FFF3C9', fontWeight: '700', fontSize: 13, lineHeight: 19 },
-  emojiCircle: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.26)', justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
+  emojiCircle: { width: 64, height: 64, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.26)', justifyContent: 'center', alignItems: 'center' },
   emojiCircleDanger: { backgroundColor: 'rgba(255,120,110,0.12)' },
-  emoji: { fontSize: 60 },
-  plantName: { maxWidth: '100%', fontSize: 29, lineHeight: 36, fontWeight: '900', color: '#FFFFFF', textAlign: 'center' },
-  plantNameEn: { maxWidth: '100%', fontSize: 15, lineHeight: 20, color: '#EEF7EF', marginTop: 4, fontWeight: '600', textAlign: 'center' },
-  plantNameLatin: { maxWidth: '100%', fontSize: 13, lineHeight: 18, color: '#E4EFE5', fontStyle: 'italic', marginTop: 2, marginBottom: 13, textAlign: 'center' },
-  badgeRow: { flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', justifyContent: 'center' },
-  heroMetaRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  emoji: { fontSize: 35 },
+  plantName: { maxWidth: '100%', fontSize: 29, lineHeight: 36, fontWeight: '900', color: '#FFFFFF' },
+  plantNameEn: { maxWidth: '100%', fontSize: 15, lineHeight: 20, color: '#EEF7EF', marginTop: 4, fontWeight: '600' },
+  plantNameLatin: { maxWidth: '100%', fontSize: 13, lineHeight: 18, color: '#E4EFE5', fontStyle: 'italic', marginTop: 2 },
+  heroMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 13 },
   categoryChip: { minHeight: 30, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 999, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.20)' },
   categoryText: { color: '#FFFFFF', fontSize: 12, lineHeight: 17, fontWeight: '700' },
   photoIndicator: { minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.32)', borderRadius: 999, paddingHorizontal: 11 },
@@ -854,6 +875,10 @@ const styles = StyleSheet.create({
   favoriteBtn: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 999, paddingHorizontal: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)' },
   favoriteBtnText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: '#FFFFFF' },
   heroPressed: { opacity: 0.78 },
+  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, gap: 6 },
+  observationContext: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
+  safetyCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
+  safetyLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
   discoveryBar: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   discoveryChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 11 },
   discoveryActionChip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth },

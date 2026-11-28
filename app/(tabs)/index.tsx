@@ -1,20 +1,22 @@
 import React, { useRef, useEffect, useMemo } from 'react';
 import {
   View,
+  Image,
+  Platform,
   Text,
   StyleSheet,
   Pressable,
   ScrollView,
   Animated,
-  useWindowDimensions,
 } from 'react-native';
+import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../../src/utils/haptics';
 import { useGameStore, XP_PER_LEVEL } from '../../src/store/useGameStore';
 import { PLANTS, TOTAL_PLANTS } from '../../src/data/plants';
+import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { OnboardingModal } from '../../src/components/OnboardingModal';
 import { RarityStars } from '../../src/components/RarityStars';
@@ -22,7 +24,7 @@ import { DANGER_LABEL } from '../../src/components/DangerBadge';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
-import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
+import { PageMasthead } from '../../src/ui/PageMasthead';
 import { getCurrentSeason, SEASON_CONFIG, getSeasonalPlants } from '../../src/utils/season';
 import { todayLocalStr, localDayFromISO } from '../../src/utils/date';
 import { getTodayLearnCard } from '../../src/utils/learnCard';
@@ -47,8 +49,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
-  const insets = useSafeAreaInsets();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLayoutDimensions();
+  const wideLayout = width >= 768 && fontScale < 1.3;
   const compactLayout = width < 360 || fontScale >= 1.3;
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
@@ -153,77 +155,86 @@ export default function HomeScreen() {
 
   return (
     <>
+      <PageMasthead
+        title="薬育ポケット"
+        icon="leaf-outline"
+        action={
+          <Pressable
+            onPress={() => router.navigate('/(tabs)/profile')}
+            style={({ pressed }) => [styles.profileChip, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.cardPressed]}
+            accessibilityRole="button"
+            accessibilityLabel={`${playerName}、レベル${level}。観察記録を開く`}
+          >
+            <Ionicons name="person-outline" size={15} color={theme.colors.accentPrimary} />
+            <Text style={[styles.profileLevel, { color: theme.colors.textPrimary }]}>Lv.{level}</Text>
+          </Pressable>
+        }
+      />
       <ScrollView
         style={[styles.container, { backgroundColor: theme.colors.canvas }]}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient
-          colors={['#123F24', '#1C542C', '#2B6638']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + 18 }]}
-        >
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroIdentity}>
-              <Text style={styles.appEyebrow}>FIELD NOTE</Text>
-              <Text style={styles.appTitle}>薬育ポケット</Text>
-              <Text style={styles.playerName} numberOfLines={2}>{playerName}</Text>
-            </View>
-            <View style={styles.levelBadgeSmall} accessible accessibilityRole="text" accessibilityLabel={`レベル${level}`}>
-              <Text style={styles.levelBadgeSmallText}>Lv.{level}</Text>
-            </View>
-          </View>
-
-          <Text style={styles.heroHeadline} accessibilityRole="header">
-            今日も、自然を観察しよう
-          </Text>
-          <Text style={styles.heroSubline}>見つける。見比べる。記録する。</Text>
-
-          <View style={[styles.heroActionRow, compactLayout && styles.heroActionRowStacked]}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.heroPrimaryBtn,
-                compactLayout && styles.heroActionButtonStacked,
-                pressed && styles.heroPrimaryPressed,
-              ]}
-              onPress={() => router.push('/(tabs)/scan')}
-              accessibilityRole="button"
-              accessibilityLabel="観察を始める"
-            >
-              <Ionicons name="camera" size={20} color="#174F2A" />
-              <Text style={styles.heroPrimaryBtnText}>観察を始める</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.heroSecondaryBtn,
-                compactLayout && styles.heroActionButtonStacked,
-                pressed && styles.heroSecondaryPressed,
-              ]}
-              onPress={() => router.push('/(tabs)/zukan')}
-              accessibilityRole="button"
-              accessibilityLabel="植物を探す"
-            >
-              <Ionicons name="search-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.heroSecondaryBtnText}>探す</Text>
-            </Pressable>
-          </View>
-
-          <View
-            style={[styles.heroFooterRow, compactLayout && styles.heroFooterRowCompact]}
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={`今月の観察${thisMonthCount}件。レベル内XP ${xpCurrent}/${XP_PER_LEVEL}`}
-          >
-            <Text style={styles.heroFooterText}>今月 {thisMonthCount}件</Text>
-            <View style={styles.heroXpTrack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Animated.View style={[styles.heroXpFill, { width: xpBarWidth }]} />
-            </View>
-            <Text style={styles.heroFooterText}>XP {xpCurrent}/{XP_PER_LEVEL}</Text>
-          </View>
-        </LinearGradient>
-
         <ResponsiveFrame>
+          <View style={styles.heroOuter}>
+            <View style={[styles.hero, wideLayout && styles.heroWide]}>
+              <Image
+                source={require('../../assets/field-fern.jpg')}
+                style={[styles.heroPhoto, wideLayout && styles.heroPhotoWide]}
+                resizeMode="cover"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+              <LinearGradient
+                colors={['#112D24', 'rgba(17,45,36,0.94)', 'rgba(17,45,36,0.22)']}
+                locations={[0, wideLayout ? 0.42 : 0.32, 1]}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              />
+              <View style={[styles.heroContent, wideLayout && styles.heroContentWide]}>
+                <View style={styles.heroSeason}>
+                  <Ionicons name={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} size={15} color="#E2EEAC" />
+                  <Text style={styles.heroSeasonText}>{season}の観察シーズン</Text>
+                </View>
+                <Text style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
+                  身近な植物を、{wideLayout ? '' : '\n'}観察しよう。
+                </Text>
+                <Text style={styles.heroSubline}>写真を撮って特徴を見比べ、観察を記録しよう。</Text>
+                <View style={[styles.heroActionRow, compactLayout && styles.heroActionRowStacked]}>
+                  <Pressable
+                    style={({ pressed }) => [styles.heroPrimaryBtn, pressed && styles.heroPrimaryPressed]}
+                    onPress={() => router.navigate('/(tabs)/scan')}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="camera-outline" size={20} color="#193629" />
+                    <Text style={styles.heroPrimaryBtnText}>観察を始める</Text>
+                    <Ionicons name="arrow-forward" size={16} color="#193629" />
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [styles.heroSecondaryBtn, pressed && styles.heroSecondaryPressed]}
+                    onPress={() => router.navigate('/(tabs)/zukan')}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="book-outline" size={17} color="#FFFFFF" />
+                    <Text style={styles.heroSecondaryBtnText}>図鑑を見る</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.overview, compactLayout && styles.overviewCompact, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            <OverviewStat icon="camera-outline" label="今月の観察" value={`${thisMonthCount} 件`} />
+            <OverviewStat icon="book-outline" label="記録した種類" value={`${discoveredCount} / ${TOTAL_PLANTS}`} />
+            <OverviewStat icon="trending-up-outline" label="レベル内XP" value={`${xpCurrent} / ${XP_PER_LEVEL}`}>
+              <View style={[styles.overviewTrack, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Animated.View style={[styles.overviewFill, { width: xpBarWidth, backgroundColor: theme.colors.accentPrimary }]} />
+              </View>
+            </OverviewStat>
+          </View>
+
         {pendingMilestone && (
           <LinearGradient
             colors={['#8A430B', '#A95108', '#B05A08']}
@@ -247,6 +258,61 @@ export default function HomeScreen() {
               <Ionicons name="close" size={19} color="#FFFFFF" />
             </Pressable>
           </LinearGradient>
+        )}
+
+        {learnCard ? (
+          <View style={styles.section}>
+            <SectionTitle icon="bulb-outline" title="今日のミニレッスン" />
+            <Pressable
+              style={({ pressed }) => [
+                styles.learnCard,
+                {
+                  backgroundColor: learnCard.isSafetyTip
+                    ? `${theme.colors.statusDanger}${theme.mode === 'dark' ? '12' : '0A'}`
+                    : theme.colors.surfacePrimary,
+                  borderColor: learnCard.isSafetyTip
+                    ? `${theme.colors.statusDanger}55`
+                    : theme.colors.borderSubtle,
+                },
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => router.push(`/plant/${learnCard.plant.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${learnCard.plant.name}について1分で学ぶ。${learnCard.tip}`}
+            >
+              <View style={[styles.learnCardHeader, compactLayout && styles.learnCardHeaderCompact]}>
+                <View style={[styles.learnEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
+                  <Text style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
+                </View>
+                <View style={styles.learnCardTextBlock}>
+                  <Text style={[styles.learnCardName, { color: theme.colors.textPrimary }]}>{learnCard.plant.name}</Text>
+                  {learnCard.isSafetyTip && (
+                    <View style={styles.learnCardBadge}>
+                      <Ionicons name="shield-outline" size={12} color={theme.colors.statusDanger} />
+                      <Text style={[styles.learnCardBadgeText, { color: theme.colors.statusDanger }]}>見分け方を学ぶ</Text>
+                    </View>
+                  )}
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={theme.colors.textTertiary} />
+              </View>
+              <Text style={[styles.learnCardTip, { color: theme.colors.textSecondary }]}>
+                {learnCard.tip}
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.section}>
+            <SectionTitle icon="bulb-outline" title="はじめての観察ヒント" />
+            <View style={[styles.learnCard, styles.firstLesson, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}>
+              <View style={[styles.learnEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Ionicons name="scan-outline" size={24} color={theme.colors.accentPrimary} />
+              </View>
+              <View style={styles.learnCardTextBlock}>
+                <Text style={[styles.learnCardName, { color: theme.colors.textPrimary }]}>全体と葉を、それぞれ撮る</Text>
+                <Text style={[styles.firstLessonTip, { color: theme.colors.textSecondary }]}>全体の形と、葉の付き方がわかる写真を残すと、特徴を見比べやすくなります。</Text>
+              </View>
+            </View>
+          </View>
         )}
 
         {recentPlants.length > 0 && (
@@ -282,35 +348,11 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <View
-          style={[
-            styles.seasonBanner,
-            compactLayout && styles.seasonBannerCompact,
-            {
-              backgroundColor: theme.mode === 'dark' ? theme.colors.surfaceSecondary : seasonCfg.bg,
-              borderColor: theme.colors.borderSubtle,
-            },
-          ]}
-        >
-          <View style={[styles.seasonIconWrap, { backgroundColor: `${seasonAccent}18` }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Ionicons name={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} size={22} color={seasonAccent} />
-          </View>
-          <View style={styles.seasonTextBlock}>
-            <Text style={[styles.seasonTitle, { color: theme.colors.textPrimary }]}>
-              {season}の観察シーズン
-            </Text>
-            <Text style={[styles.seasonDesc, { color: theme.colors.textSecondary }]}>{seasonCfg.desc}</Text>
-          </View>
-          <View style={[styles.seasonBadge, { backgroundColor: `${seasonAccent}18` }]}>
-            <Text style={[styles.seasonBadgeText, { color: seasonAccent }]}>季節</Text>
-          </View>
-        </View>
-
         {spotlightPlants.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionRow}>
               <View style={styles.sectionHeadingGrow}>
-                <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title="今の季節の注目植物" iconColor={seasonAccent} />
+                <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title={`${season}に出会える植物`} iconColor={seasonAccent} />
               </View>
               <View style={styles.sectionActions}>
                 <View style={[styles.sectionBadge, { backgroundColor: `${seasonAccent}18` }]}>
@@ -318,9 +360,9 @@ export default function HomeScreen() {
                 </View>
                 <Pressable
                   style={({ pressed }) => [styles.sectionLink, pressed && styles.linkPressed]}
-                  onPress={() => router.push('/(tabs)/zukan')}
+                  onPress={() => router.navigate({ pathname: '/(tabs)/zukan', params: { season: 'current', from: String(Date.now()) } })}
                   accessibilityRole="button"
-                  accessibilityLabel="季節の植物をすべて探す"
+                  accessibilityLabel={`${season}の植物を図鑑で見る`}
                 >
                   <Text style={[styles.sectionLinkText, { color: theme.colors.accentPrimary }]}>すべて探す</Text>
                   <Ionicons name="chevron-forward" size={14} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
@@ -351,14 +393,18 @@ export default function HomeScreen() {
                     accessibilityState={{ disabled: !found }}
                   >
                     <RarityStars rarity={plant.rarity} size="sm" />
-                    <Text style={[styles.spotlightEmoji, !found && styles.spotlightEmojiUnfound]}>
-                      {found ? plant.emoji : '？'}
-                    </Text>
+                    {found ? (
+                      <Text style={styles.spotlightEmoji}>{plant.emoji}</Text>
+                    ) : (
+                      <View style={styles.spotlightIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                        <Ionicons name="leaf-outline" size={27} color={theme.colors.accentSecondary} />
+                      </View>
+                    )}
                     <Text
                       style={[styles.spotlightName, { color: found ? theme.colors.textPrimary : theme.colors.textTertiary }]}
                       numberOfLines={2}
                     >
-                      {found ? plant.name : '？？？'}
+                      {found ? plant.name : getPlantDefinitionById(plant.id)?.taxonomy.family?.split(' (')[0] ?? plant.category}
                     </Text>
                     {found ? (
                       <View style={[styles.spotlightDangerBadge, { backgroundColor: `${statusColor(plant.danger)}14` }]}>
@@ -454,48 +500,6 @@ export default function HomeScreen() {
           })}
         </View>
 
-        {learnCard && (
-          <View style={styles.section}>
-            <SectionTitle icon="bulb-outline" title="1分で学ぶ" />
-            <Pressable
-              style={({ pressed }) => [
-                styles.learnCard,
-                {
-                  backgroundColor: learnCard.isSafetyTip
-                    ? `${theme.colors.statusDanger}${theme.mode === 'dark' ? '12' : '0A'}`
-                    : theme.colors.surfacePrimary,
-                  borderColor: learnCard.isSafetyTip
-                    ? `${theme.colors.statusDanger}55`
-                    : theme.colors.borderSubtle,
-                },
-                pressed && styles.cardPressed,
-              ]}
-              onPress={() => router.push(`/plant/${learnCard.plant.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={`${learnCard.plant.name}について1分で学ぶ。${learnCard.tip}`}
-            >
-              <View style={[styles.learnCardHeader, compactLayout && styles.learnCardHeaderCompact]}>
-                <View style={[styles.learnEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                  <Text style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
-                </View>
-                <View style={styles.learnCardTextBlock}>
-                  <Text style={[styles.learnCardName, { color: theme.colors.textPrimary }]}>{learnCard.plant.name}</Text>
-                  {learnCard.isSafetyTip && (
-                    <View style={styles.learnCardBadge}>
-                      <Ionicons name="shield-outline" size={12} color={theme.colors.statusDanger} />
-                      <Text style={[styles.learnCardBadgeText, { color: theme.colors.statusDanger }]}>見分け方を学ぶ</Text>
-                    </View>
-                  )}
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.colors.textTertiary} />
-              </View>
-              <Text style={[styles.learnCardTip, { color: theme.colors.textSecondary }]}>
-                {learnCard.tip}
-              </Text>
-            </Pressable>
-          </View>
-        )}
-
         <View style={styles.section}>
           <SectionTitle icon="stats-chart-outline" title="観察の積み重ね" />
           <View style={styles.statsRow}>
@@ -510,7 +514,7 @@ export default function HomeScreen() {
             <StatCard
               icon="leaf-outline"
               value={String(greenCount)}
-              label="一般食用区分"
+              label="一般区分"
               color={theme.colors.statusObserved}
               compact={compactLayout}
               singleColumn={singleColumnStats}
@@ -551,12 +555,31 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <DisclaimerBanner />
+        <View style={styles.safety}><DisclaimerBanner /></View>
         </ResponsiveFrame>
       </ScrollView>
 
       <OnboardingModal visible={hasHydrated && !hasOnboarded} onComplete={setHasOnboarded} />
     </>
+  );
+}
+
+function OverviewStat({ icon, label, value, children }: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  value: string;
+  children?: React.ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.overviewItem} accessible accessibilityRole="text" accessibilityLabel={`${label} ${value}`}>
+      <View style={styles.overviewLabelRow}>
+        <Ionicons name={icon} size={15} color={colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={[styles.overviewLabel, { color: colors.textSecondary }]}>{label}</Text>
+      </View>
+      <Text style={[styles.overviewValue, { color: colors.textPrimary }]}>{value}</Text>
+      {children}
+    </View>
   );
 }
 
@@ -760,70 +783,46 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingBottom: 28 },
 
-  hero: {
-    width: '100%',
-    maxWidth: CONTENT_MAX_WIDTH,
-    alignSelf: 'center',
-    paddingBottom: 22,
-    paddingHorizontal: 20,
+  heroOuter: { paddingHorizontal: 16, paddingTop: 16 },
+  hero: { overflow: 'hidden', borderRadius: 24, backgroundColor: '#112D24' },
+  heroWide: { minHeight: 330, justifyContent: 'center' },
+  heroPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '100%', height: '100%' },
+  heroPhotoWide: { width: '68%' },
+  heroContent: { padding: 22, alignItems: 'flex-start' },
+  heroContentWide: { paddingHorizontal: 38, paddingVertical: 36, width: '79%' },
+  profileChip: { minHeight: 44, borderRadius: 22, flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: 12 },
+  profileLevel: { fontSize: 13, lineHeight: 18, fontWeight: '800' },
+  heroSeason: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15, backgroundColor: '#254536' },
+  heroSeasonText: { color: '#E2EEAC', fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  heroHeadline: {
+    fontFamily: Platform.select({ web: '"Noto Serif CJK JP", "Yu Mincho", serif', android: 'serif', ios: 'Hiragino Mincho ProN' }),
+    fontSize: 31,
+    lineHeight: 43,
+    fontWeight: '700',
+    color: '#FAFCEF',
+    marginTop: 13,
   },
-  heroTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
-  heroIdentity: { flex: 1, minWidth: 0 },
-  appEyebrow: { fontSize: 10, lineHeight: 13, fontWeight: '800', color: '#E5F1E6', letterSpacing: 1.8, marginBottom: 2 },
-  appTitle: { fontSize: 20, lineHeight: 26, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.2 },
-  playerName: { fontSize: 13, lineHeight: 18, color: '#E5F1E6', marginTop: 2 },
-  levelBadgeSmall: {
-    minHeight: 32,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.22)',
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    justifyContent: 'center',
-  },
-  levelBadgeSmallText: { fontSize: 12, lineHeight: 17, fontWeight: '800', color: '#FFFFFF' },
-  heroHeadline: { fontSize: 24, fontWeight: '900', color: '#FFFFFF', marginTop: 20, lineHeight: 31, letterSpacing: -0.3 },
-  heroSubline: { fontSize: 13, lineHeight: 19, color: '#E5F1E6', marginTop: 3, marginBottom: 18 },
-  heroActionRow: { flexDirection: 'row', gap: 10 },
-  heroActionRowStacked: { flexDirection: 'column' },
-  heroActionButtonStacked: { flex: 0, width: '100%' },
-  heroPrimaryBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    minHeight: 54,
-    borderRadius: 17,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-  },
-  heroPrimaryPressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
-  heroPrimaryBtnText: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: '#174F2A', textAlign: 'center' },
-  heroSecondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 54,
-    paddingHorizontal: 18,
-    borderRadius: 17,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.24)',
-    backgroundColor: 'rgba(255,255,255,0.10)',
-  },
-  heroSecondaryPressed: { backgroundColor: 'rgba(255,255,255,0.18)' },
-  heroSecondaryBtnText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
-  heroFooterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 },
-  heroFooterRowCompact: { flexWrap: 'wrap' },
-  heroFooterText: { fontSize: 11, lineHeight: 15, color: '#E1EFE2', fontWeight: '600' },
-  heroXpTrack: { flex: 1, minWidth: 80, height: 5, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 3, overflow: 'hidden' },
-  heroXpFill: { height: '100%', backgroundColor: '#E9D96A', borderRadius: 3 },
+  heroHeadlineWide: { fontSize: 45, lineHeight: 61 },
+  heroSubline: { maxWidth: 490, fontSize: 14, lineHeight: 23, color: '#F0F5E9', marginTop: 7, marginBottom: 18 },
+  heroActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  heroActionRowStacked: { alignSelf: 'stretch', flexDirection: 'column' },
+  heroPrimaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 13, backgroundColor: '#E2EEAC' },
+  heroPrimaryPressed: { backgroundColor: '#D1E38E' },
+  heroPrimaryBtnText: { flexShrink: 1, fontSize: 14, lineHeight: 21, fontWeight: '800', color: '#193629', textAlign: 'center' },
+  heroSecondaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 13, borderWidth: 1, borderColor: '#C2D3C4', backgroundColor: '#1D3C30' },
+  heroSecondaryPressed: { backgroundColor: '#355D46' },
+  heroSecondaryBtnText: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
+  overview: { flexDirection: 'row', gap: 8, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 13 },
+  overviewCompact: { flexDirection: 'column' },
+  overviewItem: { flex: 1, gap: 4, paddingHorizontal: 3 },
+  overviewLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  overviewLabel: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  overviewValue: { fontSize: 19, lineHeight: 25, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  overviewTrack: { height: 4, borderRadius: 4, maxWidth: 100, overflow: 'hidden' },
+  overviewFill: { height: '100%', borderRadius: 4 },
+  safety: { marginTop: 22 },
 
-  milestoneBanner: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8, paddingVertical: 10, gap: 11 },
+  milestoneBanner: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8, paddingVertical: 10, gap: 11, borderRadius: 16, marginHorizontal: 16, marginTop: 12 },
   milestoneIconWrap: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.14)', justifyContent: 'center', alignItems: 'center' },
   milestoneText: { flex: 1, minWidth: 0 },
   milestoneTitle: { fontSize: 14, lineHeight: 19, fontWeight: '800', color: '#FFFFFF' },
@@ -835,7 +834,7 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 10, flexWrap: 'wrap' },
   sectionHeadingGrow: { flex: 1, minWidth: 190 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 11 },
-  sectionTitle: { flexShrink: 1, fontSize: 16, lineHeight: 21, fontWeight: '800' },
+  sectionTitle: { flexShrink: 1, fontSize: 19, lineHeight: 26, fontWeight: '800' },
   horizontalList: { paddingRight: 16 },
   sectionActions: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   sectionBadge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5, alignSelf: 'flex-start' },
@@ -865,15 +864,6 @@ const styles = StyleSheet.create({
   recentName: { fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'center' },
   recentDangerDot: { width: 7, height: 7, borderRadius: 4, marginTop: 6 },
 
-  seasonBanner: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 22, paddingHorizontal: 14, paddingVertical: 12, gap: 10, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth },
-  seasonBannerCompact: { flexWrap: 'wrap', alignItems: 'flex-start' },
-  seasonIconWrap: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  seasonTextBlock: { flex: 1, minWidth: 170 },
-  seasonTitle: { fontSize: 14, lineHeight: 19, fontWeight: '800' },
-  seasonDesc: { fontSize: 12, lineHeight: 17, marginTop: 2 },
-  seasonBadge: { minHeight: 30, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 5, justifyContent: 'center' },
-  seasonBadgeText: { fontSize: 10, lineHeight: 13, fontWeight: '800' },
-
   spotlightCard: {
     minHeight: 150,
     borderRadius: 17,
@@ -893,7 +883,7 @@ const styles = StyleSheet.create({
   spotlightCardCompact: { width: 148, minHeight: 172 },
   spotlightCardUnfound: { borderStyle: 'dashed', shadowOpacity: 0, elevation: 0 },
   spotlightEmoji: { fontSize: 34, marginVertical: 6 },
-  spotlightEmojiUnfound: { opacity: 0.42 },
+  spotlightIcon: { minHeight: 38, justifyContent: 'center' },
   spotlightName: { fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'center', marginBottom: 7 },
   spotlightDangerBadge: { minHeight: 30, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' },
   spotlightDangerDot: { width: 6, height: 6, borderRadius: 3 },
@@ -901,6 +891,8 @@ const styles = StyleSheet.create({
   spotlightUnfoundBadge: { minHeight: 30, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, justifyContent: 'center' },
   spotlightUnfoundText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
 
+  firstLesson: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  firstLessonTip: { fontSize: 13, lineHeight: 21, marginTop: 4 },
   learnCard: { borderRadius: 17, padding: 14, borderWidth: StyleSheet.hairlineWidth },
   learnCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 9 },
   learnCardHeaderCompact: { alignItems: 'flex-start' },

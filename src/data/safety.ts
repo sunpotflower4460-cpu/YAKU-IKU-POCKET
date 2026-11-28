@@ -16,7 +16,16 @@ export interface LookalikeRisk {
   severity: 'caution' | 'high_risk';
   /** Short, actionable note (how they are confused / how to tell apart). */
   note: string;
+  sourceUrl?: string;
 }
+
+const COLCHICUM_RISK: LookalikeRisk = {
+  name: 'イヌサフラン',
+  inDbId: 'p039',
+  severity: 'high_risk',
+  note: '春の葉が似ており、取り違えによる誤食が報告されています。イヌサフランの誤食には死亡例もあります。写真や香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
+  sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
+};
 
 /**
  * Keyed by the plant the user is likely looking at. Each entry lists the
@@ -29,7 +38,8 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
       name: 'スイセン',
       inDbId: 'p038', // catalogued PR24
       severity: 'high_risk',
-      note: '葉がよく似ています。ノビル特有のネギ臭が無ければ口にしないでください。スイセンは嘔吐・けいれん等を起こします。',
+      note: '葉がよく似ており、取り違えによる食中毒が報告されています。香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
+      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000075843.html',
     },
     {
       name: 'スズラン',
@@ -65,7 +75,8 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
       name: 'トリカブト',
       inDbId: 'p024',
       severity: 'high_risk',
-      note: '猛毒のトリカブトやニリンソウと若葉が似ており、混同による死亡事故が報告されています。',
+      note: 'ヨモギと有毒なトリカブトは、若葉を見間違うおそれがあります。見分けがつかない植物は採取・摂取しないでください。',
+      sourceUrl: 'https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html',
     },
   ],
   // ミツバ — leaves resemble the naturalised ドクニンジン.
@@ -95,14 +106,16 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
       note: '春先の若芽がよく似ています。トロパンアルカロイドによる中毒死亡事故が報告されています。',
     },
   ],
-  // ギョウジャニンニク — young leaves resemble the deadly バイケイソウ.
+  // ギョウジャニンニク
   p040: [
     {
       name: 'バイケイソウ',
       inDbId: 'p042', // catalogued PR26
       severity: 'high_risk',
-      note: '春の若葉が非常によく似ています。ギョウジャニンニクには強いニンニク臭がありますが、バイケイソウには臭いがありません。誤食による中毒死亡事故が報告されています。',
+      note: '春の若葉がよく似ています。香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
+      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079821.html',
     },
+    COLCHICUM_RISK,
   ],
   // オオバギボウシ（ウルイ） — young leaves resemble the deadly バイケイソウ.
   p041: [
@@ -110,8 +123,10 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
       name: 'バイケイソウ',
       inDbId: 'p042', // catalogued PR26
       severity: 'high_risk',
-      note: '春の若葉が非常によく似ています。葉脈の走り方や毛の有無を慎重に確認し、不安があれば採らないでください。',
+      note: '春の若葉がよく似ています。見分けがつかない植物は採取・摂取しないでください。',
+      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079821.html',
     },
+    COLCHICUM_RISK,
   ],
   // ミョウガ — young leaves resemble the deadly イヌサフラン.
   h037: [

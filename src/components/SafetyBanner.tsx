@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { Linking, Pressable, View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LookalikeRisk } from '../data/safety';
 import { useTheme } from '../theme/ThemeProvider';
@@ -60,6 +60,7 @@ export function SafetyBanner({ warnings }: Props) {
       <View style={styles.list}>
         {warnings.map((warning) => {
           const severityLabel = warning.severity === 'high_risk' ? '重大な危険' : '注意';
+          const sourceUrl = warning.sourceUrl;
           return (
             <View
               key={warning.name}
@@ -70,55 +71,65 @@ export function SafetyBanner({ warnings }: Props) {
                   borderColor: theme.colors.borderSubtle,
                 },
               ]}
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel={`${warning.name}。${severityLabel}。${warning.note}`}
             >
-              <View
-                style={[styles.itemTitleRow, stackSeverity && styles.itemTitleRowStacked]}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              >
-                <Ionicons
-                  name={warning.severity === 'high_risk' ? 'alert-circle' : 'information-circle-outline'}
-                  size={16}
-                  color={warning.severity === 'high_risk' ? theme.colors.statusDanger : theme.colors.statusCaution}
-                />
-                <Text style={[styles.itemName, { color: theme.colors.textPrimary }]}>
-                  {warning.name}
-                </Text>
+              <View accessible accessibilityRole="text" accessibilityLabel={`${warning.name}。${severityLabel}。${warning.note}`}>
                 <View
-                  style={[
-                    styles.severityChip,
-                    stackSeverity && styles.severityChipStacked,
-                    {
-                      borderColor: warning.severity === 'high_risk'
-                        ? `${theme.colors.statusDanger}55`
-                        : `${theme.colors.statusCaution}55`,
-                    },
-                  ]}
+                  style={[styles.itemTitleRow, stackSeverity && styles.itemTitleRowStacked]}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
                 >
-                  <Text
+                  <Ionicons
+                    name={warning.severity === 'high_risk' ? 'alert-circle' : 'information-circle-outline'}
+                    size={16}
+                    color={warning.severity === 'high_risk' ? theme.colors.statusDanger : theme.colors.statusCaution}
+                  />
+                  <Text style={[styles.itemName, { color: theme.colors.textPrimary }]}>
+                    {warning.name}
+                  </Text>
+                  <View
                     style={[
-                      styles.severityText,
+                      styles.severityChip,
+                      stackSeverity && styles.severityChipStacked,
                       {
-                        color: warning.severity === 'high_risk'
-                          ? theme.colors.statusDanger
-                          : theme.colors.statusCaution,
+                        borderColor: warning.severity === 'high_risk'
+                          ? `${theme.colors.statusDanger}55`
+                          : `${theme.colors.statusCaution}55`,
                       },
                     ]}
                   >
-                    {severityLabel}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.severityText,
+                        {
+                          color: warning.severity === 'high_risk'
+                            ? theme.colors.statusDanger
+                            : theme.colors.statusCaution,
+                        },
+                      ]}
+                    >
+                      {severityLabel}
+                    </Text>
+                  </View>
                 </View>
+                <Text
+                  style={[styles.itemNote, { color: theme.colors.textSecondary }]}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                >
+                  {warning.note}
+                </Text>
               </View>
-              <Text
-                style={[styles.itemNote, { color: theme.colors.textSecondary }]}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              >
-                {warning.note}
-              </Text>
+              {sourceUrl && (
+                <Pressable
+                  style={({ pressed }) => [styles.sourceLink, pressed && { opacity: 0.65 }]}
+                  onPress={() => Linking.openURL(sourceUrl).catch(() => {})}
+                  accessibilityRole="link"
+                  accessibilityLabel={`${warning.name}の注意情報の出典を開く`}
+                >
+                  <Ionicons name="open-outline" size={14} color={theme.colors.accentPrimary} />
+                  <Text style={[styles.sourceText, { color: theme.colors.accentPrimary }]}>出典を見る</Text>
+                </Pressable>
+              )}
             </View>
           );
         })}
@@ -149,6 +160,8 @@ export function SafetyBanner({ warnings }: Props) {
 }
 
 const styles = StyleSheet.create({
+  sourceLink: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sourceText: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
   container: {
     width: '100%',
     borderWidth: StyleSheet.hairlineWidth,

@@ -28,7 +28,7 @@ function renderModal(element: React.ReactElement) {
   return renderer!;
 }
 
-// ScanResultModal starts entry animations/state synchronization on mount;
+// ScanResultModal starts focus and state synchronization on mount;
 // unmount inside act so no state/timer work leaks beyond a test boundary.
 let renderer: TestRenderer.ReactTestRenderer | null = null;
 afterEach(() => {
@@ -44,18 +44,63 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(PLANTS[0].id, 1, 90)]}
         selectedPlantId={PLANTS[0].id}
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(renderer!.root);
     expect(texts.some((t) => t.includes('候補が') && t.includes('件あります'))).toBe(false);
+    expect(texts.some((t) => t.includes('採取・摂取の判断には使用しないでください'))).toBe(true);
+    expect(texts.some((t) => t.includes('90%') || t.includes('一般に食用とされる'))).toBe(false);
+  });
+
+  it('shows a named dangerous look-alike and its source even for a single candidate', () => {
+    const plant = getPlantById('p040')!;
+    const result = renderModal(
+      <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={false}
+        usedRealAI
+        candidates={[candidate(plant.id, 1, 90)]}
+        selectedPlantId={plant.id}
+        onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
+        onScanAgain={() => {}}
+      />
+    );
+    const texts = allText(result.root);
+    expect(texts.some((text) => text.startsWith('類似種への注意') && text.includes('イヌサフラン'))).toBe(true);
+    expect(result.root.findAllByProps({ accessibilityLabel: 'イヌサフランの注意情報の出典を開く' })).not.toHaveLength(0);
+  });
+
+  it('offers to save just the photo when a candidate has a dangerous look-alike', () => {
+    const plant = getPlantById('p040')!;
+    const onSaveUnidentified = jest.fn();
+    const onAddToZukan = jest.fn();
+    const result = renderModal(
+      <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={true}
+        usedRealAI
+        candidates={[candidate(plant.id, 1, 98)]}
+        selectedPlantId={plant.id}
+        onSaveUnidentified={onSaveUnidentified}
+        onAddToZukan={onAddToZukan}
+        onScanAgain={() => {}}
+      />
+    );
+
+    act(() => findButtonByText(result.root, '未特定として保存').props.onPress());
+    expect(onSaveUnidentified).toHaveBeenCalledTimes(1);
+    expect(onAddToZukan).not.toHaveBeenCalled();
+    expect(allText(result.root).some((text) => text.includes('XP'))).toBe(false);
   });
 
   it('shows the compare header and every candidate name when multiple candidates exist', () => {
@@ -64,13 +109,12 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={a}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
         selectedPlantId={a.id}
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -87,13 +131,12 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={tanpopo}
-        confidence={70}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(tanpopo.id, 1, 70), candidate(trikabuto.id, 2, 55)]}
         selectedPlantId={tanpopo.id}
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -109,14 +152,13 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={a}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
         selectedPlantId={a.id}
         onSelectCandidate={onSelect}
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -135,16 +177,15 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(renderer!.root);
-    expect(texts.some((t) => t.includes('目の前の植物と見比べる'))).toBe(true);
+    expect(texts.some((t) => t.includes('観察の手がかりを記録'))).toBe(true);
     act(() => renderer?.unmount());
     renderer = null;
 
@@ -152,17 +193,17 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI={false}
         isDemo
-        imageUri={undefined}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const demoTexts = allText(renderer!.root);
-    expect(demoTexts.some((t) => t.includes('目の前の植物と見比べる'))).toBe(false);
+    expect(demoTexts.some((t) => t.includes('観察の手がかりを記録'))).toBe(false);
+    expect(demoTexts).not.toContain('未特定として保存');
   });
 
   it('updates the match/mismatch/unknown summary as the user taps and passes checks through onAddToZukan', () => {
@@ -171,11 +212,10 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI
-        imageUri={undefined}
         onAddToZukan={onAdd}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -189,7 +229,7 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
 
     // Trigger save via the primary CTA and confirm the checklist state is forwarded.
     act(() => {
-      findButtonByText(renderer!.root, '記録に保存').props.onPress();
+      findButtonByText(renderer!.root, '候補として保存').props.onPress();
     });
 
     expect(onAdd).toHaveBeenCalledTimes(1);
@@ -197,44 +237,33 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
     expect(passedChecks.find((c: { traitId: string }) => c.traitId === 'habitat').state).toBe('match');
   });
 
-  it('resets the checklist when the selected candidate changes', () => {
+  it('keeps checklist answers with their own candidate when switching back and forth', () => {
     const [a, b] = PLANTS;
-    renderModal(
+    const candidates = [candidate(a.id, 1, 80), candidate(b.id, 2, 60)];
+    const resultFor = (plant: typeof a) => (
       <ScanResultModal
         visible
-        plant={a}
-        confidence={80}
+        plant={plant}
         isNewDiscovery={false}
         usedRealAI
-        candidates={[candidate(a.id, 1, 80), candidate(b.id, 2, 60)]}
-        selectedPlantId={a.id}
-        imageUri={undefined}
+        candidates={candidates}
+        selectedPlantId={plant.id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
-    const matchButtons = renderer!.root.findAll(
-      (node) => typeof node.props.accessibilityLabel === 'string' && node.props.accessibilityLabel.startsWith('生育場所: 一致')
+    const result = renderModal(resultFor(a));
+    const [matchButton] = result.root.findAll(
+      (node) => node.props.accessibilityLabel === '生育場所: 一致'
     );
-    act(() => matchButtons[0].props.onPress());
-    expect(allText(renderer!.root).some((t) => t.includes('一致 1'))).toBe(true);
+    act(() => matchButton.props.onPress());
+    expect(allText(result.root).some((text) => text.includes('一致 1'))).toBe(true);
 
-    act(() => {
-      renderer!.update(
-        <ScanResultModal
-          visible
-          plant={b}
-          confidence={60}
-          isNewDiscovery={false}
-          usedRealAI
-          candidates={[candidate(a.id, 1, 80), candidate(b.id, 2, 60)]}
-          selectedPlantId={b.id}
-          imageUri={undefined}
-          onAddToZukan={() => {}}
-          onScanAgain={() => {}}
-        />
-      );
-    });
-    expect(allText(renderer!.root).some((t) => t.includes('一致 0'))).toBe(true);
+    act(() => result.update(resultFor(b)));
+    expect(allText(result.root).some((text) => text.includes('一致 0'))).toBe(true);
+
+    act(() => result.update(resultFor(a)));
+    expect(allText(result.root).some((text) => text.includes('一致 1'))).toBe(true);
   });
 });

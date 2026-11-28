@@ -9,26 +9,12 @@ import { DangerLevel } from '../types';
 import { IdentificationState } from '../types/observation';
 import { PlantUse, PlantUseCategory, SourceOrigin, UseGate } from '../types/plantUse';
 
-const CONFIRMED_STATES: IdentificationState[] = ['user_selected', 'community_supported', 'expert_verified'];
-
-/** This app does not provide wild-harvest instructions in its initial release (v3 §10.3 Gate 3). */
-const GATE3_SUPPORTED = false;
+const RECORDED_STATES: readonly IdentificationState[] = ['user_selected', 'community_supported', 'expert_verified'];
 
 /**
- * Origins whose species identity was established by a channel independent of
- * the user's own field-ID skill — a retailer's food-safety chain, a nursery
- * label — so a dangerous WILD look-alike isn't a real risk for that specific
- * specimen (PR33). This is the single source of truth for that distinction;
- * anything NOT in this list (including any future SourceOrigin value nobody
- * has added here yet) fails CLOSED and stays subject to the look-alike cap
- * below, rather than a future addition silently bypassing it (PR34).
- *
- * Note this only relaxes the *look-alike* risk, not the general self-report
- * weakness of `origin` itself (still just a user tapping a button, with no
- * verification) — see PlantUse.allowedOrigins / isUseUnlocked() below, which
- * additionally restricts nursery_plant/store_bought_herb away from content
- * (like a specific real recipe) that was only ever cited for confirmed food
- * purchases or verified home-grown specimens.
+ * A reported non-field origin can qualify for general reference content.
+ * The origin answers how the specimen was obtained. The verification state
+ * tracks whether a qualified reviewer identified that specific specimen.
  */
 const NON_FIELD_ORIGINS: readonly SourceOrigin[] = [
   'store_bought_food',
@@ -41,38 +27,18 @@ export function determineMaxGate(params: {
   origin: SourceOrigin;
   identificationState: IdentificationState;
   hasDangerousLookalike: boolean;
-  /** The plant's own inherent danger (not a look-alike risk) — RED never earns gate2+. */
+  /** Required to open Gate 2. A missing category defaults to lower access. */
   plantDanger?: DangerLevel;
 }): UseGate {
   const { origin, identificationState, hasDangerousLookalike, plantDanger } = params;
 
-  // Species not confirmed by the user (still just AI candidates, or
-  // unidentified): learning only.
-  if (!CONFIRMED_STATES.includes(identificationState)) return 'gate0';
-  // Belt-and-suspenders: even if content generation is careful never to
-  // offer ingestion content for a RED plant, the gate itself should never
-  // read as "unlocked for use" for something this app flags as dangerous.
-  if (plantDanger === 'RED') return 'gate0';
+  if (!RECORDED_STATES.includes(identificationState) || plantDanger === 'RED') return 'gate0';
 
-  // A dangerous look-alike caps the gate at gate0 unless the origin is one of
-  // the NON_FIELD_ORIGINS above (see that constant's comment for the
-  // reasoning and the fail-closed rationale).
-  if (!NON_FIELD_ORIGINS.includes(origin) && hasDangerousLookalike) return 'gate0';
+  const hasNonFieldOrigin = NON_FIELD_ORIGINS.includes(origin);
+  if (hasNonFieldOrigin && identificationState === 'expert_verified' && plantDanger === 'GREEN') return 'gate2';
+  if (hasDangerousLookalike) return 'gate0';
 
-  if (NON_FIELD_ORIGINS.includes(origin)) return 'gate2';
-
-  switch (origin) {
-    case 'wild_observed':
-      return 'gate1';
-    case 'wild_collected':
-      // Gate 3 (actual harvest/use instructions) isn't supported yet; a
-      // wild-collected specimen still only unlocks the same observation-safe
-      // tier as a merely-observed one.
-      return GATE3_SUPPORTED ? 'gate3' : 'gate1';
-    case 'unknown':
-    default:
-      return 'gate0';
-  }
+  return hasNonFieldOrigin || origin === 'wild_observed' || origin === 'wild_collected' ? 'gate1' : 'gate0';
 }
 
 const GATE_RANK: Record<UseGate, number> = { gate0: 0, gate1: 1, gate2: 2, gate3: 3 };
