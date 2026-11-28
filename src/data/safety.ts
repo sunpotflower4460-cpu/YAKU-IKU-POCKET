@@ -23,7 +23,7 @@ const COLCHICUM_RISK: LookalikeRisk = {
   name: 'イヌサフラン',
   inDbId: 'p039',
   severity: 'high_risk',
-  note: '春の葉が似ており、誤食による死亡事故が報告されています。写真や香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
+  note: '春の葉が似ており、取り違えによる誤食が報告されています。イヌサフランの誤食には死亡例もあります。写真や香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
   sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
 };
 
