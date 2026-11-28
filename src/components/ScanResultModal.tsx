@@ -7,19 +7,17 @@ import {
   Text,
   StyleSheet,
   Modal,
-  Animated,
   findNodeHandle,
   Pressable,
   ScrollView,
   Image,
-  Platform,
   Share,
   useWindowDimensions,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
+import { CapturedPhoto, ORGAN_LABEL } from '../types/capture';
 import { RarityStars } from './RarityStars';
 import { DangerBadge, DANGER_LABEL } from './DangerBadge';
 import { SafetyBanner } from './SafetyBanner';
@@ -32,30 +30,6 @@ import { buildTraitChecklist } from '../utils/traitChecklist';
 import { TraitCheck, TraitCheckState, summarizeTraitChecks } from '../types/traitCheck';
 import { FEATURE_FLAGS } from '../constants/featureFlags';
 import * as Haptics from '../utils/haptics';
-
-const RARITY_GRADIENT: Record<number, [string, string, string]> = {
-  1: ['#30343B', '#575D66', '#7D838B'],
-  2: ['#174F2A', '#226B35', '#348447'],
-  3: ['#103F73', '#155A91', '#2575AD'],
-  4: ['#493064', '#684683', '#895DA5'],
-  5: ['#7D4916', '#A96013', '#D58A27'],
-};
-
-const RARITY_GRADIENT_ALPHA: Record<number, [string, string, string]> = {
-  1: ['#30343BDD', '#575D66CC', '#7D838BBB'],
-  2: ['#174F2ADD', '#226B35CC', '#348447BB'],
-  3: ['#103F73DD', '#155A91CC', '#2575ADBB'],
-  4: ['#493064DD', '#684683CC', '#895DA5BB'],
-  5: ['#7D4916DD', '#A96013CC', '#D58A27BB'],
-};
-
-const RARITY_LABEL: Record<number, string> = {
-  1: 'よく見かける',
-  2: '比較的見つけやすい',
-  3: 'やや珍しい',
-  4: '珍しい',
-  5: 'とても珍しい',
-};
 
 interface Props {
   visible: boolean;
@@ -71,7 +45,8 @@ interface Props {
   candidates?: IdentificationCandidate[];
   selectedPlantId?: string;
   onSelectCandidate?: (candidate: IdentificationCandidate) => void;
-  imageUri?: string;
+  photos?: Pick<CapturedPhoto, 'id' | 'uri' | 'organ'>[];
+  saveError?: string;
   /** Receives the user's completed 現物確認 checklist (empty if unused/skipped). */
   onAddToZukan: (traitChecks: TraitCheck[]) => void;
   onScanAgain: () => void;
@@ -89,96 +64,40 @@ export function ScanResultModal({
   candidates,
   selectedPlantId,
   onSelectCandidate,
-  imageUri,
+  photos = [],
+  saveError,
   onAddToZukan,
   onScanAgain,
 }: Props) {
   const theme = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  const stackActions = width < 380 || fontScale >= 1.3;
-  const stackTraitActions = width < 390 || fontScale >= 1.25;
-  const stackConfidence = width < 340 || fontScale >= 1.6;
+  const stackActions = width < 350 || fontScale >= 1.4;
+  const stackTraitActions = width < 350 || fontScale >= 1.35;
   const showCompare = !!candidates && candidates.length > 1;
   const candidateSafety = candidates ? assessCandidateSafety(candidates) : null;
   const reduceMotion = useReduceMotion();
-  const scaleAnim = useRef(new Animated.Value(0.96)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
-  const shimmerAnim = useRef(new Animated.Value(0.7)).current;
-  const sparkleAnim = useRef(new Animated.Value(0)).current;
   const resultHeadingRef = useRef<React.ElementRef<typeof Text>>(null);
-
-  const [traitStates, setTraitStates] = useState<Record<string, TraitCheckState>>({});
+  const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
+  const [showDescription, setShowDescription] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const preview = photos[previewIndex] ?? photos[0];
+  const traitStates = plant ? traitStatesByPlant[plant.id] : undefined;
   const traitItems = useMemo(
     () => (FEATURE_FLAGS.compareInField && plant && usedRealAI && !isDemo ? buildTraitChecklist(plant) : []),
     [plant, usedRealAI, isDemo]
   );
   useEffect(() => {
-    setTraitStates({});
-  }, [plant?.id]);
+    if (!visible) {
+      setTraitStatesByPlant({});
+      setShowDescription(false);
+      setPreviewIndex(0);
+    }
+  }, [visible]);
   const traitChecks: TraitCheck[] = traitItems.map((item) => ({
     traitId: item.id,
-    state: traitStates[item.id] ?? 'unknown',
+    state: traitStates?.[item.id] ?? 'unknown',
   }));
   const traitSummary = summarizeTraitChecks(traitChecks);
-
-  useEffect(() => {
-    if (visible && plant) {
-      scaleAnim.setValue(reduceMotion ? 1 : 0.96);
-      opacityAnim.setValue(1);
-      shimmerAnim.setValue(0.7);
-      sparkleAnim.setValue(0);
-
-      let entry: Animated.CompositeAnimation | null = null;
-      let shimmerLoop: Animated.CompositeAnimation | null = null;
-      let sparkleLoop: Animated.CompositeAnimation | null = null;
-
-      if (!reduceMotion) {
-        entry = Animated.parallel([
-          Animated.spring(scaleAnim, {
-            toValue: 1,
-            tension: 70,
-            friction: 9,
-            useNativeDriver: true,
-          }),
-          Animated.timing(opacityAnim, {
-            toValue: 1,
-            duration: theme.motion.stateChange,
-            useNativeDriver: true,
-          }),
-        ]);
-        entry.start();
-      }
-
-      if (plant.rarity >= 4 && isNewDiscovery && !reduceMotion) {
-        shimmerLoop = Animated.loop(
-          Animated.sequence([
-            Animated.timing(shimmerAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
-            Animated.timing(shimmerAnim, { toValue: 0.7, duration: 900, useNativeDriver: true }),
-          ])
-        );
-        shimmerLoop.start();
-
-        sparkleLoop = Animated.loop(
-          Animated.sequence([
-            Animated.timing(sparkleAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
-            Animated.timing(sparkleAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
-          ])
-        );
-        sparkleLoop.start();
-      }
-
-      return () => {
-        entry?.stop();
-        shimmerLoop?.stop();
-        sparkleLoop?.stop();
-      };
-    }
-
-    scaleAnim.setValue(0.96);
-    opacityAnim.setValue(0);
-    shimmerAnim.setValue(0.7);
-    sparkleAnim.setValue(0);
-  }, [visible, plant, isNewDiscovery, reduceMotion, scaleAnim, opacityAnim, shimmerAnim, sparkleAnim, theme.motion.stateChange]);
 
   // Focus the result context once when the modal opens. Do not depend on the
   // selected plant: switching candidates while comparing should keep focus on
@@ -214,41 +133,15 @@ export function ScanResultModal({
 
   const isDangerous = plant.danger === 'RED';
   const isWarning = plant.danger === 'YELLOW';
-  const isRare = plant.rarity >= 4;
-  const gradientColors = imageUri
-    ? (RARITY_GRADIENT_ALPHA[plant.rarity] ?? RARITY_GRADIENT_ALPHA[1])
-    : (RARITY_GRADIENT[plant.rarity] ?? RARITY_GRADIENT[1]);
-  const safeConfidence = Math.max(0, Math.min(Number.isFinite(confidence) ? confidence : 0, 100));
-
-  const emojiScale = shimmerAnim.interpolate({
-    inputRange: [0.7, 1],
-    outputRange: [1, 1.06],
-    extrapolate: 'clamp',
-  });
-  const sparkleOpacity = sparkleAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 0.14],
-  });
+  const confidenceLabel = usedRealAI && confidence > 0 && Number.isFinite(confidence)
+    ? `画像一致度 ${Math.round(Math.min(confidence, 100))}%`
+    : null;
 
   function traitStateColor(state: TraitCheckState) {
     if (state === 'match') return theme.colors.statusObserved;
     if (state === 'mismatch') return theme.colors.statusDanger;
     return theme.colors.textTertiary;
   }
-
-  const discoveryLabel = plant.rarity === 5
-    ? 'とても珍しい発見'
-    : plant.rarity >= 4
-      ? '珍しい発見'
-      : '新しい発見';
-  const resultHeadingLabel = [
-    '植物候補',
-    plant.name,
-    DANGER_LABEL[plant.danger],
-    showCompare ? `候補が${candidates?.length ?? 0}件あります` : null,
-    isNewDiscovery ? discoveryLabel : null,
-    isDemo ? 'デモ表示' : null,
-  ].filter((part): part is string => !!part).join('。');
 
   const requestClose = () => {
     if (!isSaving) onScanAgain();
@@ -263,110 +156,94 @@ export function ScanResultModal({
       onRequestClose={requestClose}
     >
       <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
-        <Animated.View
+        <View
           accessibilityViewIsModal
           onAccessibilityEscape={requestClose}
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surfacePrimary,
-              borderColor: theme.colors.borderSubtle,
-              shadowColor: theme.colors.shadow,
-              opacity: opacityAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
+          style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderStrong, shadowColor: theme.colors.shadow }]}
         >
-          <View style={styles.gradientHeader}>
-            {imageUri && (
-              <Image
-                source={{ uri: imageUri }}
-                style={StyleSheet.absoluteFill}
-                resizeMode="cover"
-                blurRadius={Platform.OS === 'ios' ? 8 : 3}
-                accessibilityIgnoresInvertColors
-              />
+          <View style={[styles.sheetHeader, { borderColor: theme.colors.borderSubtle }]}>
+            <View style={[styles.headerIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name={isDemo ? 'flask-outline' : 'scan-outline'} size={21} color={theme.colors.accentPrimary} />
+            </View>
+            <Text ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
+              {isDemo ? 'デモ結果' : '植物候補を見比べる'}
+            </Text>
+            {!isDemo && isNewDiscovery && (
+              <Pressable
+                style={({ pressed }) => [styles.headerButton, pressed && styles.buttonPressed]}
+                onPress={handleShareDiscovery}
+                disabled={isSaving}
+                accessibilityRole="button"
+                accessibilityLabel={`${plant.name}の観察をシェア`}
+              >
+                <Ionicons name="share-outline" size={20} color={theme.colors.accentPrimary} />
+              </Pressable>
             )}
-            <LinearGradient colors={gradientColors} style={StyleSheet.absoluteFill} />
-            <View style={styles.headerContrastScrim} pointerEvents="none" />
-
-            {isRare && (
-              <Animated.View
-                style={[styles.sparkleOverlay, { opacity: sparkleOpacity }]}
-                pointerEvents="none"
-              />
-            )}
-
             <Pressable
-              style={({ pressed }) => [
-                styles.closeBtn,
-                isSaving && styles.controlDisabled,
-                pressed && !isSaving && styles.glassPressed,
-              ]}
+              style={({ pressed }) => [styles.headerButton, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
               onPress={requestClose}
               disabled={isSaving}
               accessibilityRole="button"
-              accessibilityLabel={isSaving ? '観察記録を保存中' : '観察結果を閉じる'}
-              accessibilityState={{ disabled: isSaving, busy: isSaving }}
+              accessibilityLabel="観察結果を閉じる"
+              accessibilityHint="撮影した写真に戻ります"
             >
-              <Ionicons name="close" size={20} color="#FFFFFF" />
+              <Ionicons name="close" size={20} color={theme.colors.textPrimary} />
             </Pressable>
-
-            {isNewDiscovery && (
-              <View style={styles.newLabel}>
-                <Ionicons name="sparkles-outline" size={13} color="#FFFFFF" />
-                <Text style={styles.newLabelText}>{discoveryLabel}</Text>
-              </View>
-            )}
-
-            <Animated.View
-              style={[
-                styles.emojiContainer,
-                isDangerous && styles.dangerEmojiContainer,
-                isRare && { transform: [{ scale: emojiScale }] },
-              ]}
-              accessibilityElementsHidden
-            >
-              <Text style={styles.emoji}>{plant.emoji}</Text>
-            </Animated.View>
-
-            <Text
-              ref={resultHeadingRef}
-              style={styles.plantName}
-              accessibilityRole="header"
-              accessibilityLabel={resultHeadingLabel}
-            >
-              {plant.name}
-            </Text>
-            <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
-            <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
-
-            <View style={styles.headerBadgeRow}>
-              <View style={styles.rarityLabelBadge}>
-                <Text style={styles.rarityLabelText}>{RARITY_LABEL[plant.rarity]}</Text>
-              </View>
-              <View style={styles.headerStarsWrap}>
-                <RarityStars rarity={plant.rarity} size="lg" />
-              </View>
-            </View>
-
-            {imageUri && (
-              <View style={styles.photoLabel}>
-                <Ionicons name="camera-outline" size={12} color="#FFFFFF" />
-                <Text style={styles.photoLabelText}>撮影した写真を背景に表示中</Text>
-              </View>
-            )}
           </View>
 
           <ScrollView
-            showsVerticalScrollIndicator={false}
+            style={styles.scroll}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
+            {isDemo && (
+              <View style={[styles.fallbackNotice, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <Ionicons name="information-circle-outline" size={19} color={theme.colors.accentPrimary} />
+                <Text style={[styles.fallbackText, { color: theme.colors.textPrimary }]}>
+                  写真の内容とは関係のないサンプル候補です。観察記録・図鑑・XPには反映されません。
+                </Text>
+              </View>
+            )}
+
+            {preview && (
+              <View style={[styles.photoPanel, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <Image
+                  source={{ uri: preview.uri }}
+                  resizeMode="contain"
+                  style={[styles.photoPreview, { backgroundColor: theme.colors.surfaceTertiary }]}
+                  accessibilityLabel={`撮影した写真 ${previewIndex + 1}、${ORGAN_LABEL[preview.organ]}`}
+                  accessibilityIgnoresInvertColors
+                />
+                <View style={styles.photoCopy}>
+                  <Text style={[styles.photoLabel, { color: theme.colors.textPrimary }]}>撮影した写真</Text>
+                  <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>写真 {previewIndex + 1} · {ORGAN_LABEL[preview.organ]}</Text>
+                  {photos.length > 1 && (
+                    <View style={styles.previewActions} accessibilityRole="radiogroup" accessibilityLabel="表示する写真">
+                      {photos.map((photo, index) => {
+                        const selected = index === previewIndex;
+                        return (
+                          <Pressable
+                            key={photo.id}
+                            onPress={() => setPreviewIndex(index)}
+                            accessibilityRole="radio"
+                            accessibilityLabel={`写真 ${index + 1}、${ORGAN_LABEL[photo.organ]}`}
+                            aria-checked={selected}
+                            style={[styles.previewButton, { backgroundColor: selected ? theme.colors.accentPrimary : theme.colors.surfacePrimary }]}
+                          >
+                            <Text style={[styles.previewNumber, { color: selected ? theme.colors.textOnAccent : theme.colors.textPrimary }]}>{index + 1}</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  )}
+                </View>
+              </View>
+            )}
+
             {showCompare && candidates && (
               <View style={styles.compareContainer}>
                 <Text style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
-                <Text style={[styles.compareSubtext, { color: theme.colors.textSecondary }]}>見た目・季節・安全情報を見比べて、記録する候補を選んでください。</Text>
+                <Text style={[styles.compareSubtext, { color: theme.colors.textSecondary }]}>特徴を確認する候補を選んでください。</Text>
 
                 {candidateSafety && (candidateSafety.hasDangerousCandidate || candidateSafety.hasLookalikeRisk) && (
                   <View
@@ -401,8 +278,9 @@ export function ScanResultModal({
                         onPress={() => onSelectCandidate?.(candidate)}
                         disabled={isSaving}
                         accessibilityRole="radio"
-                        accessibilityState={{ selected, disabled: isSaving }}
-                        accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${DANGER_LABEL[candidate.plant.danger]}、画像との一致度${candidate.score.visionScore ?? '不明'}${selected ? '、選択中' : ''}`}
+                        aria-checked={selected}
+                        accessibilityState={{ disabled: isSaving }}
+                        accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${DANGER_LABEL[candidate.plant.danger]}、画像との一致度${candidate.score.visionScore === undefined ? '不明' : `${candidate.score.visionScore}%`}${selected ? '、選択中' : ''}`}
                       >
                         <View style={[styles.candidateEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
                           <Text style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
@@ -436,7 +314,62 @@ export function ScanResultModal({
                   })}
                 </View>
 
-                <Text style={[styles.compareBelowNote, { color: theme.colors.textTertiary }]}>現在は「{plant.name}」の情報を表示しています。</Text>
+              </View>
+            )}
+
+            <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+              <View style={[styles.identityIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Text style={styles.identityEmoji}>{plant.emoji}</Text>
+              </View>
+              <View style={styles.identityCopy}>
+                <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
+                <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
+                <DangerBadge danger={plant.danger} size="sm" />
+                {confidenceLabel && <Text style={[styles.confidenceLabel, { color: theme.colors.textSecondary }]}>{confidenceLabel}</Text>}
+              </View>
+            </View>
+
+            {isDangerous && (
+              <View
+                style={[
+                  styles.alertBox,
+                  { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` },
+                ]}
+                accessibilityRole="alert"
+              >
+                <Ionicons name="skull-outline" size={18} color={theme.colors.statusDanger} />
+                <Text style={[styles.alertText, { color: theme.colors.statusDanger }]}>
+                  危険・有毒として登録されている植物候補です。採取・摂取せず、専門家に確認してください。
+                </Text>
+              </View>
+            )}
+            {isWarning && (
+              <View
+                style={[
+                  styles.alertBox,
+                  { backgroundColor: `${theme.colors.statusCaution}10`, borderColor: `${theme.colors.statusCaution}55` },
+                ]}
+                accessibilityRole="alert"
+              >
+                <Ionicons name="warning-outline" size={18} color={theme.colors.statusCaution} />
+                <Text style={[styles.alertText, { color: theme.colors.statusCaution }]}>扱いに注意が必要な植物候補です。利用前に必ず安全情報を確認してください。</Text>
+              </View>
+            )}
+
+            <SafetyBanner warnings={getSafetyWarnings(plant.id)} />
+
+            {usedRealAI && reason && (
+              <View
+                style={[
+                  styles.reasonBox,
+                  { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
+                ]}
+              >
+                <View style={styles.reasonTitleRow}>
+                  <Ionicons name="search-outline" size={14} color={theme.colors.accentPrimary} />
+                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>候補にした理由</Text>
+                </View>
+                <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{reason}</Text>
               </View>
             )}
 
@@ -452,8 +385,13 @@ export function ScanResultModal({
                 <Text style={[styles.traitCheckSummaryText, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
                   一致 {traitSummary.match}　不一致 {traitSummary.mismatch}　未確認 {traitSummary.unknown}
                 </Text>
+                {traitSummary.mismatch > 0 && (
+                  <Text style={[styles.traitCheckSubtext, { color: theme.colors.statusCaution }]}>
+                    一致しない特徴があります。ほかの候補や写真を見直してください。
+                  </Text>
+                )}
                 {traitItems.map((item) => {
-                  const state = traitStates[item.id] ?? 'unknown';
+                  const state = traitStates?.[item.id] ?? 'unknown';
                   return (
                     <View
                       key={item.id}
@@ -493,11 +431,15 @@ export function ScanResultModal({
                               ]}
                               onPress={() => {
                                 Haptics.selectionAsync();
-                                setTraitStates((prev) => ({ ...prev, [item.id]: option.key }));
+                                setTraitStatesByPlant((prev) => ({
+                                  ...prev,
+                                  [plant.id]: { ...prev[plant.id], [item.id]: option.key },
+                                }));
                               }}
                               disabled={isSaving}
                               accessibilityRole="radio"
-                              accessibilityState={{ selected, disabled: isSaving }}
+                              aria-checked={selected}
+                              accessibilityState={{ disabled: isSaving }}
                               accessibilityLabel={`${item.label}: ${option.label}`}
                             >
                               {selected && <Ionicons name="checkmark" size={15} color={optionColor} />}
@@ -509,116 +451,6 @@ export function ScanResultModal({
                     </View>
                   );
                 })}
-              </View>
-            )}
-
-            {isDangerous && (
-              <View
-                style={[
-                  styles.alertBox,
-                  { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` },
-                ]}
-                accessibilityRole="alert"
-              >
-                <Ionicons name="skull-outline" size={18} color={theme.colors.statusDanger} />
-                <Text style={[styles.alertText, { color: theme.colors.statusDanger }]}>
-                  危険・有毒として登録されている植物候補です。採取・摂取せず、専門家に確認してください。
-                </Text>
-              </View>
-            )}
-            {isWarning && (
-              <View
-                style={[
-                  styles.alertBox,
-                  { backgroundColor: `${theme.colors.statusCaution}10`, borderColor: `${theme.colors.statusCaution}55` },
-                ]}
-                accessibilityRole="alert"
-              >
-                <Ionicons name="warning-outline" size={18} color={theme.colors.statusCaution} />
-                <Text style={[styles.alertText, { color: theme.colors.statusCaution }]}>扱いに注意が必要な植物候補です。利用前に必ず安全情報を確認してください。</Text>
-              </View>
-            )}
-
-            <SafetyBanner warnings={getSafetyWarnings(plant.id)} />
-
-            <View style={styles.badgeRow}>
-              <DangerBadge danger={plant.danger} />
-            </View>
-
-            <View
-              style={[styles.confidenceContainer, stackConfidence && styles.confidenceContainerStacked]}
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel={`${usedRealAI ? '画像との候補一致度' : 'デモ一致スコア'} ${Math.round(safeConfidence)}パーセント`}
-            >
-              <Text style={[styles.confidenceLabel, stackConfidence && styles.confidenceLabelStacked, { color: theme.colors.textTertiary }]}>{usedRealAI ? '画像一致' : 'デモ値'}</Text>
-              <View style={[styles.confidenceBar, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <View style={[styles.confidenceFill, { width: `${safeConfidence}%`, backgroundColor: theme.colors.accentPrimary }]} />
-              </View>
-              <Text style={[styles.confidenceValue, { color: theme.colors.accentPrimary }]}>{Math.round(safeConfidence)}%</Text>
-            </View>
-
-            <View
-              style={[
-                styles.aiBadge,
-                { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
-              ]}
-            >
-              <Ionicons name={usedRealAI ? 'hardware-chip-outline' : 'flask-outline'} size={14} color={theme.colors.textSecondary} />
-              <Text style={[styles.aiBadgeText, { color: theme.colors.textSecondary }]}>{usedRealAI ? 'AI解析による候補' : 'デモ候補'}</Text>
-            </View>
-
-            {isDemo && (
-              <View
-                style={[
-                  styles.fallbackNotice,
-                  { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
-                ]}
-              >
-                <Ionicons name="information-circle-outline" size={16} color={theme.colors.statusCaution} />
-                <Text style={[styles.fallbackText, { color: theme.colors.textSecondary }]}>
-                  デモ表示です。写真の内容とは関係なく候補を表示し、観察記録・図鑑・XPには反映しません。
-                </Text>
-              </View>
-            )}
-
-            {usedRealAI && reason && (
-              <View
-                style={[
-                  styles.reasonBox,
-                  { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
-                ]}
-              >
-                <View style={styles.reasonTitleRow}>
-                  <Ionicons name="search-outline" size={14} color={theme.colors.accentPrimary} />
-                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>候補にした理由</Text>
-                </View>
-                <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{reason}</Text>
-              </View>
-            )}
-
-            <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
-
-            {plant.effects.length > 0 && (
-              <View style={styles.effectsContainer}>
-                <View style={styles.effectsTitleRow}>
-                  <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
-                  <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>伝統的な用途・言い伝え</Text>
-                </View>
-                <View style={styles.effectTags}>
-                  {plant.effects.map((effect) => (
-                    <View
-                      key={effect}
-                      style={[
-                        styles.effectTag,
-                        { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
-                      ]}
-                    >
-                      <Text style={[styles.effectText, { color: theme.colors.textSecondary }]}>{effect}</Text>
-                    </View>
-                  ))}
-                </View>
-                <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>伝統的な記録・言い伝えであり、効果・効能を保証する情報ではありません。</Text>
               </View>
             )}
 
@@ -636,42 +468,67 @@ export function ScanResultModal({
               </View>
             )}
 
+            <Pressable
+              onPress={() => setShowDescription((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showDescription }}
+              style={({ pressed }) => [styles.descriptionToggle, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
+            >
+              <Ionicons name="book-outline" size={17} color={theme.colors.accentPrimary} />
+              <Text style={[styles.descriptionLabel, { color: theme.colors.textPrimary }]}>図鑑の解説</Text>
+              <Ionicons name={showDescription ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textSecondary} />
+            </Pressable>
+            {showDescription && (
+              <View style={styles.descriptionBody}>
+                <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameEn}</Text>
+                <RarityStars rarity={plant.rarity} size="sm" />
+                <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
+
+                {plant.effects.length > 0 && (
+                  <View style={styles.effectsContainer}>
+                    <View style={styles.effectsTitleRow}>
+                      <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
+                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>伝統的な用途・言い伝え</Text>
+                    </View>
+                    <View style={styles.effectTags}>
+                      {plant.effects.map((effect) => (
+                        <View
+                          key={effect}
+                          style={[
+                            styles.effectTag,
+                            { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
+                          ]}
+                        >
+                          <Text style={[styles.effectText, { color: theme.colors.textSecondary }]}>{effect}</Text>
+                        </View>
+                      ))}
+                    </View>
+                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>伝統的な記録・言い伝えであり、効果・効能を保証する情報ではありません。</Text>
+                  </View>
+                )}
+
+              </View>
+            )}
+
             <View style={styles.disclaimerWrap}>
               <DisclaimerBanner compact />
             </View>
           </ScrollView>
 
           <View style={[styles.actions, { borderTopColor: theme.colors.borderSubtle, backgroundColor: theme.colors.surfacePrimary }]}>
+            {saveError && <Text style={[styles.saveError, { color: theme.colors.statusDanger }]} accessibilityRole="alert">{saveError}</Text>}
             {isDemo ? (
               <Pressable
                 style={({ pressed }) => [styles.btn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
                 onPress={onScanAgain}
                 accessibilityRole="button"
-                accessibilityLabel="デモ結果を閉じる"
+                accessibilityLabel="デモ結果を閉じて写真に戻る"
               >
-                <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>閉じる</Text>
+                <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>写真に戻る</Text>
               </Pressable>
             ) : (
               <>
-                {isNewDiscovery && (
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.btn,
-                      styles.btnShare,
-                      { borderColor: theme.colors.borderStrong },
-                      isSaving && styles.controlDisabled,
-                      pressed && !isSaving && styles.buttonPressed,
-                    ]}
-                    onPress={handleShareDiscovery}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${plant.name}の観察をシェア`}
-                    accessibilityState={{ disabled: isSaving }}
-                  >
-                    <Ionicons name="share-outline" size={18} color={theme.colors.accentPrimary} />
-                    <Text style={[styles.btnShareText, { color: theme.colors.accentPrimary }]}>観察をシェア</Text>
-                  </Pressable>
-                )}
+                <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">記録する候補　{plant.name}</Text>
                 <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
                   <Pressable
                     style={({ pressed }) => [
@@ -683,10 +540,10 @@ export function ScanResultModal({
                     onPress={requestClose}
                     disabled={isSaving}
                     accessibilityRole="button"
-                    accessibilityLabel={isSaving ? '観察記録を保存中' : 'もう一度観察する'}
+                    accessibilityLabel={isSaving ? '観察記録を保存中' : '写真に戻る'}
                     accessibilityState={{ disabled: isSaving, busy: isSaving }}
                   >
-                    <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>もう一度</Text>
+                    <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>写真に戻る</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [
@@ -720,7 +577,7 @@ export function ScanResultModal({
               </>
             )}
           </View>
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   );
@@ -732,38 +589,43 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     borderWidth: StyleSheet.hairlineWidth,
     width: '100%',
-    maxWidth: 520,
-    maxHeight: '94%',
+    maxWidth: 560,
+    maxHeight: '100%',
     overflow: 'hidden',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.28,
     shadowRadius: 24,
     elevation: 18,
   },
-  gradientHeader: { paddingTop: 18, paddingBottom: 18, paddingHorizontal: 20, alignItems: 'center', position: 'relative', overflow: 'hidden' },
-  headerContrastScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.40)' },
-  sparkleOverlay: { position: 'absolute', inset: 0, backgroundColor: '#FFFFFF' },
-  closeBtn: { position: 'absolute', top: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.32)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.28)', justifyContent: 'center', alignItems: 'center', zIndex: 2 },
-  glassPressed: { backgroundColor: 'rgba(0,0,0,0.46)' },
-  newLabel: { minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.24)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.30)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: 9, maxWidth: '86%' },
-  newLabelText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12, lineHeight: 16, textAlign: 'center', flexShrink: 1 },
-  emojiContainer: { width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', alignItems: 'center', marginBottom: 9, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.30)' },
-  dangerEmojiContainer: { backgroundColor: 'rgba(120,0,0,0.28)', borderColor: 'rgba(255,255,255,0.36)' },
-  emoji: { fontSize: 50 },
-  plantName: { maxWidth: '100%', fontSize: 24, lineHeight: 31, fontWeight: '900', color: '#FFFFFF', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.28)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  plantNameEn: { maxWidth: '100%', fontSize: 14, lineHeight: 19, color: '#F1F7F2', fontWeight: '600', marginTop: 1, textAlign: 'center' },
-  plantNameLatin: { maxWidth: '100%', fontSize: 11, lineHeight: 15, color: '#E8F0E9', fontStyle: 'italic', marginTop: 1, marginBottom: 9, textAlign: 'center' },
-  headerBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
-  rarityLabelBadge: { backgroundColor: 'rgba(0,0,0,0.34)', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
-  rarityLabelText: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontWeight: '800' },
-  headerStarsWrap: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
-  photoLabel: { maxWidth: '90%', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8, backgroundColor: 'rgba(0,0,0,0.44)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  photoLabelText: { color: '#FFFFFF', fontSize: 10, lineHeight: 14, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
-  content: { padding: 16, alignItems: 'center' },
-  badgeRow: { flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 14, justifyContent: 'center' },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 10, borderBottomWidth: 1, flexShrink: 0 },
+  headerIcon: { width: 36, height: 36, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  sheetTitle: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 23, fontWeight: '800' },
+  headerButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  scroll: { flexShrink: 1 },
+  content: { padding: 14, alignItems: 'stretch' },
+  photoPanel: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 16, padding: 8, marginBottom: 14 },
+  photoPreview: { width: '44%', height: 100, borderRadius: 10 },
+  photoCopy: { flex: 1, minWidth: 0, gap: 4 },
+  photoHint: { fontSize: 13, lineHeight: 19 },
+  previewActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  previewButton: { minWidth: 44, minHeight: 44, padding: 5, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  previewNumber: { fontSize: 13, lineHeight: 18, fontWeight: '800' },
+  photoLabel: { fontSize: 14, lineHeight: 19, fontWeight: '800' },
+  identity: { flexDirection: 'row', gap: 12, borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 12 },
+  identityIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  identityEmoji: { fontSize: 26 },
+  identityCopy: { flex: 1, minWidth: 0, gap: 4 },
+  plantName: { fontSize: 22, lineHeight: 30, fontWeight: '800' },
+  plantNameLatin: { fontSize: 13, lineHeight: 18, fontStyle: 'italic' },
+  confidenceLabel: { fontSize: 12, lineHeight: 18, fontWeight: '700' },
+  descriptionToggle: { width: '100%', minHeight: 48, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, marginBottom: 10 },
+  descriptionLabel: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '800' },
+  descriptionBody: { width: '100%', gap: 6 },
+  actionContext: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  saveError: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
   compareContainer: { width: '100%', marginBottom: 16 },
-  compareHeadline: { fontSize: 17, lineHeight: 22, fontWeight: '800', textAlign: 'center' },
-  compareSubtext: { fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 4, marginBottom: 12 },
+  compareHeadline: { fontSize: 17, lineHeight: 22, fontWeight: '800' },
+  compareSubtext: { fontSize: 13, lineHeight: 19, marginTop: 4, marginBottom: 12 },
   compareSafetyBlock: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 12 },
   compareSafetyText: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19, fontWeight: '700' },
   candidateList: { gap: 8 },
@@ -779,7 +641,6 @@ const styles = StyleSheet.create({
   candidateScore: { fontSize: 11, lineHeight: 15, fontWeight: '700' },
   candidateSeasonChip: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
   candidateSeasonChipText: { fontSize: 10, lineHeight: 13, fontWeight: '700' },
-  compareBelowNote: { fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 11 },
   traitCheckContainer: { width: '100%', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 13, marginBottom: 16 },
   traitCheckHeadline: { fontSize: 15, lineHeight: 20, fontWeight: '800' },
   traitCheckSubtext: { fontSize: 13, lineHeight: 19, marginTop: 4, marginBottom: 9 },
@@ -794,21 +655,12 @@ const styles = StyleSheet.create({
   traitItemBtnText: { fontSize: 12, lineHeight: 16, fontWeight: '700', textAlign: 'center' },
   alertBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 12, width: '100%' },
   alertText: { flex: 1, minWidth: 0, fontWeight: '700', fontSize: 13, lineHeight: 19 },
-  confidenceContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, width: '100%' },
-  confidenceContainerStacked: { flexWrap: 'wrap', alignItems: 'center' },
-  confidenceLabel: { fontSize: 11, lineHeight: 15, minWidth: 52 },
-  confidenceLabelStacked: { flexBasis: '100%' },
-  confidenceBar: { flex: 1, minWidth: 100, height: 7, borderRadius: 4, overflow: 'hidden' },
-  confidenceFill: { height: '100%', borderRadius: 4 },
-  confidenceValue: { fontSize: 12, lineHeight: 16, fontWeight: '800', minWidth: 44, textAlign: 'right' },
-  aiBadge: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 12, borderWidth: StyleSheet.hairlineWidth },
-  aiBadgeText: { flexShrink: 1, fontSize: 11, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
   reasonBox: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 13, width: '100%' },
   reasonTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 },
   reasonLabel: { fontSize: 12, lineHeight: 16, fontWeight: '800' },
   reasonText: { fontSize: 13, lineHeight: 20 },
   fallbackNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 7, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 11, marginBottom: 11, width: '100%' },
-  fallbackText: { flex: 1, minWidth: 0, fontSize: 12, lineHeight: 18 },
+  fallbackText: { flexShrink: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
   description: { fontSize: 14, lineHeight: 22, textAlign: 'left', width: '100%', marginBottom: 15 },
   effectsContainer: { width: '100%', marginBottom: 13 },
   effectsTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
@@ -820,14 +672,12 @@ const styles = StyleSheet.create({
   warningBox: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 11, width: '100%' },
   warningText: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
   disclaimerWrap: { width: '100%', borderRadius: 15, overflow: 'hidden' },
-  actions: { gap: 8, padding: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  actions: { flexShrink: 0, gap: 7, padding: 12, borderTopWidth: StyleSheet.hairlineWidth },
   actionRow: { flexDirection: 'row', gap: 9 },
   actionRowStacked: { flexDirection: 'column' },
   btn: { flex: 1, minHeight: 52, flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 15, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  btnShare: { backgroundColor: 'transparent', borderWidth: StyleSheet.hairlineWidth },
   btnPrimaryText: { flexShrink: 1, fontWeight: '800', fontSize: 13, lineHeight: 18, textAlign: 'center' },
   btnSecondaryText: { fontWeight: '700', fontSize: 13, lineHeight: 18, textAlign: 'center' },
-  btnShareText: { flexShrink: 1, fontWeight: '800', fontSize: 13, lineHeight: 18, textAlign: 'center' },
   controlDisabled: { opacity: 0.58 },
   cardPressed: { opacity: 0.76, transform: [{ scale: 0.995 }] },
   buttonPressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },

@@ -1,0 +1,86 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
+import { CapturedPhoto, ORGAN_CYCLE, ORGAN_LABEL, PhotoOrgan } from '../types/capture';
+import { useReduceMotion } from '../utils/reduceMotion';
+
+interface Props {
+  photo: CapturedPhoto | undefined;
+  position: number;
+  onClose: () => void;
+  onSelectOrgan: (organ: PhotoOrgan) => void;
+  onRemove: () => void;
+}
+
+export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRemove }: Props) {
+  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  if (!photo) return null;
+
+  return (
+    <Modal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+        <View style={[styles.sheet, { backgroundColor: colors.surfacePrimary }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+          <View style={[styles.header, { borderColor: colors.borderSubtle }]}>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>
+            <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceSecondary }]} accessibilityRole="button" accessibilityLabel="写真の確認を閉じる">
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
+            <Image source={{ uri: photo.uri }} resizeMode="contain" style={[styles.image, { backgroundColor: colors.surfaceSecondary }]} accessibilityLabel={`撮影した写真 ${position}`} accessibilityIgnoresInvertColors />
+            <Text accessibilityRole="header" style={[styles.label, { color: colors.textPrimary }]}>写っている部位</Text>
+            <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="写真に写っている部位">
+              {ORGAN_CYCLE.map((organ) => {
+                const selected = photo.organ === organ;
+                return (
+                  <Pressable
+                    key={organ}
+                    onPress={() => onSelectOrgan(organ)}
+                    accessibilityRole="radio"
+                    aria-checked={selected}
+                    style={({ pressed }) => [
+                      styles.chip,
+                      { backgroundColor: selected ? colors.accentPrimary : colors.surfaceSecondary, borderColor: selected ? colors.accentPrimary : colors.borderSubtle },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    {selected && <Ionicons name="checkmark" size={14} color={colors.textOnAccent} />}
+                    <Text style={[styles.chipLabel, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{ORGAN_LABEL[organ]}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </ScrollView>
+          <View style={[styles.footer, { borderColor: colors.borderSubtle }]}>
+            <Pressable onPress={onRemove} style={({ pressed }) => [styles.action, pressed && styles.pressed]} accessibilityRole="button">
+              <Ionicons name="trash-outline" size={17} color={colors.statusDanger} />
+              <Text style={[styles.chipLabel, { color: colors.statusDanger }]}>写真を削除</Text>
+            </Pressable>
+            <Pressable onPress={onClose} style={({ pressed }) => [styles.action, { backgroundColor: colors.accentPrimary }, pressed && styles.pressed]} accessibilityRole="button">
+              <Text style={[styles.chipLabel, { color: colors.textOnAccent }]}>完了</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'center', padding: 16 },
+  sheet: { width: '100%', maxWidth: 480, maxHeight: '100%', alignSelf: 'center', borderRadius: 22, overflow: 'hidden' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 9, borderBottomWidth: 1 },
+  title: { flex: 1, fontSize: 18, lineHeight: 24, fontWeight: '800' },
+  close: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  scroll: { flexShrink: 1 },
+  content: { padding: 14, gap: 10 },
+  image: { width: '100%', height: 200, borderRadius: 14 },
+  label: { fontSize: 15, lineHeight: 21, fontWeight: '800' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 13 },
+  chipLabel: { flexShrink: 1, fontSize: 13, lineHeight: 19, fontWeight: '800' },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, justifyContent: 'space-between', padding: 12, borderTopWidth: 1 },
+  action: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 15, paddingVertical: 8, borderRadius: 13 },
+  pressed: { opacity: 0.74 },
+});
