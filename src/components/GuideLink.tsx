@@ -1,0 +1,39 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Link, type Href } from 'expo-router';
+import { Platform, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
+
+// React Native Web forwards anchor attributes on views via hrefAttrs.
+const externalAnchor = Platform.select({
+  web: { hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } },
+  default: {},
+});
+
+export function GuideLink({ href, label, accessibilityLabel = label, external = false }: {
+  href: Href;
+  label: string;
+  accessibilityLabel?: string;
+  external?: boolean;
+}) {
+  const { colors, minTapTarget } = useTheme();
+
+  return (
+    <Link href={href} asChild>
+      <TouchableOpacity
+        {...(external ? externalAnchor : {})}
+        accessibilityRole="link"
+        accessibilityLabel={accessibilityLabel}
+        activeOpacity={0.75}
+        style={StyleSheet.flatten([styles.link, { minHeight: minTapTarget }])}
+      >
+        <Text style={[styles.label, { color: colors.accentPrimary }]}>{label}</Text>
+        <Ionicons name={external ? 'open-outline' : 'arrow-forward'} size={16} color={colors.accentPrimary} aria-hidden importantForAccessibility="no" />
+      </TouchableOpacity>
+    </Link>
+  );
+}
+
+const styles = StyleSheet.create({
+  link: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
+  label: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: '700' },
+});

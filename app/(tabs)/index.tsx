@@ -199,28 +199,39 @@ export default function HomeScreen() {
                   <Text style={styles.heroSeasonText}>{season}の観察シーズン</Text>
                 </View>
                 <Text style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
-                  身近な植物を、{wideLayout ? '' : '\n'}観察しよう。
+                  身近な植物を、{wideLayout ? '' : '\n'}もっと知ろう。
                 </Text>
-                <Text style={styles.heroSubline}>写真を撮って特徴を見比べ、観察を記録しよう。</Text>
+                <Text style={styles.heroSubline}>野草や薬草の姿と、暮らしとのつながりを知る。</Text>
                 <View style={[styles.heroActionRow, compactLayout && styles.heroActionRowStacked]}>
                   <Pressable
-                    style={({ pressed }) => [styles.heroPrimaryBtn, pressed && styles.heroPrimaryPressed]}
+                    style={({ pressed }) => [styles.heroAction, pressed && styles.heroActionPressed]}
                     onPress={() => router.navigate('/(tabs)/scan')}
                     accessibilityRole="button"
+                    accessibilityLabel="カメラで観察"
                   >
-                    <Ionicons name="camera-outline" size={20} color="#193629" />
-                    <Text style={styles.heroPrimaryBtnText}>観察を始める</Text>
-                    <Ionicons name="arrow-forward" size={16} color="#193629" />
+                    <Ionicons name="camera-outline" size={21} color="#193629" />
+                    <Text style={styles.heroActionText}>カメラで観察</Text>
                   </Pressable>
                   <Pressable
-                    style={({ pressed }) => [styles.heroSecondaryBtn, pressed && styles.heroSecondaryPressed]}
-                    onPress={() => router.navigate('/(tabs)/zukan')}
+                    style={({ pressed }) => [styles.heroAction, pressed && styles.heroActionPressed]}
+                    onPress={() => router.navigate({ pathname: '/(tabs)/guide', params: { view: 'read' } })}
                     accessibilityRole="button"
+                    accessibilityLabel="読みもの"
                   >
-                    <Ionicons name="book-outline" size={17} color="#FFFFFF" />
-                    <Text style={styles.heroSecondaryBtnText}>図鑑を見る</Text>
+                    <Ionicons name="book-outline" size={21} color="#193629" />
+                    <Text style={styles.heroActionText}>読みもの</Text>
                   </Pressable>
                 </View>
+                <Pressable
+                  style={({ pressed }) => [styles.heroMapLink, pressed && { opacity: 0.76 }]}
+                  onPress={() => router.navigate({ pathname: '/(tabs)/guide', params: { view: 'map' } })}
+                  accessibilityRole="button"
+                  accessibilityLabel="環境マップ"
+                >
+                  <Ionicons name="map-outline" size={16} color="#F0F5E9" />
+                  <Text style={styles.heroMapText}>環境マップ</Text>
+                  <Ionicons name="chevron-forward" size={14} color="#F0F5E9" />
+                </Pressable>
               </View>
             </View>
           </View>
@@ -804,14 +815,13 @@ const styles = StyleSheet.create({
   },
   heroHeadlineWide: { fontSize: 45, lineHeight: 61 },
   heroSubline: { maxWidth: 490, fontSize: 14, lineHeight: 23, color: '#F0F5E9', marginTop: 7, marginBottom: 18 },
-  heroActionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  heroActionRowStacked: { alignSelf: 'stretch', flexDirection: 'column' },
-  heroPrimaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 13, backgroundColor: '#E2EEAC' },
-  heroPrimaryPressed: { backgroundColor: '#D1E38E' },
-  heroPrimaryBtnText: { flexShrink: 1, fontSize: 14, lineHeight: 21, fontWeight: '800', color: '#193629', textAlign: 'center' },
-  heroSecondaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 13, borderWidth: 1, borderColor: '#C2D3C4', backgroundColor: '#1D3C30' },
-  heroSecondaryPressed: { backgroundColor: '#355D46' },
-  heroSecondaryBtnText: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
+  heroActionRow: { alignSelf: 'stretch', maxWidth: 410, flexDirection: 'row', gap: 8 },
+  heroActionRowStacked: { flexDirection: 'column' },
+  heroAction: { flexGrow: 1, flexBasis: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 52, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 13, backgroundColor: '#E2EEAC' },
+  heroActionPressed: { backgroundColor: '#D1E38E' },
+  heroActionText: { flexShrink: 1, fontSize: 14, lineHeight: 21, fontWeight: '800', color: '#193629', textAlign: 'center' },
+  heroMapLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 3 },
+  heroMapText: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontWeight: '700', color: '#F0F5E9' },
   overview: { flexDirection: 'row', gap: 8, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 13 },
   overviewCompact: { flexDirection: 'column' },
   overviewItem: { flex: 1, gap: 4, paddingHorizontal: 3 },

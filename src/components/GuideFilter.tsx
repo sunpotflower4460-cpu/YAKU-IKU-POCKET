@@ -1,0 +1,40 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
+
+export function GuideFilter({ label, icon, selected, onPress }: {
+  label: string;
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { colors, minTapTarget } = useTheme();
+  const ink = selected ? colors.textOnAccent : colors.textPrimary;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={selected ? `${label}、選択中` : label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          minHeight: minTapTarget,
+          backgroundColor: selected ? colors.accentPrimary : colors.surfacePrimary,
+          borderColor: selected ? colors.accentPrimary : colors.borderStrong,
+        },
+        pressed && styles.pressed,
+      ]}
+    >
+      {icon && <Ionicons name={icon} size={16} color={ink} importantForAccessibility="no" />}
+      <Text style={[styles.label, { color: ink }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: { alignItems: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderRadius: 22 },
+  label: { flexShrink: 1, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  pressed: { opacity: 0.78 },
+});

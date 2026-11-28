@@ -29,7 +29,7 @@ export default function TabLayout() {
   // largest accessibility categories instead of capping growth while the
   // label itself keeps growing. Normal text remains at the original height.
   const dynamicTypeExtra = Math.min(Math.max((fontScale - 1) * 24, 0), 40);
-  const tabBarHeight = 56 + tabBottomInset + dynamicTypeExtra;
+  const tabBarHeight = 64 + tabBottomInset + dynamicTypeExtra;
 
   useEffect(() => {
     if (hasHydrated) startSession();
@@ -97,17 +97,19 @@ export default function TabLayout() {
           },
           tabBarItemStyle: {
             minHeight: theme.minTapTarget,
-            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 4 : undefined,
+            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 5 : undefined,
           },
           tabBarLabelStyle: {
             fontSize: theme.type.caption1,
+            lineHeight: theme.lineHeight.caption1,
             fontWeight: theme.weight.secondary,
           },
         }}
       >
         <Tabs.Screen name="index" options={{ title: '今日', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'home' : 'home-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="scan" options={{ title: '観察', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'camera' : 'camera-outline'} color={color} focused={focused} /> }} />
-        <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="guide" options={{ title: '読む', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'grid' : 'grid-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="profile" options={{ title: '記録', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'journal' : 'journal-outline'} color={color} focused={focused} /> }} />
       </Tabs>
 
@@ -129,7 +131,7 @@ function TabIcon({ name, color, focused }: {
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.tabIcon, focused && { backgroundColor: colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[styles.tabIcon, focused && { backgroundColor: colors.surfaceTertiary }]} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Ionicons name={name} size={21} color={color} />
     </View>
   );

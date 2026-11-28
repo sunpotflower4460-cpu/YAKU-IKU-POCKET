@@ -128,13 +128,14 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
     },
     COLCHICUM_RISK,
   ],
-  // ミョウガ — young leaves resemble the deadly イヌサフラン.
+  // ミョウガ — an イヌサフラン corm was mistaken for ミョウガ.
   h037: [
     {
       name: 'イヌサフラン',
       inDbId: 'p039',
       severity: 'high_risk',
-      note: '春に出る若葉が似ていることがあります。栽培品以外の見慣れない葉を食用にする際は注意してください。',
+      note: '庭に生えていたイヌサフランの球根をミョウガと誤認した食中毒が報告されています。',
+      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
     },
   ],
   // ゴボウ — the root is confused with the deadly チョウセンアサガオ, and with a
