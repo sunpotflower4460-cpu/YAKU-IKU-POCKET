@@ -104,7 +104,7 @@ interface GameState {
   startSession: () => void;
   discoverPlant: (plantId: string) => void;
   addScan: (plantId: string, imageUri?: string) => void;
-  recordObservation: (plantId: string, imageUri?: string, traitChecks?: TraitCheck[]) => void;
+  recordObservation: (plantId: string, imageUri?: string, traitChecks?: TraitCheck[]) => 'saved' | 'duplicate' | 'unknown_plant';
   setPlayerName: (name: string) => void;
   // Keep the old second argument optional for source compatibility. It is
   // intentionally ignored; reward amounts are owned by challenge data only.
@@ -117,7 +117,7 @@ interface GameState {
   setAiConsentGiven: (given: boolean) => void;
   markSafetyCardViewed: (plantId: string) => void;
   markCandidatesCompared: () => void;
-  recordUnidentifiedObservation: (imageUri?: string, note?: string) => void;
+  recordUnidentifiedObservation: (imageUri?: string, note?: string) => 'saved' | 'duplicate';
   deleteUnidentifiedObservation: (id: string) => void;
   setScanRevisit: (scanId: string, revisitAt: string | undefined) => void;
   setUnidentifiedRevisit: (observationId: string, revisitAt: string | undefined) => void;
@@ -247,11 +247,11 @@ export const useGameStore = create<GameState>()(
 
       recordObservation: (plantId: string, imageUri?: string, traitChecks?: TraitCheck[]) => {
         const plant = findKnownPlant(plantId);
-        if (!plant) return;
+        if (!plant) return 'unknown_plant';
         get().startSession();
 
         const snapshot = get();
-        if (imageUri && isPhotoReferenced(snapshot, imageUri)) return;
+        if (imageUri && isPhotoReferenced(snapshot, imageUri)) return 'duplicate';
 
         const dropped = snapshot.scanHistory.length >= 100
           ? snapshot.scanHistory.slice(99)
@@ -285,6 +285,7 @@ export const useGameStore = create<GameState>()(
           };
         });
         cleanupDroppedPhotos(dropped, get());
+        return 'saved';
       },
 
       setHasOnboarded: () => set({ hasOnboarded: true }),
@@ -310,7 +311,7 @@ export const useGameStore = create<GameState>()(
         // increment daily scan quests.
         get().startSession();
         const snapshot = get();
-        if (imageUri && isPhotoReferenced(snapshot, imageUri)) return;
+        if (imageUri && isPhotoReferenced(snapshot, imageUri)) return 'duplicate';
 
         const dropped = snapshot.unidentifiedObservations.length >= 100
           ? snapshot.unidentifiedObservations.slice(99)
@@ -325,6 +326,7 @@ export const useGameStore = create<GameState>()(
           unidentifiedObservations: [observation, ...state.unidentifiedObservations].slice(0, 100),
         }));
         cleanupDroppedPhotos(dropped, get());
+        return 'saved';
       },
 
       deleteUnidentifiedObservation: (id: string) => {

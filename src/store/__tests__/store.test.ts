@@ -209,8 +209,8 @@ describe('recordObservation (atomic)', () => {
   it('does not save or award XP twice for the same persisted photo', () => {
     const plant = PLANTS[0];
     const { recordObservation } = useGameStore.getState();
-    recordObservation(plant.id, 'file:///documents/observations/same.jpg');
-    recordObservation(plant.id, 'file:///documents/observations/same.jpg');
+    expect(recordObservation(plant.id, 'file:///documents/observations/same.jpg')).toBe('saved');
+    expect(recordObservation(plant.id, 'file:///documents/observations/same.jpg')).toBe('duplicate');
 
     const s = useGameStore.getState();
     expect(s.scanHistory).toHaveLength(1);
@@ -221,8 +221,8 @@ describe('recordObservation (atomic)', () => {
   it('does not let one photo exist in both unidentified and identified records', () => {
     const plant = PLANTS[0];
     const uri = 'file:///documents/observations/shared.jpg';
-    useGameStore.getState().recordUnidentifiedObservation(uri);
-    useGameStore.getState().recordObservation(plant.id, uri);
+    expect(useGameStore.getState().recordUnidentifiedObservation(uri)).toBe('saved');
+    expect(useGameStore.getState().recordObservation(plant.id, uri)).toBe('duplicate');
 
     const s = useGameStore.getState();
     expect(s.unidentifiedObservations).toHaveLength(1);
@@ -233,7 +233,7 @@ describe('recordObservation (atomic)', () => {
 
   it('fails closed for an unknown plant id', () => {
     const { recordObservation, discoverPlant, addScan } = useGameStore.getState();
-    recordObservation('__missing__', 'file://ghost.jpg');
+    expect(recordObservation('__missing__', 'file://ghost.jpg')).toBe('unknown_plant');
     discoverPlant('__missing__');
     addScan('__missing__', 'file://ghost-2.jpg');
 
@@ -297,8 +297,8 @@ describe('unidentified observations (v3 §6.1 "そのまま記録する", PR17)'
 
   it('does not duplicate the same saved photo', () => {
     const { recordUnidentifiedObservation } = useGameStore.getState();
-    recordUnidentifiedObservation('file://mystery.jpg');
-    recordUnidentifiedObservation('file://mystery.jpg');
+    expect(recordUnidentifiedObservation('file://mystery.jpg')).toBe('saved');
+    expect(recordUnidentifiedObservation('file://mystery.jpg')).toBe('duplicate');
     expect(useGameStore.getState().unidentifiedObservations).toHaveLength(1);
   });
 

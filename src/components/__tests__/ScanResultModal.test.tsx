@@ -49,6 +49,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         candidates={[candidate(PLANTS[0].id, 1, 90)]}
         selectedPlantId={PLANTS[0].id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -69,12 +70,37 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         candidates={[candidate(plant.id, 1, 90)]}
         selectedPlantId={plant.id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(result.root);
     expect(texts.some((text) => text.startsWith('類似種への注意') && text.includes('イヌサフラン'))).toBe(true);
     expect(result.root.findAllByProps({ accessibilityLabel: 'イヌサフランの注意情報の出典を開く' })).not.toHaveLength(0);
+  });
+
+  it('offers to save just the photo when a candidate has a dangerous look-alike', () => {
+    const plant = getPlantById('p040')!;
+    const onSaveUnidentified = jest.fn();
+    const onAddToZukan = jest.fn();
+    const result = renderModal(
+      <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={true}
+        usedRealAI
+        candidates={[candidate(plant.id, 1, 98)]}
+        selectedPlantId={plant.id}
+        onSaveUnidentified={onSaveUnidentified}
+        onAddToZukan={onAddToZukan}
+        onScanAgain={() => {}}
+      />
+    );
+
+    act(() => findButtonByText(result.root, '未特定として保存').props.onPress());
+    expect(onSaveUnidentified).toHaveBeenCalledTimes(1);
+    expect(onAddToZukan).not.toHaveBeenCalled();
+    expect(allText(result.root).some((text) => text.includes('XP'))).toBe(false);
   });
 
   it('shows the compare header and every candidate name when multiple candidates exist', () => {
@@ -88,6 +114,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
         selectedPlantId={a.id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -109,6 +136,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         candidates={[candidate(tanpopo.id, 1, 70), candidate(trikabuto.id, 2, 55)]}
         selectedPlantId={tanpopo.id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -130,6 +158,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         selectedPlantId={a.id}
         onSelectCandidate={onSelect}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -151,11 +180,12 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         isNewDiscovery={false}
         usedRealAI
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(renderer!.root);
-    expect(texts.some((t) => t.includes('目の前の植物と見比べる'))).toBe(true);
+    expect(texts.some((t) => t.includes('観察の手がかりを記録'))).toBe(true);
     act(() => renderer?.unmount());
     renderer = null;
 
@@ -167,11 +197,13 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         usedRealAI={false}
         isDemo
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
     const demoTexts = allText(renderer!.root);
-    expect(demoTexts.some((t) => t.includes('目の前の植物と見比べる'))).toBe(false);
+    expect(demoTexts.some((t) => t.includes('観察の手がかりを記録'))).toBe(false);
+    expect(demoTexts).not.toContain('未特定として保存');
   });
 
   it('updates the match/mismatch/unknown summary as the user taps and passes checks through onAddToZukan', () => {
@@ -183,6 +215,7 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         isNewDiscovery={false}
         usedRealAI
         onAddToZukan={onAdd}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );
@@ -196,7 +229,7 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
 
     // Trigger save via the primary CTA and confirm the checklist state is forwarded.
     act(() => {
-      findButtonByText(renderer!.root, '記録に保存').props.onPress();
+      findButtonByText(renderer!.root, '候補として保存').props.onPress();
     });
 
     expect(onAdd).toHaveBeenCalledTimes(1);
@@ -216,6 +249,7 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         candidates={candidates}
         selectedPlantId={plant.id}
         onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
       />
     );

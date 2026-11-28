@@ -45,6 +45,7 @@ import {
 
 type ScanState = 'idle' | 'scanning' | 'done';
 type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
+const DUPLICATE_PHOTO_MESSAGE = 'この写真はすでに観察ノートにあります。別の写真で記録してください。';
 
 // Stages we actually perform, shown honestly — never a step we don't run
 // (§7.4 "実際に行っていない処理を表示しない").
@@ -100,6 +101,7 @@ export default function ScanScreen() {
   const [savingObservation, setSavingObservation] = useState(false);
   const [saveError, setSaveError] = useState<string>();
   const [savingUnidentified, setSavingUnidentified] = useState(false);
+  const saveInFlight = useRef(false);
   const [result, setResult] = useState<{
     plant: Plant;
     isNewDiscovery: boolean;
@@ -347,56 +349,59 @@ export default function ScanScreen() {
     );
   }
 
-  async function handleAddToZukan(traitChecks: TraitCheck[]) {
-    if (!result?.usedRealAI || savingObservation) return;
-    setSavingObservation(true);
+  async function saveObservation(kind: 'candidate' | 'unidentified', traitChecks?: TraitCheck[]) {
+    const candidate = result?.usedRealAI ? result.plant : null;
+    if (saveInFlight.current || !photoUri) return;
+    if (kind === 'candidate' ? !candidate : !(candidate || scanNotice?.canSaveUnidentified)) return;
+
+    const fromCandidateResult = modalVisible && !!candidate;
+    const setSaving = kind === 'candidate' ? setSavingObservation : setSavingUnidentified;
+    function showSaveError(message: string) {
+      if (fromCandidateResult) {
+        setSaveError(message);
+      } else {
+        setScanNotice({
+          title: '観察記録を保存できませんでした',
+          message,
+          canSaveUnidentified: true,
+        });
+      }
+    }
+
+    saveInFlight.current = true;
+    setSaving(true);
     setSaveError(undefined);
     try {
-      const durableUri = photoUri ? await persistObservationPhoto(photoUri) : undefined;
-      recordObservation(result.plant.id, durableUri, traitChecks);
-      const savedPlantId = result.plant.id;
-      setModalVisible(false);
-      setResult(null);
-      setScanState('idle');
-      setPhotos([]);
-      setSavingObservation(false);
-      router.push(`/plant/${savedPlantId}`);
-    } catch (err) {
-      console.error('[ObservationSave] Error:', err);
-      setSavingObservation(false);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setSaveError('観察記録を保存できませんでした。写真を残していますので、もう一度お試しください。');
-    }
-  }
+      const durableUri = await persistObservationPhoto(photoUri);
+      const savedPlant = kind === 'candidate' ? candidate : null;
+      const outcome = savedPlant
+        ? recordObservation(savedPlant.id, durableUri, traitChecks)
+        : recordUnidentifiedObservation(durableUri);
+      if (outcome !== 'saved') {
+        showSaveError(outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE : '候補の植物が図鑑に見つかりませんでした。');
+        return;
+      }
 
-  // Save the photos as a Fieldbook entry with no plant match — "判定不能でも
-  // 記録価値を失わせない" (v3 §5 Flow A / §6.1「そのまま記録する」).
-  async function handleSaveUnidentified() {
-    if (savingUnidentified) return;
-    setSavingUnidentified(true);
-    try {
-      const durableUri = photoUri ? await persistObservationPhoto(photoUri) : undefined;
-      recordUnidentifiedObservation(durableUri);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setScanState('idle');
       setPhotos([]);
       setScanNotice(null);
-      router.navigate('/(tabs)/profile');
+      setModalVisible(false);
+      setResult(null);
+      if (savedPlant) router.push(`/plant/${savedPlant.id}`);
+      else router.navigate('/(tabs)/profile');
     } catch (err) {
-      console.error('[UnidentifiedObservationSave] Error:', err);
+      console.error('[ObservationSave] Error:', err);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setScanNotice({
-        title: '観察記録を保存できませんでした',
-        message: '写真を残しています。端末の空き容量などを確認して、もう一度お試しください。',
-        canSaveUnidentified: true,
-      });
+      showSaveError('写真はそのまま残っています。端末の空き容量などを確認して、もう一度お試しください。');
     } finally {
-      setSavingUnidentified(false);
+      saveInFlight.current = false;
+      setSaving(false);
     }
   }
 
   function handleReturnToPhotos() {
-    if (savingObservation) return;
+    if (saveInFlight.current) return;
     setModalVisible(false);
     setResult(null);
     setSaveError(undefined);
@@ -786,7 +791,7 @@ export default function ScanScreen() {
                 <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
               </Pressable>
               {scanNotice?.canSaveUnidentified && (
-                <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={handleSaveUnidentified} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
+                <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
                   <Text style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
                 </Pressable>
               )}
@@ -801,14 +806,15 @@ export default function ScanScreen() {
         isNewDiscovery={result?.isNewDiscovery ?? false}
         usedRealAI={result?.usedRealAI ?? false}
         isDemo={!result?.usedRealAI}
-        isSaving={savingObservation}
+        savingAs={savingObservation ? 'candidate' : savingUnidentified ? 'unidentified' : undefined}
         reason={result?.reason}
         candidates={result?.candidates}
         selectedPlantId={result?.plant.id}
         onSelectCandidate={handleSelectCandidate}
         photos={photos}
         saveError={saveError}
-        onAddToZukan={handleAddToZukan}
+        onAddToZukan={(traitChecks) => saveObservation('candidate', traitChecks)}
+        onSaveUnidentified={() => saveObservation('unidentified')}
         onScanAgain={handleReturnToPhotos}
       />
     </View>

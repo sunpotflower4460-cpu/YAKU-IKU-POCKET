@@ -11,9 +11,8 @@ interface Props {
 }
 
 const DANGER_LABELS: Record<DangerLevel, string> = {
-  // Describe the species generally — never assert the scanned specimen is
-  // safe to eat because identification remains provisional.
-  GREEN: '一般に食用とされる',
+  // This is the catalog's category and carries no food-use claim.
+  GREEN: '一般区分',
   YELLOW: '要注意',
   RED: '危険・有毒',
 };

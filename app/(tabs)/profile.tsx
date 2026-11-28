@@ -445,7 +445,7 @@ export default function ProfileScreen() {
         <View style={styles.statsGrid}>
           <StatBox label="記録した種類" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="合計XP" value={String(xp)} unit="XP" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="一般食用区分" value={String(greenCount)} unit="種" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="一般区分" value={String(greenCount)} unit="種" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="要注意" value={String(yellowCount)} unit="種" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="危険植物" value={String(redCount)} unit="種" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="珍しい植物" value={String(rarity5Count)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
@@ -473,9 +473,9 @@ export default function ProfileScreen() {
           <View style={[styles.emptyHistory, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <Ionicons name="leaf-outline" size={28} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <Text style={[styles.emptyHistoryText, { color: theme.colors.textTertiary }]}>
-              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : 'まだ観察履歴がありません'}
+              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : unidentifiedObservations.length > 0 ? '未同定の観察は下に表示しています' : 'まだ観察履歴がありません'}
             </Text>
-            {!trimmedSearch && (
+            {!trimmedSearch && unidentifiedObservations.length === 0 && (
               <Pressable
                 style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
                 onPress={() => router.push('/(tabs)/scan')}
@@ -506,6 +506,30 @@ export default function ProfileScreen() {
           </View>
         )}
       </Section>
+
+      {unidentifiedObservations.length > 0 && (
+        <Section title="未同定の観察" icon="help-circle-outline">
+          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            {unidentifiedObservations.slice(0, 20).map((observation) => (
+              <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
+                <View style={styles.historyInfo}>
+                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
+                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
+                </View>
+                <IconButton
+                  icon="trash-outline"
+                  label="この未同定の観察記録を削除"
+                  danger
+                  onPress={() => Alert.alert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
+                    { text: 'キャンセル', style: 'cancel' },
+                    { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
+                  ])}
+                />
+              </UnidentifiedPhotoCard>
+            ))}
+          </View>
+        </Section>
+      )}
 
       <Section title="観察カレンダー" icon="calendar-outline">
         <View style={[styles.calendarCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}>
@@ -653,33 +677,6 @@ export default function ProfileScreen() {
                   </View>
                 )}
                 <IconButton icon="close" label="再訪予定を削除" onPress={() => revisit.kind === 'scan' ? setScanRevisit(revisit.id, undefined) : setUnidentifiedRevisit(revisit.id, undefined)} />
-              </View>
-            ))}
-          </View>
-        </Section>
-      )}
-
-      {unidentifiedObservations.length > 0 && (
-        <Section title="未同定の観察" icon="help-circle-outline">
-          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            {unidentifiedObservations.slice(0, 20).map((observation) => (
-              <View key={observation.id} style={[styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }]}>
-                <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text style={styles.historyEmoji}>❔</Text>
-                </View>
-                <View style={styles.historyInfo}>
-                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
-                </View>
-                <IconButton
-                  icon="trash-outline"
-                  label="この未同定の観察記録を削除"
-                  danger
-                  onPress={() => Alert.alert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
-                    { text: 'キャンセル', style: 'cancel' },
-                    { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
-                  ])}
-                />
               </View>
             ))}
           </View>
@@ -846,7 +843,7 @@ export default function ProfileScreen() {
             </Text>
             <ScrollView style={styles.sourcesScroll} showsVerticalScrollIndicator={false}>
               <Text style={[styles.sourcesText, { color: theme.colors.textSecondary }]}>
-                本アプリの植物データ（科・属などの分類情報を含む）は、編集部が一般的な植物学の知見をもとに整理しています。現時点ではGBIF・POWO・iNaturalist・YListなどの公的・専門データベースと直接連携しておらず、個々の記載に外部データベースIDや出典を紐づけていません。
+                本アプリの植物データは編集部が整理しています。一部の安全情報や用途に公的資料へのリンクを掲載しています。参考資料は図鑑の詳細や類似種の注意情報から開けます。
                 {'\n\n'}
                 用途に関する記述は、医学的な効果を保証するものではなく、伝統的な言い伝え・慣習的な利用として紹介しています。
                 {'\n\n'}
@@ -950,6 +947,53 @@ function SettingsRow({
   );
 }
 
+function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasPhoto = Boolean(imageUri) && !imageFailed;
+
+  return (
+    <View style={[styles.unidentifiedCard, { borderBottomColor: colors.borderSubtle }]}>
+      <View style={[styles.historyItem, styles.unidentifiedRow]}>
+        {hasPhoto ? (
+          <Pressable
+            style={({ pressed }) => [styles.photoToggle, { backgroundColor: colors.surfaceSecondary }, pressed && styles.rowPressed]}
+            onPress={() => setExpanded((shown) => !shown)}
+            accessibilityRole="button"
+            accessibilityLabel={expanded ? '未同定の写真を閉じる' : '未同定の写真を拡大する'}
+            accessibilityState={{ expanded }}
+          >
+            <Image
+              source={{ uri: imageUri }}
+              style={styles.historyThumb}
+              onError={() => setImageFailed(true)}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+          </Pressable>
+        ) : (
+          <View style={[styles.historyEmojiWrap, { backgroundColor: colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={styles.historyEmoji}>❔</Text>
+          </View>
+        )}
+        {children}
+      </View>
+      {expanded && hasPhoto && (
+        <Image
+          source={{ uri: imageUri }}
+          style={[styles.unidentifiedPhoto, { backgroundColor: colors.surfaceSecondary }]}
+          resizeMode="contain"
+          onError={() => setImageFailed(true)}
+          accessibilityRole="image"
+          accessibilityLabel="未同定の観察写真"
+          accessibilityIgnoresInvertColors
+        />
+      )}
+    </View>
+  );
+}
+
 function HistoryRow({
   record,
   plant,
@@ -967,7 +1011,7 @@ function HistoryRow({
       style={({ pressed }) => [styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${plant.name}。${DANGER_LABEL[plant.danger]}。${formatScanDate(record.scannedAt)}。詳細を見る`}
+      accessibilityLabel={`観察ノートに保存した候補、${plant.name}。${plant.danger === 'GREEN' ? '種と安全性は未確認' : DANGER_LABEL[plant.danger]}。${formatScanDate(record.scannedAt)}。詳細を見る`}
     >
       {showThumb ? (
         <Image
@@ -986,9 +1030,9 @@ function HistoryRow({
       )}
       <View style={styles.historyInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={[styles.historyName, { color: theme.colors.textPrimary }]}>{plant.name}</Text>
-        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(record.scannedAt)}</Text>
+        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>保存した候補 · {formatScanDate(record.scannedAt)}</Text>
       </View>
-      <DangerBadge danger={plant.danger} size="sm" accessible={false} />
+      {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
       <Ionicons name="chevron-forward" size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </Pressable>
   );
@@ -1104,6 +1148,10 @@ const styles = StyleSheet.create({
   revisitDate: { fontSize: 12, lineHeight: 16, marginTop: 2 },
   historySearchBox: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 15, paddingLeft: 12, paddingRight: 3, marginBottom: 10 },
   historySearchInput: { flex: 1, fontSize: 14, paddingVertical: 0 },
+  unidentifiedCard: { borderBottomWidth: StyleSheet.hairlineWidth },
+  unidentifiedRow: { borderBottomWidth: 0 },
+  photoToggle: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  unidentifiedPhoto: { height: 240, marginHorizontal: 12, marginBottom: 12, borderRadius: 12 },
   historyItem: { minHeight: 68, flexDirection: 'row', alignItems: 'center', paddingLeft: 11, paddingRight: 4, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth, gap: 10 },
   historyEmojiWrap: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   historyEmoji: { fontSize: 26 },

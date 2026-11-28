@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RARITY_XP, XP_PER_RESCAN } from '../store/useGameStore';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -38,8 +37,7 @@ interface Props {
   usedRealAI: boolean;
   /** Demo (mock) mode: result is view-only — no save, no XP, no registration. */
   isDemo?: boolean;
-  /** True while the selected observation photo/record is being persisted. */
-  isSaving?: boolean;
+  savingAs?: 'candidate' | 'unidentified';
   reason?: string;
   candidates?: IdentificationCandidate[];
   selectedPlantId?: string;
@@ -48,6 +46,7 @@ interface Props {
   saveError?: string;
   /** Receives the user's completed 現物確認 checklist (empty if unused/skipped). */
   onAddToZukan: (traitChecks: TraitCheck[]) => void;
+  onSaveUnidentified: () => void;
   onScanAgain: () => void;
 }
 
@@ -57,7 +56,7 @@ export function ScanResultModal({
   isNewDiscovery,
   usedRealAI,
   isDemo = false,
-  isSaving = false,
+  savingAs,
   reason,
   candidates,
   selectedPlantId,
@@ -65,9 +64,11 @@ export function ScanResultModal({
   photos = [],
   saveError,
   onAddToZukan,
+  onSaveUnidentified,
   onScanAgain,
 }: Props) {
   const theme = useTheme();
+  const isSaving = savingAs !== undefined;
   const { width, fontScale } = useWindowDimensions();
   const stackActions = width < 350 || fontScale >= 1.4;
   const stackTraitActions = width < 350 || fontScale >= 1.35;
@@ -134,6 +135,9 @@ export function ScanResultModal({
   const selectedWarnings = getSafetyWarnings(plant.id);
   const resultWarnings = candidateSafety?.warnings ?? selectedWarnings;
   const needsRiskAlert = isDangerous || candidateSafety?.hasDangerousCandidate || resultWarnings.length > 0;
+  const preferUnidentified = needsRiskAlert || isWarning || traitSummary.mismatch > 0;
+  const unidentifiedColor = preferUnidentified ? theme.colors.textOnAccent : theme.colors.textPrimary;
+  const candidateColor = preferUnidentified ? theme.colors.textPrimary : theme.colors.textOnAccent;
 
   function traitStateColor(state: TraitCheckState) {
     if (state === 'match') return theme.colors.statusObserved;
@@ -234,6 +238,9 @@ export function ScanResultModal({
                 <View style={styles.photoCopy}>
                   <Text style={[styles.photoLabel, { color: theme.colors.textPrimary }]}>撮影した写真</Text>
                   <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>写真 {previewIndex + 1} · {ORGAN_LABEL[preview.organ]}</Text>
+                  {!isDemo && photos.length > 1 && (
+                    <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>観察ノートには写真1を保存します。</Text>
+                  )}
                   {photos.length > 1 && (
                     <View style={styles.previewActions} accessibilityRole="radiogroup" accessibilityLabel="表示する写真">
                       {photos.map((photo, index) => {
@@ -365,7 +372,7 @@ export function ScanResultModal({
               >
                 <View style={styles.reasonTitleRow}>
                   <Ionicons name="search-outline" size={14} color={theme.colors.accentPrimary} />
-                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>候補にした理由</Text>
+                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>AIが挙げた特徴（未確認）</Text>
                 </View>
                 <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{reason}</Text>
               </View>
@@ -378,14 +385,14 @@ export function ScanResultModal({
                   { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
                 ]}
               >
-                <Text style={[styles.traitCheckHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">目の前の植物と見比べる</Text>
-                <Text style={[styles.traitCheckSubtext, { color: theme.colors.textSecondary }]}>AIの候補をそのまま正解とせず、実物の特徴を一つずつ照合してください。</Text>
+                <Text style={[styles.traitCheckHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">観察の手がかりを記録</Text>
+                <Text style={[styles.traitCheckSubtext, { color: theme.colors.textSecondary }]}>生育場所や時期は参考情報です。記録しても、種や安全性が確認された状態にはなりません。</Text>
                 <Text style={[styles.traitCheckSummaryText, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
                   一致 {traitSummary.match}　不一致 {traitSummary.mismatch}　未確認 {traitSummary.unknown}
                 </Text>
                 {traitSummary.mismatch > 0 && (
                   <Text style={[styles.traitCheckSubtext, { color: theme.colors.statusCaution }]}>
-                    一致しない特徴があります。ほかの候補や写真を見直してください。
+                    一致しない点があります。見分けがつかないときは、未特定として写真を残せます。
                   </Text>
                 )}
                 {traitItems.map((item) => {
@@ -526,49 +533,55 @@ export function ScanResultModal({
               </Pressable>
             ) : (
               <>
-                <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">記録する候補　{plant.name}</Text>
+                <View style={styles.actionContextRow}>
+                  <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
+                    候補　{plant.name}
+                  </Text>
+                  <Pressable
+                    style={({ pressed }) => [styles.backAction, pressed && styles.buttonPressed]}
+                    onPress={requestClose}
+                    disabled={isSaving}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: isSaving }}
+                  >
+                    <Text style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
+                  </Pressable>
+                </View>
                 <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
                   <Pressable
                     style={({ pressed }) => [
                       styles.btn,
-                      { backgroundColor: theme.colors.surfaceSecondary },
+                      { backgroundColor: preferUnidentified ? theme.colors.accentPrimary : theme.colors.surfaceSecondary },
                       isSaving && styles.controlDisabled,
                       pressed && !isSaving && styles.buttonPressed,
                     ]}
-                    onPress={requestClose}
+                    onPress={onSaveUnidentified}
                     disabled={isSaving}
                     accessibilityRole="button"
-                    accessibilityLabel={isSaving ? '観察記録を保存中' : '写真に戻る'}
-                    accessibilityState={{ disabled: isSaving, busy: isSaving }}
+                    accessibilityLabel="未特定として保存"
+                    accessibilityState={{ disabled: isSaving, busy: savingAs === 'unidentified' }}
                   >
-                    <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>写真に戻る</Text>
+                    {savingAs === 'unidentified' && <ActivityIndicator color={unidentifiedColor} />}
+                    <Text style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
+                      {savingAs === 'unidentified' ? '保存中…' : '未特定として保存'}
+                    </Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [
                       styles.btn,
-                      { backgroundColor: theme.colors.accentPrimary },
+                      { backgroundColor: preferUnidentified ? theme.colors.surfaceSecondary : theme.colors.accentPrimary },
                       isSaving && styles.controlDisabled,
                       pressed && !isSaving && styles.buttonPressed,
                     ]}
                     onPress={() => onAddToZukan(traitChecks)}
                     disabled={isSaving}
                     accessibilityRole="button"
-                    accessibilityLabel={isSaving
-                      ? '観察記録を保存中'
-                      : `観察記録として保存${isNewDiscovery ? `、${RARITY_XP[plant.rarity] ?? 100}XP獲得` : `、${XP_PER_RESCAN}XP獲得`}`}
-                    accessibilityState={{ disabled: isSaving, busy: isSaving }}
+                    accessibilityLabel="候補として保存"
+                    accessibilityState={{ disabled: isSaving, busy: savingAs === 'candidate' }}
                   >
-                    {isSaving ? (
-                      <ActivityIndicator color={theme.colors.textOnAccent} />
-                    ) : (
-                      <Ionicons name="bookmark-outline" size={18} color={theme.colors.textOnAccent} />
-                    )}
-                    <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]} numberOfLines={2}>
-                      {isSaving
-                        ? '保存中…'
-                        : `記録に保存${isNewDiscovery
-                            ? `  +${RARITY_XP[plant.rarity] ?? 100}XP`
-                            : `  +${XP_PER_RESCAN}XP`}`}
+                    {savingAs === 'candidate' && <ActivityIndicator color={candidateColor} />}
+                    <Text style={[styles.btnPrimaryText, { color: candidateColor }]}>
+                      {savingAs === 'candidate' ? '保存中…' : '候補として保存'}
                     </Text>
                   </Pressable>
                 </View>
@@ -618,7 +631,9 @@ const styles = StyleSheet.create({
   descriptionToggle: { width: '100%', minHeight: 48, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, marginBottom: 10 },
   descriptionLabel: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '800' },
   descriptionBody: { width: '100%', gap: 6 },
-  actionContext: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  actionContextRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  actionContext: { flex: 1, minWidth: 128, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  backAction: { minHeight: 44, paddingHorizontal: 6, justifyContent: 'center' },
   saveError: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
   compareContainer: { width: '100%', marginBottom: 16 },
   compareHeadline: { fontSize: 17, lineHeight: 22, fontWeight: '800' },

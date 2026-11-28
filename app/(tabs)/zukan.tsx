@@ -355,7 +355,7 @@ export default function ZukanScreen() {
               {([['all', 'すべて'], ['discovered', '記録済み'], ['undiscovered', '未記録'], ['favorites', 'お気に入り'], ['noted', 'メモあり']] as [FilterDiscovered, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDiscovered === val} onPress={() => setFilterDiscovered(val)} activeColor={val === 'favorites' ? '#C03568' : val === 'noted' ? '#795548' : theme.colors.accentPrimary} />)}
             </FilterRow>
             <FilterRow label="注意区分">
-              {([['all', 'すべて'], ['GREEN', '一般食用区分'], ['YELLOW', '要注意'], ['RED', '危険・有毒']] as [FilterDanger, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDanger === val} onPress={() => setFilterDanger(val)} activeColor={val === 'RED' ? theme.colors.statusDanger : val === 'YELLOW' ? theme.colors.statusCaution : val === 'GREEN' ? theme.colors.statusObserved : theme.colors.accentPrimary} />)}
+              {([['all', 'すべて'], ['GREEN', '一般区分'], ['YELLOW', '要注意'], ['RED', '危険・有毒']] as [FilterDanger, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterDanger === val} onPress={() => setFilterDanger(val)} activeColor={val === 'RED' ? theme.colors.statusDanger : val === 'YELLOW' ? theme.colors.statusCaution : val === 'GREEN' ? theme.colors.statusObserved : theme.colors.accentPrimary} />)}
             </FilterRow>
             <FilterRow label="種類">
               {([['all', 'すべて'], ['野草', '野草'], ['スパイス・ハーブ', 'ハーブ']] as [FilterCategory, string][]).map(([val, label]) => <FilterChip key={val} label={label} active={filterCategory === val} onPress={() => setFilterCategory(val)} activeColor={theme.colors.rarityLegendary} />)}
@@ -372,7 +372,7 @@ export default function ZukanScreen() {
       {statsOpen && (
         <View style={styles.statsContainer}>
           <View style={styles.statsGrid}>
-            <StatMini label="一般食用区分" value={`${statsGreen}`} color={theme.colors.statusObserved} />
+            <StatMini label="一般区分" value={`${statsGreen}`} color={theme.colors.statusObserved} />
             <StatMini label="要注意" value={`${statsYellow}`} color={theme.colors.statusCaution} />
             <StatMini label="危険" value={`${statsRed}`} color={theme.colors.statusDanger} />
             <StatMini label="野草" value={`${statsWild}/${PLANTS.filter((p) => p.category === '野草').length}`} color={theme.colors.accentPrimary} />

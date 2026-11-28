@@ -514,7 +514,7 @@ export default function HomeScreen() {
             <StatCard
               icon="leaf-outline"
               value={String(greenCount)}
-              label="一般食用区分"
+              label="一般区分"
               color={theme.colors.statusObserved}
               compact={compactLayout}
               singleColumn={singleColumnStats}

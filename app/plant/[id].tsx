@@ -40,7 +40,7 @@ import { READING_MAX_WIDTH } from '../../src/theme/layout';
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
   wild_collected: '野生で採取した',
-  home_grown_verified: '自宅で栽培（確認済み）',
+  home_grown_verified: '自宅で栽培',
   nursery_plant: '苗・種から購入',
   store_bought_food: '購入した食材',
   store_bought_herb: '購入したハーブ',
@@ -191,7 +191,7 @@ export default function PlantDetailScreen() {
 
   function handleSetOrigin() {
     if (!latestScan) return;
-    Alert.alert('入手経路を選択', '安全性と用途の案内に使います。', [
+    Alert.alert('入手経路を選択', 'この観察のメモとして保存します。', [
       { text: 'キャンセル', style: 'cancel' },
       ...(Object.keys(ORIGIN_LABEL) as SourceOrigin[]).map((origin) => ({
         text: ORIGIN_LABEL[origin],
@@ -339,8 +339,16 @@ export default function PlantDetailScreen() {
       </ResponsiveFrame>
 
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.safetyStrip}>
+        {latestScan && (
+          <View style={[styles.safetyCard, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+            <Ionicons name="bookmark-outline" size={16} color={theme.colors.accentPrimary} />
+            <Text style={[styles.observationContext, { color: theme.colors.textSecondary }]}>
+              観察ノートに保存した候補です。種や安全性は確認されていません。
+            </Text>
+          </View>
+        )}
         <View style={[styles.safetyCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-          <Text style={[styles.safetyLabel, { color: theme.colors.textSecondary }]}>注意区分</Text>
+          <Text style={[styles.safetyLabel, { color: theme.colors.textSecondary }]}>図鑑の注意区分</Text>
           <DangerBadge danger={plant.danger} />
         </View>
       </ResponsiveFrame>
@@ -454,7 +462,7 @@ export default function PlantDetailScreen() {
               ))}
             </>
           ) : (
-            <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>登録されている危険な類似種はありません。</Text>
+            <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>この図鑑では、危険な類似種の情報が未登録です。</Text>
           )}
           <Pressable
             style={({ pressed }) => [styles.compareCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
@@ -541,7 +549,7 @@ export default function PlantDetailScreen() {
         <ExpandableTier
           icon="home-outline"
           title="暮らしに活かす"
-          subtitle="確認レベルに応じた用途"
+          subtitle="観察記録と参考情報"
           expanded={expandedTier === 'living'}
           onToggle={() => setExpandedTier((tier) => (tier === 'living' ? null : 'living'))}
         >
@@ -549,7 +557,7 @@ export default function PlantDetailScreen() {
             <View style={[styles.emptyCallout, { backgroundColor: theme.colors.surfaceSecondary }]}>
               <Ionicons name="camera-outline" size={18} color={theme.colors.textTertiary} />
               <Text style={[styles.tierEmptyText, { color: theme.colors.textSecondary, flex: 1 }]}>
-                観察を記録すると、この植物の入手経路に応じた案内を確認できます。
+                観察を記録すると、入手経路をメモできます。
               </Text>
             </View>
           ) : (
@@ -565,9 +573,9 @@ export default function PlantDetailScreen() {
                   <Text style={[styles.originBtnText, { color: theme.colors.textPrimary }]}>{bestOrigin ? ORIGIN_LABEL[bestOrigin] : '入手経路を選ぶ'}</Text>
                   <Ionicons name="chevron-forward" size={17} color={theme.colors.textTertiary} />
                 </Pressable>
-                <View style={styles.gateRow} accessible accessibilityLabel={`現在の確認レベル ${USE_GATE_LABEL[achievedGate]}`}>
-                  <Ionicons name="shield-checkmark-outline" size={15} color={theme.colors.statusVerified} />
-                  <Text style={[styles.gateText, { color: theme.colors.textSecondary }]}>確認レベル {USE_GATE_LABEL[achievedGate]}</Text>
+                <View style={styles.gateRow} accessible accessibilityLabel={`表示範囲 ${USE_GATE_LABEL[achievedGate]}`}>
+                  <Ionicons name="information-circle-outline" size={15} color={theme.colors.textSecondary} />
+                  <Text style={[styles.gateText, { color: theme.colors.textSecondary }]}>表示範囲 {USE_GATE_LABEL[achievedGate]}</Text>
                 </View>
               </View>
 
@@ -587,7 +595,9 @@ export default function PlantDetailScreen() {
                       </Text>
                     ) : (
                       <Text style={[styles.tierEmptyText, { color: theme.colors.textTertiary }]}>
-                        「{USE_GATE_LABEL[requiredGateForCategory(use.category)]}」以上の確認レベルで表示されます。
+                        {requiredGateForCategory(use.category) === 'gate2'
+                          ? '対象の植物を専門家が確認した記録が必要です。'
+                          : 'この観察では学習情報を表示します。'}
                       </Text>
                     )}
                     {unlocked && use.warnings.map((warning) => (
@@ -865,7 +875,8 @@ const styles = StyleSheet.create({
   favoriteBtn: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 999, paddingHorizontal: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)' },
   favoriteBtnText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: '#FFFFFF' },
   heroPressed: { opacity: 0.78 },
-  safetyStrip: { paddingHorizontal: 16, paddingTop: 10 },
+  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, gap: 6 },
+  observationContext: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
   safetyCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
   safetyLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
   discoveryBar: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },

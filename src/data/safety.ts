@@ -75,7 +75,8 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
       name: 'トリカブト',
       inDbId: 'p024',
       severity: 'high_risk',
-      note: '猛毒のトリカブトやニリンソウと若葉が似ており、混同による死亡事故が報告されています。',
+      note: 'ヨモギと有毒なトリカブトは、若葉を見間違うおそれがあります。見分けがつかない植物は採取・摂取しないでください。',
+      sourceUrl: 'https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html',
     },
   ],
   // ミツバ — leaves resemble the naturalised ドクニンジン.
