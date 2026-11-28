@@ -52,7 +52,7 @@
 | `green-foxtail-habitat.jpg` | Rasbak | [Groene naaldaar plant (Setaria viridis).jpg](https://commons.wikimedia.org/wiki/File:Groene_naaldaar_plant_%28Setaria_viridis%29.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `green-foxtail.jpg` | Krzysztof Ziarnek, Kenraiz | [Setaria viridis kz03.jpg](https://commons.wikimedia.org/wiki/File:Setaria_viridis_kz03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `japanese-violet.jpg` | Keisotyo | [Viola mandshurica roadside.JPG](https://commons.wikimedia.org/wiki/File:Viola_mandshurica_roadside.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `kanto-kuzumochi.jpg` | カイロス | [Funabashiya Kuzumochi.jpg](https://commons.wikimedia.org/wiki/File:Funabashiya_Kuzumochi.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `kanto-kuzumochi.jpg` | カイロス | [Funabashiya Kuzumochi.jpg](https://commons.wikimedia.org/wiki/File:Funabashiya_Kuzumochi.jpg) | [パブリックドメイン](https://commons.wikimedia.org/wiki/Template:PD-self) |
 | `kuzu-mochi.jpg` | 663highland | [140614 Yagyu Iris Garden Nara Japan07s.jpg](https://commons.wikimedia.org/wiki/File:140614_Yagyu_Iris_Garden_Nara_Japan07s.jpg) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
 | `lacecap-hydrangea.jpg` | Reggaeman | [Hydrangea macrophylla forma normalis 01.JPG](https://commons.wikimedia.org/wiki/File:Hydrangea_macrophylla_forma_normalis_01.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `lilyturf-flower.jpg` | M108t | [Liriope muscari flower in Izena Island, Okinawa.jpg](https://commons.wikimedia.org/wiki/File:Liriope_muscari_flower_in_Izena_Island%2C_Okinawa.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -61,7 +61,7 @@
 | `milk-vetch-field.jpg` | Alpsdake | [Field of Astragalus sinicus.jpg](https://commons.wikimedia.org/wiki/File:Field_of_Astragalus_sinicus.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `milk-vetch.jpg` | Miya | [Astragalus sinicus ja Renge01.jpg](https://commons.wikimedia.org/wiki/File:Astragalus_sinicus_ja_Renge01.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `mitsuba-leaves.jpg` | Mbc | [Mitsuba.jpg](https://commons.wikimedia.org/wiki/File:Mitsuba.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `myoga-flower-bud.jpg` | Mariko GODA | [Mioga.jpg](https://commons.wikimedia.org/wiki/File:Mioga.jpg) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) |
+| `myoga-flower-bud.jpg` | Mariko GODA（Avenafatua） | [Mioga.jpg](https://commons.wikimedia.org/wiki/File:Mioga.jpg) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) |
 | `nandina-fruit.jpg` | rok1966 | [Nandina domestica -fruits 01.jpg](https://commons.wikimedia.org/wiki/File:Nandina_domestica_-fruits_01.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | `nandina.jpg` | 小石川人晃 | [Fruit of Nandina domestica.jpg](https://commons.wikimedia.org/wiki/File:Fruit_of_Nandina_domestica.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `yomogi-kusamochi.jpg` | Ocdp | [Yomogi-dango 001.jpg](https://commons.wikimedia.org/wiki/File:Yomogi-dango_001.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

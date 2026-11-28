@@ -5,6 +5,7 @@ export const ccBy2: GuideSource = { label: 'CC BY 2.0', url: 'https://creativeco
 export const ccBy4: GuideSource = { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
 export const ccBySa3: GuideSource = { label: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0/' };
 export const ccBySa4: GuideSource = { label: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' };
+export const publicDomain: GuideSource = { label: 'パブリックドメイン', url: 'https://commons.wikimedia.org/wiki/Template:PD-self' };
 
 export const wildPlantSafety: GuideSource = {
   label: '厚生労働省 ｜ 有毒植物による食中毒',

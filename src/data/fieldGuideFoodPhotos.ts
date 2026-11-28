@@ -1,5 +1,5 @@
 import type { GuidePhoto, GuideSource } from './fieldGuide';
-import { cc0, ccBy2, ccBySa3, ccBySa4 } from './fieldGuideReferences';
+import { cc0, ccBy2, ccBySa3, ccBySa4, publicDomain } from './fieldGuideReferences';
 
 const maffPhotoTerms: GuideSource = { label: '農林水産省の利用条件', url: 'https://www.maff.go.jp/j/use/link.html' };
 
@@ -17,7 +17,7 @@ export const fieldGuideFoodPhotos = {
     source: require('../../assets/field-guide/myoga-flower-bud.jpg'),
     description: '花みょうがの実物（材料写真）',
     credit: {
-      author: 'Mariko GODA',
+      author: 'Mariko GODA（Avenafatua）',
       original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Mioga.jpg' },
       license: { label: 'CC BY-SA 2.5', url: 'https://creativecommons.org/licenses/by-sa/2.5/' },
     },
@@ -55,7 +55,7 @@ export const fieldGuideFoodPhotos = {
     credit: {
       author: 'カイロス',
       original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Funabashiya_Kuzumochi.jpg' },
-      license: ccBySa4,
+      license: publicDomain,
     },
   },
   lotusRootKinpira: {

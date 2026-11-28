@@ -1,7 +1,6 @@
 import type { FieldReading, GuidePhoto, GuideSource } from './fieldGuide';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
-import { ccBy2, ccBySa3, ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
-const publicDomain: GuideSource = { label: 'パブリックドメイン', url: 'https://commons.wikimedia.org/wiki/Template:PD-self' };
+import { ccBy2, ccBySa3, ccBySa4, foodHygiene, publicDomain, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 
 const photos = {
   dandelion: {
