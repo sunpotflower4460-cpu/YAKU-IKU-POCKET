@@ -41,6 +41,7 @@ const CLAUDE_API_KEY = process.env.EXPO_PUBLIC_CLAUDE_API_KEY ?? '';
 export type ScanOutcome =
   | ({ status: 'identified'; usedRealAI: boolean; candidates?: IdentificationCandidate[] } & ScanResult)
   | { status: 'unidentified'; usedRealAI: true; reason?: string }
+  | { status: 'invalid_photo'; photoIndex: number }
   | { status: 'out_of_scope'; usedRealAI: true; category: SubjectCategory; guidance: string }
   | { status: 'error'; usedRealAI: true; message: string };
 
@@ -65,6 +66,7 @@ export async function scanPlant(
   if (photos.length > 0 && CLAUDE_API_KEY && aiConsentGiven) {
     try {
       const outcome = await recognizePlantWithClaude(photos, CLAUDE_API_KEY);
+      if (outcome.status === 'invalid_photo') return outcome;
       if (outcome.status === 'unidentified') {
         return { status: 'unidentified', usedRealAI: true, reason: outcome.reason };
       }

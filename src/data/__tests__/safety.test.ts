@@ -13,6 +13,15 @@ describe('safety look-alike rule engine', () => {
     expect(hasDangerousLookalike('p002')).toBe(true);
   });
 
+  it.each(['p040', 'p041'])('links %s to the official イヌサフラン look-alike warning', (plantId) => {
+    expect(getSafetyWarnings(plantId)).toContainEqual(expect.objectContaining({
+      name: 'イヌサフラン',
+      inDbId: 'p039',
+      severity: 'high_risk',
+      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
+    }));
+  });
+
   it('returns no warnings for a plant without catalogued look-alikes', () => {
     expect(getSafetyWarnings('p001')).toEqual([]);
     expect(hasDangerousLookalike('p001')).toBe(false);

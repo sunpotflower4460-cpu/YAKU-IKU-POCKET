@@ -44,7 +44,6 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(PLANTS[0].id, 1, 90)]}
@@ -55,6 +54,27 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
     );
     const texts = allText(renderer!.root);
     expect(texts.some((t) => t.includes('候補が') && t.includes('件あります'))).toBe(false);
+    expect(texts.some((t) => t.includes('採取・摂取の判断には使用しないでください'))).toBe(true);
+    expect(texts.some((t) => t.includes('90%') || t.includes('一般に食用とされる'))).toBe(false);
+  });
+
+  it('shows a named dangerous look-alike and its source even for a single candidate', () => {
+    const plant = getPlantById('p040')!;
+    const result = renderModal(
+      <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={false}
+        usedRealAI
+        candidates={[candidate(plant.id, 1, 90)]}
+        selectedPlantId={plant.id}
+        onAddToZukan={() => {}}
+        onScanAgain={() => {}}
+      />
+    );
+    const texts = allText(result.root);
+    expect(texts.some((text) => text.startsWith('類似種への注意') && text.includes('イヌサフラン'))).toBe(true);
+    expect(result.root.findAllByProps({ accessibilityLabel: 'イヌサフランの注意情報の出典を開く' })).not.toHaveLength(0);
   });
 
   it('shows the compare header and every candidate name when multiple candidates exist', () => {
@@ -63,7 +83,6 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={a}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
@@ -85,7 +104,6 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={tanpopo}
-        confidence={70}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(tanpopo.id, 1, 70), candidate(trikabuto.id, 2, 55)]}
@@ -106,7 +124,6 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       <ScanResultModal
         visible
         plant={a}
-        confidence={90}
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
@@ -131,7 +148,6 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI
         onAddToZukan={() => {}}
@@ -147,7 +163,6 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI={false}
         isDemo
@@ -165,7 +180,6 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={PLANTS[0]}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI
         onAddToZukan={onAdd}
@@ -197,7 +211,6 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
       <ScanResultModal
         visible
         plant={plant}
-        confidence={80}
         isNewDiscovery={false}
         usedRealAI
         candidates={candidates}

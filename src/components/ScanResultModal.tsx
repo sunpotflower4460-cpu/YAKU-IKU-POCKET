@@ -34,7 +34,6 @@ import * as Haptics from '../utils/haptics';
 interface Props {
   visible: boolean;
   plant: Plant | null;
-  confidence: number;
   isNewDiscovery: boolean;
   usedRealAI: boolean;
   /** Demo (mock) mode: result is view-only — no save, no XP, no registration. */
@@ -55,7 +54,6 @@ interface Props {
 export function ScanResultModal({
   visible,
   plant,
-  confidence,
   isNewDiscovery,
   usedRealAI,
   isDemo = false,
@@ -117,7 +115,7 @@ export function ScanResultModal({
   async function handleShareDiscovery() {
     if (!plant || isSaving) return;
     const rarityStars = '★'.repeat(plant.rarity) + '☆'.repeat(5 - plant.rarity);
-    const dangerLabel = DANGER_LABEL[plant.danger];
+    const dangerLabel = plant.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[plant.danger];
     const msg =
       `植物候補を観察しました\n\n` +
       `${plant.emoji} ${plant.name} (${plant.nameEn})\n` +
@@ -133,9 +131,9 @@ export function ScanResultModal({
 
   const isDangerous = plant.danger === 'RED';
   const isWarning = plant.danger === 'YELLOW';
-  const confidenceLabel = usedRealAI && confidence > 0 && Number.isFinite(confidence)
-    ? `画像一致度 ${Math.round(Math.min(confidence, 100))}%`
-    : null;
+  const selectedWarnings = getSafetyWarnings(plant.id);
+  const resultWarnings = candidateSafety?.warnings ?? selectedWarnings;
+  const needsRiskAlert = isDangerous || candidateSafety?.hasDangerousCandidate || resultWarnings.length > 0;
 
   function traitStateColor(state: TraitCheckState) {
     if (state === 'match') return theme.colors.statusObserved;
@@ -196,12 +194,31 @@ export function ScanResultModal({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
-            {isDemo && (
-              <View style={[styles.fallbackNotice, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
-                <Ionicons name="information-circle-outline" size={19} color={theme.colors.accentPrimary} />
-                <Text style={[styles.fallbackText, { color: theme.colors.textPrimary }]}>
-                  写真の内容とは関係のないサンプル候補です。観察記録・図鑑・XPには反映されません。
-                </Text>
+            <View style={[styles.fallbackNotice, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+              <Ionicons name="information-circle-outline" size={19} color={theme.colors.accentPrimary} />
+              <Text style={[styles.fallbackText, { color: theme.colors.textPrimary }]}>
+                {isDemo
+                  ? '写真の内容とは関係のないサンプル候補です。観察記録・図鑑・XPには反映されません。'
+                  : '写真から推定した候補です。採取・摂取の判断には使用しないでください。'}
+              </Text>
+            </View>
+
+            {!isDemo && needsRiskAlert && (
+              <View
+                style={[styles.compareSafetyBlock, { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` }]}
+                accessibilityRole="alert"
+              >
+                <Ionicons name="warning" size={17} color={theme.colors.statusDanger} />
+                <View style={styles.compareSafetyCopy}>
+                  <Text style={[styles.compareSafetyText, { color: theme.colors.statusDanger }]}>
+                    候補の中に危険植物、または有毒な類似種があります。
+                  </Text>
+                  {resultWarnings.length > 0 && (
+                    <Text style={[styles.compareSafetyText, { color: theme.colors.statusDanger }]}>
+                      類似種への注意　{resultWarnings.map((warning) => warning.name).join('、')}
+                    </Text>
+                  )}
+                </View>
               </View>
             )}
 
@@ -245,21 +262,6 @@ export function ScanResultModal({
                 <Text style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
                 <Text style={[styles.compareSubtext, { color: theme.colors.textSecondary }]}>特徴を確認する候補を選んでください。</Text>
 
-                {candidateSafety && (candidateSafety.hasDangerousCandidate || candidateSafety.hasLookalikeRisk) && (
-                  <View
-                    style={[
-                      styles.compareSafetyBlock,
-                      { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` },
-                    ]}
-                    accessibilityRole="alert"
-                  >
-                    <Ionicons name="warning" size={17} color={theme.colors.statusDanger} />
-                    <Text style={[styles.compareSafetyText, { color: theme.colors.statusDanger }]}>
-                      候補の中に危険植物、または有毒な類似種があります。採取・摂取の判断には使用しないでください。
-                    </Text>
-                  </View>
-                )}
-
                 <View style={styles.candidateList} accessibilityRole="radiogroup">
                   {candidates.map((candidate) => {
                     const selected = candidate.plant.id === selectedPlantId;
@@ -280,7 +282,7 @@ export function ScanResultModal({
                         accessibilityRole="radio"
                         aria-checked={selected}
                         accessibilityState={{ disabled: isSaving }}
-                        accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${DANGER_LABEL[candidate.plant.danger]}、画像との一致度${candidate.score.visionScore === undefined ? '不明' : `${candidate.score.visionScore}%`}${selected ? '、選択中' : ''}`}
+                        accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${candidate.plant.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[candidate.plant.danger]}${selected ? '、選択中' : ''}`}
                       >
                         <View style={[styles.candidateEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
                           <Text style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
@@ -292,10 +294,7 @@ export function ScanResultModal({
                           </View>
                           <Text style={[styles.candidateLatin, { color: theme.colors.textTertiary }]}>{candidate.plant.nameLatin}</Text>
                           <View style={styles.candidateMetaRow}>
-                            <DangerBadge danger={candidate.plant.danger} size="sm" />
-                            {candidate.score.visionScore !== undefined && (
-                              <Text style={[styles.candidateScore, { color: theme.colors.textSecondary }]}>画像一致 {candidate.score.visionScore}%</Text>
-                            )}
+                            {candidate.plant.danger !== 'GREEN' && <DangerBadge danger={candidate.plant.danger} size="sm" />}
                             {candidate.score.seasonScore === 1 && (
                               <View style={[styles.candidateSeasonChip, { backgroundColor: theme.colors.surfaceSecondary }]}>
                                 <Ionicons name="leaf-outline" size={11} color={theme.colors.accentPrimary} />
@@ -324,8 +323,7 @@ export function ScanResultModal({
               <View style={styles.identityCopy}>
                 <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
                 <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
-                <DangerBadge danger={plant.danger} size="sm" />
-                {confidenceLabel && <Text style={[styles.confidenceLabel, { color: theme.colors.textSecondary }]}>{confidenceLabel}</Text>}
+                {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" />}
               </View>
             </View>
 
@@ -356,7 +354,7 @@ export function ScanResultModal({
               </View>
             )}
 
-            <SafetyBanner warnings={getSafetyWarnings(plant.id)} />
+            <SafetyBanner warnings={selectedWarnings} />
 
             {usedRealAI && reason && (
               <View
@@ -488,7 +486,7 @@ export function ScanResultModal({
                   <View style={styles.effectsContainer}>
                     <View style={styles.effectsTitleRow}>
                       <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
-                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>伝統的な用途・言い伝え</Text>
+                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>用途・言い伝え（根拠未確認）</Text>
                     </View>
                     <View style={styles.effectTags}>
                       {plant.effects.map((effect) => (
@@ -503,7 +501,7 @@ export function ScanResultModal({
                         </View>
                       ))}
                     </View>
-                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>伝統的な記録・言い伝えであり、効果・効能を保証する情報ではありません。</Text>
+                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。</Text>
                   </View>
                 )}
 
@@ -617,7 +615,6 @@ const styles = StyleSheet.create({
   identityCopy: { flex: 1, minWidth: 0, gap: 4 },
   plantName: { fontSize: 22, lineHeight: 30, fontWeight: '800' },
   plantNameLatin: { fontSize: 13, lineHeight: 18, fontStyle: 'italic' },
-  confidenceLabel: { fontSize: 12, lineHeight: 18, fontWeight: '700' },
   descriptionToggle: { width: '100%', minHeight: 48, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, marginBottom: 10 },
   descriptionLabel: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '800' },
   descriptionBody: { width: '100%', gap: 6 },
@@ -627,7 +624,8 @@ const styles = StyleSheet.create({
   compareHeadline: { fontSize: 17, lineHeight: 22, fontWeight: '800' },
   compareSubtext: { fontSize: 13, lineHeight: 19, marginTop: 4, marginBottom: 12 },
   compareSafetyBlock: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 12 },
-  compareSafetyText: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  compareSafetyCopy: { flex: 1, minWidth: 0, gap: 4 },
+  compareSafetyText: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
   candidateList: { gap: 8 },
   candidateCard: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 15, borderWidth: 1.5, padding: 10 },
   candidateEmojiWrap: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
@@ -638,7 +636,6 @@ const styles = StyleSheet.create({
   candidateName: { flexShrink: 1, fontSize: 14, lineHeight: 19, fontWeight: '800' },
   candidateLatin: { fontSize: 11, lineHeight: 15, fontStyle: 'italic', marginTop: 1 },
   candidateMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6, flexWrap: 'wrap' },
-  candidateScore: { fontSize: 11, lineHeight: 15, fontWeight: '700' },
   candidateSeasonChip: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
   candidateSeasonChipText: { fontSize: 10, lineHeight: 13, fontWeight: '700' },
   traitCheckContainer: { width: '100%', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 13, marginBottom: 16 },

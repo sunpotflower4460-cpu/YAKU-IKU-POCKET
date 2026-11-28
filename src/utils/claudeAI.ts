@@ -7,6 +7,8 @@ import { getCurrentSeason, isPlantInSeason } from './season';
 
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const MAX_CANDIDATES = 3;
+const MIN_MODEL_SCORE = 40;
+const MAX_MODEL_SCORE = 99;
 
 const SUBJECT_CATEGORIES: SubjectCategory[] = [
   'vascular_plant',
@@ -37,6 +39,7 @@ const SUBJECT_CATEGORIES: SubjectCategory[] = [
 export type ClaudeScanOutcome =
   | { status: 'identified'; candidates: IdentificationCandidate[] }
   | { status: 'unidentified'; reason?: string }
+  | { status: 'invalid_photo'; photoIndex: number }
   | { status: 'out_of_scope'; category: SubjectCategory; guidance: string };
 
 // Plant list for prompt context
@@ -57,22 +60,35 @@ interface ClaudeIdentifyResult {
   reason?: string; // top-level reason used only when identified=false
 }
 
+type ImageSource = { type: 'base64'; media_type: 'image/jpeg' | 'image/png'; data: string };
+
+function getImageSource(capture: string): ImageSource | null {
+  const input = capture.trim();
+  const header = /^data:(image\/(?:jpeg|png));base64,/i.exec(input);
+  const data = header ? input.slice(header[0].length) : input;
+  // Expo Camera returns a data URL on web and plain base64 on native.
+  const mediaType = data.startsWith('/9j/')
+    ? 'image/jpeg'
+    : data.startsWith('iVBORw0KGgo')
+      ? 'image/png'
+      : null;
+  if (!mediaType || (header && header[1].toLowerCase() !== mediaType)) return null;
+  if (data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return null;
+
+  return { type: 'base64', media_type: mediaType, data };
+}
+
 async function callClaudeVision(
   photos: CapturedPhoto[],
+  sources: ImageSource[],
   apiKey: string
 ): Promise<ClaudeIdentifyResult> {
   // Multiple photos (e.g. whole plant + leaf close-up) are sent in a single
   // message so Claude can cross-reference organs, per §9.2A "複数画像".
-  const imageBlocks = photos.map((p) => ({
-    type: 'image' as const,
-    source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: p.base64 },
-  }));
-  const organNote =
-    photos.length > 1
-      ? `\n\n提供された${photos.length}枚の写真は、それぞれ次の部位です（順番通り）: ${photos
-          .map((p) => ORGAN_LABEL[p.organ])
-          .join('、')}`
-      : '';
+  const imageBlocks = sources.map((source) => ({ type: 'image' as const, source }));
+  const organNote = photos.map((photo, index) =>
+    `写真${index + 1}: ${photo.organ === 'auto' ? '部位の指定なし' : ORGAN_LABEL[photo.organ]}`
+  ).join('、');
 
   const body = {
     model: 'claude-haiku-4-5-20251001',
@@ -84,7 +100,8 @@ async function callClaudeVision(
           ...imageBlocks,
           {
             type: 'text',
-            text: `あなたは植物同定の専門家です。この画像を解析してください。まず被写体の種類を分類し、種子植物・シダ植物（vascular_plant）である場合のみ、以下のリストの中から一致する可能性のある植物を、最大${MAX_CANDIDATES}件、確信度が高い順に挙げてください。断定はせず、候補として提示してください。${organNote}
+            text: `この画像を解析してください。まず被写体の種類を分類し、種子植物・シダ植物（vascular_plant）である場合のみ、以下の図鑑から画像の特徴で支持できる候補を最大${MAX_CANDIDATES}件、確信度が高い順に挙げてください。
+撮影者が指定した部位（撮影順）: ${organNote}
 
 【被写体分類（subjectCategory）の選択肢】
 - vascular_plant: 種子植物・シダ植物（識別対象）
@@ -107,13 +124,15 @@ ${PLANT_NAMES_LIST}
   "subjectCategory": "上記の選択肢のいずれか1つ",
   "identified": true または false,
   "candidates": [
-    { "plantName": "リストに存在する日本語名", "confidence": 40から99の整数, "reason": "根拠を1〜2文で" }
+    { "plantName": "リストに存在する日本語名", "confidence": ${MIN_MODEL_SCORE}から${MAX_MODEL_SCORE}の整数, "reason": "画像で確認できる特徴と、判断に足りない特徴を1〜2文で" }
   ]
 }
 
 注意：
 - subjectCategory が vascular_plant 以外の場合、candidates は必ず空配列にし、identified は false にしてください
 - リストにない植物や、植物として不明な場合は identified を false にし、candidates は空配列にしてください
+- 画像が不鮮明な場合や、似た種を区別する特徴が見えない場合も identified を false にしてください
+- reason に食用の可否、薬効、採取や摂取方法を書かないでください
 - plantName はリストの日本語名と完全に一致させてください
 - 確信が持てない候補は無理に含めなくてよい（1件だけでも構いません）
 - 候補は confidence の高い順に並べてください`,
@@ -194,13 +213,15 @@ ${PLANT_NAMES_LIST}
 }
 
 function findPlantByName(name: string): Plant | undefined {
-  const lower = name.toLowerCase().trim();
-  return PLANTS.find(
-    (p) =>
-      p.name === name.trim() ||
-      p.nameEn.toLowerCase() === lower ||
-      p.nameLatin.toLowerCase() === lower
+  const normalized = name.trim().toLowerCase();
+  const matches = PLANTS.filter(
+    (plant) =>
+      plant.name.toLowerCase() === normalized ||
+      plant.nameEn.toLowerCase() === normalized ||
+      plant.nameLatin.toLowerCase() === normalized
   );
+  // Some records share a taxon but describe different parts or growth stages.
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 /**
@@ -214,7 +235,9 @@ function findPlantByName(name: string): Plant | undefined {
  *
  * Returns `unidentified` (never a random guess) when Claude reports nothing
  * confident, or when every candidate fails validation (not in our database,
- * or missing/invalid confidence). Valid candidates are capped at
+ * or missing/invalid model scores). The range validates the model's response
+ * contract. Scores have not been calibrated as correctness probabilities.
+ * Valid candidates are capped at
  * MAX_CANDIDATES and annotated with a locally-computed season fit — never a
  * fabricated score.
  */
@@ -222,7 +245,13 @@ export async function recognizePlantWithClaude(
   photos: CapturedPhoto[],
   apiKey: string
 ): Promise<ClaudeScanOutcome> {
-  const result = await callClaudeVision(photos, apiKey);
+  const sources: ImageSource[] = [];
+  for (const [photoIndex, photo] of photos.entries()) {
+    const source = getImageSource(photo.base64);
+    if (!source) return { status: 'invalid_photo', photoIndex };
+    sources.push(source);
+  }
+  const result = await callClaudeVision(photos, sources, apiKey);
 
   if (result.subjectCategory !== 'vascular_plant') {
     return {
@@ -240,7 +269,13 @@ export async function recognizePlantWithClaude(
   const seen = new Set<string>();
   const candidates: IdentificationCandidate[] = [];
 
-  for (const raw of result.candidates) {
+  const orderedCandidates = result.candidates
+    .filter(({ confidence }) =>
+      Number.isInteger(confidence) && confidence >= MIN_MODEL_SCORE && confidence <= MAX_MODEL_SCORE
+    )
+    .sort((a, b) => b.confidence - a.confidence);
+
+  for (const raw of orderedCandidates) {
     if (candidates.length >= MAX_CANDIDATES) break;
     if (!raw.plantName) continue;
 
@@ -249,30 +284,17 @@ export async function recognizePlantWithClaude(
     // mapping it onto an arbitrary entry.
     if (!plant || seen.has(plant.id)) continue;
 
-    const confidence =
-      raw.confidence >= 1 && raw.confidence <= 100 ? Math.round(raw.confidence) : undefined;
-    // A candidate with no usable confidence is dropped, not defaulted to a
-    // made-up number.
-    if (confidence === undefined) continue;
-
     seen.add(plant.id);
     candidates.push({
       plant,
       score: {
-        visionScore: confidence,
+        visionScore: raw.confidence,
         seasonScore: isPlantInSeason(plant.season, season) ? 1 : 0,
         overallRank: candidates.length + 1,
       },
       reason: raw.reason,
     });
   }
-
-  // Keep the model's own ranking (already requested high→low) but re-sort
-  // defensively in case the response wasn't ordered, then fix overallRank.
-  candidates.sort((a, b) => (b.score.visionScore ?? 0) - (a.score.visionScore ?? 0));
-  candidates.forEach((c, i) => {
-    c.score.overallRank = i + 1;
-  });
 
   if (candidates.length === 0) {
     return { status: 'unidentified', reason: result.reason };

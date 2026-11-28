@@ -483,7 +483,7 @@ export default function PlantDetailScreen() {
 
           {plant.effects.length > 0 && (
             <>
-              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>伝統的な用途・言い伝え</Text>
+              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>用途・言い伝え（根拠未確認）</Text>
               <View style={styles.effectTags}>
                 {plant.effects.map((effect) => (
                   <Pressable
@@ -506,7 +506,7 @@ export default function PlantDetailScreen() {
                 ))}
               </View>
               <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>
-                伝統的な言い伝え・慣習的な利用の紹介です。医学的な効果を保証するものではありません。
+                個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。
               </Text>
             </>
           )}

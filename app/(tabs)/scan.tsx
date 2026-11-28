@@ -102,7 +102,6 @@ export default function ScanScreen() {
   const [savingUnidentified, setSavingUnidentified] = useState(false);
   const [result, setResult] = useState<{
     plant: Plant;
-    confidence: number;
     isNewDiscovery: boolean;
     usedRealAI: boolean;
     reason?: string;
@@ -252,6 +251,17 @@ export default function ScanScreen() {
       setProcessingStage('identifying');
       const outcome = await scanPlant(discoveredPlantIds, photos, aiConsentGiven);
 
+      if (outcome.status === 'invalid_photo') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        setScanState('idle');
+        setScanNotice({
+          title: '写真を読み取れませんでした',
+          message: `写真 ${outcome.photoIndex + 1} を削除して撮り直してください。ほかの写真はそのまま使えます。`,
+          canSaveUnidentified: false,
+        });
+        return;
+      }
+
       // Real AI could not confidently match a database plant. Never invent a
       // random result — tell the user it could not be identified.
       if (outcome.status === 'unidentified') {
@@ -296,7 +306,6 @@ export default function ScanScreen() {
 
       setResult({
         plant: outcome.plant,
-        confidence: outcome.confidence,
         isNewDiscovery: outcome.isNewDiscovery,
         usedRealAI: outcome.usedRealAI,
         reason: outcome.reason,
@@ -331,7 +340,6 @@ export default function ScanScreen() {
         ? {
             ...prev,
             plant: candidate.plant,
-            confidence: candidate.score.visionScore ?? 0,
             isNewDiscovery: !discoveredPlantIds.includes(candidate.plant.id),
             reason: candidate.reason,
           }
@@ -790,7 +798,6 @@ export default function ScanScreen() {
       <ScanResultModal
         visible={isFocused && modalVisible}
         plant={result?.plant ?? null}
-        confidence={result?.confidence ?? 0}
         isNewDiscovery={result?.isNewDiscovery ?? false}
         usedRealAI={result?.usedRealAI ?? false}
         isDemo={!result?.usedRealAI}
