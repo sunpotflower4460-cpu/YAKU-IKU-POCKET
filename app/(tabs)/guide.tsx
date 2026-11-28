@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
-import { FIELD_READINGS, READING_CATEGORY_LABELS, type FieldReading } from '../../src/data/fieldGuide';
+import { filterFieldReadings, READING_CATEGORY_LABELS, type FieldReading, type ReadingCategory } from '../../src/data/fieldGuide';
+import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -31,11 +33,16 @@ export default function GuideScreen() {
   const { colors } = useTheme();
   const { width, fontScale } = useLayoutDimensions();
   const columns = width < 360 || fontScale >= 1.35 ? 1 : width >= 920 ? 3 : 2;
-  const [category, setCategory] = useState<(typeof readingCategories)[number]['id']>('all');
-  const featured = category === 'all' ? FIELD_READINGS[0] : undefined;
-  const readings = FIELD_READINGS.filter((article) =>
-    article !== featured && (category === 'all' || article.kind === category),
-  );
+  const [category, setCategory] = useState<ReadingCategory>('all');
+  const [query, setQuery] = useState('');
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const bookmarkedIds = useGameStore((state) => state.bookmarkedReadingIds);
+  const emptyBookmarks = bookmarkedOnly && bookmarkedIds.length === 0;
+  const filtered = bookmarkedOnly || category !== 'all' || query.trim().length > 0;
+  const matches = filterFieldReadings(query, category, bookmarkedOnly ? bookmarkedIds : undefined);
+  const featured = !filtered || matches.length === 1 ? matches[0] : undefined;
+  const readings = featured ? matches.slice(1) : matches;
+  const columnBasis = columns === 3 ? '32%' : columns === 2 ? '47%' : '100%';
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -81,7 +88,7 @@ export default function GuideScreen() {
         </View>
       </ResponsiveFrame>
 
-      <ScrollView key={view} style={styles.screen} contentContainerStyle={styles.scrollContent}>
+      <ScrollView key={view} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <ResponsiveFrame style={styles.frame}>
           {view === 'map' ? <HabitatMap /> : (
             <>
@@ -91,20 +98,60 @@ export default function GuideScreen() {
                   植物の写真、観察の知恵、市販食材の料理。
                 </Text>
               </View>
+              <View style={styles.shelfToolbar}>
+                <View style={[styles.search, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderStrong }]}>
+                  <Ionicons name="search-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
+                  <TextInput
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder="植物名や料理で検索"
+                    placeholderTextColor={colors.textTertiary}
+                    accessibilityLabel="読みものを検索"
+                    accessibilityHint="植物名、学名、料理や観察のことばで検索"
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    returnKeyType="search"
+                    style={[styles.searchInput, { color: colors.textPrimary }]}
+                  />
+                  {query.length > 0 && (
+                    <Pressable accessibilityRole="button" accessibilityLabel="検索をクリア" onPress={() => setQuery('')} style={styles.searchClear}>
+                      <Ionicons name="close-circle-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
+                    </Pressable>
+                  )}
+                </View>
+                <GuideFilter label="しおり" icon={bookmarkedOnly ? 'bookmark' : 'bookmark-outline'} selected={bookmarkedOnly} onPress={() => setBookmarkedOnly((current) => !current)} />
+              </View>
               <View style={styles.filters}>
                 {readingCategories.map((item) => (
                   <GuideFilter key={item.id} label={item.label} onPress={() => setCategory(item.id)} selected={category === item.id} />
                 ))}
               </View>
+              {filtered && (
+                <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
+                  {bookmarkedOnly ? 'しおりの読みもの' : '読みもの'}　{matches.length}件
+                </Text>
+              )}
+              {matches.length === 0 && (
+                <View style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
+                  <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                    {emptyBookmarks ? 'しおりはまだありません' : '条件に合う読みものがありません'}
+                  </Text>
+                  {emptyBookmarks ? (
+                    <Text style={[styles.body, { color: colors.textSecondary }]}>記事のしおりボタンを押すと、ここから開けます。</Text>
+                  ) : (
+                    <GuideFilter label="検索とカテゴリをリセット" selected={false} onPress={() => { setQuery(''); setCategory('all'); }} />
+                  )}
+                </View>
+              )}
               {featured && <ReadingCard article={featured} featured wide={width >= 720 && fontScale < 1.35} />}
               <View style={styles.readings}>
                 {readings.map((article) => (
-                  <View key={article.id} style={{ flexBasis: columns === 3 ? '32%' : columns === 2 ? '47%' : '100%', flexGrow: 1 }}>
+                  <View key={article.id} style={{ flexBasis: columnBasis, flexGrow: 1 }}>
                     <ReadingCard article={article} />
                   </View>
                 ))}
                 {Array.from({ length: (columns - readings.length % columns) % columns }, (_, index) => (
-                  <View key={index} style={{ flexBasis: columns === 3 ? '32%' : '47%', flexGrow: 1 }} />
+                  <View key={index} style={{ flexBasis: columnBasis, flexGrow: 1 }} />
                 ))}
               </View>
             </>
@@ -119,39 +166,42 @@ function ReadingCard({ article, featured = false, wide = false }: { article: Fie
   const { colors } = useTheme();
 
   return (
-    <Link href={{ pathname: '/read/[id]', params: { id: article.id } }} asChild>
-      <TouchableOpacity
-        accessibilityRole="link"
-        accessibilityLabel={article.title}
-        activeOpacity={0.76}
-        style={StyleSheet.flatten([
-          styles.card,
-          { borderColor: colors.borderSubtle, backgroundColor: colors.surfacePrimary },
-          !featured && styles.cardFill,
-          wide && styles.cardWide,
-        ])}
-      >
-        <View
-          style={[styles.photoFrame, { backgroundColor: colors.surfaceTertiary }, featured && styles.photoFeatured, wide && styles.photoWide]}
-          aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+    <View style={!featured && styles.cardFill}>
+      <Link href={{ pathname: '/read/[id]', params: { id: article.id } }} asChild>
+        <TouchableOpacity
+          accessibilityRole="link"
+          accessibilityLabel={article.title}
+          activeOpacity={0.76}
+          style={StyleSheet.flatten([
+            styles.card,
+            { borderColor: colors.borderSubtle, backgroundColor: colors.surfacePrimary },
+            !featured && styles.cardFill,
+            wide && styles.cardWide,
+          ])}
         >
-          <Image source={article.photo.source} resizeMode="cover" style={styles.photo} />
-        </View>
-        <View style={[styles.cardBody, featured && styles.featureBody, wide && styles.featureBodyWide]}>
-          <Text style={[styles.category, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }, featured && styles.featureTitle]}>{article.title}</Text>
-          <Text style={[styles.cardSummary, { color: colors.textSecondary }]}>{article.summary}</Text>
-          {featured && (
-            <View style={styles.readAction}>
-              <Text style={[styles.category, { color: colors.accentPrimary }]}>記事を読む</Text>
-              <Ionicons name="arrow-forward" size={16} color={colors.accentPrimary} aria-hidden importantForAccessibility="no" />
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
-    </Link>
+          <View
+            style={[styles.photoFrame, { backgroundColor: colors.surfaceTertiary }, featured && styles.photoFeatured, wide && styles.photoWide]}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Image source={article.photo.source} resizeMode="cover" style={styles.photo} />
+          </View>
+          <View style={[styles.cardBody, featured && styles.featureBody, wide && styles.featureBodyWide]}>
+            <Text style={[styles.category, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
+            <Text style={[styles.cardTitle, { color: colors.textPrimary }, featured && styles.featureTitle]}>{article.title}</Text>
+            <Text style={[styles.cardSummary, { color: colors.textSecondary }]}>{article.summary}</Text>
+            {featured && (
+              <View style={styles.readAction}>
+                <Text style={[styles.category, { color: colors.accentPrimary }]}>記事を読む</Text>
+                <Ionicons name="arrow-forward" size={16} color={colors.accentPrimary} aria-hidden importantForAccessibility="no" />
+              </View>
+            )}
+          </View>
+        </TouchableOpacity>
+      </Link>
+      <GuideBookmark id={article.id} title={article.title} style={[styles.cardBookmark, wide && styles.wideBookmark]} />
+    </View>
   );
 }
 
@@ -167,11 +217,20 @@ const styles = StyleSheet.create({
   intro: { gap: 5 },
   headline: { fontSize: 32, lineHeight: 42, fontWeight: '800' },
   body: { fontSize: 15, lineHeight: 23 },
+  shelfToolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 580 },
+  search: { flex: 1, minWidth: 0, minHeight: 46, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderRadius: 13 },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 8, paddingRight: 8, fontSize: 15 },
+  searchClear: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  resultCount: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  empty: { gap: 8, padding: 16, borderRadius: 15, alignItems: 'flex-start' },
+  emptyTitle: { fontSize: 17, lineHeight: 23, fontWeight: '800' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   readings: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: { borderWidth: 1, borderRadius: 17, overflow: 'hidden' },
   cardFill: { flex: 1 },
   cardWide: { flexDirection: 'row', minHeight: 235 },
+  cardBookmark: { position: 'absolute', top: 9, right: 9 },
+  wideBookmark: { right: undefined, left: 12, top: 12 },
   photoFrame: { width: '100%', aspectRatio: 1.48 },
   photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   photoFeatured: { aspectRatio: 1.88 },

@@ -1,10 +1,12 @@
 import { PLANTS } from '../data/plants';
+import { FIELD_READINGS } from '../data/fieldGuide';
 import { CHALLENGES, SEASONAL_CHALLENGES } from '../data/challenges';
 import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
+const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
 const DAILY_CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const SEASONAL_CHALLENGE_IDS = new Set(
   Object.values(SEASONAL_CHALLENGES).flat().map((challenge) => challenge.id)
@@ -43,6 +45,7 @@ export interface PersistedUserData {
   hasOnboarded: boolean;
   lastCelebrated: number;
   favoritePlantIds: string[];
+  bookmarkedReadingIds: string[];
   plantNotes: Record<string, string>;
   claimedSeasonalQuestIds: string[];
   seasonalQuestMonth: string;
@@ -316,6 +319,8 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
 
   const favoritePlantIds = uniqueStrings(value.favoritePlantIds, (id) => KNOWN_PLANT_IDS.has(id));
   if (favoritePlantIds) out.favoritePlantIds = favoritePlantIds;
+  const bookmarkedReadingIds = uniqueStrings(value.bookmarkedReadingIds, (id) => KNOWN_READING_IDS.has(id), KNOWN_READING_IDS.size);
+  if (bookmarkedReadingIds) out.bookmarkedReadingIds = bookmarkedReadingIds;
   const viewedSafetyCardPlantIds = uniqueStrings(
     value.viewedSafetyCardPlantIds,
     (id) => KNOWN_PLANT_IDS.has(id)

@@ -4,24 +4,28 @@ export const OBSERVATION_ENVIRONMENTS = [
     label: '草地',
     icon: 'sunny-outline',
     description: '日がよく当たる開けた場所。園路から、草の高さや花のつき方を見比べてみましょう。',
+    exampleReadingId: 'susuki',
   },
   {
     id: 'woodland',
     label: '林と林の縁',
     icon: 'leaf-outline',
     description: '林の縁は日なたと木陰が切り替わる場所。光が当たる場所と木の下で、葉の形や草の高さを見比べてみましょう。',
+    exampleReadingId: 'dokudami',
   },
   {
     id: 'wetland',
     label: '湿地・水辺',
     icon: 'water-outline',
     description: '池のほとりや湿った地面。水に近いところと少し離れたところを、園路や木道の上から見比べてみましょう。',
+    exampleReadingId: 'yoshi',
   },
   {
     id: 'display',
     label: '栽培・展示',
     icon: 'flower-outline',
     description: '植物園の見本園や展示区。名札で名前を読み、どんな環境を再現しているかにも注目してみましょう。',
+    exampleReadingId: 'shiso',
   },
 ] as const;
 

@@ -1,4 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
+import { normalizeForSearch } from '../utils/kana';
 
 export type GuideSource = { label: string; url: `https://${string}` };
 
@@ -14,6 +15,8 @@ type ReadingBase = {
   id: string;
   title: string;
   summary: string;
+  searchTerms?: string[];
+  relatedIds?: string[];
   photo: GuidePhoto;
   note?: string;
   sources: GuideSource[];
@@ -24,6 +27,8 @@ export type FieldReading = ReadingBase & (
   | { kind: 'recipe'; note: string; yield: string; ingredients: string[]; steps: string[] }
   | { kind: 'tip'; sections: GuideSection[]; next?: 'camera' | 'map' }
 );
+
+export type ReadingCategory = FieldReading['kind'] | 'all';
 
 export const READING_CATEGORY_LABELS = {
   plant: '植物',
@@ -56,6 +61,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     title: 'ドクダミの白い十字',
     scientificName: 'Houttuynia cordata',
     summary: '白い花びらに見える4枚と、その中心に集まる小さな花を観察。',
+    searchTerms: ['十薬', 'じゅうやく', 'ハート形'],
+    relatedIds: ['observation-photos'],
     photo: {
       source: require('../../assets/field-guide/dokudami.jpg'),
       description: 'ハート形の葉の間に、白い総苞が開いたドクダミ',
@@ -68,10 +75,11 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     note: wildPlantNote,
     sections: [
       { title: '白い4枚の内側を見る', paragraphs: ['白い花びらのような部分は、花の集まりを囲む総苞片（そうほうへん）です。本当の花は、その内側の細長い軸に集まっています。白い部分と、中心の淡い黄色の部分を拡大して見てみましょう。'] },
-      { title: '葉と生薬の名前', paragraphs: ['葉は先のとがったハート形で、茎の左右に一枚ずつ交互につきます。薬用植物としての名前は「十薬（じゅうやく）」です。'] },
+      { title: '葉と生薬の名前', paragraphs: ['葉は先のとがったハート形で、茎の左右に一枚ずつ交互につきます。半日陰では地下茎で広がり、株がまとまって見られることもあります。薬用植物としての名前は「十薬（じゅうやく）」です。'] },
     ],
     sources: [
       { label: '熊本大学薬学部薬用植物園 ｜ ドクダミ', url: 'https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003405.php' },
+      { label: '森林総合研究所 多摩森林科学園 ｜ ドクダミ', url: 'https://www.ffpri.go.jp/tmk/kengakuannai/midokoro/shokubutsu/dokudami.html' },
       wildPlantSafety,
     ],
   },
@@ -81,6 +89,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     title: 'ヨモギと草餅の話',
     scientificName: 'Artemisia princeps',
     summary: '深く切れ込む葉と、草餅に残る春の食文化。',
+    searchTerms: ['蓬', '草もち', 'くさもち'],
     photo: {
       source: require('../../assets/field-guide/mugwort.jpg'),
       description: '羽状に切れ込んだ葉が重なるヨモギ',
@@ -107,6 +116,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     title: '青じそと赤じそ',
     scientificName: 'Perilla frutescens var. crispa',
     summary: '色や使われ方はさまざま。茎をはさんで向かい合う葉に注目。',
+    searchTerms: ['紫蘇', 'シソ', '大葉', 'おおば'],
+    relatedIds: ['shiso-onigiri'],
     photo: {
       source: require('../../assets/field-guide/shiso.jpg'),
       description: '茎とギザギザした緑色の葉が見える青じそ',
@@ -132,6 +143,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     title: 'ミョウガの花は足元に',
     scientificName: 'Zingiber mioga',
     summary: 'すっと伸びる葉と、地面近くにつく花穂の違いを知る。',
+    searchTerms: ['茗荷', 'みょうがたけ', '花みょうが'],
+    relatedIds: ['myoga-tofu'],
     photo: {
       source: require('../../assets/field-guide/myoga.jpg'),
       description: '先のとがった細長い葉が伸びるミョウガ',
@@ -154,10 +167,69 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     ],
   },
   {
+    id: 'susuki',
+    kind: 'plant',
+    title: '草地に揺れるススキの穂',
+    scientificName: 'Miscanthus sinensis',
+    summary: '日当たりのよい草地に育つ秋の七草。穂の姿と「尾花」の名前を知る。',
+    searchTerms: ['芒', '薄', 'おばな', '秋の七草', '十五夜', '月見', '茅'],
+    relatedIds: ['read-the-habitat'],
+    photo: {
+      source: require('../../assets/field-guide/susuki.jpg'),
+      description: '日が当たる草地に、白っぽい穂をつけたススキの株が並ぶ',
+      credit: {
+        author: '松岡明芳',
+        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Japanese_pampas_grass_%E3%82%B9%E3%82%B9%E3%82%AD%E3%81%AE%E7%A9%82%E6%B3%A2PB080105.jpg' },
+        license: { label: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' },
+      },
+    },
+    note: wildPlantNote,
+    sections: [
+      { title: '日当たりのよい草地', paragraphs: ['ススキは日が当たる草地などに育つイネ科の多年草です。株から伸びる細長い葉と、茎の先でいくつにも分かれた穂に注目しましょう。観察は園路から行い、葉に触れずに姿を記録しましょう。'] },
+      { title: '十五夜と尾花', paragraphs: ['尾のような穂の姿から「尾花（おばな）」とも呼ばれます。秋の七草に数えられ、十五夜に飾る植物として親しまれてきました。かやぶき屋根の材料にも使われてきた植物です。'] },
+    ],
+    sources: [
+      { label: '国立科学博物館 ｜ ススキ', url: 'https://www.kahaku.go.jp/research/db/botany/wild_p100/autumn/27_susuki.html' },
+      { label: '国土交通省 太田川河川事務所 ｜ ススキ', url: 'https://www.cgr.mlit.go.jp/ootagawa/Bio/plants/index076.htm' },
+      wildPlantSafety,
+    ],
+  },
+  {
+    id: 'yoshi',
+    kind: 'plant',
+    title: '水辺のヨシとよしず',
+    scientificName: 'Phragmites australis',
+    summary: '水辺にまとまって育つヨシ。茎は暮らしの日よけにも使われてきました。',
+    searchTerms: ['アシ', '葦', '芦', '蘆', '湿地', '葦簀', 'すだれ'],
+    relatedIds: ['read-the-habitat'],
+    photo: {
+      source: require('../../assets/field-guide/yoshi.jpg'),
+      description: '水面のすぐそばに背の高いヨシがまとまって生えている',
+      credit: {
+        author: 'Krzysztof Ziarnek, Kenraiz',
+        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Phragmites_australis_kz01.jpg' },
+        license: ccBySa4,
+      },
+    },
+    note: wildPlantNote,
+    sections: [
+      { title: '水辺に広がる株', paragraphs: ['アシとも呼ばれるイネ科の多年草です。地下茎を横に伸ばし、流れのゆるやかな川辺などでまとまって育ちます。水際に入らず、園路や木道から、茎の高さや群れの広がりを眺めてみましょう。'] },
+      { title: '暮らしの道具に', paragraphs: ['ヨシの長い茎は、日よけの「よしず」やすだれの材料として使われてきました。植物を観察するときは、暮らしの中にどんな形で取り入れられてきたかも調べてみると楽しめます。'] },
+    ],
+    sources: [
+      { label: '国土交通省 太田川河川事務所 ｜ ヨシ（アシ）', url: 'https://www.cgr.mlit.go.jp/ootagawa/Bio/plants/index082.htm' },
+      { label: '国立科学博物館 ｜ ヨシとよしず', url: 'https://www.kahaku.go.jp/research/db/botany/wild_p100/autumn/28_yosi.html' },
+      { label: 'キュー王立植物園 ｜ ヨシの学名（英語）', url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A30337627-2' },
+      wildPlantSafety,
+    ],
+  },
+  {
     id: 'shiso-onigiri',
     kind: 'recipe',
     title: '青じそと白ごまのおにぎり',
     summary: '市販の青じそと白ごまの香りを楽しむおにぎり。',
+    searchTerms: ['大葉', 'おおば', 'シソ', 'おむすび'],
+    relatedIds: ['shiso'],
     photo: { source: require('../../assets/field-guide/shiso-onigiri.jpg'), description: illustration },
     note: '青じそは、食用として販売されているものを使ってください。',
     yield: 'おにぎり2個分',
@@ -174,6 +246,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     kind: 'recipe',
     title: 'ミョウガとかつお節の冷ややっこ',
     summary: '市販のミョウガを細切りに。さっぱりした香りを冷たい豆腐に。',
+    searchTerms: ['冷奴', '豆腐', 'とうふ', '茗荷'],
+    relatedIds: ['myoga'],
     photo: { source: require('../../assets/field-guide/myoga-tofu.jpg'), description: illustration },
     note: 'ミョウガは、食用として販売されている花みょうがを使ってください。',
     yield: '2人分',
@@ -190,6 +264,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     kind: 'tip',
     title: '全体・葉・花の3つの視点',
     summary: '1枚で迷ったら、同じ株を別の距離と角度から。',
+    searchTerms: ['カメラ', '写真', '撮り方', '撮影', 'ピント'],
+    relatedIds: ['dokudami', 'read-the-habitat'],
     photo: {
       source: require('../../assets/field-guide/flower-detail.jpg'),
       description: 'ドクダミの花序を近くから撮った写真',
@@ -216,6 +292,8 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     kind: 'tip',
     title: '日当たりと水辺を見比べる',
     summary: '同じ園内でも、光と水の具合が変わると植物の様子が変わる。',
+    searchTerms: ['湿地', '草地', '林', '環境', '地図', 'マップ'],
+    relatedIds: ['susuki', 'yoshi'],
     photo: {
       source: require('../../assets/field-guide/waterside.jpg'),
       description: '水元公園で水辺の植物と奥に広がる水面を写した風景',
@@ -237,3 +315,29 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     next: 'map',
   },
 ];
+
+export function getFieldReading(id: string | undefined): FieldReading | undefined {
+  return FIELD_READINGS.find((article) => article.id === id);
+}
+
+export function filterFieldReadings(
+  query: string,
+  category: ReadingCategory,
+  bookmarkedIds?: readonly string[],
+): FieldReading[] {
+  const words = normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+
+  return FIELD_READINGS.filter((article) => {
+    if (category !== 'all' && article.kind !== category) return false;
+    if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
+    const searchable = [
+      article.title,
+      article.summary,
+      article.kind === 'plant' ? article.scientificName : '',
+      READING_CATEGORY_LABELS[article.kind],
+      ...(article.searchTerms ?? []),
+    ].join(' ');
+    const normalized = normalizeForSearch(searchable.normalize('NFKC'));
+    return words.every((word) => normalized.includes(word));
+  });
+}

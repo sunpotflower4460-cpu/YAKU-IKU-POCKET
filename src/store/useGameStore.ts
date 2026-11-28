@@ -7,6 +7,7 @@ import { TraitCheck } from '../types/traitCheck';
 import { SourceOrigin } from '../types/plantUse';
 import { generateId } from '../utils/id';
 import { PLANTS } from '../data/plants';
+import { getFieldReading } from '../data/fieldGuide';
 import {
   SEASONAL_CHALLENGES,
   getChallengePct,
@@ -91,6 +92,7 @@ interface GameState {
   setHasOnboarded: () => void;
   lastCelebrated: number;
   favoritePlantIds: string[];
+  bookmarkedReadingIds: string[];
   plantNotes: Record<string, string>;
   claimedSeasonalQuestIds: string[];
   seasonalQuestMonth: string;
@@ -112,6 +114,7 @@ interface GameState {
   claimSeasonalChallenge: (challengeId: string, legacyXpReward?: number) => void;
   setLastCelebrated: (count: number) => void;
   toggleFavorite: (plantId: string) => void;
+  toggleReadingBookmark: (readingId: string) => void;
   setPlantNote: (plantId: string, note: string) => void;
   setThemeOverride: (mode: 'system' | 'light' | 'dark') => void;
   setAiConsentGiven: (given: boolean) => void;
@@ -146,6 +149,7 @@ const INITIAL_USER_DATA = {
   claimedChallengeIds: [] as string[],
   lastCelebrated: 0,
   favoritePlantIds: [] as string[],
+  bookmarkedReadingIds: [] as string[],
   plantNotes: {} as Record<string, string>,
   claimedSeasonalQuestIds: [] as string[],
   seasonalQuestMonth: '',
@@ -388,6 +392,15 @@ export const useGameStore = create<GameState>()(
           favoritePlantIds: state.favoritePlantIds.includes(plantId)
             ? state.favoritePlantIds.filter((id) => id !== plantId)
             : [...state.favoritePlantIds, plantId],
+        }));
+      },
+
+      toggleReadingBookmark: (readingId: string) => {
+        if (!get()._hasHydrated || !getFieldReading(readingId)) return;
+        set((state) => ({
+          bookmarkedReadingIds: state.bookmarkedReadingIds.includes(readingId)
+            ? state.bookmarkedReadingIds.filter((id) => id !== readingId)
+            : [...state.bookmarkedReadingIds, readingId],
         }));
       },
 

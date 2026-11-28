@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { getFieldReading } from '../data/fieldGuide';
 import {
   OBSERVATION_ENVIRONMENTS,
   OBSERVATION_PLACES,
@@ -12,21 +13,31 @@ import { useTheme } from '../theme/ThemeProvider';
 import { useLayoutDimensions } from '../ui/useLayoutDimensions';
 import { GuideFilter } from './GuideFilter';
 import { GuideLink } from './GuideLink';
+import { GuideReadingTeaser } from './GuideReadingTeaser';
 
 const gridLines = ['25%', '50%', '75%'] as const;
 
 export function HabitatMap() {
+  const router = useRouter();
+  const { region, environment } = useLocalSearchParams<{ region?: string; environment?: string }>();
   const { colors, mode } = useTheme();
   const { width, fontScale } = useLayoutDimensions();
   const wide = width >= 820 && fontScale < 1.4;
-  const [region, setRegion] = useState<ObservationRegion | 'all'>('all');
-  const [environment, setEnvironment] = useState<ObservationEnvironment | 'all'>('all');
   const selectedEnvironment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === environment);
   const selectedRegion = OBSERVATION_REGIONS.find((item) => item.id === region);
+  const example = getFieldReading(selectedEnvironment?.exampleReadingId);
   const places = OBSERVATION_PLACES.filter((place) =>
-    (region === 'all' || place.region === region) &&
-    (environment === 'all' || place.environments.includes(environment)),
+    (!selectedRegion || place.region === selectedRegion.id) &&
+    (!selectedEnvironment || place.environments.includes(selectedEnvironment.id)),
   );
+
+  function selectRegion(region: ObservationRegion | 'all') {
+    router.setParams({ region });
+  }
+
+  function selectEnvironment(environment: ObservationEnvironment | 'all') {
+    router.setParams({ environment });
+  }
 
   return (
     <View style={styles.content}>
@@ -38,21 +49,11 @@ export function HabitatMap() {
       </View>
 
       <View style={styles.filters}>
-        <GuideFilter label="すべての環境" selected={environment === 'all'} onPress={() => setEnvironment('all')} />
+        <GuideFilter label="すべての環境" selected={!selectedEnvironment} onPress={() => selectEnvironment('all')} />
         {OBSERVATION_ENVIRONMENTS.map((item) => (
-          <GuideFilter key={item.id} label={item.label} icon={item.icon} selected={environment === item.id} onPress={() => setEnvironment(item.id)} />
+          <GuideFilter key={item.id} label={item.label} icon={item.icon} selected={selectedEnvironment?.id === item.id} onPress={() => selectEnvironment(item.id)} />
         ))}
       </View>
-
-      {selectedEnvironment && (
-        <View style={[styles.environmentNote, { backgroundColor: colors.surfaceSecondary }]}>
-          <Ionicons name={selectedEnvironment.icon} size={23} color={colors.accentPrimary} aria-hidden importantForAccessibility="no" />
-          <View style={styles.flex}>
-            <Text accessibilityRole="header" style={[styles.smallHeading, { color: colors.textPrimary }]}>{selectedEnvironment.label}の見どころ</Text>
-            <Text style={[styles.body, { color: colors.textSecondary }]}>{selectedEnvironment.description}</Text>
-          </View>
-        </View>
-      )}
 
       <View style={[styles.columns, wide && styles.columnsWide]}>
         <View style={[styles.mapColumn, wide && styles.mapColumnWide]}>
@@ -68,14 +69,14 @@ export function HabitatMap() {
             </View>
             <Text style={[styles.mapTitle, { color: colors.textPrimary }]}>日本の観察エリア</Text>
             {OBSERVATION_REGIONS.map((item) => {
-              const selected = item.id === region;
+              const selected = item.id === selectedRegion?.id;
               return (
                 <Pressable
                   key={item.id}
                   accessibilityRole="button"
                   accessibilityLabel={`地図で${item.label}を選ぶ${selected ? '、選択中' : ''}`}
                   accessibilityState={{ selected }}
-                  onPress={() => setRegion(item.id)}
+                  onPress={() => selectRegion(item.id)}
                   style={({ pressed }) => [styles.marker, { left: item.left, top: item.top }, pressed && styles.pressed]}
                 >
                   <View style={[
@@ -93,14 +94,29 @@ export function HabitatMap() {
           <Text style={[styles.caption, { color: colors.textSecondary }]}>地図のボタンは地域のおおよその位置を示します。輪郭データは Natural Earth。</Text>
           <Text accessibilityRole="header" style={[styles.smallHeading, { color: colors.textPrimary }]}>地域を選ぶ</Text>
           <View style={styles.filters}>
-            <GuideFilter label="全国" selected={region === 'all'} onPress={() => setRegion('all')} />
+            <GuideFilter label="全国" selected={!selectedRegion} onPress={() => selectRegion('all')} />
             {OBSERVATION_REGIONS.map((item) => (
-              <GuideFilter key={item.id} label={item.label} selected={region === item.id} onPress={() => setRegion(item.id)} />
+              <GuideFilter key={item.id} label={item.label} selected={selectedRegion?.id === item.id} onPress={() => selectRegion(item.id)} />
             ))}
           </View>
         </View>
 
         <View style={styles.results}>
+          {selectedEnvironment && (
+            <View style={[styles.environmentNote, { backgroundColor: colors.surfaceSecondary }]}>
+              <View style={styles.environmentHeader}>
+                <Ionicons name={selectedEnvironment.icon} size={22} color={colors.accentPrimary} aria-hidden importantForAccessibility="no" />
+                <Text accessibilityRole="header" style={[styles.smallHeading, styles.flex, { color: colors.textPrimary }]}>{selectedEnvironment.label}の見どころ</Text>
+              </View>
+              <Text style={[styles.body, { color: colors.textSecondary }]}>{selectedEnvironment.description}</Text>
+              {example && (
+                <>
+                  <Text style={[styles.caption, { color: colors.textSecondary }]}>この環境を写真で知る</Text>
+                  <GuideReadingTeaser article={example} />
+                </>
+              )}
+            </View>
+          )}
           <View style={styles.resultsHeading}>
             <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>公開施設</Text>
             <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: colors.textSecondary }]}>
@@ -108,13 +124,14 @@ export function HabitatMap() {
             </Text>
           </View>
           <Text style={[styles.caption, { color: colors.textSecondary }]}>
-            植物の見頃や公開状況は季節によって変わります。園路から観察し、採取はせず、施設の案内に従いましょう。
+            施設ごとの植物の見頃や公開状況は、公式案内で確認できます。施設の案内に従い、採取せず園路から観察しましょう。
           </Text>
           {places.length === 0 && (
             <View style={[styles.place, { borderColor: colors.borderSubtle, backgroundColor: colors.surfaceSecondary }]}>
               <Text style={[styles.body, { color: colors.textPrimary }]}>この地域と環境の組み合わせは未掲載です。</Text>
               <View style={styles.filters}>
-                <GuideFilter label="環境の絞り込みを解除" selected={false} onPress={() => setEnvironment('all')} />
+                <GuideFilter label="環境の絞り込みを解除" selected={false} onPress={() => selectEnvironment('all')} />
+                <GuideFilter label="全国で探す" selected={false} onPress={() => selectRegion('all')} />
               </View>
             </View>
           )}
@@ -126,6 +143,9 @@ export function HabitatMap() {
               </View>
               <Text accessibilityRole="header" style={[styles.smallHeading, { color: colors.textPrimary }]}>{place.name}</Text>
               <Text style={[styles.body, { color: colors.textSecondary }]}>{place.description}</Text>
+              <Text style={[styles.placeEnvironments, { color: colors.accentPrimary }]}>
+                {OBSERVATION_ENVIRONMENTS.filter((item) => place.environments.includes(item.id)).map((item) => item.label).join('  /  ')}
+              </Text>
               <GuideLink href={place.url} label="公式案内を開く" accessibilityLabel={`${place.name}の公式案内`} external />
             </View>
           ))}
@@ -144,8 +164,9 @@ const styles = StyleSheet.create({
   heading: { fontSize: 22, lineHeight: 30, fontWeight: '800' },
   smallHeading: { fontSize: 16, lineHeight: 23, fontWeight: '800' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  environmentNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, padding: 14, borderRadius: 16 },
-  flex: { flex: 1, gap: 3 },
+  environmentNote: { gap: 7, padding: 14, borderRadius: 16 },
+  environmentHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  flex: { flex: 1 },
   columns: { gap: 22 },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start' },
   mapColumn: { gap: 11 },
@@ -160,7 +181,8 @@ const styles = StyleSheet.create({
   markerText: { fontSize: 10, lineHeight: 13, fontWeight: '800', textAlign: 'center' },
   results: { flex: 1, minWidth: 0, gap: 10 },
   resultsHeading: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 },
-  place: { paddingTop: 13, paddingHorizontal: 14, paddingBottom: 3, borderWidth: 1, borderRadius: 16, gap: 3 },
+  place: { paddingTop: 13, paddingHorizontal: 14, paddingBottom: 5, borderWidth: 1, borderRadius: 16, gap: 5 },
+  placeEnvironments: { fontSize: 13, lineHeight: 20, fontWeight: '700' },
   location: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pressed: { opacity: 0.75 },
 });

@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideLink } from '../../src/components/GuideLink';
-import { FIELD_READINGS, READING_CATEGORY_LABELS } from '../../src/data/fieldGuide';
+import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
+import { FIELD_READINGS, getFieldReading, READING_CATEGORY_LABELS } from '../../src/data/fieldGuide';
+import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -19,9 +22,9 @@ export default function ReadingScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useLayoutDimensions();
-  const article = FIELD_READINGS.find((reading) => reading.id === id);
+  const article = getFieldReading(id);
 
-  function returnToGuide() {
+  function exitReading() {
     if (router.canGoBack()) router.back();
     else router.replace(guideHref);
   }
@@ -38,15 +41,26 @@ export default function ReadingScreen() {
   }
 
   const credit = article.photo.credit;
+  const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.exampleReadingId === article.id);
+  const related = (article.relatedIds ?? []).map(getFieldReading).filter((reading) => reading !== undefined);
 
   return (
     <ScrollView style={[styles.screen, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.scrollContent}>
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.frame}>
         <View style={styles.intro}>
-          <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
+          <View style={styles.articleTools}>
+            <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
+            <GuideBookmark id={article.id} title={article.title} showLabel />
+          </View>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{article.title}</Text>
           {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
           <Text style={[styles.summary, { color: colors.textSecondary }]}>{article.summary}</Text>
+          {environment && (
+            <GuideLink
+              href={{ pathname: '/(tabs)/guide', params: { view: 'map', environment: environment.id } }}
+              label={`${environment.label}の環境を見る`}
+            />
+          )}
         </View>
 
         {article.note && (
@@ -116,18 +130,25 @@ export default function ReadingScreen() {
           ))}
         </View>
 
+        {related.length > 0 && (
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>あわせて読む</Text>
+            {related.map((reading) => <GuideReadingTeaser key={reading.id} article={reading} />)}
+          </View>
+        )}
+
         {article.kind === 'tip' && article.next === 'camera' && <GuideLink href="/(tabs)/scan" label="カメラで観察する" />}
         {article.kind === 'tip' && article.next === 'map' && (
           <GuideLink href={{ pathname: '/(tabs)/guide', params: { view: 'map' } }} label="環境マップを開く" />
         )}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="読みものに戻る"
+          accessibilityLabel="前の画面に戻る"
           style={({ pressed }) => [styles.returnButton, { backgroundColor: colors.accentPrimary }, pressed && styles.pressed]}
-          onPress={returnToGuide}
+          onPress={exitReading}
         >
           <Ionicons name="arrow-back" size={17} color={colors.textOnAccent} importantForAccessibility="no" />
-          <Text style={[styles.linkText, { color: colors.textOnAccent }]}>読みものに戻る</Text>
+          <Text style={[styles.linkText, { color: colors.textOnAccent }]}>戻る</Text>
         </Pressable>
       </ResponsiveFrame>
     </ScrollView>
@@ -139,6 +160,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 32 },
   frame: { paddingHorizontal: 18, paddingTop: 22, gap: 20 },
   intro: { gap: 6 },
+  articleTools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   eyebrow: { fontSize: 14, lineHeight: 21, fontWeight: '800' },
   title: { fontSize: 28, lineHeight: 38, fontWeight: '800' },
   scientificName: { fontSize: 15, lineHeight: 23, fontStyle: 'italic' },
