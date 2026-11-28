@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
-import { View, AppState, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, AppState, Platform, StyleSheet } from 'react-native';
+import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
@@ -13,7 +14,7 @@ import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLayoutDimensions();
   const startSession = useGameStore((state) => state.startSession);
   const hasHydrated = useGameStore((state) => state._hasHydrated);
   const xp = useGameStore((state) => state.xp);
@@ -84,17 +85,12 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: theme.colors.accentPrimary,
-          tabBarInactiveTintColor: theme.colors.textTertiary,
+          tabBarInactiveTintColor: theme.colors.textSecondary,
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
             backgroundColor: theme.colors.canvasElevated,
             borderTopWidth: StyleSheet.hairlineWidth,
             borderTopColor: theme.colors.borderSubtle,
-            shadowColor: theme.colors.shadow,
-            shadowOffset: { width: 0, height: -3 },
-            shadowOpacity: theme.mode === 'dark' ? 0.22 : 0.08,
-            shadowRadius: 10,
-            elevation: 12,
             height: tabBarHeight,
             paddingBottom: tabBottomInset,
             paddingTop: theme.space[2],
@@ -109,65 +105,10 @@ export default function TabLayout() {
           },
         }}
       >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: '今日',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="scan"
-          options={{
-            title: '観察',
-            tabBarIcon: ({ focused }) => (
-              <View
-                style={{
-                  backgroundColor: focused
-                    ? theme.colors.accentPrimaryPressed
-                    : theme.colors.accentPrimary,
-                  width: 52,
-                  height: 34,
-                  borderRadius: theme.radius.pill,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  shadowColor: theme.colors.shadow,
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: focused ? 0.22 : 0.12,
-                  shadowRadius: 5,
-                  elevation: focused ? 5 : 2,
-                }}
-              >
-                <Ionicons
-                  name={focused ? 'camera' : 'camera-outline'}
-                  size={20}
-                  color={theme.colors.textOnAccent}
-                />
-              </View>
-            ),
-            tabBarActiveTintColor: theme.colors.accentPrimary,
-          }}
-        />
-        <Tabs.Screen
-          name="zukan"
-          options={{
-            title: '探す',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons name={focused ? 'book' : 'book-outline'} size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="profile"
-          options={{
-            title: '記録',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons name={focused ? 'journal' : 'journal-outline'} size={size} color={color} />
-            ),
-          }}
-        />
+        <Tabs.Screen name="index" options={{ title: '今日', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'home' : 'home-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="scan" options={{ title: '観察', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'camera' : 'camera-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="profile" options={{ title: '記録', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'journal' : 'journal-outline'} color={color} focused={focused} /> }} />
       </Tabs>
 
       <LevelUpModal
@@ -179,3 +120,21 @@ export default function TabLayout() {
     </>
   );
 }
+
+function TabIcon({ name, color, focused }: {
+  name: React.ComponentProps<typeof Ionicons>['name'];
+  color: string;
+  focused: boolean;
+}) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.tabIcon, focused && { backgroundColor: colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Ionicons name={name} size={21} color={color} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabIcon: { width: 56, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+});

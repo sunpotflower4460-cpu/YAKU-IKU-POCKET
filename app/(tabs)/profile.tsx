@@ -16,11 +16,11 @@ import {
   Switch,
   KeyboardAvoidingView,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
+import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PageMasthead } from '../../src/ui/PageMasthead';
 import { Ionicons } from '@expo/vector-icons';
 import { PLANTS, TOTAL_PLANTS } from '../../src/data/plants';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
@@ -151,9 +151,8 @@ function formatScanDate(iso: string): string {
 export default function ProfileScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLayoutDimensions();
   const compactLayout = width < 380 || fontScale >= 1.3;
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
@@ -379,13 +378,15 @@ export default function ProfileScreen() {
   }
 
   return (
+    <>
+    <PageMasthead title="観察ノート" icon="journal-outline" />
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
-      <LinearGradient colors={['#123F24', '#1C542C', '#2B6638']} style={[styles.hero, { paddingTop: insets.top + 18 }]}>
-        <Text style={styles.heroEyebrow}>FIELD NOTE</Text>
+      <View style={styles.heroOuter}>
+      <LinearGradient colors={['#112D24', '#1B4030', '#315740']} style={styles.hero}>
         <View style={styles.identityRow}>
           <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Ionicons name="person-outline" size={34} color="#FFFFFF" />
@@ -437,6 +438,7 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
       </LinearGradient>
+      </View>
 
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH}>
       <Section title="観察の記録" icon="stats-chart-outline">
@@ -448,6 +450,61 @@ export default function ProfileScreen() {
           <StatBox label="危険植物" value={String(redCount)} unit="種" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="珍しい植物" value={String(rarity5Count)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
         </View>
+      </Section>
+
+      <Section title="観察履歴" icon="time-outline">
+        {scanHistory.length > 0 && (
+          <View style={[styles.historySearchBox, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            <Ionicons name="search-outline" size={18} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <TextInput
+              style={[styles.historySearchInput, { color: theme.colors.textPrimary }]}
+              value={historySearch}
+              onChangeText={setHistorySearch}
+              placeholder="植物名やメモで検索"
+              placeholderTextColor={theme.colors.textTertiary}
+              accessibilityLabel="観察履歴を植物名やメモで検索"
+            />
+            {historySearch.length > 0 && (
+              <IconButton icon="close" label="検索をクリア" onPress={() => setHistorySearch('')} compact />
+            )}
+          </View>
+        )}
+        {recentScans.length === 0 && matchingUnidentified.length === 0 ? (
+          <View style={[styles.emptyHistory, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            <Ionicons name="leaf-outline" size={28} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Text style={[styles.emptyHistoryText, { color: theme.colors.textTertiary }]}>
+              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : 'まだ観察履歴がありません'}
+            </Text>
+            {!trimmedSearch && (
+              <Pressable
+                style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
+                onPress={() => router.push('/(tabs)/scan')}
+                accessibilityRole="button"
+                accessibilityLabel="最初の観察を始める"
+              >
+                <Ionicons name="camera-outline" size={17} color={theme.colors.textOnAccent} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>最初の観察を始める</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : (
+          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            {recentScans.map(({ record, plant }) => (
+              <HistoryRow key={record.id} record={record} plant={plant} onPress={() => router.push(`/plant/${plant.id}`)} />
+            ))}
+            {matchingUnidentified.map((observation) => (
+              <View key={observation.id} style={[styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }]}>
+                <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Text style={styles.historyEmoji}>❔</Text>
+                </View>
+                <View style={styles.historyInfo}>
+                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note}</Text>
+                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
       </Section>
 
       <Section title="観察カレンダー" icon="calendar-outline">
@@ -629,61 +686,6 @@ export default function ProfileScreen() {
         </Section>
       )}
 
-      <Section title="観察履歴" icon="time-outline">
-        {scanHistory.length > 0 && (
-          <View style={[styles.historySearchBox, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            <Ionicons name="search-outline" size={18} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <TextInput
-              style={[styles.historySearchInput, { color: theme.colors.textPrimary }]}
-              value={historySearch}
-              onChangeText={setHistorySearch}
-              placeholder="植物名やメモで検索"
-              placeholderTextColor={theme.colors.textTertiary}
-              accessibilityLabel="観察履歴を植物名やメモで検索"
-            />
-            {historySearch.length > 0 && (
-              <IconButton icon="close" label="検索をクリア" onPress={() => setHistorySearch('')} compact />
-            )}
-          </View>
-        )}
-        {recentScans.length === 0 && matchingUnidentified.length === 0 ? (
-          <View style={[styles.emptyHistory, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            <Ionicons name="leaf-outline" size={28} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <Text style={[styles.emptyHistoryText, { color: theme.colors.textTertiary }]}>
-              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : 'まだ観察履歴がありません'}
-            </Text>
-            {!trimmedSearch && (
-              <Pressable
-                style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
-                onPress={() => router.push('/(tabs)/scan')}
-                accessibilityRole="button"
-                accessibilityLabel="最初の観察を始める"
-              >
-                <Ionicons name="camera-outline" size={17} color={theme.colors.textOnAccent} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-                <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>最初の観察を始める</Text>
-              </Pressable>
-            )}
-          </View>
-        ) : (
-          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            {recentScans.map(({ record, plant }) => (
-              <HistoryRow key={record.id} record={record} plant={plant} onPress={() => router.push(`/plant/${plant.id}`)} />
-            ))}
-            {matchingUnidentified.map((observation) => (
-              <View key={observation.id} style={[styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }]}>
-                <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text style={styles.historyEmoji}>❔</Text>
-                </View>
-                <View style={styles.historyInfo}>
-                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-      </Section>
-
       <View style={styles.disclaimerSection}><DisclaimerBanner /></View>
 
       <Section title="設定" icon="settings-outline">
@@ -864,6 +866,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
     </ScrollView>
+    </>
   );
 }
 
@@ -1031,8 +1034,8 @@ function StatBox({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingBottom: 32 },
-  hero: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', paddingBottom: 24, paddingHorizontal: 20 },
-  heroEyebrow: { fontSize: 10, lineHeight: 13, fontWeight: '800', letterSpacing: 1.7, color: '#E7F3E8', marginBottom: 10 },
+  heroOuter: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 16 },
+  hero: { width: '100%', paddingHorizontal: 18, paddingVertical: 18, borderRadius: 24 },
   identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)', justifyContent: 'center', alignItems: 'center' },
   identityText: { flex: 1, minWidth: 0 },
@@ -1057,7 +1060,7 @@ const styles = StyleSheet.create({
   glassPressed: { backgroundColor: 'rgba(255,255,255,0.22)' },
   section: { paddingHorizontal: 16, paddingTop: 22 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 11 },
-  sectionTitle: { fontSize: 16, lineHeight: 21, fontWeight: '800' },
+  sectionTitle: { fontSize: 19, lineHeight: 26, fontWeight: '800' },
   disclaimerSection: { paddingTop: 22 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   statBox: { flex: 1, minWidth: '30%', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderTopWidth: 3, paddingVertical: 13, paddingHorizontal: 9, alignItems: 'center', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 5, elevation: 2 },

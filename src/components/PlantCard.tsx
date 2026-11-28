@@ -146,7 +146,7 @@ export function PlantCard({
           ) : discovered ? (
             <Text style={styles.emoji}>{plant.emoji}</Text>
           ) : (
-            <Text style={[styles.questionMark, { color: theme.colors.textTertiary }]}>？</Text>
+            <Ionicons name="leaf-outline" size={27} color={theme.colors.accentSecondary} />
           )}
         </View>
 
@@ -160,10 +160,12 @@ export function PlantCard({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {discovered ? plant.name : '未発見'}
+          {discovered ? plant.name : '未記録の植物'}
         </Text>
 
-        <RarityStars rarity={plant.rarity} size="sm" accessible={false} />
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <RarityStars rarity={plant.rarity} size="sm" accessible={false} />
+        </View>
         {discovered && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
 
         {!discovered && (
@@ -185,6 +187,7 @@ export function PlantCard({
             >
               {familyLabel}
             </Text>
+            <Ionicons name="chevron-forward" size={13} color={theme.colors.accentSecondary} />
           </View>
         )}
 
@@ -236,14 +239,14 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 17,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingTop: 16,
+    borderWidth: 1,
+    paddingTop: 13,
     paddingBottom: 13,
     paddingHorizontal: 8,
     alignItems: 'center',
     overflow: 'hidden',
     gap: 5,
-    minHeight: 170,
+    minHeight: 155,
   },
   cardLargeText: {
     minHeight: 200,
@@ -266,7 +269,7 @@ const styles = StyleSheet.create({
   emojiWrap: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 2,
@@ -275,19 +278,15 @@ const styles = StyleSheet.create({
   plantPhoto: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 16,
   },
   emoji: { fontSize: 32 },
-  questionMark: {
-    fontSize: 26,
-    fontWeight: '800',
-  },
   name: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     textAlign: 'center',
     lineHeight: 17,
-    minHeight: 34,
+    minHeight: 20,
     paddingHorizontal: 2,
   },
   nameLargeText: {

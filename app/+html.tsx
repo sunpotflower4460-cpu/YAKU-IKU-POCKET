@@ -1,10 +1,11 @@
 import { type PropsWithChildren } from 'react';
 import { ScrollViewStyleReset } from 'expo-router/html';
+import { lightColors, darkColors } from '../src/theme/colors';
 
 const webAccessibilityStyles = `
   html, body, #root {
     min-height: 100%;
-    background: #EEF4EF;
+    background: ${lightColors.canvas};
   }
 
   body {
@@ -18,7 +19,7 @@ const webAccessibilityStyles = `
 
   @media (prefers-color-scheme: dark) {
     html, body, #root {
-      background: #0E1510;
+      background: ${darkColors.canvas};
     }
 
     ::selection {

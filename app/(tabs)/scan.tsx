@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -6,18 +6,20 @@ import {
   StyleSheet,
   Animated,
   Pressable,
+  Platform,
   Easing,
   Alert,
   Linking,
   ScrollView,
   Image,
-  useWindowDimensions,
 } from 'react-native';
+import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { scanPlant } from '../../src/utils/aiRecognition';
 import { useGameStore } from '../../src/store/useGameStore';
 import { ScanResultModal } from '../../src/components/ScanResultModal';
@@ -29,6 +31,7 @@ import { SUBJECT_CATEGORY_LABEL } from '../../src/types/subject';
 import { isDemoMode } from '../../src/utils/appMode';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
+import { PageMasthead } from '../../src/ui/PageMasthead';
 import { FOCUSED_MAX_WIDTH } from '../../src/theme/layout';
 import { persistObservationPhoto } from '../../src/utils/observationPhotoStorage';
 import { useTheme } from '../../src/theme/ThemeProvider';
@@ -58,9 +61,14 @@ const DEMO_STAGE_LABEL: Record<ProcessingStage, string> = {
 
 export default function ScanScreen() {
   const router = useRouter();
+  const [isFocused, setIsFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setIsFocused(true);
+    return () => setIsFocused(false);
+  }, []));
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLayoutDimensions();
   const viewfinderSize = Math.min(width * 0.65, 280);
   const compactControls = width < 380 || fontScale >= 1.3;
   const {
@@ -406,100 +414,92 @@ export default function ScanScreen() {
 
   if (!permission.granted) {
     const mustUseSettings = !permission.canAskAgain;
+    const blockedInBrowser = mustUseSettings && Platform.OS === 'web';
+
     return (
-      <ScrollView
-        style={[styles.container, { backgroundColor: theme.colors.canvas }]}
-        contentContainerStyle={[
-          styles.permissionContainer,
-          {
-            paddingTop: Math.max(insets.top + 24, 40),
-            paddingBottom: Math.max(insets.bottom + 24, 40),
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        <ResponsiveFrame
-          maxWidth={FOCUSED_MAX_WIDTH}
-          style={[
-            styles.permissionCard,
-            {
-              backgroundColor: theme.colors.surfacePrimary,
-              borderColor: theme.colors.borderSubtle,
-              shadowColor: theme.colors.shadow,
-            },
-          ]}
+      <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
+        <PageMasthead title="植物を観察" icon="camera-outline" />
+        <ScrollView
+          contentContainerStyle={styles.permissionContainer}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
         >
-        <Text style={[styles.permissionEyebrow, { color: theme.colors.accentPrimary }]}>観察をはじめる</Text>
-        <View
-          style={[
-            styles.permissionIconWrap,
-            {
-              backgroundColor: theme.colors.surfaceSecondary,
-              borderColor: theme.colors.borderSubtle,
-            },
-          ]}
-          accessibilityElementsHidden
-        >
-          <Ionicons name="camera-outline" size={36} color={theme.colors.accentPrimary} />
-        </View>
-        <Text style={[styles.permissionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">カメラへのアクセスが必要です</Text>
-        <Text style={[styles.permissionDesc, { color: theme.colors.textSecondary }]}>
-          {mustUseSettings
-            ? '設定アプリからカメラへのアクセスを許可してください。'
-            : '植物を撮影し、候補を確認するためにカメラを使用します。'}
-        </Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.permissionBtn,
-            { backgroundColor: theme.colors.accentPrimary },
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={mustUseSettings ? () => Linking.openSettings() : requestPermission}
-          accessibilityRole="button"
-          accessibilityLabel={mustUseSettings ? '設定を開く' : 'カメラを許可する'}
-        >
-          <Text style={[styles.permissionBtnText, { color: theme.colors.textOnAccent }]}>
-            {mustUseSettings ? '設定を開く' : 'カメラを許可する'}
-          </Text>
-        </Pressable>
-        <View
-          style={[styles.permissionSteps, compactControls && styles.permissionStepsStacked]}
-          accessible
-          accessibilityRole="text"
-          accessibilityLabel="許可後の流れ。植物全体を撮る。葉や花を追加する。候補を見比べる。"
-        >
-          {[
-            ['1', '植物全体', '姿や大きさ'],
-            ['2', '葉や花', '特徴を追加'],
-            ['3', '候補を比較', '違いを確認'],
-          ].map(([step, title, detail]) => (
-            <View key={step} style={[styles.permissionStep, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <View style={[styles.permissionStepNumber, { backgroundColor: theme.colors.accentPrimary }]}>
-                <Text style={[styles.permissionStepNumberText, { color: theme.colors.textOnAccent }]}>{step}</Text>
-              </View>
-              <Text style={[styles.permissionStepTitle, { color: theme.colors.textPrimary }]}>{title}</Text>
-              <Text style={[styles.permissionStepDetail, { color: theme.colors.textTertiary }]}>{detail}</Text>
+          <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={[styles.permissionCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+            <View
+              style={[styles.permissionIconWrap, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Ionicons name="scan-outline" size={56} color={theme.colors.accentPrimary} style={styles.permissionFrameIcon} />
+              <Ionicons name="leaf-outline" size={27} color={theme.colors.accentPrimary} />
             </View>
-          ))}
-        </View>
-        </ResponsiveFrame>
-        <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.permissionSafetyWrap}>
-          <DisclaimerBanner compact />
-        </ResponsiveFrame>
-      </ScrollView>
+            <Text style={[styles.permissionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">写真から観察を始めよう</Text>
+            <Text style={[styles.permissionDesc, { color: theme.colors.textSecondary }]}>
+              {blockedInBrowser
+                ? 'ブラウザーのサイト設定でカメラを許可し、このページを再読み込みしてください。'
+                : mustUseSettings
+                  ? '端末の設定でカメラへのアクセスを許可してください。'
+                  : '植物を撮影するには、カメラへのアクセスが必要です。'}
+            </Text>
+            {!blockedInBrowser && (
+              <Pressable
+                style={({ pressed }) => [styles.permissionBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
+                onPress={mustUseSettings ? () => Linking.openSettings() : requestPermission}
+                accessibilityRole="button"
+              >
+                <Ionicons name="camera-outline" size={20} color={theme.colors.textOnAccent} />
+                <Text style={[styles.permissionBtnText, { color: theme.colors.textOnAccent }]}>
+                  {mustUseSettings ? '設定を開く' : 'カメラを許可する'}
+                </Text>
+              </Pressable>
+            )}
+            <Pressable
+              onPress={() => router.navigate('/(tabs)/zukan')}
+              style={({ pressed }) => [styles.permissionAlt, pressed && styles.buttonPressed]}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.permissionAltText, { color: theme.colors.accentPrimary }]}>図鑑を見る</Text>
+              <Ionicons name="arrow-forward" size={15} color={theme.colors.accentPrimary} />
+            </Pressable>
+          </ResponsiveFrame>
+          <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.permissionGuide}>
+            <Text style={[styles.permissionGuideTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">観察の流れ</Text>
+            <View style={[styles.permissionSteps, compactControls && styles.permissionStepsStacked]}>
+              {[
+                ['1', '全体を撮る', '姿や大きさを記録'],
+                ['2', '葉や花を撮る', '見分ける特徴を追加'],
+                ['3', '候補を見比べる', '特徴を確かめて記録'],
+              ].map(([step, title, detail]) => (
+                <View key={step} style={[styles.permissionStep, { backgroundColor: theme.colors.surfaceSecondary }]}>
+                  <View style={[styles.permissionStepNumber, { backgroundColor: theme.colors.accentPrimary }]}>
+                    <Text style={[styles.permissionStepNumberText, { color: theme.colors.textOnAccent }]}>{step}</Text>
+                  </View>
+                  <View style={styles.permissionStepCopy}>
+                    <Text style={[styles.permissionStepTitle, { color: theme.colors.textPrimary }]}>{title}</Text>
+                    <Text style={[styles.permissionStepDetail, { color: theme.colors.textSecondary }]}>{detail}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </ResponsiveFrame>
+          <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.permissionSafetyWrap}>
+            <DisclaimerBanner compact />
+          </ResponsiveFrame>
+        </ScrollView>
+      </View>
     );
   }
 
   return (
     <View style={styles.container}>
+      {isFocused && <StatusBar style="light" />}
       <View style={styles.cameraArea}>
-        <CameraView
+        {isFocused && <CameraView
           ref={cameraRef}
           style={StyleSheet.absoluteFill}
           facing={facing}
           flash={flash}
-        />
+        />}
 
         {(scanState === 'scanning' || savingUnidentified) && (
           <View style={[StyleSheet.absoluteFill, styles.scanningDim]} />
@@ -806,105 +806,27 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-  permissionContainer: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  permissionCard: {
-    alignItems: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 22,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
-    elevation: 3,
-  },
-  permissionEyebrow: {
-    fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    marginBottom: 14,
-  },
-  permissionIconWrap: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 18,
-  },
-  permissionTitle: {
-    fontSize: 20,
-    lineHeight: 27,
-    fontWeight: '800',
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  permissionDesc: {
-    fontSize: 15,
-    lineHeight: 23,
-    textAlign: 'center',
-    marginBottom: 24,
-    maxWidth: 420,
-  },
-  permissionBtn: {
-    minHeight: 52,
-    borderRadius: 16,
-    paddingHorizontal: 28,
-    paddingVertical: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  permissionBtnText: {
-    fontWeight: '800',
-    fontSize: 16,
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  permissionSteps: {
-    width: '100%',
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 2,
-  },
-  permissionStepsStacked: {
-    flexDirection: 'column',
-  },
-  permissionStep: {
-    flex: 1,
-    minHeight: 92,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 16,
-    paddingHorizontal: 8,
-    paddingVertical: 10,
-  },
-  permissionStepNumber: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  permissionStepNumberText: { fontSize: 11, lineHeight: 15, fontWeight: '800' },
-  permissionStepTitle: { fontSize: 12, lineHeight: 17, fontWeight: '800', textAlign: 'center' },
-  permissionStepDetail: { fontSize: 10, lineHeight: 14, fontWeight: '600', textAlign: 'center', marginTop: 1 },
-  permissionSafetyWrap: {
-    width: '100%',
-    maxWidth: 480,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
+  permissionContainer: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24, gap: 18 },
+  permissionCard: { alignItems: 'center', borderWidth: 1, borderRadius: 24, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 12 },
+  permissionIconWrap: { width: 88, height: 88, borderRadius: 24, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
+  permissionFrameIcon: { position: 'absolute' },
+  permissionTitle: { fontSize: 24, lineHeight: 34, fontWeight: '800', textAlign: 'center', marginBottom: 7 },
+  permissionDesc: { fontSize: 14, lineHeight: 22, textAlign: 'center', marginBottom: 16, maxWidth: 420 },
+  permissionBtn: { width: '100%', maxWidth: 340, minHeight: 52, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 8 },
+  permissionBtnText: { flexShrink: 1, fontWeight: '800', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  permissionAlt: { minHeight: 44, paddingHorizontal: 12, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
+  permissionAltText: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  permissionGuide: { gap: 8 },
+  permissionGuideTitle: { fontSize: 18, lineHeight: 25, fontWeight: '800' },
+  permissionSteps: { flexDirection: 'row', gap: 7 },
+  permissionStepsStacked: { flexDirection: 'column' },
+  permissionStep: { flex: 1, alignItems: 'flex-start', gap: 7, borderRadius: 14, padding: 10 },
+  permissionStepNumber: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  permissionStepNumberText: { fontSize: 12, lineHeight: 16, fontWeight: '800' },
+  permissionStepCopy: { minWidth: 0 },
+  permissionStepTitle: { fontSize: 13, lineHeight: 19, fontWeight: '800' },
+  permissionStepDetail: { fontSize: 12, lineHeight: 18 },
+  permissionSafetyWrap: { borderRadius: 16, overflow: 'hidden' },
 
   cameraArea: {
     flex: 1,

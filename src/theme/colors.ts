@@ -42,25 +42,25 @@ export interface AppColors {
 }
 
 export const lightColors: AppColors = {
-  canvas: '#F3F8F3',
+  canvas: '#F6F7F0',
   canvasElevated: '#FFFFFF',
   surfacePrimary: '#FFFFFF',
-  surfaceSecondary: '#EEF6EE',
-  surfaceTertiary: '#E4F0E4',
+  surfaceSecondary: '#ECF1E6',
+  surfaceTertiary: '#DAE6D4',
 
-  textPrimary: '#16241A',
-  textSecondary: '#4B6350',
+  textPrimary: '#172B21',
+  textSecondary: '#456050',
   // Dark enough to remain >= 4.5:1 even on surfaceTertiary while preserving
   // a clear visual step below textSecondary.
-  textTertiary: '#58705C',
+  textTertiary: '#4E6958',
   textOnAccent: '#FFFFFF',
 
-  borderSubtle: '#DCE8DC',
-  borderStrong: '#B9D2BA',
+  borderSubtle: '#D9E3D6',
+  borderStrong: '#A9C2AE',
 
-  accentPrimary: '#2E7D32',
-  accentPrimaryPressed: '#245F27',
-  accentSecondary: '#5C8A5F',
+  accentPrimary: '#205A41',
+  accentPrimaryPressed: '#164632',
+  accentSecondary: '#436B53',
 
   statusObserved: '#3E7D45',
   statusProvisional: '#7A6A2E',
