@@ -16,6 +16,7 @@ describe('field guide discovery', () => {
   });
 
   it('keeps linked readings and habitat examples available as app routes', () => {
+    expect(new Set(FIELD_READINGS.map(({ id }) => id)).size).toBe(FIELD_READINGS.length);
     for (const article of FIELD_READINGS) {
       for (const target of article.relatedIds ?? []) {
         expect(target).not.toBe(article.id);
@@ -24,6 +25,30 @@ describe('field guide discovery', () => {
     }
     for (const habitat of OBSERVATION_ENVIRONMENTS) {
       expect(getFieldReading(habitat.exampleReadingId)?.kind).toBe('plant');
+    }
+  });
+
+  it('finds cultural chapters and plant observation notes by their content', () => {
+    expect(filterFieldReadings('ほとけのざ', 'culture').map(({ id }) => id)).toEqual(['nanakusa-porridge']);
+    expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
+  });
+
+  it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
+    for (const article of FIELD_READINGS) {
+      expect(article.sources.length).toBeGreaterThan(0);
+      if (article.kind === 'recipe') {
+        expect(article.note).toContain('食用として販売');
+        expect(article.photo.description).toContain('AI生成');
+        continue;
+      }
+      expect(article.photo.credit).toBeDefined();
+      for (const section of article.sections) {
+        if (section.photo) expect(section.photo.credit).toBeDefined();
+      }
+      if (article.kind === 'plant') {
+        expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === article.observation.environment)).toBe(true);
+        expect(article.note).toContain('観察の参考');
+      }
     }
   });
 });

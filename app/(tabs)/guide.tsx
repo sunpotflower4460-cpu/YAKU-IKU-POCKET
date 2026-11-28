@@ -5,7 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpa
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
-import { filterFieldReadings, READING_CATEGORY_LABELS, type FieldReading, type ReadingCategory } from '../../src/data/fieldGuide';
+import { FIELD_READINGS, filterFieldReadings, READING_CATEGORY_LABELS, type FieldReading, type ReadingCategory } from '../../src/data/fieldGuide';
 import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { PageMasthead } from '../../src/ui/PageMasthead';
@@ -17,6 +17,7 @@ const readingCategories = [
   { id: 'all', label: 'すべて' },
   { id: 'plant', label: READING_CATEGORY_LABELS.plant },
   { id: 'recipe', label: READING_CATEGORY_LABELS.recipe },
+  { id: 'culture', label: READING_CATEGORY_LABELS.culture },
   { id: 'tip', label: READING_CATEGORY_LABELS.tip },
 ] as const;
 
@@ -95,7 +96,7 @@ export default function GuideScreen() {
               <View style={styles.intro}>
                 <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>野草と薬草を読む</Text>
                 <Text style={[styles.body, { color: colors.textSecondary }]}>
-                  植物の写真、観察の知恵、市販食材の料理。
+                  全{FIELD_READINGS.length}本。植物の観察から、食卓や暮らしの話まで。
                 </Text>
               </View>
               <View style={styles.shelfToolbar}>

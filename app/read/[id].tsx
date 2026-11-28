@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
-import { FIELD_READINGS, getFieldReading, READING_CATEGORY_LABELS } from '../../src/data/fieldGuide';
+import { FIELD_READINGS, getFieldReading, READING_CATEGORY_LABELS, type GuidePhoto } from '../../src/data/fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
@@ -21,7 +21,7 @@ export default function ReadingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { colors } = useTheme();
-  const { width } = useLayoutDimensions();
+  const { width, fontScale } = useLayoutDimensions();
   const article = getFieldReading(id);
 
   function exitReading() {
@@ -40,9 +40,11 @@ export default function ReadingScreen() {
     );
   }
 
-  const credit = article.photo.credit;
-  const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.exampleReadingId === article.id);
+  const observation = article.kind === 'plant' ? article.observation : undefined;
+  const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === observation?.environment);
   const related = (article.relatedIds ?? []).map(getFieldReading).filter((reading) => reading !== undefined);
+  const wideFacts = width >= 720 && fontScale < 1.35;
+  const imageAspectRatio = width >= 720 ? 2.25 : 1.46;
 
   return (
     <ScrollView style={[styles.screen, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.scrollContent}>
@@ -70,26 +72,26 @@ export default function ReadingScreen() {
           </View>
         )}
 
-        <View style={styles.figure}>
-          <View style={[styles.imageFrame, { aspectRatio: width >= 720 ? 2.25 : 1.46, backgroundColor: colors.surfaceTertiary }]}>
-            <Image
-              source={article.photo.source}
-              accessibilityRole="image"
-              accessible
-              accessibilityLabel={article.photo.description}
-              resizeMode="cover"
-              style={styles.image}
-            />
-          </View>
-          <Text style={[styles.caption, { color: colors.textSecondary }]}>{article.photo.description}</Text>
-          {credit && (
-            <View style={styles.credit}>
-              <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author}（縮小・圧縮）</Text>
-              <GuideLink href={credit.original.url} label={credit.original.label} external />
-              <GuideLink href={credit.license.url} label={credit.license.label} external />
+        <ReadingFigure photo={article.photo} aspectRatio={imageAspectRatio} />
+
+        {observation && (
+          <View style={[styles.observation, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>観察の目安</Text>
+            <View style={[styles.facts, wideFacts && styles.factsWide]}>
+              {[
+                ['見どころの時期', observation.timing],
+                ['育つ環境', observation.habitat],
+                ['注目するところ', observation.feature],
+              ].map(([label, value]) => (
+                <View key={label} style={[styles.fact, wideFacts && styles.factWide]}>
+                  <Text style={[styles.factLabel, { color: colors.accentPrimary }]}>{label}</Text>
+                  <Text style={[styles.noteText, { color: colors.textPrimary }]}>{value}</Text>
+                </View>
+              ))}
             </View>
-          )}
-        </View>
+            <Text style={[styles.caption, { color: colors.textSecondary }]}>時期は地域やその年の気候によって前後します。</Text>
+          </View>
+        )}
 
         {article.kind === 'recipe' ? (
           <>
@@ -111,6 +113,12 @@ export default function ReadingScreen() {
                 </View>
               ))}
             </View>
+            {article.tip && (
+              <View style={[styles.recipeTip, { backgroundColor: colors.surfaceSecondary }]}>
+                <Text accessibilityRole="header" style={[styles.eyebrow, { color: colors.accentPrimary }]}>ひと工夫</Text>
+                <Text style={[styles.body, { color: colors.textPrimary }]}>{article.tip}</Text>
+              </View>
+            )}
           </>
         ) : article.sections.map((section) => (
           <View key={section.title} style={styles.section}>
@@ -118,6 +126,7 @@ export default function ReadingScreen() {
             {section.paragraphs.map((paragraph) => (
               <Text key={paragraph} style={[styles.body, { color: colors.textPrimary }]}>{paragraph}</Text>
             ))}
+            {section.photo && <ReadingFigure photo={section.photo} aspectRatio={imageAspectRatio} />}
           </View>
         ))}
 
@@ -155,6 +164,34 @@ export default function ReadingScreen() {
   );
 }
 
+function ReadingFigure({ photo, aspectRatio }: { photo: GuidePhoto; aspectRatio: number }) {
+  const { colors } = useTheme();
+  const credit = photo.credit;
+
+  return (
+    <View style={styles.figure}>
+      <View style={[styles.imageFrame, { aspectRatio, backgroundColor: colors.surfaceTertiary }]}>
+        <Image
+          source={photo.source}
+          accessibilityRole="image"
+          accessible
+          accessibilityLabel={photo.description}
+          resizeMode={photo.resizeMode ?? 'cover'}
+          style={styles.image}
+        />
+      </View>
+      <Text style={[styles.caption, { color: colors.textSecondary }]}>{photo.description}</Text>
+      {credit && (
+        <View style={styles.credit}>
+          <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author}（縮小・圧縮）</Text>
+          <GuideLink href={credit.original.url} label={credit.original.label} external />
+          <GuideLink href={credit.license.url} label={credit.license.label} external />
+        </View>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 32 },
@@ -176,6 +213,13 @@ const styles = StyleSheet.create({
   heading: { fontSize: 19, lineHeight: 27, fontWeight: '800' },
   body: { fontSize: 16, lineHeight: 26 },
   ingredients: { gap: 8, padding: 15, borderWidth: 1, borderRadius: 16 },
+  observation: { gap: 11, padding: 15, borderWidth: 1, borderRadius: 16 },
+  facts: { gap: 10 },
+  factsWide: { flexDirection: 'row', gap: 16 },
+  fact: { minWidth: 0, gap: 3 },
+  factWide: { flex: 1 },
+  factLabel: { fontSize: 13, lineHeight: 19, fontWeight: '800' },
+  recipeTip: { padding: 14, borderRadius: 13, gap: 4 },
   ingredientsTitle: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 9 },
   step: { flexDirection: 'row', alignItems: 'baseline', gap: 9 },
   stepText: { flex: 1 },
