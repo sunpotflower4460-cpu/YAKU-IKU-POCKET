@@ -16,6 +16,45 @@ export const foodHygiene: GuideSource = {
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';
 export const recipeIllustration = '盛り付けイメージ（AI生成）';
 
+export const fieldGuidePlantSources = {
+  shepherdsPurse: {
+    label: '国立科学博物館 ｜ ナズナ',
+    url: 'https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/19_nazuna.html',
+  },
+  woodSorrel: {
+    label: '岡山理科大学 生物地球学部 ｜ カタバミ',
+    url: 'https://www1.ous.ac.jp/garden/hada/plantsdic/angiospermae/dicotyledoneae/choripetalae/oxalidaceae/katabami/katabami.htm',
+  },
+  whiteClover: {
+    label: '国立科学博物館 ｜ シロツメクサ',
+    url: 'https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/14_sirotumegusa.html',
+  },
+  cloverHistory: {
+    label: '国立環境研究所 侵入生物データベース ｜ シロツメクサ',
+    url: 'https://www.nies.go.jp/biodiversity/invasive/DB/detail/80160.html',
+  },
+  dayflower: {
+    label: '環境省 皇居外苑 ｜ ツユクサ',
+    url: 'https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00212.html',
+  },
+  lotusFruit: {
+    label: '岡山理科大学 生物地球学部 ｜ ハスの実',
+    url: 'https://www1.ous.ac.jp/garden/hada/plantsdic/angiospermae/dicotyledoneae/choripetalae/nelumbonaceae/hasu/hasu3.htm',
+  },
+  lotusLeaf: {
+    label: '岡山理科大学 生物地球学部 ｜ ハスの葉と通気組織',
+    url: 'https://www1.ous.ac.jp/garden/hada/plantsdic/angiospermae/dicotyledoneae/choripetalae/nelumbonaceae/hasu/hasu5.htm',
+  },
+  mitsuba: {
+    label: '東京都公園協会 ｜ ミツバ',
+    url: 'https://www.tokyo-park.or.jp/park/hachijo/creature/detail/0161.html',
+  },
+  mitsubaProduce: {
+    label: '茨城県営業戦略部 販売戦略課 ｜ 谷和原の切りみつば',
+    url: 'https://www.ibaraki-shokusai.net/seisan/detail/1582',
+  },
+} satisfies Record<string, GuideSource>;
+
 export const watersidePhoto: GuidePhoto = {
   source: require('../../assets/field-guide/waterside.jpg'),
   description: '水元公園で水辺の植物と奥に広がる水面を写した風景',

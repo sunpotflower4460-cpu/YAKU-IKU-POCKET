@@ -1,6 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
+import type { Season } from '../utils/season';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
+import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
+import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa3, ccBySa4, foodHygiene, recipeIllustration, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import type { ObservationEnvironment } from './observationPlaces';
 
@@ -17,6 +20,7 @@ type GuideSection = { title: string; paragraphs: string[]; photo?: GuidePhoto };
 
 type PlantObservation = {
   timing: string;
+  seasons: readonly [Season, ...Season[]];
   habitat: string;
   feature: string;
   environment: ObservationEnvironment;
@@ -54,7 +58,12 @@ const herbsInCooking: GuideSource = {
   url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_03.html',
 };
 
+const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
+
 export const FIELD_READINGS: readonly FieldReading[] = [
+  featuredPlant,
+  ...FIELD_GUIDE_LIVING_READINGS,
+  ...otherPlantReadings,
   ...FIELD_GUIDE_CHAPTERS,
   {
     id: 'dokudami',
@@ -63,6 +72,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Houttuynia cordata',
     observation: {
       timing: '初夏に白い総苞が開く',
+      seasons: ['夏'],
       habitat: '湿り気のある半日陰',
       feature: '先のとがったハート形の葉と、花を囲む白い総苞片',
       environment: 'woodland',
@@ -98,6 +108,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Artemisia princeps',
     observation: {
       timing: '春は葉、夏の終わりから秋は小さな花の集まり',
+      seasons: ['春', '夏', '秋'],
       habitat: '日が当たる草地や道ばた',
       feature: '深く切れ込んだ葉と、白っぽい葉裏',
       environment: 'grass',
@@ -133,6 +144,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Perilla frutescens var. crispa',
     observation: {
       timing: '夏は葉、夏の終わりから秋は花穂',
+      seasons: ['夏', '秋'],
       habitat: '畑や鉢、植物園の栽培展示',
       feature: '茎をはさんで向かい合う葉、縁のギザギザ',
       environment: 'display',
@@ -166,6 +178,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Zingiber mioga',
     observation: {
       timing: '夏から秋に地面近くの花穂',
+      seasons: ['夏', '秋'],
       habitat: '半日陰の栽培地や見本園',
       feature: 'すっと伸びる葉と、地表近くの花穂',
       environment: 'display',
@@ -201,6 +214,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Miscanthus sinensis',
     observation: {
       timing: '夏の終わりから秋に穂が伸び、冬は立ち枯れた姿',
+      seasons: ['夏', '秋', '冬'],
       habitat: '日当たりのよい草地',
       feature: '放射状に伸びる細長い葉と、枝分かれした穂',
       environment: 'grass',
@@ -236,6 +250,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     scientificName: 'Phragmites australis',
     observation: {
       timing: '夏から秋は穂、冬は枯れた茎のまとまり',
+      seasons: ['夏', '秋', '冬'],
       habitat: '川や池の岸辺、流れのゆるい湿地',
       feature: '水辺にまとまって立つ背の高い茎',
       environment: 'wetland',
@@ -337,7 +352,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
     title: '日当たりと水辺を見比べる',
     summary: '同じ園内でも、光と水の具合が変わると植物の様子が変わる。',
     searchTerms: ['湿地', '草地', '林', '環境', '地図', 'マップ'],
-    relatedIds: ['susuki', 'yoshi', 'winter-rosettes'],
+    relatedIds: ['susuki', 'yoshi', 'lotus', 'winter-rosettes'],
     photo: watersidePhoto,
     note: '園内の案内に従い、園路から観察しましょう。水際や植栽に入らず、植物はそのまま残してください。',
     sections: [
@@ -360,12 +375,15 @@ export function filterFieldReadings(
   query: string,
   category: ReadingCategory,
   bookmarkedIds?: readonly string[],
+  season?: Season,
 ): FieldReading[] {
   const words = normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
 
   return FIELD_READINGS.filter((article) => {
     if (category !== 'all' && article.kind !== category) return false;
     if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
+    if (season && (article.kind !== 'plant' || !article.observation.seasons.includes(season))) return false;
+    if (words.length === 0) return true;
     const searchable = [
       article.title,
       article.summary,

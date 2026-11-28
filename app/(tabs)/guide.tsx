@@ -11,6 +11,7 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
+import { SEASON_ORDER, type Season } from '../../src/utils/season';
 import { useClientReady } from '../../src/utils/useClientReady';
 
 const readingCategories = [
@@ -35,15 +36,27 @@ export default function GuideScreen() {
   const { width, fontScale } = useLayoutDimensions();
   const columns = width < 360 || fontScale >= 1.35 ? 1 : width >= 920 ? 3 : 2;
   const [category, setCategory] = useState<ReadingCategory>('all');
+  const [season, setSeason] = useState<Season>();
   const [query, setQuery] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const bookmarkedIds = useGameStore((state) => state.bookmarkedReadingIds);
   const emptyBookmarks = bookmarkedOnly && bookmarkedIds.length === 0;
   const filtered = bookmarkedOnly || category !== 'all' || query.trim().length > 0;
-  const matches = filterFieldReadings(query, category, bookmarkedOnly ? bookmarkedIds : undefined);
+  const matches = filterFieldReadings(
+    query,
+    category,
+    bookmarkedOnly ? bookmarkedIds : undefined,
+    category === 'plant' ? season : undefined,
+  );
   const featured = !filtered || matches.length === 1 ? matches[0] : undefined;
   const readings = featured ? matches.slice(1) : matches;
   const columnBasis = columns === 3 ? '32%' : columns === 2 ? '47%' : '100%';
+
+  function resetSearchFilters() {
+    setQuery('');
+    setCategory('all');
+    setSeason(undefined);
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -127,6 +140,17 @@ export default function GuideScreen() {
                   <GuideFilter key={item.id} label={item.label} onPress={() => setCategory(item.id)} selected={category === item.id} />
                 ))}
               </View>
+              {category === 'plant' && (
+                <View style={styles.seasonFilter}>
+                  <Text accessibilityRole="header" style={[styles.resultCount, { color: colors.textSecondary }]}>見どころの季節</Text>
+                  <View style={styles.filters}>
+                    <GuideFilter label="すべての季節" onPress={() => setSeason(undefined)} selected={season === undefined} />
+                    {SEASON_ORDER.map((value) => (
+                      <GuideFilter key={value} label={value} onPress={() => setSeason(value)} selected={season === value} />
+                    ))}
+                  </View>
+                </View>
+              )}
               {filtered && (
                 <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
                   {bookmarkedOnly ? 'しおりの読みもの' : '読みもの'}　{matches.length}件
@@ -140,7 +164,7 @@ export default function GuideScreen() {
                   {emptyBookmarks ? (
                     <Text style={[styles.body, { color: colors.textSecondary }]}>記事のしおりボタンを押すと、ここから開けます。</Text>
                   ) : (
-                    <GuideFilter label="検索とカテゴリをリセット" selected={false} onPress={() => { setQuery(''); setCategory('all'); }} />
+                    <GuideFilter label="検索条件をリセット" selected={false} onPress={resetSearchFilters} />
                   )}
                 </View>
               )}
@@ -223,6 +247,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 8, paddingRight: 8, fontSize: 15 },
   searchClear: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   resultCount: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  seasonFilter: { gap: 6 },
   empty: { gap: 8, padding: 16, borderRadius: 15, alignItems: 'flex-start' },
   emptyTitle: { fontSize: 17, lineHeight: 23, fontWeight: '800' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

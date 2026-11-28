@@ -15,6 +15,13 @@ describe('field guide discovery', () => {
     expect(filterFieldReadings('', 'all', [])).toEqual([]);
   });
 
+  it('combines plant viewing seasons with search and bookmarks', () => {
+    expect(filterFieldReadings('ゆず', 'plant', undefined, '冬').map(({ id }) => id)).toEqual(['yuzu']);
+    expect(filterFieldReadings('ユズ', 'plant', undefined, '夏')).toEqual([]);
+    expect(filterFieldReadings('', 'plant', ['nanakusa-porridge', 'shepherds-purse', 'lotus'], '春').map(({ id }) => id))
+      .toEqual(['shepherds-purse']);
+  });
+
   it('keeps linked readings and habitat examples available as app routes', () => {
     expect(new Set(FIELD_READINGS.map(({ id }) => id)).size).toBe(FIELD_READINGS.length);
     for (const article of FIELD_READINGS) {

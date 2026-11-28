@@ -138,6 +138,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '春に花。咲く時期には幅がある',
+      seasons: ['春'],
       habitat: '日当たりのよい草地や道ばた',
       feature: '花のつけ根の緑の部分と、地面に沿って広がる葉',
       environment: 'grass',
@@ -165,6 +166,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '早春は茶色い胞子茎。その後に緑の栄養茎',
+      seasons: ['春', '夏'],
       habitat: '日当たりのよい道ばたや草地',
       feature: 'つくし先端の穂と、緑の茎の節から広がる枝',
       environment: 'grass',
@@ -195,6 +197,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '春から秋に細い花穂',
+      seasons: ['春', '夏', '秋'],
       habitat: '道ばたや草地の足元',
       feature: '根元から広がる幅のある葉と、目立つ太い葉脈',
       environment: 'grass',
@@ -225,6 +228,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '夏から秋に花。花の時期を過ぎると結実',
+      seasons: ['夏', '秋'],
       habitat: '山野の草地や道ばた',
       feature: '切れ込みのある葉、5枚の花びら、細長い実',
       environment: 'grass',
@@ -248,6 +252,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '夏の終わりから秋に花',
+      seasons: ['夏', '秋'],
       habitat: '日の当たる林の縁、道ばたのやぶ',
       feature: '3枚の小葉でできた葉、伸びるつる、赤紫色の花のまとまり',
       environment: 'woodland',
@@ -275,6 +280,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     note: wildPlantNote,
     observation: {
       timing: '冬から春に花。暖かい地域では早く咲くことも',
+      seasons: ['冬', '春'],
       habitat: '常緑樹のある林や林の縁',
       feature: 'つやのある葉、赤い花、形を保って落ちた花',
       environment: 'woodland',
@@ -339,7 +345,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '七草がゆと「ほとけのざ」',
     summary: '正月に食べる七草がゆ。古くからの名前と植物図鑑の名前に違いがあります。',
     searchTerms: ['春の七草', '七草粥', '人日', '正月', 'ホトケノザ', 'コオニタビラコ', 'すずな', 'すずしろ'],
-    relatedIds: ['wild-lookalikes', 'winter-rosettes'],
+    relatedIds: ['shepherds-purse', 'wild-lookalikes', 'winter-rosettes'],
     photo: photos.porridge,
     note: '七草がゆを作るときは、食用として販売されている七草セットを使ってください。',
     sections: [
@@ -377,7 +383,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '植物名と生薬名を読み解く',
     summary: 'ドクダミと十薬を例に、植物の名札と生薬の資料で使う名前を見比べます。',
     searchTerms: ['薬草', '生薬', '漢方', '十薬', 'ジュウヤク', 'ゲンノショウコ', '学名'],
-    relatedIds: ['dokudami', 'geranium', 'plantain'],
+    relatedIds: ['dokudami', 'geranium', 'plantain', 'ground-ivy'],
     photo: photos.geranium,
     note: '生薬の名前や薬用植物の解説は学習の資料です。野外の植物を自己判断で薬として使わないでください。',
     sections: [
@@ -397,7 +403,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '似た葉の取り違えを防ぐ',
     summary: 'スイセンとニラなどの誤食事例から、判断を保留して観察する方法を知ります。',
     searchTerms: ['スイセン', 'ニラ', '誤食', '食中毒', '有毒植物', 'イヌサフラン', '安全', '未特定'],
-    relatedIds: ['observation-photos', 'nanakusa-porridge'],
+    relatedIds: ['spider-lily', 'observation-photos', 'nanakusa-porridge'],
     photo: photos.daffodil,
     note: '食用と確実に判断できない植物は、採らず、食べず、人にも渡さないでください。',
     sections: [
@@ -418,7 +424,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '冬の足元に広がるロゼット',
     summary: '花の少ない季節にも、地表に沿って円を描く葉の並びが見つかります。',
     searchTerms: ['冬', '越冬', '根生葉', '放射状', 'ナズナ', 'ロゼット'],
-    relatedIds: ['dandelion', 'plantain', 'field-journal'],
+    relatedIds: ['shepherds-purse', 'dandelion', 'plantain', 'field-journal'],
     photo: photos.rosette,
     note: '葉の形だけで植物を判定せず、立ち入りできる園路から観察してください。',
     sections: [
