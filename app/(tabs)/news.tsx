@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { externalAnchorProps, GuideLink } from '../../src/components/GuideLink';
 import {
@@ -132,15 +132,15 @@ function NewsRow({ article, first }: { article: PlantNewsItem; first: boolean })
 
   return (
     <Link href={article.url} asChild>
-      <Pressable
+      <TouchableOpacity
         {...externalAnchorProps}
         accessibilityRole="link"
         accessibilityLabel={`${article.title}。発表元 ${publisher.name}、${date}${pdf ? '、PDF' : ''}`}
-        style={({ pressed }) => [
+        activeOpacity={0.76}
+        style={StyleSheet.flatten([
           styles.row,
           !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
-          pressed && { backgroundColor: colors.surfaceSecondary },
-        ]}
+        ])}
       >
         <View style={styles.rowBody}>
           <View style={styles.rowMeta}>
@@ -151,7 +151,7 @@ function NewsRow({ article, first }: { article: PlantNewsItem; first: boolean })
           <Text style={[styles.meta, { color: colors.textSecondary }]}>{publisher.name}</Text>
         </View>
         <Ionicons name="open-outline" color={colors.accentPrimary} size={19} aria-hidden importantForAccessibility="no" />
-      </Pressable>
+      </TouchableOpacity>
     </Link>
   );
 }
