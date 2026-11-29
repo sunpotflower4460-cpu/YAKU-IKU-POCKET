@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useDeferredValue, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { AppColors, lightColors, darkColors } from './colors';
 import { space, radius, type, lineHeight, weight, motion, minTapTarget } from './tokens';
@@ -46,7 +46,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const override = useGameStore((s) => s.themeOverride);
   const systemMode = scheme === 'dark' ? 'dark' : 'light';
   const preferredMode = override === 'system' ? systemMode : override;
-  const resolvedMode: ThemeMode = clientReady ? preferredMode : 'light';
+  // Let statically exported routes hydrate before changing the theme.
+  const resolvedMode = useDeferredValue<ThemeMode>(clientReady ? preferredMode : 'light');
   const theme = useMemo(() => buildTheme(resolvedMode), [resolvedMode]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }

@@ -14,19 +14,16 @@ function ThemedStack() {
   return (
     <>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <Stack>
+      <Stack screenOptions={{
+        headerStyle: { backgroundColor: theme.colors.canvas },
+        headerTintColor: theme.colors.textPrimary,
+        headerTitleStyle: { fontWeight: '700' },
+        headerShadowVisible: false,
+        presentation: 'card',
+      }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="plant/[id]"
-          options={{
-            title: '植物詳細',
-            headerStyle: { backgroundColor: theme.colors.canvas },
-            headerTintColor: theme.colors.textPrimary,
-            headerTitleStyle: { fontWeight: '700' },
-            headerShadowVisible: false,
-            presentation: 'card',
-          }}
-        />
+        <Stack.Screen name="plant/[id]" options={{ title: '植物詳細' }} />
+        <Stack.Screen name="read/[id]" options={{ title: 'フィールドブック', headerShown: false }} />
       </Stack>
     </>
   );

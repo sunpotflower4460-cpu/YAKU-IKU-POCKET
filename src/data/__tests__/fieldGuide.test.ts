@@ -1,0 +1,62 @@
+import { FIELD_READINGS, filterFieldReadings, getFieldReading } from '../fieldGuide';
+import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
+
+describe('field guide discovery', () => {
+  it('finds readings by kana, alternate names, and full-width scientific names', () => {
+    expect(filterFieldReadings('　すすき　', 'plant').map(({ id }) => id)).toEqual(['susuki']);
+    expect(filterFieldReadings('あし よしず', 'plant').map(({ id }) => id)).toEqual(['yoshi']);
+    expect(filterFieldReadings('ＰＨＲＡＧＭＩＴＥＳ　ａｕｓｔｒａｌｉｓ', 'all').map(({ id }) => id)).toEqual(['yoshi']);
+  });
+
+  it('combines text, category, and bookmark filters', () => {
+    expect(filterFieldReadings('大葉', 'all').map(({ id }) => id)).toEqual(['shiso', 'shiso-onigiri']);
+    expect(filterFieldReadings('おおば', 'recipe', ['shiso', 'shiso-onigiri']).map(({ id }) => id)).toEqual(['shiso-onigiri']);
+    expect(filterFieldReadings('大葉', 'recipe', ['shiso'])).toEqual([]);
+    expect(filterFieldReadings('', 'all', [])).toEqual([]);
+  });
+
+  it('combines plant viewing seasons with search and bookmarks', () => {
+    expect(filterFieldReadings('ゆず', 'plant', undefined, '冬').map(({ id }) => id)).toEqual(['yuzu']);
+    expect(filterFieldReadings('ユズ', 'plant', undefined, '夏')).toEqual([]);
+    expect(filterFieldReadings('', 'plant', ['nanakusa-porridge', 'shepherds-purse', 'lotus'], '春').map(({ id }) => id))
+      .toEqual(['shepherds-purse']);
+  });
+
+  it('keeps linked readings and habitat examples available as app routes', () => {
+    expect(new Set(FIELD_READINGS.map(({ id }) => id)).size).toBe(FIELD_READINGS.length);
+    for (const article of FIELD_READINGS) {
+      for (const target of article.relatedIds ?? []) {
+        expect(target).not.toBe(article.id);
+        expect(getFieldReading(target)).toBeDefined();
+      }
+    }
+    for (const habitat of OBSERVATION_ENVIRONMENTS) {
+      expect(getFieldReading(habitat.exampleReadingId)?.kind).toBe('plant');
+    }
+  });
+
+  it('finds cultural chapters and plant observation notes by their content', () => {
+    expect(filterFieldReadings('ほとけのざ', 'culture').map(({ id }) => id)).toEqual(['nanakusa-porridge']);
+    expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
+  });
+
+  it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
+    for (const article of FIELD_READINGS) {
+      expect(article.sources.length).toBeGreaterThan(0);
+      expect(article.photo.credit.author.trim()).not.toBe('');
+      expect(article.photo.credit.original.url).toMatch(/^https:\/\//);
+      expect(article.photo.credit.license.url).toMatch(/^https:\/\//);
+      if (article.kind === 'recipe') {
+        expect(article.note).toContain('食用として販売');
+        continue;
+      }
+      for (const section of article.sections) {
+        if (section.photo) expect(section.photo.credit).toBeDefined();
+      }
+      if (article.kind === 'plant') {
+        expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === article.observation.environment)).toBe(true);
+        expect(article.note).toContain('観察の参考');
+      }
+    }
+  });
+});

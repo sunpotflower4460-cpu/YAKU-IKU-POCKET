@@ -50,6 +50,7 @@ beforeEach(() => {
     playerName: 'ハーブマスター',
     plantNotes: {},
     favoritePlantIds: [],
+    bookmarkedReadingIds: [],
     themeOverride: 'system',
     aiConsentGiven: false,
     viewedSafetyCardPlantIds: [],
@@ -395,16 +396,18 @@ describe('暮らし: setScanOrigin / practiceRecords (PR22)', () => {
 });
 
 describe('resetAllData (§17 data deletion)', () => {
-  it('erases collection, XP, notes, favorites, and settings back to defaults', () => {
+  it('erases collection, XP, notes, favorites, bookmarks, and settings back to defaults', () => {
     const {
       recordObservation, setPlayerName, setPlantNote, toggleFavorite, setAiConsentGiven,
-      markCandidatesCompared, recordUnidentifiedObservation, addPracticeRecord,
+      markCandidatesCompared, recordUnidentifiedObservation, addPracticeRecord, setHasHydrated, toggleReadingBookmark,
     } = useGameStore.getState();
     const plant = PLANTS[0];
     recordObservation(plant.id);
     setPlayerName('テスト太郎');
     setPlantNote(plant.id, 'メモ');
     toggleFavorite(plant.id);
+    setHasHydrated(true);
+    toggleReadingBookmark('susuki');
     setAiConsentGiven(true);
     markCandidatesCompared();
     recordUnidentifiedObservation('file://a.jpg');
@@ -419,6 +422,7 @@ describe('resetAllData (§17 data deletion)', () => {
     expect(s.playerName).toBe('ハーブマスター');
     expect(s.plantNotes).toEqual({});
     expect(s.favoritePlantIds).toEqual([]);
+    expect(s.bookmarkedReadingIds).toEqual([]);
     expect(s.aiConsentGiven).toBe(false);
     expect(s.hasComparedCandidates).toBe(false);
     expect(s.unidentifiedObservations).toEqual([]);
@@ -429,5 +433,22 @@ describe('resetAllData (§17 data deletion)', () => {
     useGameStore.getState().setHasHydrated(true);
     useGameStore.getState().resetAllData();
     expect(useGameStore.getState()._hasHydrated).toBe(true);
+  });
+});
+
+describe('reading bookmarks', () => {
+  it('toggles known readings after hydration without changing collected plants', () => {
+    const { toggleReadingBookmark, setHasHydrated } = useGameStore.getState();
+    setHasHydrated(false);
+    toggleReadingBookmark('susuki');
+    expect(useGameStore.getState().bookmarkedReadingIds).toEqual([]);
+
+    setHasHydrated(true);
+    toggleReadingBookmark('unknown');
+    toggleReadingBookmark('susuki');
+    toggleReadingBookmark('yoshi');
+    toggleReadingBookmark('susuki');
+    expect(useGameStore.getState().bookmarkedReadingIds).toEqual(['yoshi']);
+    expect(useGameStore.getState().discoveredPlantIds).toEqual([]);
   });
 });

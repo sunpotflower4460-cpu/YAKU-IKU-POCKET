@@ -14,7 +14,7 @@ import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useLayoutDimensions();
+  const { width, fontScale } = useLayoutDimensions();
   const startSession = useGameStore((state) => state.startSession);
   const hasHydrated = useGameStore((state) => state._hasHydrated);
   const xp = useGameStore((state) => state.xp);
@@ -29,7 +29,8 @@ export default function TabLayout() {
   // largest accessibility categories instead of capping growth while the
   // label itself keeps growing. Normal text remains at the original height.
   const dynamicTypeExtra = Math.min(Math.max((fontScale - 1) * 24, 0), 40);
-  const tabBarHeight = 56 + tabBottomInset + dynamicTypeExtra;
+  const tabBarHeight = 64 + tabBottomInset + dynamicTypeExtra;
+  const webGutter = Math.max(0, (width - CONTENT_MAX_WIDTH) / 2);
 
   useEffect(() => {
     if (hasHydrated) startSession();
@@ -94,21 +95,32 @@ export default function TabLayout() {
             height: tabBarHeight,
             paddingBottom: tabBottomInset,
             paddingTop: theme.space[2],
+            ...(Platform.OS === 'web' ? { paddingHorizontal: webGutter } : {}),
           },
           tabBarItemStyle: {
             minHeight: theme.minTapTarget,
-            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 4 : undefined,
+            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 5 : undefined,
           },
           tabBarLabelStyle: {
             fontSize: theme.type.caption1,
+            lineHeight: theme.lineHeight.caption1,
             fontWeight: theme.weight.secondary,
           },
         }}
       >
         <Tabs.Screen name="index" options={{ title: '今日', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'home' : 'home-outline'} color={color} focused={focused} /> }} />
-        <Tabs.Screen name="scan" options={{ title: '観察', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'camera' : 'camera-outline'} color={color} focused={focused} /> }} />
-        <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="guide" options={{ title: '読む', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen
+          name="scan"
+          options={{
+            title: 'カメラ',
+            tabBarAccessibilityLabel: 'カメラで観察',
+            tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'camera' : 'camera-outline'} color={color} focused={focused} featured />,
+          }}
+        />
+        <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'grid' : 'grid-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="profile" options={{ title: '記録', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'journal' : 'journal-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen name="news" options={{ href: null }} />
       </Tabs>
 
       <LevelUpModal
@@ -121,20 +133,32 @@ export default function TabLayout() {
   );
 }
 
-function TabIcon({ name, color, focused }: {
+function TabIcon({ name, color, focused, featured }: {
   name: React.ComponentProps<typeof Ionicons>['name'];
   color: string;
   focused: boolean;
+  featured?: boolean;
 }) {
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.tabIcon, focused && { backgroundColor: colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Ionicons name={name} size={21} color={color} />
+    <View
+      style={[
+        styles.tabIcon,
+        focused && { backgroundColor: colors.surfaceTertiary },
+        featured && styles.cameraTabIcon,
+        featured && { backgroundColor: focused ? colors.accentPrimaryPressed : colors.accentPrimary },
+      ]}
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Ionicons name={name} size={featured ? 23 : 21} color={featured ? colors.textOnAccent : color} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tabIcon: { width: 56, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  tabIcon: { width: 48, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  cameraTabIcon: { width: 49, height: 34, borderRadius: 12 },
 });

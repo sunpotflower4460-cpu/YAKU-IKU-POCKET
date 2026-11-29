@@ -2,6 +2,18 @@
 
 薬育ポケット — 植物観察・見分け学習を補助する Living Field Guide。
 
+## 植物ニュース
+
+下部の「読む」から、ブックとニュースを切り替えられます。ニュースでは、季節の植物観察、薬膳・食文化、薬用植物の研究や催しを優先し、「安全情報」から厚生労働省の注意喚起を確認できます。見出しと日付は原典に基づき、記事は配信元のページで読めます。取得先と掲載条件は [server/plantNews.ts](server/plantNews.ts) に記載しています。
+
+1. 主配信は Vercel の `/api/plant-news` です。通常時は1時間のキャッシュを使います。
+2. 主配信が応答しない場合や確認結果が古い場合は、[GitHub Raw](https://raw.githubusercontent.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/plant-news-feed/plant-news.json)、[jsDelivr](https://cdn.jsdelivr.net/gh/sunpotflower4460-cpu/YAKU-IKU-POCKET@plant-news-feed/plant-news.json) の順に確認します。jsDelivr は同じ公開データを独自にキャッシュします。
+3. すべての配信先で新しい情報を確認できない場合は、取得済みの情報を最終確認日時とともに表示します。
+
+予備の JSON は、既定ブランチ上の [GitHub Actions](.github/workflows/plant-news.yml) が日本時間の毎朝 7:17 頃に配信元を確認し、`plant-news-feed` ブランチに更新します。全配信元の取得に失敗したときは前回の JSON を保持します。アプリはニュース画面を開いたとき、表示中の1時間ごと、または「更新」を押したときに配信先を確認します。
+
+Web は既定で同じサイトの API を使用し、iOS・Android は公開サイトの API を使用します。`EXPO_PUBLIC_PLANT_NEWS_URL` で主配信先を指定でき、`EXPO_PUBLIC_PLANT_NEWS_BACKUP_URLS` に HTTPS の URL をカンマ区切りで指定すると既定の予備配信より先に確認します。
+
 ## Design sources of truth
 
 - App Store初回リリース: [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md)

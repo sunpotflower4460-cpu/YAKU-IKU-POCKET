@@ -369,7 +369,7 @@ export default function ProfileScreen() {
   function handleDeleteAllData() {
     Alert.alert(
       'すべてのデータを削除',
-      '図鑑・XP・履歴・メモ・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
+      '図鑑・XP・履歴・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
       [
         { text: 'キャンセル', style: 'cancel' },
         { text: '削除する', style: 'destructive', onPress: () => resetAllData() },

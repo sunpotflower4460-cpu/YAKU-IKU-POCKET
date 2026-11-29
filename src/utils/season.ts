@@ -1,6 +1,6 @@
 export type Season = '春' | '夏' | '秋' | '冬';
 
-const SEASON_ORDER: Season[] = ['春', '夏', '秋', '冬'];
+export const SEASON_ORDER: readonly Season[] = ['春', '夏', '秋', '冬'];
 
 /** Pure month→season mapping (1-12), reusable for any date (not just "now"). */
 export function seasonForMonth(month: number): Season {

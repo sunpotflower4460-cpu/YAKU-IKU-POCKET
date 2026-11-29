@@ -25,6 +25,7 @@ import { useGameStore } from '../../src/store/useGameStore';
 import { ScanResultModal } from '../../src/components/ScanResultModal';
 import { PhotoReviewModal } from '../../src/components/PhotoReviewModal';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
+import { GuideLink } from '../../src/components/GuideLink';
 import { Plant } from '../../src/types';
 import { IdentificationCandidate } from '../../src/types/observation';
 import { TraitCheck } from '../../src/types/traitCheck';
@@ -491,6 +492,7 @@ export default function ScanScreen() {
                 </View>
               ))}
             </View>
+            <GuideLink href="/read/observation-photos" label="写真の撮り方を読む" />
           </ResponsiveFrame>
           <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.permissionSafetyWrap}>
             <DisclaimerBanner compact />
@@ -552,6 +554,22 @@ export default function ScanScreen() {
             </View>
           )}
 
+          <Pressable
+            style={({ pressed }) => [
+              styles.controlBtn,
+              !compactControls && styles.helpBtn,
+              cameraControlsLocked && styles.cameraControlDisabled,
+              pressed && !cameraControlsLocked && styles.cameraControlPressed,
+            ]}
+            onPress={() => router.push('/read/observation-photos')}
+            disabled={cameraControlsLocked}
+            accessibilityRole="button"
+            accessibilityLabel="写真の撮り方を読む"
+            accessibilityState={{ disabled: cameraControlsLocked }}
+          >
+            <Ionicons name="help-outline" size={compactControls ? 22 : 18} color="#FFFFFF" aria-hidden importantForAccessibility="no" />
+            {!compactControls && <Text style={styles.aiModeText}>撮り方</Text>}
+          </Pressable>
           <Pressable
             style={({ pressed }) => [
               styles.controlBtn,
@@ -886,6 +904,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  helpBtn: { width: 'auto', paddingHorizontal: 11, flexDirection: 'row', gap: 4 },
   cameraControlDisabled: { opacity: 0.5 },
   cameraControlPressed: {
     opacity: 0.65,
