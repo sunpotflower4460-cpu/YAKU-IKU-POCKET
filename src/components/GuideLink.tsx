@@ -4,7 +4,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 // React Native Web forwards anchor attributes on views via hrefAttrs.
-const externalAnchor = Platform.select({
+export const externalAnchorProps = Platform.select({
   web: { hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } },
   default: {},
 });
@@ -20,7 +20,7 @@ export function GuideLink({ href, label, accessibilityLabel = label, external = 
   return (
     <Link href={href} asChild>
       <TouchableOpacity
-        {...(external ? externalAnchor : {})}
+        {...(external ? externalAnchorProps : {})}
         accessibilityRole="link"
         accessibilityLabel={accessibilityLabel}
         activeOpacity={0.75}

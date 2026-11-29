@@ -14,7 +14,7 @@ import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useLayoutDimensions();
+  const { width, fontScale } = useLayoutDimensions();
   const startSession = useGameStore((state) => state.startSession);
   const hasHydrated = useGameStore((state) => state._hasHydrated);
   const xp = useGameStore((state) => state.xp);
@@ -97,7 +97,7 @@ export default function TabLayout() {
           },
           tabBarItemStyle: {
             minHeight: theme.minTapTarget,
-            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 5 : undefined,
+            maxWidth: Platform.OS === 'web' ? CONTENT_MAX_WIDTH / 6 : undefined,
           },
           tabBarLabelStyle: {
             fontSize: theme.type.caption1,
@@ -109,6 +109,15 @@ export default function TabLayout() {
         <Tabs.Screen name="index" options={{ title: '今日', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'home' : 'home-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="scan" options={{ title: '観察', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'camera' : 'camera-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="guide" options={{ title: '読む', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'book' : 'book-outline'} color={color} focused={focused} /> }} />
+        <Tabs.Screen
+          name="news"
+          options={{
+            title: 'ニュース',
+            tabBarLabel: width < 390 && fontScale > 1.2 ? '新着' : 'ニュース',
+            tabBarAccessibilityLabel: 'ニュース',
+            tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'newspaper' : 'newspaper-outline'} color={color} focused={focused} />,
+          }}
+        />
         <Tabs.Screen name="zukan" options={{ title: '図鑑', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'grid' : 'grid-outline'} color={color} focused={focused} /> }} />
         <Tabs.Screen name="profile" options={{ title: '記録', tabBarIcon: ({ color, focused }) => <TabIcon name={focused ? 'journal' : 'journal-outline'} color={color} focused={focused} /> }} />
       </Tabs>
@@ -138,5 +147,5 @@ function TabIcon({ name, color, focused }: {
 }
 
 const styles = StyleSheet.create({
-  tabIcon: { width: 56, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  tabIcon: { width: 48, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });
