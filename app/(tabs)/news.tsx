@@ -8,6 +8,7 @@ import {
   NEWS_CATEGORY_LABELS,
   NEWS_SOURCE_IDS,
   PLANT_NEWS_SOURCES,
+  prioritizePlantNews,
   type NewsCategory,
   type PlantNewsItem,
 } from '../../src/data/plantNews';
@@ -17,7 +18,7 @@ import { PageMasthead } from '../../src/ui/PageMasthead';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { usePlantNews } from '../../src/utils/usePlantNews';
 
-const categories = ['safety', 'observation', 'research'] satisfies NewsCategory[];
+const categories = Object.keys(NEWS_CATEGORY_LABELS) as NewsCategory[];
 const checkedTime = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
   year: 'numeric',
@@ -30,18 +31,15 @@ const checkedTime = new Intl.DateTimeFormat('ja-JP', {
 
 export default function NewsScreen() {
   const { colors, minTapTarget } = useTheme();
-  const { snapshot, loading, failed, refresh } = usePlantNews();
+  const { snapshot, loading, mode, refresh } = usePlantNews();
   const [category, setCategory] = useState<NewsCategory | 'all'>('all');
-  const items = snapshot?.items.filter(({ source }) => category === 'all' || PLANT_NEWS_SOURCES[source].category === category) ?? [];
+  const items = snapshot ? prioritizePlantNews(snapshot.items, category) : [];
   const partial = Boolean(snapshot?.unavailable.length);
-  let notice: string | undefined;
-  if (failed) {
-    notice = snapshot
-      ? '更新できませんでした。保存した情報を表示しています。'
-      : 'ニュースを取得できませんでした。下の配信元から確認できます。';
-  } else if (partial) {
-    notice = '一部の配信元の情報を確認できませんでした。';
-  }
+  const notices: string[] = [];
+  if (mode === 'backup') notices.push('予備の配信先から表示しています。');
+  if (mode === 'saved') notices.push('以前の配信情報を表示しています。');
+  if (mode === 'unavailable') notices.push('ニュースを取得できませんでした。下の配信元から確認できます。');
+  if (partial) notices.push('一部の配信元の情報を確認できませんでした。');
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -73,7 +71,7 @@ export default function NewsScreen() {
         <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.frame}>
           <View style={styles.intro}>
             <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>野草・薬草の新着</Text>
-            <Text style={[styles.body, { color: colors.textSecondary }]}>植物園や公的機関からの発表を、新しい順に読めます。</Text>
+            <Text style={[styles.body, { color: colors.textSecondary }]}>季節の植物、薬膳や食文化、薬草の研究や催しを配信元の記事で読めます。</Text>
             {snapshot && (
               <Text style={[styles.meta, { color: colors.textSecondary }]}>最終確認　{checkedTime.format(new Date(snapshot.checkedAt))} 日本時間</Text>
             )}
@@ -86,10 +84,10 @@ export default function NewsScreen() {
             ))}
           </View>
 
-          {notice && (
+          {notices.length > 0 && (
             <View style={[styles.notice, { backgroundColor: colors.surfaceSecondary }]}>
               <Ionicons name="information-circle-outline" size={19} color={colors.accentPrimary} aria-hidden />
-              <Text accessibilityLiveRegion="polite" style={[styles.noticeText, { color: colors.textPrimary }]}>{notice}</Text>
+              <Text accessibilityLiveRegion="polite" style={[styles.noticeText, { color: colors.textPrimary }]}>{notices.join('\n')}</Text>
             </View>
           )}
 
@@ -101,7 +99,7 @@ export default function NewsScreen() {
             <View accessibilityLiveRegion="polite" style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
               <Text style={[styles.body, { color: colors.textPrimary }]}>
                 {loading ? '配信元の新着を確認しています。'
-                  : failed || partial ? '表示できる記事はありません。'
+                  : mode === 'unavailable' || partial ? '表示できる記事はありません。'
                   : 'この分野の新着記事はありません。'}
               </Text>
             </View>

@@ -1,13 +1,13 @@
 /** @jest-environment node */
 import { collectPlantNews } from '../plantNews';
-import { parsePlantNewsSnapshot, retainUnavailableNews, type PlantNewsSnapshot } from '../../src/data/plantNews';
+import { parsePlantNewsSnapshot, prioritizePlantNews, retainUnavailableNews, type PlantNewsSnapshot } from '../../src/data/plantNews';
 
 const now = new Date('2026-11-28T01:00:00Z');
 
 const officialPages: Record<string, string> = {
   'www.mhlw.go.jp': `
     <div id="h2_free4"></div><div class="m-grid"><table>
-      <tr><th>２０２６年３月２７日</th><td><a href="/content/notice.pdf">有毒植物の誤食防止</a></td></tr>
+      <tr><th>２０２６年１１月２８日</th><td><a href="/content/notice.pdf">有毒植物の誤食防止</a></td></tr>
       <tr><th>2022年10月17日</th><td><a href="/content/old.pdf">以前の通知</a></td></tr>
     </table></div>`,
   'makinomigoro.jp': `<rss><channel>
@@ -22,6 +22,11 @@ const officialPages: Record<string, string> = {
   'www.env.go.jp': `
     <div class="c-head-line"><div class="c-head-line__date">2026年11月25日</div>
       <h3 class="c-head-line__title"><a href="/garden/kokyogaien/news/flower.html">カンツバキ</a></h3>
+      <span class="c-head-line__info--area">季節の便り / 秋の花</span>
+    </div>
+    <div class="c-head-line"><div class="c-head-line__date">2026年11月24日</div>
+      <h3 class="c-head-line__title"><a href="/garden/kokyogaien/news/bird.html">北の丸公園の野鳥</a></h3>
+      <span class="c-head-line__info--area">季節の便り / いきもの / 秋の花</span>
     </div>`,
   'www.nibn.go.jp': `
     <div class="infoItem"><a href="pr/ex_press/public-open.html"><div class="infoText">
@@ -30,6 +35,26 @@ const officialPages: Record<string, string> = {
     <div class="infoItem"><a href="pr/ex_press/other.html"><div class="infoText">
       <div class="infoDate"><p>2026年11月28日</p></div><p>別分野の研究報告</p>
     </div></a></div>`,
+  'www.tokyo-shoyaku.com': `
+    <div class="sp-news-headline">
+      <div class="col-sm-8"><a href="./news.php?topic=197">薬用植物・生薬・漢方に関する講座</a></div>
+      <div class="col-sm-4"><p>2026.<span>06</span>.<span>02</span>（火） 掲載</p></div>
+    </div>
+    <div class="sp-news-headline">
+      <div class="col-sm-8"><a href="./news.php?topic=200">定款の改正について</a></div>
+      <div class="col-sm-4"><p>2026.07.14（火） 掲載</p></div>
+    </div>`,
+  'www.city.ozu.ehime.jp': `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel><title>大洲市役所RSS（健康増進課）</title></channel>
+    <item><title>「薬膳」の試食を配布します！</title><link>https://www.city.ozu.ehime.jp/soshiki/kenkou/76113.html</link>
+      <dc:date>2026-11-18T00:00:00+09:00</dc:date></item>
+    <item><title>健康教室のご案内</title><link>https://www.city.ozu.ehime.jp/soshiki/kenkou/66885.html</link>
+      <dc:date>2026-11-19T00:00:00+09:00</dc:date></item>
+    <item><title>薬膳サプリメントの割引</title><link>https://www.city.ozu.ehime.jp/soshiki/kenkou/12345.html</link>
+      <dc:date>2026-11-20T00:00:00+09:00</dc:date></item>
+    <item><title>来月の薬膳レシピ</title><link>https://www.city.ozu.ehime.jp/soshiki/kenkou/12346.html</link>
+      <dc:date>2026-12-01T00:00:00+09:00</dc:date></item>
+  </rdf:RDF>`,
 };
 
 const fetchFixture: typeof fetch = async (input) => new Response(officialPages[new URL(String(input)).hostname]);
@@ -39,13 +64,24 @@ describe('plant news from official sources', () => {
     const snapshot = await collectPlantNews(fetchFixture, now);
     expect(snapshot.unavailable).toEqual([]);
     expect(snapshot.items.map(({ title, publishedOn }) => [title, publishedOn])).toEqual([
+      ['有毒植物の誤食防止', '2026-11-28'],
       ['菊 & 紅葉', '2026-11-28'],
       ['カンツバキ', '2026-11-25'],
+      ['「薬膳」の試食を配布します！', '2026-11-18'],
       ['薬用植物資源研究センターの一般公開', '2026-07-01'],
-      ['有毒植物の誤食防止', '2026-03-27'],
+      ['薬用植物・生薬・漢方に関する講座', '2026-06-02'],
     ]);
-    expect(snapshot.items[2].url).toBe('https://www.nibn.go.jp/pr/ex_press/public-open.html');
+    expect(snapshot.items.find(({ source }) => source === 'nibn')?.url).toBe('https://www.nibn.go.jp/pr/ex_press/public-open.html');
     expect(parsePlantNewsSnapshot(snapshot)).toEqual(snapshot);
+  });
+
+  it('shows constructive topics first and keeps official safety notices one tap away', async () => {
+    const { items } = await collectPlantNews(fetchFixture, now);
+    expect(prioritizePlantNews(items, 'all').map(({ source }) => source)).toEqual([
+      'makino', 'palace', 'ozu', 'nibn', 'tokyoHerbs', 'mhlw',
+    ]);
+    expect(prioritizePlantNews(items, 'food').map(({ source }) => source)).toEqual(['ozu']);
+    expect(prioritizePlantNews(items, 'safety').map(({ source }) => source)).toEqual(['mhlw']);
   });
 
   it('retains saved articles from offline or changed sources while updating the others', async () => {
@@ -58,8 +94,11 @@ describe('plant news from official sources', () => {
     };
     const next = await collectPlantNews(fetchWithFailures, new Date('2026-11-29T01:00:00Z'));
     expect(next.unavailable).toEqual(['mhlw', 'palace']);
-    expect(next.items.map(({ source }) => source)).toEqual(['makino', 'nibn']);
-    expect(retainUnavailableNews(next, previous)).toEqual({ ...next, items: previous.items });
+    expect(next.items.map(({ source }) => source)).toEqual(['makino', 'ozu', 'nibn', 'tokyoHerbs']);
+    const retained = retainUnavailableNews(next, previous);
+    expect(retained.items).toEqual(expect.arrayContaining(previous.items));
+    expect(retained.items).toHaveLength(previous.items.length);
+    expect(retainUnavailableNews(retained, previous)).toEqual(retained);
     expect(retainUnavailableNews(previous, next)).toBe(next);
   });
 
@@ -67,6 +106,7 @@ describe('plant news from official sources', () => {
     const snapshot: PlantNewsSnapshot = await collectPlantNews(fetchFixture, now);
     const [article] = snapshot.items;
     expect(parsePlantNewsSnapshot({ ...snapshot, items: [{ ...article, publishedOn: '2026-02-31' }] })).toBeUndefined();
+    expect(parsePlantNewsSnapshot({ ...snapshot, items: [{ ...article, publishedOn: '2026-11-29' }] })).toBeUndefined();
     expect(parsePlantNewsSnapshot({ ...snapshot, items: [{ ...article, url: 'https://example.com/guide/123/' }] })).toBeUndefined();
   });
 });

@@ -1,0 +1,46 @@
+name: Publish plant news backup
+
+on:
+  schedule:
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plant-news-feed
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/checkout@v4
+        with:
+          ref: plant-news-feed
+          path: published-news
+      - name: Fetch and validate official news
+        run: npx --yes tsx@4.23.15 scripts/update-plant-news.ts published-news/plant-news.json
+      - name: Publish the validated snapshot
+        working-directory: published-news
+        run: |
+          if git diff --quiet -- plant-news.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add plant-news.json
+          git commit -m 'Update plant news snapshot'
+          git push origin HEAD:plant-news-feed

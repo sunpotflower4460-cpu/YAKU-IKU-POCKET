@@ -1,9 +1,9 @@
 import { collectPlantNews } from '../server/plantNews';
-import { NEWS_SOURCE_IDS } from '../src/data/plantNews';
+import { hasUsableNews } from '../src/data/plantNews';
 
 export async function GET(): Promise<Response> {
   const snapshot = await collectPlantNews();
-  const failed = snapshot.unavailable.length === NEWS_SOURCE_IDS.length;
+  const failed = !hasUsableNews(snapshot);
   return Response.json(snapshot, {
     status: failed ? 503 : 200,
     headers: {

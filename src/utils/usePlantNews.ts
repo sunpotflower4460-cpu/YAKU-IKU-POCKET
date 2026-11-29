@@ -8,10 +8,14 @@ import {
   retainUnavailableNews,
   type PlantNewsSnapshot,
 } from '../data/plantNews';
+import { fetchPlantNews, plantNewsEndpoints, type NewsDeliveryMode } from './plantNewsDelivery';
 
 const STORAGE_KEY = 'yaku-iku-plant-news-v1';
-const ENDPOINT = process.env.EXPO_PUBLIC_PLANT_NEWS_URL || (
-  Platform.OS === 'web' ? '/api/plant-news' : 'https://yaku-iku-pocket.vercel.app/api/plant-news'
+const ENDPOINTS = plantNewsEndpoints(
+  process.env.EXPO_PUBLIC_PLANT_NEWS_URL?.trim() || (
+    Platform.OS === 'web' ? '/api/plant-news' : 'https://yaku-iku-pocket.vercel.app/api/plant-news'
+  ),
+  process.env.EXPO_PUBLIC_PLANT_NEWS_BACKUP_URLS,
 );
 
 async function readSavedNews(): Promise<PlantNewsSnapshot | undefined> {
@@ -27,7 +31,7 @@ export function usePlantNews() {
   const [snapshot, setSnapshot] = useState<PlantNewsSnapshot | null>(null);
   const saved = useRef<PlantNewsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [mode, setMode] = useState<NewsDeliveryMode | 'unavailable' | null>(null);
   const refreshOnDemand = useRef<(() => Promise<void>) | null>(null);
 
   useFocusEffect(useCallback(() => {
@@ -35,37 +39,36 @@ export function usePlantNews() {
     let pending: AbortController | undefined;
 
     async function refresh() {
-      if (pending) return;
+      if (!focused || pending) return;
       const request = new AbortController();
       pending = request;
       setLoading(true);
 
-      if (!saved.current) {
-        const cached = await readSavedNews();
-        if (!focused) return;
-        if (cached) {
-          saved.current = cached;
-          setSnapshot(cached);
-        }
-      }
-
-      const timeout = setTimeout(() => request.abort(), 10_000);
       try {
-        const response = await fetch(ENDPOINT, { signal: request.signal });
-        if (!response.ok) throw new Error('News endpoint unavailable');
-        const latest = parsePlantNewsSnapshot(await response.json());
-        if (!latest) throw new Error('Invalid news response');
-        if (!focused) return;
+        if (!saved.current) {
+          const cached = await readSavedNews();
+          if (!focused) return;
+          if (cached) {
+            saved.current = cached;
+            setSnapshot(cached);
+            setMode('saved');
+          }
+        }
 
-        const current = retainUnavailableNews(latest, saved.current);
+        const latest = await fetchPlantNews(ENDPOINTS, request.signal);
+        if (!focused) return;
+        if (!latest) {
+          setMode(saved.current ? 'saved' : 'unavailable');
+          return;
+        }
+
+        const current = retainUnavailableNews(latest.snapshot, saved.current);
+        const keptSaved = current === saved.current;
         saved.current = current;
         setSnapshot(current);
-        setFailed(false);
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
-      } catch {
-        if (focused) setFailed(true);
+        setMode(keptSaved ? 'saved' : latest.mode);
+        if (!keptSaved) await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
       } finally {
-        clearTimeout(timeout);
         pending = undefined;
         if (focused) setLoading(false);
       }
@@ -86,5 +89,5 @@ export function usePlantNews() {
     };
   }, []));
 
-  return { snapshot, loading, failed, refresh: () => { void refreshOnDemand.current?.(); } };
+  return { snapshot, loading, mode, refresh: () => { void refreshOnDemand.current?.(); } };
 }
