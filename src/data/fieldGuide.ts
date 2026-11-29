@@ -4,6 +4,7 @@ import type { Season } from '../utils/season';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
+import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
 import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
@@ -65,6 +66,7 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_MORE_READINGS,
   ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
   ...FIELD_GUIDE_SEASONAL_PLANTS,

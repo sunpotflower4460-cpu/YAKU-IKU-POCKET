@@ -5,9 +5,11 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpa
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
+import { PlantNews } from '../../src/components/PlantNews';
 import { FIELD_READINGS, filterFieldReadings, getFieldReading, READING_CATEGORY_LABELS, type FieldReading, type ReadingCategory } from '../../src/data/fieldGuide';
 import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
+import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { readingTitleFont } from '../../src/theme/reading';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -24,8 +26,8 @@ const readingCategories = [
 ] as const;
 
 const views = [
-  { id: 'read', label: '読みもの', icon: 'book-outline' },
-  { id: 'map', label: '環境マップ', icon: 'map-outline' },
+  { id: 'read', label: 'ブック', icon: 'book-outline' },
+  { id: 'news', label: 'ニュース', icon: 'newspaper-outline' },
 ] as const;
 
 const seasonalFeatures: Record<Season, string> = {
@@ -41,8 +43,8 @@ export default function GuideScreen() {
   const router = useRouter();
   const { view: requestedView } = useLocalSearchParams<{ view?: string }>();
   const clientReady = useClientReady();
-  const view = clientReady && requestedView === 'map' ? 'map' : 'read';
-  const { colors } = useTheme();
+  const view = clientReady && (requestedView === 'map' || requestedView === 'news') ? requestedView : 'read';
+  const { colors, minTapTarget } = useTheme();
   const { width, fontScale } = useLayoutDimensions();
   const columns = width < 360 || fontScale >= 1.35 ? 1 : width >= 920 ? 3 : 2;
   const [currentSeason, setCurrentSeason] = useState<Season>();
@@ -95,25 +97,28 @@ export default function GuideScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
       <PageMasthead
-        title="フィールドブック"
-        icon="book-outline"
-        action={(
-          <Link href="/(tabs)/scan" asChild>
-            <TouchableOpacity
-              accessibilityRole="link"
-              accessibilityLabel="カメラで観察"
-              activeOpacity={0.76}
-              style={StyleSheet.flatten([styles.camera, { backgroundColor: colors.surfaceSecondary }])}
-            >
-              <Ionicons name="camera-outline" size={22} color={colors.accentPrimary} />
-            </TouchableOpacity>
-          </Link>
+        title={view === 'map' ? '環境マップ' : '読む'}
+        icon={view === 'map' ? 'map-outline' : 'book-outline'}
+        maxWidth={READING_MAX_WIDTH}
+        action={view === 'read' && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.setParams({ view: 'map' })}
+            style={({ pressed }) => [
+              styles.mapButton,
+              { minHeight: minTapTarget, backgroundColor: colors.surfaceSecondary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="map-outline" size={17} color={colors.accentPrimary} aria-hidden />
+            <Text style={[styles.mapLabel, { color: colors.accentPrimary }]}>環境マップ</Text>
+          </Pressable>
         )}
       />
-      <ResponsiveFrame style={styles.switchFrame}>
-        <View accessibilityRole="tablist" accessibilityLabel="フィールドブックの表示" style={[styles.switch, { backgroundColor: colors.surfaceSecondary }]}>
+      <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.switchFrame}>
+        <View accessibilityRole="tablist" accessibilityLabel="読む内容" style={[styles.switch, { backgroundColor: colors.surfaceSecondary }]}>
           {views.map((item) => {
-            const selected = item.id === view;
+            const selected = item.id === (view === 'map' ? 'read' : view);
             const ink = selected ? colors.accentPrimary : colors.textSecondary;
             return (
               <Pressable
@@ -121,6 +126,7 @@ export default function GuideScreen() {
                 accessibilityRole="tab"
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected }}
+                aria-selected={selected}
                 onPress={() => router.setParams({ view: item.id })}
                 style={({ pressed }) => [
                   styles.switchButton,
@@ -137,99 +143,101 @@ export default function GuideScreen() {
         </View>
       </ResponsiveFrame>
 
-      <ScrollView key={view} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <ResponsiveFrame style={styles.frame}>
-          {view === 'map' ? <HabitatMap /> : (
-            <>
-              <View style={styles.catalogue}>
-                <View style={styles.shelfToolbar}>
-                  <View style={[styles.search, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderStrong }]}>
-                    <Ionicons name="search-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
-                    <TextInput
-                      value={query}
-                      onChangeText={changeQuery}
-                      placeholder="植物名や料理で検索"
-                      placeholderTextColor={colors.textTertiary}
-                      accessibilityLabel="読みものを検索"
-                      accessibilityHint="植物名、学名、料理や観察のことばで検索"
-                      autoCorrect={false}
-                      autoCapitalize="none"
-                      returnKeyType="search"
-                      style={[styles.searchInput, { color: colors.textPrimary }]}
-                    />
-                    {query.length > 0 && (
-                      <Pressable accessibilityRole="button" accessibilityLabel="検索をクリア" onPress={() => changeQuery('')} style={styles.searchClear}>
-                        <Ionicons name="close-circle-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
-                      </Pressable>
-                    )}
-                  </View>
-                  <GuideFilter label="しおり" icon={bookmarkedOnly ? 'bookmark' : 'bookmark-outline'} selected={bookmarkedOnly} onPress={() => {
-                    setBookmarkedOnly((current) => !current);
-                    setVisibleCount(PAGE_SIZE);
-                  }} />
-                </View>
-                <View accessibilityLabel="読みものの分野" style={styles.filters}>
-                  {readingCategories.map((item) => (
-                    <GuideFilter key={item.id} label={item.label} onPress={() => changeCategory(item.id)} selected={category === item.id} />
-                  ))}
-                </View>
-                {category === 'plant' && (
-                  <View style={[styles.seasonFilter, { borderColor: colors.borderSubtle }]}>
-                    <Text accessibilityRole="header" style={[styles.resultCount, { color: colors.textSecondary }]}>見どころの季節</Text>
-                    <View style={styles.filters}>
-                      <GuideFilter label="すべての季節" onPress={() => changeSeason()} selected={season === undefined} />
-                      {SEASON_ORDER.map((value) => (
-                        <GuideFilter key={value} label={value} onPress={() => changeSeason(value)} selected={season === value} />
-                      ))}
+      {view === 'news' ? <PlantNews /> : (
+        <ScrollView key={view} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.frame}>
+            {view === 'map' ? <HabitatMap /> : (
+              <>
+                <View style={styles.catalogue}>
+                  <View style={styles.shelfToolbar}>
+                    <View style={[styles.search, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderStrong }]}>
+                      <Ionicons name="search-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
+                      <TextInput
+                        value={query}
+                        onChangeText={changeQuery}
+                        placeholder="植物名や料理で検索"
+                        placeholderTextColor={colors.textTertiary}
+                        accessibilityLabel="読みものを検索"
+                        accessibilityHint="植物名、学名、料理や観察のことばで検索"
+                        autoCorrect={false}
+                        autoCapitalize="none"
+                        returnKeyType="search"
+                        style={[styles.searchInput, { color: colors.textPrimary }]}
+                      />
+                      {query.length > 0 && (
+                        <Pressable accessibilityRole="button" accessibilityLabel="検索をクリア" onPress={() => changeQuery('')} style={styles.searchClear}>
+                          <Ionicons name="close-circle-outline" size={19} color={colors.textSecondary} aria-hidden importantForAccessibility="no" />
+                        </Pressable>
+                      )}
                     </View>
+                    <GuideFilter label="しおり" icon={bookmarkedOnly ? 'bookmark' : 'bookmark-outline'} selected={bookmarkedOnly} onPress={() => {
+                      setBookmarkedOnly((current) => !current);
+                      setVisibleCount(PAGE_SIZE);
+                    }} />
                   </View>
-                )}
-              </View>
-              {feature && (
-                <ReadingCard article={feature} featureLabel={currentSeason ? `${currentSeason}の特集` : '季節の特集'} horizontal={width >= 365 && fontScale < 1.35} />
-              )}
-              <View style={styles.shelfHeading}>
-                <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
-                <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
-                  {browsing ? `全${FIELD_READINGS.length}本` : `${matches.length}件`}
-                </Text>
-              </View>
-              {matches.length === 0 && (
-                <View style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
-                  <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-                    {emptyBookmarks ? 'しおりはまだありません' : '条件に合う読みものがありません'}
-                  </Text>
-                  {emptyBookmarks ? (
-                    <Text style={[styles.body, { color: colors.textSecondary }]}>記事のしおりボタンを押すと、ここから開けます。</Text>
-                  ) : (
-                    <GuideFilter label="検索条件をリセット" selected={false} onPress={resetSearchFilters} />
+                  <View accessibilityLabel="読みものの分野" style={styles.filters}>
+                    {readingCategories.map((item) => (
+                      <GuideFilter key={item.id} label={item.label} onPress={() => changeCategory(item.id)} selected={category === item.id} />
+                    ))}
+                  </View>
+                  {category === 'plant' && (
+                    <View style={[styles.seasonFilter, { borderColor: colors.borderSubtle }]}>
+                      <Text accessibilityRole="header" style={[styles.resultCount, { color: colors.textSecondary }]}>見どころの季節</Text>
+                      <View style={styles.filters}>
+                        <GuideFilter label="すべての季節" onPress={() => changeSeason()} selected={season === undefined} />
+                        {SEASON_ORDER.map((value) => (
+                          <GuideFilter key={value} label={value} onPress={() => changeSeason(value)} selected={season === value} />
+                        ))}
+                      </View>
+                    </View>
                   )}
                 </View>
-              )}
-              <View style={styles.readings}>
-                {readings.map((article) => (
-                  <View key={article.id} style={{ flexBasis: columnBasis, flexGrow: 1 }}>
-                    <ReadingCard article={article} />
+                {feature && (
+                  <ReadingCard article={feature} featureLabel={currentSeason ? `${currentSeason}の特集` : '季節の特集'} horizontal={width >= 365 && fontScale < 1.35} />
+                )}
+                <View style={styles.shelfHeading}>
+                  <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
+                  <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
+                    {browsing ? `全${FIELD_READINGS.length}本` : `${matches.length}件`}
+                  </Text>
+                </View>
+                {matches.length === 0 && (
+                  <View style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
+                    <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                      {emptyBookmarks ? 'しおりはまだありません' : '条件に合う読みものがありません'}
+                    </Text>
+                    {emptyBookmarks ? (
+                      <Text style={[styles.body, { color: colors.textSecondary }]}>記事のしおりボタンを押すと、ここから開けます。</Text>
+                    ) : (
+                      <GuideFilter label="検索条件をリセット" selected={false} onPress={resetSearchFilters} />
+                    )}
                   </View>
-                ))}
-                {Array.from({ length: (columns - readings.length % columns) % columns }, (_, index) => (
-                  <View key={index} style={{ flexBasis: columnBasis, flexGrow: 1 }} />
-                ))}
-              </View>
-              {shelf.length > visibleCount && (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                  style={({ pressed }) => [styles.more, { borderColor: colors.borderStrong, backgroundColor: colors.surfacePrimary }, pressed && styles.pressed]}
-                >
-                  <Text style={[styles.category, { color: colors.accentPrimary }]}>さらに読みものを表示</Text>
-                  <Ionicons name="chevron-down" size={17} color={colors.accentPrimary} aria-hidden />
-                </Pressable>
-              )}
-            </>
-          )}
-        </ResponsiveFrame>
-      </ScrollView>
+                )}
+                <View style={styles.readings}>
+                  {readings.map((article) => (
+                    <View key={article.id} style={{ flexBasis: columnBasis, flexGrow: 1 }}>
+                      <ReadingCard article={article} />
+                    </View>
+                  ))}
+                  {Array.from({ length: (columns - readings.length % columns) % columns }, (_, index) => (
+                    <View key={index} style={{ flexBasis: columnBasis, flexGrow: 1 }} />
+                  ))}
+                </View>
+                {shelf.length > visibleCount && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                    style={({ pressed }) => [styles.more, { borderColor: colors.borderStrong, backgroundColor: colors.surfacePrimary }, pressed && styles.pressed]}
+                  >
+                    <Text style={[styles.category, { color: colors.accentPrimary }]}>さらに読みものを表示</Text>
+                    <Ionicons name="chevron-down" size={17} color={colors.accentPrimary} aria-hidden />
+                  </Pressable>
+                )}
+              </>
+            )}
+          </ResponsiveFrame>
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -287,7 +295,8 @@ function ReadingCard({ article, featureLabel, horizontal = false }: { article: F
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  camera: { minHeight: 44, minWidth: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  mapButton: { maxWidth: '60%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
+  mapLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700', flexShrink: 1 },
   switchFrame: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 5 },
   switch: { width: '100%', maxWidth: 424, flexDirection: 'row', padding: 3, borderRadius: 14, gap: 3 },
   switchButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 11, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 5 },

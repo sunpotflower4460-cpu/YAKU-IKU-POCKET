@@ -273,7 +273,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     scientificName: 'Camellia japonica',
     summary: 'つやのある葉と赤い花。咲いた花だけでなく、足元に落ちた花にも目を向けます。',
     searchTerms: ['椿', 'ツバキ', '常緑', '冬の花', '落ち椿'],
-    relatedIds: ['winter-rosettes', 'field-journal'],
+    relatedIds: ['sasanqua', 'fallen-flowers', 'winter-rosettes', 'field-journal'],
     photo: photos.camellia,
     note: wildPlantNote,
     observation: {

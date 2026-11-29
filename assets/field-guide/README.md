@@ -67,5 +67,18 @@
 | `yomogi-kusamochi.jpg` | Ocdp | [Yomogi-dango 001.jpg](https://commons.wikimedia.org/wiki/File:Yomogi-dango_001.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `yudofu.jpg` | cobacco（hiro kobashi） | [Yudōfu 001.jpg](https://commons.wikimedia.org/wiki/File:Yud%C5%8Dfu_001.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `yuzu-daikon.jpg` | 農林水産省「うちの郷土料理」 | [ibaraki_11_1.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/yuzudaikon_ibaraki.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
+| `sasanqua.jpg` | そらみみ | [Flowers of Camellia sasanqua 20171106.jpg](https://commons.wikimedia.org/wiki/File:Flowers_of_Camellia_sasanqua_20171106.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `farfugium.jpg` | Alpsdake | [Farfugium japonicum (flower).jpg](https://commons.wikimedia.org/wiki/File:Farfugium_japonicum_%28flower%29.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `gardenia-fruit.jpg` | Naokijp | [Gardenia jasminoides fruit 001.jpg](https://commons.wikimedia.org/wiki/File:Gardenia_jasminoides_fruit_001.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `gardenia-double.jpg` | KENPEI | [Gardenia jasminoides1.jpg](https://commons.wikimedia.org/wiki/File:Gardenia_jasminoides1.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `yamabuki.jpg` | Sten Porse | [Kerria-japonica.JPG](https://commons.wikimedia.org/wiki/File:Kerria-japonica.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `hamanasu.jpg` | Midori | [Rosa rugosa Hamadera Park.JPG](https://commons.wikimedia.org/wiki/File:Rosa_rugosa_Hamadera_Park.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `mizubasho.jpg` | Alpsdake | [Lysichiton camtschatcense in Mount Choshi.jpg](https://commons.wikimedia.org/wiki/File:Lysichiton_camtschatcense_in_Mount_Choshi.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `sansho.jpg` | Didier Descouens | [Zanthoxylum piperitum.jpg](https://commons.wikimedia.org/wiki/File:Zanthoxylum_piperitum.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `sakura-mochi-chomeiji.jpg` | Fred Cherrygarden | [Chomeiji Sakuramochi.jpg](https://commons.wikimedia.org/wiki/File:Chomeiji_Sakuramochi.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `sakura-mochi-domyoji.jpg` | Kyu3a | [道明寺桜餅.jpg](https://commons.wikimedia.org/wiki/File:%E9%81%93%E6%98%8E%E5%AF%BA%E6%A1%9C%E9%A4%85.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `kuri-gohan.jpg` | 農林水産省「うちの郷土料理」 | [kyoto_3_1.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/kurigohan_kyoto.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
+| `seri-yogoshi.jpg` | 農林水産省「うちの郷土料理」／画像提供 JA宮崎県女性組織協議会 | [miyazaki_24_1.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/serino_yogoshi_miyazaki.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
+| `tono-kurikinton.jpg` | 農林水産省「うちの郷土料理」 | [gifu_17_2.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/38_17_gifu.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
 
 `japan.png` は Natural Earth の縮尺 1:5,000 万の国別ポリゴンから日本の輪郭を抽出して描画した画像です。地図と地域選択のボタンはアプリに同梱しています。[元データ](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) · [利用条件（パブリックドメイン）](https://www.naturalearthdata.com/about/terms-of-use/)

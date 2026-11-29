@@ -4,7 +4,7 @@
 
 ## 植物ニュース
 
-ニュースタブでは、季節の植物観察、薬膳・食文化、薬用植物の研究や催しを優先して表示します。「安全情報」から厚生労働省の注意喚起を確認できます。見出しと日付は原典に基づき、記事は配信元のページで読めます。取得先と掲載条件は [server/plantNews.ts](server/plantNews.ts) に記載しています。
+下部の「読む」から、ブックとニュースを切り替えられます。ニュースでは、季節の植物観察、薬膳・食文化、薬用植物の研究や催しを優先し、「安全情報」から厚生労働省の注意喚起を確認できます。見出しと日付は原典に基づき、記事は配信元のページで読めます。取得先と掲載条件は [server/plantNews.ts](server/plantNews.ts) に記載しています。
 
 1. 主配信は Vercel の `/api/plant-news` です。通常時は1時間のキャッシュを使います。
 2. 主配信が応答しない場合や確認結果が古い場合は、[GitHub Raw](https://raw.githubusercontent.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/plant-news-feed/plant-news.json)、[jsDelivr](https://cdn.jsdelivr.net/gh/sunpotflower4460-cpu/YAKU-IKU-POCKET@plant-news-feed/plant-news.json) の順に確認します。jsDelivr は同じ公開データを独自にキャッシュします。
