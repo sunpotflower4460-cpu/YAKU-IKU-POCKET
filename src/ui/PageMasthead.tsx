@@ -9,17 +9,19 @@ export function PageMasthead({
   title,
   icon,
   action,
+  maxWidth,
 }: {
   title: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   action?: ReactNode;
+  maxWidth?: number;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.bar, { backgroundColor: colors.canvas, borderColor: colors.borderSubtle, paddingTop: insets.top }]}>
-      <ResponsiveFrame style={styles.row}>
+      <ResponsiveFrame maxWidth={maxWidth} style={styles.row}>
         <View style={[styles.mark, { backgroundColor: colors.accentPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Ionicons name={icon} size={19} color={colors.textOnAccent} />
         </View>
