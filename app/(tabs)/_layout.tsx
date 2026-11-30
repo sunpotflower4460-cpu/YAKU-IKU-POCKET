@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
 import { useGameStore, XP_PER_LEVEL } from '../../src/store/useGameStore';
 import { LevelUpModal } from '../../src/components/LevelUpModal';
+import { StorageWarning } from '../../src/components/StorageWarning';
 import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
@@ -68,6 +69,9 @@ export default function TabLayout() {
   }, [hasHydrated, startSession]);
 
   useEffect(() => {
+    // Before the saved XP is restored the level reads as 1; comparing against
+    // that would celebrate a level the player already had.
+    if (!hasHydrated) return;
     if (prevLevelRef.current === null) {
       prevLevelRef.current = currentLevel;
       return;
@@ -78,10 +82,11 @@ export default function TabLayout() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
     prevLevelRef.current = currentLevel;
-  }, [currentLevel]);
+  }, [currentLevel, hasHydrated]);
 
   return (
     <>
+      <StorageWarning />
       <Tabs
         screenOptions={{
           headerShown: false,

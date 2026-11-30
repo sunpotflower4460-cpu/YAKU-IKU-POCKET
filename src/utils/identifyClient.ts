@@ -8,8 +8,12 @@ import { SubjectCategory, SUBJECT_CATEGORY_GUIDANCE } from '../types/subject';
 import { prepareUploadPhoto } from './prepareUploadPhoto';
 import { getCurrentSeason, isPlantInSeason } from './season';
 
-/** Longer than the server's provider timeout so its own error arrives first. */
-const REQUEST_TIMEOUT_MS = 30_000;
+/**
+ * Covers the upload on a slow connection plus the server's own 20 s provider
+ * timeout, so the server's error arrives first and a counted request is not
+ * abandoned.
+ */
+const REQUEST_TIMEOUT_MS = 45_000;
 
 export const IDENTIFY_URL =
   process.env.EXPO_PUBLIC_IDENTIFY_API_URL?.trim() ||

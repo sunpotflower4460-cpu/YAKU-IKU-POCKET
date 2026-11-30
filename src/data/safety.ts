@@ -82,6 +82,10 @@ export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
   p015: [
     risk('ドクニンジン', `全草が有毒です。${EDITORIAL}`, undefined, 'p065'),
   ],
+  // パセリ — the ドクニンジン entry describes its leaves as parsley-like.
+  h020: [
+    risk('ドクニンジン', `全草が有毒です。${EDITORIAL}`, undefined, 'p065'),
+  ],
   // ゲンノショウコ
   p031: [
     risk('トリカブト', '若芽や若葉が似ており、取り違えるおそれがあります。', `${TOKYO}03.html`, 'p024'),

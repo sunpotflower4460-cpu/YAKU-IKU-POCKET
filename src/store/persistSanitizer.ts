@@ -145,6 +145,9 @@ function sanitizeScanRecord(value: unknown): ScanRecord | null {
   if (typeof value.sourceOrigin === 'string' && SOURCE_ORIGINS.has(value.sourceOrigin as SourceOrigin)) {
     record.sourceOrigin = value.sourceOrigin as SourceOrigin;
   }
+  const xpAwarded = nonNegativeSafeInteger(value.xpAwarded);
+  if (xpAwarded !== undefined && xpAwarded <= 500) record.xpAwarded = xpAwarded;
+  if (typeof value.firstDiscovery === 'boolean') record.firstDiscovery = value.firstDiscovery;
   const traitChecks = sanitizeTraitChecks(value.traitChecks);
   if (traitChecks) record.traitChecks = traitChecks;
   return record;

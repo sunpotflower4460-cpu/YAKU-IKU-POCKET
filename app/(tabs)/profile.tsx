@@ -159,7 +159,7 @@ export default function ProfileScreen() {
     playerName, xp, discoveredPlantIds, setPlayerName, streak, getLevel, getXpForCurrentLevel,
     getXpToNextLevel, scanHistory, plantNotes, viewedSafetyCardPlantIds, hasComparedCandidates,
     themeOverride, setThemeOverride, aiConsentGiven, setAiConsentGiven, resetAllData,
-    favoritePlantIds, unidentifiedObservations, deleteUnidentifiedObservation,
+    favoritePlantIds, unidentifiedObservations, deleteUnidentifiedObservation, bookmarkedReadingIds, practiceRecords,
     setScanRevisit, setUnidentifiedRevisit,
   } = useGameStore();
   const [editNameVisible, setEditNameVisible] = useState(false);
@@ -356,8 +356,12 @@ export default function ProfileScreen() {
       discoveredPlantIds,
       favoritePlantIds,
       plantNotes,
-      scanHistory: scanHistory.map(({ id, plantId, scannedAt, revisitAt }) => ({ id, plantId, scannedAt, revisitAt })),
-      unidentifiedObservations: unidentifiedObservations.map(({ id, observedAt, note, revisitAt }) => ({ id, observedAt, note, revisitAt })),
+      bookmarkedReadingIds,
+      practiceRecords,
+      // Photo files stay on the device; their local paths are left out.
+      photosIncluded: false,
+      scanHistory: scanHistory.map(({ imageUri: _imageUri, ...record }) => record),
+      unidentifiedObservations: unidentifiedObservations.map(({ imageUri: _imageUri, ...observation }) => observation),
     };
     try {
       await Share.share({ message: JSON.stringify(payload, null, 2) });

@@ -26,6 +26,7 @@ import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { getCurrentSeason, SEASON_CONFIG, getSeasonalPlants } from '../../src/utils/season';
+import { countSeasonalObservations } from '../../src/utils/seasonalQuest';
 import { todayLocalStr, localDayFromISO } from '../../src/utils/date';
 import { getTodayLearnCard } from '../../src/utils/learnCard';
 import {
@@ -97,9 +98,7 @@ export default function HomeScreen() {
 
   // Seasonal quests progress
   const seasonalChallenges = SEASONAL_CHALLENGES[season];
-  const seasonalDiscoveredCount = seasonalPlants.filter((p) =>
-    discoveredPlantIds.includes(p.id)
-  ).length;
+  const seasonalDiscoveredCount = countSeasonalObservations(scanHistory, seasonalPlants, todayLocalStr());
   const seasonalSnap: ChallengeSnap = { ...dailySnap, seasonalDiscoveredCount };
 
   const greenCount = PLANTS.filter(

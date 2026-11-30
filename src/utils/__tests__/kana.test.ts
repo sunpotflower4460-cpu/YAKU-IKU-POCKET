@@ -22,3 +22,14 @@ describe('kana normalization', () => {
     expect(normalizeForSearch('Taraxacum')).toBe(normalizeForSearch('taraxacum'));
   });
 });
+
+describe('normalizeForSearch width and spacing', () => {
+  it.each([
+    ['ﾖﾓｷﾞ', 'よもぎ'],
+    ['　ヨモギ ', 'よもぎ'],
+    ['ＭＵＧＷＯＲＴ', 'mugwort'],
+    ['   ', ''],
+  ])('normalizes %j', (input, expected) => {
+    expect(normalizeForSearch(input)).toBe(expected);
+  });
+});

@@ -25,7 +25,7 @@ import { SafetyBanner } from '../../src/components/SafetyBanner';
 import { RARITY_XP, useGameStore } from '../../src/store/useGameStore';
 import { getCurrentSeason, isPlantInSeason } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
-import { localDateStrOffset } from '../../src/utils/date';
+import { localDateStrOffset, parseLocalDay } from '../../src/utils/date';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
 import { getPlantUses } from '../../src/data/plantUses';
 import {
@@ -62,6 +62,10 @@ function sourceHostLabel(url: string): string {
   } catch {
     return url;
   }
+}
+
+export function generateStaticParams() {
+  return PLANTS.map(({ id }) => ({ id }));
 }
 
 export default function PlantDetailScreen() {
@@ -154,7 +158,7 @@ export default function PlantDetailScreen() {
 
   const latestScan = plantScans[0] ?? null;
   const revisitLabel = latestScan?.revisitAt
-    ? new Date(latestScan.revisitAt).toLocaleDateString('ja-JP', {
+    ? parseLocalDay(latestScan.revisitAt).toLocaleDateString('ja-JP', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 // SDK 54 moved these calls to the legacy entry point; the new File/Directory
 // API can replace them after the first release (§6.3).
 import * as FileSystem from 'expo-file-system/legacy';
+import { encodeJpeg } from './encodeJpeg';
 
 // Camera-captured photos live in the OS cache directory (expo-camera default)
 // until they're saved as an observation, at which point the OS is free to
@@ -46,6 +47,14 @@ let storageGeneration = 0;
 // sequence makes that impossible within one app runtime; the random suffix still
 // makes cross-restart collisions vanishingly unlikely.
 let photoSequence = 0;
+
+const WEB_PHOTO_MAX_EDGE = 480;
+const WEB_PHOTO_QUALITY = 0.6;
+
+// Cache folders where expo-camera and expo-image-manipulator write photos.
+const PHOTO_CACHE_DIRS = FileSystem.cacheDirectory
+  ? [`${FileSystem.cacheDirectory}Camera/`, `${FileSystem.cacheDirectory}ImageManipulator/`]
+  : [];
 
 const SAFE_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp']);
 // Accept both the legacy timestamp_random filename and the newer
@@ -129,14 +138,29 @@ async function copyToDurableStorage(cacheUri: string): Promise<string> {
 }
 
 /**
+ * On web the camera returns the whole photo as a data URL, and saved state
+ * lives in a store of a few megabytes. Keep a small JPEG instead.
+ */
+async function shrinkForWebStorage(uri: string): Promise<string> {
+  if (!uri.startsWith('data:')) return uri;
+  try {
+    return `data:image/jpeg;base64,${await encodeJpeg(uri, WEB_PHOTO_MAX_EDGE, WEB_PHOTO_QUALITY)}`;
+  } catch (err) {
+    console.warn('[observationPhotoStorage] resize failed, keeping the original:', err);
+    return uri;
+  }
+}
+
+/**
  * Copy a captured photo into persistent storage and return the durable URI.
- * Returns the original URI unchanged on web or on any copy failure — a
+ * Web returns a downscaled data URL. Any failure returns the original URI — a
  * missing durable copy should never block saving the observation itself.
  * Concurrent and immediately-repeated calls for the same source URI share the
  * same result so a queued second tap cannot create another durable file.
  */
 export async function persistObservationPhoto(cacheUri: string): Promise<string> {
-  if (Platform.OS === 'web' || !OBSERVATIONS_DIR) return cacheUri;
+  if (Platform.OS === 'web') return shrinkForWebStorage(cacheUri);
+  if (!OBSERVATIONS_DIR) return cacheUri;
 
   const now = Date.now();
   pruneRecentCopies(now);
@@ -220,12 +244,16 @@ export async function clearObservationPhotos(): Promise<void> {
   const previousClear = clearPromise;
   const operation = (async () => {
     if (previousClear) await previousClear;
-    try {
-      await FileSystem.deleteAsync(OBSERVATIONS_DIR, { idempotent: true });
-    } catch (err) {
-      // The in-memory/user-data reset should still succeed if filesystem cleanup
-      // fails (e.g. an already-missing directory or transient OS error).
-      console.warn('[observationPhotoStorage] clear failed:', err);
+    // Captured originals stay in the cache until the OS evicts them, so a full
+    // reset removes those folders too.
+    for (const directory of [OBSERVATIONS_DIR, ...PHOTO_CACHE_DIRS]) {
+      try {
+        await FileSystem.deleteAsync(directory, { idempotent: true });
+      } catch (err) {
+        // The in-memory/user-data reset should still succeed if filesystem cleanup
+        // fails (e.g. an already-missing directory or transient OS error).
+        console.warn('[observationPhotoStorage] clear failed:', err);
+      }
     }
   })();
 

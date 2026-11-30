@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { ScanRecord, SavedIdentificationState, UnidentifiedObservation, PracticeRecord } from '../types';
 import { TraitCheck } from '../types/traitCheck';
@@ -19,6 +18,9 @@ import { todayLocalStr, localDateStrOffset } from '../utils/date';
 import { getCurrentSeason, getSeasonalPlants } from '../utils/season';
 import { clearObservationPhotos, deleteObservationPhoto } from '../utils/observationPhotoStorage';
 import { sanitizePersistedGameState } from './persistSanitizer';
+import { createPersistStorage, StorageProblem } from './persistStorage';
+import { countSeasonalObservations, seasonPeriodKey } from '../utils/seasonalQuest';
+import { localDayFromISO } from '../utils/date';
 
 export const RARITY_XP: Record<number, number> = {
   1: 30,
@@ -63,6 +65,84 @@ function cleanupDroppedPhotos(
   }
 }
 
+const persistence = createPersistStorage((ok) => {
+  const problem: StorageProblem = ok ? null : 'save';
+  // Only on change: setting state writes again, which would loop while saving fails.
+  if (useGameStore.getState().storageProblem !== problem) useGameStore.setState({ storageProblem: problem });
+});
+
+function seasonalObservedCount(scanHistory: ScanRecord[], today: string): number {
+  const season = getCurrentSeason();
+  return countSeasonalObservations(scanHistory, getSeasonalPlants(season, PLANTS), today);
+}
+
+/**
+ * State changes that undo one saved observation: XP it awarded, the discovery it
+ * made, today's quest counters, and rewards whose quest is no longer complete.
+ */
+function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState> {
+  let scanHistory = state.scanHistory.filter((record) => record.id !== target.id);
+  const samePlant = scanHistory.filter((record) => record.plantId === target.plantId);
+  // History is newest first, so the last match is the oldest remaining record.
+  const heir = target.firstDiscovery ? samePlant[samePlant.length - 1] : undefined;
+  let removedXp = target.xpAwarded ?? 0;
+  if (heir) {
+    // The oldest remaining record becomes the discovery and keeps its reward.
+    removedXp = heir.xpAwarded ?? 0;
+    scanHistory = scanHistory.map((record) =>
+      record.id === heir.id ? { ...record, firstDiscovery: true, xpAwarded: target.xpAwarded } : record
+    );
+  }
+
+  // Records saved before `firstDiscovery` existed: drop the discovery when this
+  // was the only record and nothing can have been trimmed from the history.
+  const legacyOnly = target.firstDiscovery === undefined && state.scanHistory.length < 100;
+  const removeDiscovery = samePlant.length === 0 && (target.firstDiscovery === true || legacyOnly);
+
+  const isToday = (record: ScanRecord) => localDayFromISO(record.scannedAt) === state.todayDate;
+  const changes: Partial<GameState> = {
+    scanHistory,
+    discoveredPlantIds: removeDiscovery
+      ? state.discoveredPlantIds.filter((id) => id !== target.plantId)
+      : state.discoveredPlantIds,
+  };
+  let xp = Math.max(0, state.xp - removedXp);
+
+  if (isToday(target)) {
+    const plants = scanHistory.filter(isToday).flatMap((record) => findKnownPlant(record.plantId) ?? []);
+    const newCount =
+      state.todayNewCount - (target.firstDiscovery ? 1 : 0) + (heir && isToday(heir) ? 1 : 0);
+    changes.todayScanCount = Math.max(0, state.todayScanCount - 1);
+    changes.todayNewCount = Math.max(0, newCount);
+    changes.todayMaxRarity = Math.max(0, ...plants.map((plant) => plant.rarity));
+    changes.todayDangers = [...new Set(plants.map((plant) => plant.danger))];
+    changes.todayCategories = [...new Set(plants.map((plant) => plant.category))];
+
+    const snapshot = dailyChallengeSnapshot({ ...state, ...changes });
+    changes.claimedChallengeIds = state.claimedChallengeIds.filter((id) => {
+      const challenge = getDailyChallenges(state.todayDate).find((item) => item.id === id);
+      if (!challenge || getChallengePct(challenge, snapshot) >= 1) return true;
+      xp = Math.max(0, xp - challenge.xpReward);
+      return false;
+    });
+  }
+
+  const seasonalDiscoveredCount = seasonalObservedCount(scanHistory, todayStr());
+  if (seasonalObservedCount(state.scanHistory, todayStr()) !== seasonalDiscoveredCount) {
+    const seasonal = SEASONAL_CHALLENGES[getCurrentSeason()];
+    changes.claimedSeasonalQuestIds = state.claimedSeasonalQuestIds.filter((id) => {
+      const challenge = seasonal.find((item) => item.id === id);
+      if (!challenge) return true;
+      const progress = getChallengePct(challenge, { ...dailyChallengeSnapshot(state), seasonalDiscoveredCount });
+      if (progress >= 1) return true;
+      xp = Math.max(0, xp - challenge.xpReward);
+      return false;
+    });
+  }
+
+  return { ...changes, xp };
+}
+
 function dailyChallengeSnapshot(state: GameState): ChallengeSnap {
   return {
     todayScanCount: state.todayScanCount,
@@ -88,6 +168,8 @@ interface GameState {
   todayCategories: string[];
   claimedChallengeIds: string[];
   _hasHydrated: boolean;
+  /** Not persisted: set when the saved data could not be read or written. */
+  storageProblem: StorageProblem;
   setHasHydrated: (v: boolean) => void;
   hasOnboarded: boolean;
   setHasOnboarded: () => void;
@@ -178,13 +260,20 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       ...INITIAL_USER_DATA,
       _hasHydrated: false,
+      storageProblem: null,
       setHasHydrated: (v: boolean) => set({ _hasHydrated: v }),
 
       startSession: () => {
         const { lastLoginDate, streak, todayDate, seasonalQuestMonth } = get();
         const today = todayStr();
         const yesterday = localDateStrOffset(-1);
-        const thisMonth = today.slice(0, 7);
+        const period = seasonPeriodKey(today);
+
+        // A date one day ahead of the clock comes from travelling west or a
+        // small clock correction. Wait for the calendar to catch up instead of
+        // resetting the streak and handing out today's rewards again.
+        const tomorrow = localDateStrOffset(1);
+        if (lastLoginDate === tomorrow || todayDate === tomorrow) return;
 
         const newStreak =
           lastLoginDate === yesterday ? streak + 1 :
@@ -192,7 +281,7 @@ export const useGameStore = create<GameState>()(
           1;
 
         const isNewDay = todayDate !== today;
-        const isNewMonth = seasonalQuestMonth !== thisMonth;
+        const isNewSeason = seasonalQuestMonth !== period;
 
         set({
           lastLoginDate: today,
@@ -206,9 +295,9 @@ export const useGameStore = create<GameState>()(
             todayCategories: [],
             claimedChallengeIds: [],
           }),
-          ...(isNewMonth && {
+          ...(isNewSeason && {
             claimedSeasonalQuestIds: [],
-            seasonalQuestMonth: thisMonth,
+            seasonalQuestMonth: period,
           }),
         });
       },
@@ -289,12 +378,13 @@ export const useGameStore = create<GameState>()(
         set((state) => {
           const isNew = !state.discoveredPlantIds.includes(plantId);
           const gainedXp = isNew ? (RARITY_XP[rarity] ?? 100) : XP_PER_RESCAN;
+          const saved: ScanRecord = { ...record, xpAwarded: gainedXp, firstDiscovery: isNew };
           return {
             discoveredPlantIds: isNew
               ? [...state.discoveredPlantIds, plantId]
               : state.discoveredPlantIds,
             xp: state.xp + gainedXp,
-            scanHistory: [record, ...state.scanHistory].slice(0, 100),
+            scanHistory: [saved, ...state.scanHistory].slice(0, 100),
             todayScanCount: state.todayScanCount + 1,
             todayNewCount: isNew ? state.todayNewCount + 1 : state.todayNewCount,
             todayMaxRarity: Math.max(state.todayMaxRarity, rarity),
@@ -311,23 +401,11 @@ export const useGameStore = create<GameState>()(
       },
 
       deleteScanRecord: (scanId: string) => {
+        get().startSession();
         const target = get().scanHistory.find((record) => record.id === scanId);
         if (!target) return;
-        const rarity = findKnownPlant(target.plantId)?.rarity;
 
-        set((state) => {
-          const scanHistory = state.scanHistory.filter((record) => record.id !== scanId);
-          const wasLast = !scanHistory.some((record) => record.plantId === target.plantId);
-          // Take back what saving earned, so delete-and-save cannot add XP.
-          const earned = wasLast ? (RARITY_XP[rarity ?? 0] ?? 100) : XP_PER_RESCAN;
-          return {
-            scanHistory,
-            discoveredPlantIds: wasLast
-              ? state.discoveredPlantIds.filter((id) => id !== target.plantId)
-              : state.discoveredPlantIds,
-            xp: Math.max(0, state.xp - earned),
-          };
-        });
+        set((state) => withoutRecord(state, target));
         if (target.imageUri && !isPhotoReferenced(get(), target.imageUri)) {
           void deleteObservationPhoto(target.imageUri);
         }
@@ -483,12 +561,7 @@ export const useGameStore = create<GameState>()(
         );
         if (!challenge) return;
 
-        const seasonalPlantIds = new Set(
-          getSeasonalPlants(season, PLANTS).map((plant) => plant.id)
-        );
-        const seasonalDiscoveredCount = snapshot.discoveredPlantIds.filter((id) =>
-          seasonalPlantIds.has(id)
-        ).length;
+        const seasonalDiscoveredCount = seasonalObservedCount(snapshot.scanHistory, todayStr());
         const progress = getChallengePct(challenge, {
           ...dailyChallengeSnapshot(snapshot),
           seasonalDiscoveredCount,
@@ -510,7 +583,7 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: 'yaku-iku-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistence.storage),
       version: 1,
       migrate: (persisted, _version) => sanitizePersistedGameState(persisted) as GameState,
       // The default Zustand merge trusts every parsed field. Quarantine current-
@@ -520,13 +593,19 @@ export const useGameStore = create<GameState>()(
         ...current,
         ...sanitizePersistedGameState(persisted),
       }) as GameState,
-      partialize: ({ _hasHydrated, setHasHydrated, ...rest }) => rest,
+      partialize: ({ _hasHydrated, setHasHydrated, storageProblem, ...rest }) => rest,
       onRehydrateStorage: () => (_state, error) => {
         // Static web export runs this module in Node where AsyncStorage's web
         // implementation has no `window`. Its read failure is expected there;
         // do not write hydration state back through AsyncStorage during SSR.
         if (Platform.OS === 'web' && typeof window === 'undefined') return;
-        if (error) console.warn('[store] Failed to rehydrate persisted state:', error);
+        if (error) {
+          // The app stays usable, but nothing is written over the unread save.
+          console.warn('[store] Failed to rehydrate persisted state:', error);
+          useGameStore.setState({ _hasHydrated: true, storageProblem: 'load' });
+          return;
+        }
+        persistence.allowWrites();
         useGameStore.setState({ _hasHydrated: true });
       },
     }

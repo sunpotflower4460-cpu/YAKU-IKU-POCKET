@@ -1,5 +1,5 @@
 import { getPlantUses, FOOD_USE_OVERRIDE } from '../plantUses';
-import { getPlantById } from '../plants';
+import { PLANTS, getPlantById } from '../plants';
 import { isAuthoritativeSourceUrl } from '../../utils/sourceRefValidation';
 
 describe('getPlantUses (PR22, honesty policy)', () => {
@@ -68,5 +68,13 @@ describe('getPlantUses (PR22, honesty policy)', () => {
     expect(food.summary).not.toContain('準備中');
     expect(food.summary).toContain('生薬');
     expect(food.preparation).toBeUndefined();
+  });
+
+  it('never suggests picking or pressing a plant that carries a caution level', () => {
+    for (const plant of PLANTS.filter((item) => item.danger !== 'GREEN')) {
+      const card = getPlantUses(plant).find((use) => use.category === 'decoration')!;
+      expect(card.title).not.toContain('押し花');
+      expect(card.summary).toContain('触れたり摘んだりせず');
+    }
   });
 });

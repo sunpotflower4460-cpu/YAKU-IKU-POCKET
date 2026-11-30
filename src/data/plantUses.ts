@@ -83,8 +83,11 @@ export function getPlantUses(plant: Plant): PlantUse[] {
       id: `${plant.id}_press`,
       plantId: plant.id,
       category: 'decoration',
-      title: '押し花・スケッチにする',
-      summary: '摘み取らずに観察するか、公共の場所での採取ルールを確認した上で、押し花やスケッチとして残せます。',
+      // Pressing means handling the plant: only for plants without a caution level.
+      title: plant.danger === 'GREEN' ? '押し花・スケッチにする' : '写真やスケッチで残す',
+      summary: plant.danger === 'GREEN'
+        ? '摘み取らずに観察するか、公共の場所での採取ルールを確認した上で、押し花やスケッチとして残せます。'
+        : '触れたり摘んだりせず、離れて撮影やスケッチをして観察を残せます。',
       partsUsed: [],
       allowedOrigins: ['wild_observed', 'wild_collected', 'home_grown_verified', 'nursery_plant'],
       evidenceLevel: 'unverified',

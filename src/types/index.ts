@@ -38,6 +38,10 @@ export interface ScanRecord {
    * ever written: no expert or community review workflow exists yet.
    */
   identificationState?: SavedIdentificationState;
+  /** XP this record earned, so deleting it takes back exactly that. */
+  xpAwarded?: number;
+  /** True on the record that added the plant to the collection. */
+  firstDiscovery?: boolean;
   /** How this specimen was obtained — gates which 暮らし content categories can be shown (v3 §10.2/10.3, PR22). */
   sourceOrigin?: SourceOrigin;
 }
