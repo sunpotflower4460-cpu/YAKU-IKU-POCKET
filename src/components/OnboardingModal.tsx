@@ -17,6 +17,7 @@ import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { NATIVE_DRIVER } from '../utils/animation';
+import { useModalPadding } from '../ui/useModalPadding';
 
 interface Props {
   visible: boolean;
@@ -64,6 +65,7 @@ const SLIDES: Slide[] = [
 export function OnboardingModal({ visible, onComplete }: Props) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   const { width, height, fontScale } = useWindowDimensions();
   const [slideIndex, setSlideIndex] = useState(0);
   const slideIndexRef = useRef(0);
@@ -76,7 +78,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const cardWidth = Math.min(Math.max(width - 32, 280), 440);
   // The overlay reserves 16pt above and below. Keep the card inside that
   // available viewport even in a short browser window / split-view layout.
-  const cardMaxHeight = Math.max(1, height - 32);
+  const cardMaxHeight = Math.max(1, height - modalPadding.paddingTop - modalPadding.paddingBottom);
   const stackActions = fontScale >= 1.3 || width < 360;
   const visualHeaderHeight = Math.min(160, Math.max(80, Math.round(height * 0.22)));
   const safetyHeaderHeight = Math.min(132, Math.max(72, Math.round(height * 0.18)));
@@ -202,7 +204,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
       statusBarTranslucent
       onRequestClose={handleBack}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <Animated.View
           accessibilityViewIsModal
           onAccessibilityEscape={handleBack}

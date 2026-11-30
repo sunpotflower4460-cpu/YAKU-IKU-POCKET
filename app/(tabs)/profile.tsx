@@ -40,6 +40,7 @@ import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 import { showAlert } from '../../src/ui/dialog';
 import { shareText } from '../../src/utils/shareText';
 import { useClientReady } from '../../src/utils/useClientReady';
+import { useModalPadding } from '../../src/ui/useModalPadding';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -150,6 +151,7 @@ function formatScanDate(iso: string): string {
 }
 
 export default function ProfileScreen() {
+  const modalPadding = useModalPadding(20);
   const router = useRouter();
   const theme = useTheme();
   const clientReady = useClientReady();
@@ -801,7 +803,7 @@ export default function ProfileScreen() {
 
       <Modal visible={editNameVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeEditName}>
         <KeyboardAvoidingView
-          style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}
+          style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay, paddingTop: modalPadding.paddingTop }]}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <Pressable style={StyleSheet.absoluteFill} onPress={closeEditName} accessible={false} />
@@ -872,7 +874,7 @@ export default function ProfileScreen() {
       />
 
       <Modal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
-        <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}>
+        <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeSources} accessible={false} />
           <View
             style={[styles.modalCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}

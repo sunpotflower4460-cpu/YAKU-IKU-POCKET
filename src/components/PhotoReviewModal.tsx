@@ -3,6 +3,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useTheme } from '../theme/ThemeProvider';
 import { CapturedPhoto, ORGAN_CYCLE, ORGAN_LABEL, PhotoOrgan } from '../types/capture';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { useModalPadding } from '../ui/useModalPadding';
 
 interface Props {
   photo: CapturedPhoto | undefined;
@@ -15,11 +16,12 @@ interface Props {
 export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRemove }: Props) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   if (!photo) return null;
 
   return (
     <Modal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }, modalPadding]}>
         <View style={[styles.sheet, { backgroundColor: colors.surfacePrimary }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={[styles.header, { borderColor: colors.borderSubtle }]}>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>

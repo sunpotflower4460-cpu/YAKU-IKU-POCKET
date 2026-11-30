@@ -17,6 +17,7 @@ import { useReduceMotion } from '../utils/reduceMotion';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { showAlert } from '../ui/dialog';
 import { shareText } from '../utils/shareText';
+import { useModalPadding } from '../ui/useModalPadding';
 
 interface Achievement {
   icon: string;
@@ -96,6 +97,7 @@ export function ShareCard(props: ShareCardProps) {
   } = rest;
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const { paddingTop } = useModalPadding(0);
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const compactCard = width < 360 || fontScale >= 1.3;
@@ -164,7 +166,7 @@ export function ShareCard(props: ShareCardProps) {
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay, paddingTop }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}

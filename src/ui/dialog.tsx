@@ -1,6 +1,7 @@
 import { Alert, AlertButton, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { create } from 'zustand';
 import { useTheme } from '../theme/ThemeProvider';
+import { useModalPadding } from './useModalPadding';
 
 type Dialog = { title: string; message?: string; buttons: AlertButton[] };
 
@@ -24,6 +25,7 @@ export function showAlert(title: string, message?: string, buttons?: AlertButton
 export function DialogHost() {
   const dialog = useDialogStore((state) => state.dialog);
   const theme = useTheme();
+  const modalPadding = useModalPadding(20);
   if (Platform.OS !== 'web' || !dialog) return null;
 
   function choose(button?: AlertButton) {
@@ -34,7 +36,7 @@ export function DialogHost() {
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={() => choose(cancel)}>
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}
           accessibilityViewIsModal

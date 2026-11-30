@@ -46,6 +46,7 @@ import {
   MAX_CAPTURE_PHOTOS,
 } from '../../src/types/capture';
 import { NATIVE_DRIVER } from '../../src/utils/animation';
+import { useModalPadding } from '../../src/ui/useModalPadding';
 
 type ScanState = 'idle' | 'scanning' | 'done';
 type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
@@ -81,6 +82,7 @@ export default function ScanScreen() {
   }, []));
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const noticePadding = useModalPadding(16);
   const { width, height, fontScale } = useLayoutDimensions();
   // The photo tray shrinks the camera area, so the frame is also fitted to what is left.
   const [cameraAreaHeight, setCameraAreaHeight] = useState(0);
@@ -866,7 +868,7 @@ export default function ScanScreen() {
         animationType={reduceMotion ? 'none' : 'fade'}
         onRequestClose={() => { if (!savingUnidentified) setScanNotice(null); }}
       >
-        <View style={[styles.noticeOverlay, { backgroundColor: theme.colors.overlay }]}>
+        <View style={[styles.noticeOverlay, { backgroundColor: theme.colors.overlay }, noticePadding]}>
           <View style={[styles.noticeCard, { backgroundColor: theme.colors.surfacePrimary }]} accessibilityViewIsModal>
             <ScrollView style={styles.noticeScroll} contentContainerStyle={styles.noticeContent}>
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />

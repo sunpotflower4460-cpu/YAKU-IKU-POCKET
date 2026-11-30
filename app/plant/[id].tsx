@@ -21,7 +21,7 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { IconButton } from '../../src/ui/IconButton';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
-import { RARITY_XP, useGameStore } from '../../src/store/useGameStore';
+import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../../src/store/useGameStore';
 import { getCurrentSeason, isPlantInSeason } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
 import { localDateStrOffset, parseLocalDay } from '../../src/utils/date';
@@ -418,20 +418,28 @@ export default function PlantDetailScreen() {
       <View style={styles.body}>
         <SafetyBanner warnings={lookalikes} />
 
+        {plant.warningNote && (
+          <Section icon={plant.danger === 'RED' ? 'shield-outline' : 'warning-outline'} title={plant.danger === 'RED' ? '安全情報' : '注意事項'}>
+            <View
+              style={[
+                styles.warningNote,
+                {
+                  backgroundColor: theme.colors.surfaceSecondary,
+                  borderColor: plant.danger === 'RED' ? theme.colors.statusDanger : theme.colors.statusCaution,
+                },
+              ]}
+            >
+              <Text style={[styles.warningNoteText, { color: theme.colors.textPrimary }]}>{plant.warningNote}</Text>
+            </View>
+          </Section>
+        )}
+
         <Section icon="flash-outline" title="まず知る">
           <Text style={[styles.bodyText, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
           <View style={styles.infoBlock}>
             <InfoRow icon="location-outline" label="生息地" value={plant.habitat} />
             <InfoRow icon="calendar-outline" label="旬の時期" value={plant.season} />
           </View>
-          {(plant.warningNote || lookalikes[0]) && (
-            <View style={[styles.quickCautionRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.statusDanger }]}>
-              <Ionicons name="alert-circle-outline" size={17} color={theme.colors.statusDanger} />
-              <Text style={[styles.quickCautionText, { color: theme.colors.textPrimary }]}>
-                {plant.warningNote ?? lookalikes[0].note}
-              </Text>
-            </View>
-          )}
         </Section>
 
         {plantScans.length > 0 && (
@@ -459,25 +467,11 @@ export default function PlantDetailScreen() {
             <Text style={[styles.rarityLabel, { color: theme.colors.textPrimary }]}>{RARITY_LABEL[plant.rarity]}</Text>
           </View>
           <Text style={[styles.rarityXpHint, { color: theme.colors.textTertiary }]}>
-            初めて記録すると +{RARITY_XP[plant.rarity]}XP
+            {discoveredPlantIds.includes(plant.id)
+              ? `記録済み。もう一度記録すると +${XP_PER_RESCAN}XP`
+              : `初めて記録すると +${RARITY_XP[plant.rarity]}XP`}
           </Text>
         </Section>
-
-        {plant.warningNote && (
-          <Section icon={plant.danger === 'RED' ? 'shield-outline' : 'warning-outline'} title={plant.danger === 'RED' ? '安全情報' : '注意事項'}>
-            <View
-              style={[
-                styles.warningNote,
-                {
-                  backgroundColor: theme.colors.surfaceSecondary,
-                  borderColor: plant.danger === 'RED' ? theme.colors.statusDanger : theme.colors.statusCaution,
-                },
-              ]}
-            >
-              <Text style={[styles.warningNoteText, { color: theme.colors.textPrimary }]}>{plant.warningNote}</Text>
-            </View>
-          </Section>
-        )}
 
         <ExpandableTier
           icon="git-compare-outline"
@@ -919,7 +913,7 @@ const styles = StyleSheet.create({
   favoriteBtn: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 999, paddingHorizontal: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)' },
   favoriteBtnText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: '#FFFFFF' },
   heroPressed: { opacity: 0.78 },
-  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, gap: 6 },
+  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, gap: 6 },
   observationContext: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
   safetyCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
   safetyLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
@@ -937,8 +931,6 @@ const styles = StyleSheet.create({
   infoIcon: { width: 22, marginTop: 1 },
   infoLabel: { width: 68, fontSize: 13, lineHeight: 19, fontWeight: '700' },
   infoValue: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 21, fontWeight: '500' },
-  quickCautionRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8, padding: 12, borderRadius: 12, borderLeftWidth: 3 },
-  quickCautionText: { flex: 1, fontSize: 13, lineHeight: 20, fontWeight: '600' },
   rarityDetail: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   rarityLabel: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   rarityXpHint: { fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: 9 },

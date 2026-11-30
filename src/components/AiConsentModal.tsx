@@ -2,6 +2,7 @@ import React from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PRIVACY_POLICY_URL } from '../constants/app';
 import { useTheme } from '../theme/ThemeProvider';
+import { useModalPadding } from '../ui/useModalPadding';
 
 interface Props {
   visible: boolean;
@@ -36,10 +37,11 @@ export const AI_CONSENT_ITEMS = [
 
 export function AiConsentModal({ visible, onAgree, onDecline }: Props) {
   const theme = useTheme();
+  const modalPadding = useModalPadding(20);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDecline}>
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}
           accessibilityViewIsModal

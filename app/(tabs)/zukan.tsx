@@ -33,6 +33,7 @@ import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 import { useClientReady } from '../../src/utils/useClientReady';
+import { useModalPadding } from '../../src/ui/useModalPadding';
 
 type FilterDiscovered = 'all' | 'discovered' | 'undiscovered' | 'favorites' | 'noted';
 type FilterDanger = 'all' | DangerLevel;
@@ -66,6 +67,7 @@ export default function ZukanScreen() {
   const theme = useTheme();
   const clientReady = useClientReady();
   const insets = useSafeAreaInsets();
+  const { paddingTop: sheetTopPadding } = useModalPadding(0);
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const { filterEffect: initialFilterEffect, season: initialSeason, from } = useLocalSearchParams<{ filterEffect?: string; season?: string; from?: string }>();
@@ -428,7 +430,7 @@ export default function ZukanScreen() {
         }
       />
       <Modal visible={hintPlant !== null} transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={closeHint}>
-        <View style={[styles.hintOverlay, { backgroundColor: theme.colors.overlay }]}>
+        <View style={[styles.hintOverlay, { backgroundColor: theme.colors.overlay, paddingTop: sheetTopPadding }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} accessible={false} />
           <View style={[styles.hintCard, { backgroundColor: theme.colors.surfacePrimary, shadowColor: theme.colors.shadow, paddingBottom: Math.max(insets.bottom + 20, 32) }]} accessibilityViewIsModal onAccessibilityEscape={closeHint}>
             {hintPlant && (

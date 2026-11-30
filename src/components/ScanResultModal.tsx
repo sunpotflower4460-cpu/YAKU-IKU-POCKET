@@ -29,6 +29,7 @@ import * as Haptics from '../utils/haptics';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { shareText } from '../utils/shareText';
 import { showAlert } from '../ui/dialog';
+import { useModalPadding } from '../ui/useModalPadding';
 
 interface Props {
   visible: boolean;
@@ -75,6 +76,7 @@ export function ScanResultModal({
   const showCompare = !!candidates && candidates.length > 1;
   const candidateSafety = candidates ? assessCandidateSafety(candidates) : null;
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   const resultHeadingRef = useRef<React.ElementRef<typeof Text>>(null);
   const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
   const [showDescription, setShowDescription] = useState(false);
@@ -156,7 +158,7 @@ export function ScanResultModal({
       statusBarTranslucent
       onRequestClose={requestClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={requestClose}
