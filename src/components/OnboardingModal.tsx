@@ -16,6 +16,7 @@ import { TOTAL_PLANTS } from '../data/plants';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { NATIVE_DRIVER } from '../utils/animation';
 
 interface Props {
   visible: boolean;
@@ -110,12 +111,12 @@ export function OnboardingModal({ visible, onComplete }: Props) {
             toValue: 1,
             tension: 65,
             friction: 9,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
           Animated.timing(opacityAnim, {
             toValue: 1,
             duration: theme.motion.stateChange,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
         ]).start();
       }
@@ -170,7 +171,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
     Animated.timing(translateAnim, {
       toValue: -index * cardWidth,
       duration: theme.motion.expand,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }
 

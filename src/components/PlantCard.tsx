@@ -7,6 +7,7 @@ import { RarityStars } from './RarityStars';
 import { DangerBadge, DANGER_LABEL } from './DangerBadge';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { NATIVE_DRIVER } from '../utils/animation';
 
 interface Props {
   plant: Plant;
@@ -67,7 +68,7 @@ export function PlantCard({
     Animated.timing(scaleAnim, {
       toValue: 0.98,
       duration: 90,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }
 
@@ -76,7 +77,7 @@ export function PlantCard({
     Animated.timing(scaleAnim, {
       toValue: 1,
       duration: 140,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }
 

@@ -45,6 +45,7 @@ import {
   PhotoOrgan,
   MAX_CAPTURE_PHOTOS,
 } from '../../src/types/capture';
+import { NATIVE_DRIVER } from '../../src/utils/animation';
 
 type ScanState = 'idle' | 'scanning' | 'done';
 type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
@@ -154,13 +155,13 @@ export default function ScanScreen() {
             toValue: viewfinderSize - 4,
             duration: 1200,
             easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
           Animated.timing(scanLineY, {
             toValue: 0,
             duration: 1200,
             easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
         ])
       );
@@ -171,9 +172,9 @@ export default function ScanScreen() {
           Animated.timing(spinAnim, {
             toValue: 1,
             duration: 1000,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
-          Animated.timing(spinAnim, { toValue: 0, duration: 0, useNativeDriver: true }),
+          Animated.timing(spinAnim, { toValue: 0, duration: 0, useNativeDriver: NATIVE_DRIVER }),
         ])
       );
       spinLoop.start();
@@ -194,8 +195,8 @@ export default function ScanScreen() {
     if (isFocused && scanState === 'idle' && photos.length === 0 && !reduceMotion && !savingUnidentified) {
       const pulseLoop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.035, duration: 1000, useNativeDriver: true }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 1000, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1.035, duration: 1000, useNativeDriver: NATIVE_DRIVER }),
+          Animated.timing(pulseAnim, { toValue: 1, duration: 1000, useNativeDriver: NATIVE_DRIVER }),
         ])
       );
       pulseLoop.start();

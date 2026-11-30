@@ -16,6 +16,7 @@ import * as Haptics from '../utils/haptics';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { NATIVE_DRIVER } from '../utils/animation';
 
 interface Props {
   visible: boolean;
@@ -86,12 +87,12 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
         toValue: 1,
         tension: 72,
         friction: 10,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
       Animated.timing(cardOpacity, {
         toValue: 1,
         duration: theme.motion.stateChange,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
     ]);
 
@@ -102,13 +103,13 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
           Animated.timing(animation.opacity, {
             toValue: 1,
             duration: 220,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
           Animated.spring(animation.translateY, {
             toValue: 0,
             tension: 68,
             friction: 9,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
         ]),
       ])
@@ -120,7 +121,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
         toValue: 1,
         tension: 60,
         friction: 8,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
     ]);
 
