@@ -20,17 +20,11 @@ import { clearObservationPhotos, deleteObservationPhoto } from '../utils/observa
 import { sanitizePersistedGameState } from './persistSanitizer';
 import { createPersistStorage, StorageProblem } from './persistStorage';
 import { MAX_OBSERVATIONS } from './limits';
+import { RARITY_XP, XP_PER_RESCAN } from './rewards';
 import { countSeasonalObservations, seasonPeriodKey } from '../utils/seasonalQuest';
 import { localDayFromISO } from '../utils/date';
 
-export const RARITY_XP: Record<number, number> = {
-  1: 30,
-  2: 80,
-  3: 150,
-  4: 250,
-  5: 500,
-};
-export const XP_PER_RESCAN = 15;
+export { RARITY_XP, XP_PER_RESCAN };
 export const XP_PER_LEVEL = 500;
 
 const PLANT_BY_ID = new Map(PLANTS.map((plant) => [plant.id, plant]));
@@ -509,7 +503,12 @@ export const useGameStore = create<GameState>()(
       resetAllData: () => {
         // Deleting photos while the records stay unread would break them later.
         if (get().storageProblem === 'load') return false;
-        set((state) => ({ ...INITIAL_USER_DATA, dataResetCount: state.dataResetCount + 1 }));
+        set((state) => ({
+          ...INITIAL_USER_DATA,
+          dataResetCount: state.dataResetCount + 1,
+          // The notice about the set-aside copy no longer applies: it is deleted.
+          storageProblem: state.storageProblem === 'recovered' ? null : state.storageProblem,
+        }));
         void clearObservationPhotos();
         void persistence.discardBackup(STORAGE_KEY);
         return true;

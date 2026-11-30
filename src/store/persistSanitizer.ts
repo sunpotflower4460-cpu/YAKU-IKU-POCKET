@@ -7,8 +7,10 @@ import { TraitCheck, TraitCheckState } from '../types/traitCheck';
 import { rebaseObservationPhotoUri } from '../utils/observationPhotoStorage';
 import { AI_CONSENT_VERSION } from '../constants/ai';
 import { MAX_OBSERVATIONS } from './limits';
+import { RARITY_XP, XP_PER_RESCAN } from './rewards';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
+const PLANT_RARITY = new Map(PLANTS.map((plant) => [plant.id, plant.rarity]));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
 const DAILY_CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const SEASONAL_CHALLENGE_IDS = new Set(
@@ -176,6 +178,30 @@ function sanitizeScanHistory(value: unknown): ScanRecord[] | undefined {
   return result;
 }
 
+/**
+ * Records from earlier versions do not say what saving them awarded. Fill that
+ * in once, so deleting them takes back the right amount. A plant's oldest record
+ * is its discovery, unless the history reached the old limit and may have lost
+ * the real one.
+ */
+function describeLegacyRecords(history: ScanRecord[], mayBeTrimmed: boolean): ScanRecord[] {
+  const discovered = new Set(history.filter((record) => record.firstDiscovery).map((record) => record.plantId));
+  const result = [...history];
+  // Newest first, so walk from the end to meet each plant's oldest record first.
+  for (let index = result.length - 1; index >= 0; index -= 1) {
+    const record = result[index];
+    if (record.firstDiscovery !== undefined) continue;
+    const isDiscovery = !mayBeTrimmed && !discovered.has(record.plantId);
+    if (isDiscovery) discovered.add(record.plantId);
+    result[index] = {
+      ...record,
+      firstDiscovery: isDiscovery,
+      xpAwarded: isDiscovery ? RARITY_XP[PLANT_RARITY.get(record.plantId) ?? 0] ?? 100 : XP_PER_RESCAN,
+    };
+  }
+  return result;
+}
+
 function sanitizeUnidentified(
   value: unknown,
   reservedImageUris: ReadonlySet<string>
@@ -276,13 +302,9 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   const out: SanitizedPersistedUserData = {};
 
   let scanHistory = sanitizeScanHistory(value.scanHistory);
-  // Earlier versions kept 100 records. A history that long may have lost the
-  // record that discovered a plant, so older entries are marked as not that one.
-  const stored = Array.isArray(value.scanHistory) ? value.scanHistory.length : 0;
-  if (stored === LEGACY_HISTORY_LIMIT) {
-    scanHistory = scanHistory?.map((record) =>
-      record.firstDiscovery === undefined ? { ...record, firstDiscovery: false } : record
-    );
+  if (scanHistory) {
+    const stored = Array.isArray(value.scanHistory) ? value.scanHistory.length : 0;
+    scanHistory = describeLegacyRecords(scanHistory, stored >= LEGACY_HISTORY_LIMIT);
   }
   if (scanHistory) out.scanHistory = scanHistory;
 

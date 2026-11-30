@@ -3,6 +3,7 @@ import { getPlantById, PLANTS } from '../../data/plants';
 import { getCurrentSeason, getSeasonalPlants } from '../../utils/season';
 import { seasonPeriodKey } from '../../utils/seasonalQuest';
 import { MAX_OBSERVATIONS } from '../limits';
+import { sanitizePersistedGameState } from '../persistSanitizer';
 import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../useGameStore';
 
 jest.mock('../../utils/observationPhotoStorage', () => ({
@@ -177,5 +178,22 @@ describe('claims made under the previous monthly key', () => {
     store().startSession();
     expect(store().claimedSeasonalQuestIds).toEqual([spring.id]);
     expect(store().seasonalQuestMonth).toBe('2026-03');
+  });
+});
+
+describe('a plant recorded before and after the update', () => {
+  it('returns to uncollected with no XP, whichever record is deleted first', async () => {
+    for (const oldestFirst of [true, false]) {
+      const restored = sanitizePersistedGameState({
+        scanHistory: [{ id: 'old', plantId: plant.id, scannedAt: '2026-01-01T00:00:00.000Z' }],
+        discoveredPlantIds: [plant.id],
+        xp: RARITY_XP[plant.rarity],
+      });
+      useGameStore.setState({ ...restored, todayDate: '', lastLoginDate: '' });
+      store().recordObservation(plant.id);
+      const ids = store().scanHistory.map((r) => r.id);
+      for (const id of oldestFirst ? [...ids].reverse() : ids) store().deleteScanRecord(id);
+      expect([store().xp, store().discoveredPlantIds]).toEqual([0, []]);
+    }
   });
 });

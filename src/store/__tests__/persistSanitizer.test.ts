@@ -1,5 +1,6 @@
 import { sanitizePersistedGameState } from '../persistSanitizer';
 import { MAX_OBSERVATIONS } from '../limits';
+import { RARITY_XP, XP_PER_RESCAN } from '../rewards';
 import { PLANTS } from '../../data/plants';
 import { CHALLENGES, SEASONAL_CHALLENGES } from '../../data/challenges';
 
@@ -47,7 +48,10 @@ describe('sanitizePersistedGameState', () => {
 
     expect(safe.discoveredPlantIds).toEqual([plant.id]);
     expect(safe.scanHistory).toEqual([
-      { id: 'ok', plantId: plant.id, scannedAt: '2026-08-28T00:00:00.000Z', imageUri: 'file://ok.jpg', identificationState: 'candidates' },
+      {
+        id: 'ok', plantId: plant.id, scannedAt: '2026-08-28T00:00:00.000Z', imageUri: 'file://ok.jpg',
+        identificationState: 'candidates', firstDiscovery: true, xpAwarded: RARITY_XP[plant.rarity],
+      },
     ]);
     expect(safe.favoritePlantIds).toEqual([plant.id]);
     expect(safe.bookmarkedReadingIds).toEqual(['susuki', 'shiso-onigiri']);
@@ -177,13 +181,25 @@ describe('sanitizePersistedGameState', () => {
   });
 });
 
-describe('records from a history the previous version had trimmed', () => {
+describe('records saved by the previous version', () => {
   const history = (length: number) => Array.from({ length }, (_, index) => ({
     id: `s${index}`, plantId: PLANTS[0].id, scannedAt: '2026-08-28T00:00:00.000Z',
   }));
 
-  it('are marked as not the discovery when the history was at its old limit', () => {
-    expect(sanitizePersistedGameState({ scanHistory: history(100) }).scanHistory?.[0].firstDiscovery).toBe(false);
-    expect(sanitizePersistedGameState({ scanHistory: history(99) }).scanHistory?.[0].firstDiscovery).toBeUndefined();
+  it("treats each plant's oldest record as its discovery", () => {
+    const records = sanitizePersistedGameState({ scanHistory: history(3) }).scanHistory!;
+    expect(records.map((r) => [r.firstDiscovery, r.xpAwarded])).toEqual([
+      [false, XP_PER_RESCAN], [false, XP_PER_RESCAN], [true, RARITY_XP[PLANTS[0].rarity]],
+    ]);
+  });
+
+  it('assumes no discovery when the history had reached its old limit', () => {
+    const records = sanitizePersistedGameState({ scanHistory: history(100) }).scanHistory!;
+    expect(records.every((r) => r.firstDiscovery === false && r.xpAwarded === XP_PER_RESCAN)).toBe(true);
+  });
+
+  it('leaves records that already describe their reward unchanged', () => {
+    const stored = [{ ...history(1)[0], firstDiscovery: false, xpAwarded: 15 }];
+    expect(sanitizePersistedGameState({ scanHistory: stored }).scanHistory?.[0]).toMatchObject({ firstDiscovery: false, xpAwarded: 15 });
   });
 });

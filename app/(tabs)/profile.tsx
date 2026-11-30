@@ -367,8 +367,7 @@ export default function ProfileScreen() {
       unidentifiedObservations: unidentifiedObservations.map(({ imageUri: _imageUri, ...observation }) => observation),
     };
     try {
-      const date = payload.exportedAt.slice(0, 10);
-      await shareText(JSON.stringify(payload, null, 2), `yaku-iku-pocket-${date}.json`);
+      await shareText(JSON.stringify(payload, null, 2), `yaku-iku-pocket-${todayLocalStr()}.json`);
     } catch {
       showAlert('観察データを共有できませんでした', '通信状態や共有先を確認して、もう一度お試しください。');
     }
