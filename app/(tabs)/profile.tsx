@@ -268,7 +268,7 @@ export default function ProfileScreen() {
         kind: 'unidentified' as const,
         id: observation.id,
         revisitAt: observation.revisitAt!,
-        label: observation.note ? observation.note.slice(0, 20) : '未同定の観察',
+        label: observation.note ? observation.note.slice(0, 20) : '未特定の観察',
         plantId: undefined as string | undefined,
       }));
     return [...fromScans, ...fromUnidentified].sort((a, b) => a.revisitAt.localeCompare(b.revisitAt));
@@ -511,7 +511,7 @@ export default function ProfileScreen() {
           <View style={[styles.emptyHistory, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <Ionicons name="leaf-outline" size={28} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <Text style={[styles.emptyHistoryText, { color: theme.colors.textTertiary }]}>
-              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : unidentifiedObservations.length > 0 ? '未同定の観察は下に表示しています' : 'まだ観察履歴がありません'}
+              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : unidentifiedObservations.length > 0 ? '未特定の観察は下に表示しています' : 'まだ観察履歴がありません'}
             </Text>
             {!trimmedSearch && unidentifiedObservations.length === 0 && (
               <Pressable
@@ -547,19 +547,19 @@ export default function ProfileScreen() {
 
       {unidentifiedObservations.length > 0 && (
         <View onLayout={(event) => setUnidentifiedTop(event.nativeEvent.layout.y)}>
-          <Section title="未同定の観察" icon="help-circle-outline">
+          <Section title="未特定の観察" icon="help-circle-outline">
             <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
               {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
                 <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
                   <View style={styles.historyInfo}>
-                    <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
+                    <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未特定の植物'}</Text>
                     <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatRecordedAt(observation.observedAt)}</Text>
                   </View>
                   <IconButton
                     icon="trash-outline"
-                    label="この未同定の観察記録を削除"
+                    label="この未特定の観察記録を削除"
                     danger
-                    onPress={() => showAlert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
+                    onPress={() => showAlert('観察記録を削除', 'この未特定の観察記録を削除してもよいですか？', [
                       { text: 'キャンセル', style: 'cancel' },
                       { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
                     ])}
@@ -1034,7 +1034,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
             style={({ pressed }) => [styles.photoToggle, { backgroundColor: colors.surfaceSecondary }, pressed && styles.rowPressed]}
             onPress={() => setExpanded((shown) => !shown)}
             accessibilityRole="button"
-            accessibilityLabel={expanded ? '未同定の写真を閉じる' : '未同定の写真を拡大する'}
+            accessibilityLabel={expanded ? '未特定の写真を閉じる' : '未特定の写真を拡大する'}
             accessibilityState={{ expanded }}
           >
             <Image
@@ -1059,7 +1059,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
           resizeMode="contain"
           onError={() => setImageFailed(true)}
           accessibilityRole="image"
-          accessibilityLabel="未同定の観察写真"
+          accessibilityLabel="未特定の観察写真"
           accessibilityIgnoresInvertColors
         />
       )}
