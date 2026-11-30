@@ -60,7 +60,7 @@ The app must preserve these invariants:
 
 - AI returns **candidates**, never guaranteed truth.
 - AI failure / timeout / malformed output never falls back to a random real result.
-- Demo mode never creates durable discovery/XP/history state.
+- Without consent no candidate is shown and nothing is sent; there is no sample result.
 - Dangerous look-alikes are surfaced before use-oriented content.
 - RED/high-risk plants never unlock ingestion/use guidance.
 - The app never asserts that a wild specimen is safe to ingest.

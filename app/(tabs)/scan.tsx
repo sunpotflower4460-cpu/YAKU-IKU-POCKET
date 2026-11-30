@@ -29,7 +29,7 @@ import { GuideLink } from '../../src/components/GuideLink';
 import { Plant } from '../../src/types';
 import { IdentificationCandidate } from '../../src/types/observation';
 import { TraitCheck } from '../../src/types/traitCheck';
-import { isDemoMode } from '../../src/utils/appMode';
+import { AiConsentModal } from '../../src/components/AiConsentModal';
 import { stateForSavedCandidate } from '../../src/utils/identificationState';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -50,21 +50,22 @@ import { useLastShown } from '../../src/ui/useLastShown';
 import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 type ScanState = 'idle' | 'scanning' | 'done';
-type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
+type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean; offerConsent?: boolean };
+const AI_OFF_NOTICE: ScanNotice = {
+  title: 'AI解析はオフです',
+  message: '写真は外部へ送信していません。植物の候補を表示するには、内容を確認してAI解析をオンにしてください。写真だけでも観察ノートに残せます。',
+  canSaveUnidentified: true,
+  offerConsent: true,
+};
 const DUPLICATE_PHOTO_MESSAGE = 'この写真はすでに観察ノートにあります。別の写真で記録してください。';
 
 // Stages we actually perform, shown honestly — never a step we don't run
 // (§7.4 "実際に行っていない処理を表示しない").
 type ProcessingStage = 'reviewing' | 'identifying' | 'safety';
 
-const REAL_STAGE_LABEL: Record<ProcessingStage, string> = {
+const STAGE_LABEL: Record<ProcessingStage, string> = {
   reviewing: '写真を確認中...',
   identifying: '植物候補を解析中...',
-  safety: '安全情報を確認中...',
-};
-const DEMO_STAGE_LABEL: Record<ProcessingStage, string> = {
-  reviewing: '写真を確認中...',
-  identifying: 'デモ候補を準備中...',
   safety: '安全情報を確認中...',
 };
 
@@ -100,10 +101,10 @@ export default function ScanScreen() {
     recordObservation,
     recordUnidentifiedObservation,
     aiConsentGiven,
+    setAiConsentGiven,
     markCandidatesCompared,
     dataResetCount,
   } = useGameStore();
-  const demoMode = isDemoMode(aiConsentGiven);
 
   // Camera permissions
   const [permission, requestPermission] = useCameraPermissions();
@@ -137,11 +138,13 @@ export default function ScanScreen() {
   const [result, setResult] = useState<{
     plant: Plant;
     isNewDiscovery: boolean;
-    usedRealAI: boolean;
     reason?: string;
     candidates?: IdentificationCandidate[];
   } | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [consentVisible, setConsentVisible] = useState(false);
+  // iOS cannot present a dialog while another is still closing.
+  const consentAfterNotice = useRef(false);
 
   const reviewPhotoIndex = photos.findIndex((photo) => photo.id === reviewPhotoId);
   const photoUri = photos[0]?.uri ?? null;
@@ -166,6 +169,7 @@ export default function ScanScreen() {
     setResult(null);
     setModalVisible(false);
     setScanNotice(null);
+    setConsentVisible(false);
     setScanState('idle');
   }, [dataResetCount]);
 
@@ -239,7 +243,7 @@ export default function ScanScreen() {
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   });
-  const processingLabel = !demoMode ? REAL_STAGE_LABEL[processingStage] : DEMO_STAGE_LABEL[processingStage];
+  const processingLabel = STAGE_LABEL[processingStage];
   const cameraStatusLabel = savingUnidentified
     ? '未特定の観察記録を保存中...'
     : capturing
@@ -250,7 +254,7 @@ export default function ScanScreen() {
         ? (photos.length === 0
             ? '植物にカメラをかざしてください'
             : photos.length >= MAX_CAPTURE_PHOTOS
-              ? '写真がそろいました。候補を確認できます'
+              ? (aiConsentGiven ? '写真がそろいました。候補を確認できます' : '写真がそろいました。次へ進めます')
               : '同じ植物の別の部位も撮影できます')
         : scanState === 'scanning'
           ? processingLabel
@@ -300,6 +304,10 @@ export default function ScanScreen() {
   async function handleIdentify() {
     if (cameraControlsLocked || photos.length === 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (!aiConsentGiven) {
+      setScanNotice(AI_OFF_NOTICE);
+      return;
+    }
     setScanState('scanning');
 
     try {
@@ -310,6 +318,12 @@ export default function ScanScreen() {
 
       setProcessingStage('identifying');
       const outcome = await scanPlant(discoveredPlantIds, photos, aiConsentGiven);
+
+      if (outcome.status === 'ai_off') {
+        setScanState('idle');
+        setScanNotice(AI_OFF_NOTICE);
+        return;
+      }
 
       if (outcome.status === 'invalid_photo') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -374,7 +388,6 @@ export default function ScanScreen() {
       setResult({
         plant: outcome.plant,
         isNewDiscovery: outcome.isNewDiscovery,
-        usedRealAI: outcome.usedRealAI,
         reason: outcome.reason,
         candidates: outcome.candidates,
       });
@@ -393,6 +406,18 @@ export default function ScanScreen() {
       setScanState('idle');
       setScanNotice({ title: '候補を確認できませんでした', message: '写真を残しています。もう一度候補を確認するか、未特定のまま記録してください。', canSaveUnidentified: true });
     }
+  }
+
+  function handleReviewConsent() {
+    consentAfterNotice.current = Platform.OS === 'ios';
+    setScanNotice(null);
+    if (Platform.OS !== 'ios') setConsentVisible(true);
+  }
+
+  function handleNoticeDismissed() {
+    if (!consentAfterNotice.current) return;
+    consentAfterNotice.current = false;
+    setConsentVisible(true);
   }
 
   // User picked a different candidate in the compare view (§7.5) — switch
@@ -415,7 +440,7 @@ export default function ScanScreen() {
   }
 
   async function saveObservation(kind: 'candidate' | 'unidentified', traitChecks?: TraitCheck[]) {
-    const candidate = result?.usedRealAI ? result.plant : null;
+    const candidate = result?.plant ?? null;
     if (saveInFlight.current || !photoUri) return;
     if (kind === 'candidate' ? !candidate : !(candidate || scanNotice?.canSaveUnidentified)) return;
 
@@ -620,20 +645,20 @@ export default function ScanScreen() {
             />
           </Pressable>
 
-          {!demoMode ? (
+          {aiConsentGiven ? (
             <View style={styles.aiModeBadge} accessible accessibilityRole="text" accessibilityLabel="AI解析モード">
               <Ionicons name="hardware-chip-outline" size={13} color="#FFFFFF" />
               <Text style={styles.aiModeText} maxFontSizeMultiplier={1.4}>AI解析</Text>
             </View>
           ) : (
             <View
-              style={[styles.aiModeBadge, styles.aiModeMock]}
+              style={[styles.aiModeBadge, styles.aiModeOff]}
               accessible
               accessibilityRole="text"
-              accessibilityLabel="デモモード"
+              accessibilityLabel="AI解析はオフ"
             >
-              <Ionicons name="flask-outline" size={13} color="#FFFFFF" />
-              <Text style={styles.aiModeText} maxFontSizeMultiplier={1.4}>デモモード</Text>
+              <Ionicons name="cloud-offline-outline" size={13} color="#FFFFFF" />
+              <Text style={styles.aiModeText} maxFontSizeMultiplier={1.4}>AIオフ</Text>
             </View>
           )}
 
@@ -705,7 +730,7 @@ export default function ScanScreen() {
                 <Ionicons
                   name={
                     scanState === 'idle' ? 'leaf-outline' :
-                    scanState === 'scanning' ? (!demoMode ? 'hardware-chip-outline' : 'flask-outline') :
+                    scanState === 'scanning' ? 'hardware-chip-outline' :
                     'checkmark-circle-outline'
                   }
                   size={14}
@@ -808,12 +833,12 @@ export default function ScanScreen() {
                       ]}
                       onPress={handleIdentify}
                       disabled={cameraControlsLocked}
-                      accessibilityLabel={savingUnidentified ? '未特定の観察記録を保存中' : `${photos.length}枚の写真から植物候補を確認する`}
+                      accessibilityLabel={savingUnidentified ? '未特定の観察記録を保存中' : aiConsentGiven ? `${photos.length}枚の写真から植物候補を確認する` : `${photos.length}枚の写真の残し方を選ぶ`}
                       accessibilityRole="button"
                       accessibilityState={{ disabled: cameraControlsLocked, busy: capturing || savingUnidentified }}
                     >
-                      {!narrowCapture && <Ionicons name="search-outline" size={21} color={theme.colors.textOnAccent} />}
-                      <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>候補を確認（{photos.length}枚）</Text>
+                      {!narrowCapture && <Ionicons name={aiConsentGiven ? 'search-outline' : 'arrow-forward'} size={21} color={theme.colors.textOnAccent} />}
+                      <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>{aiConsentGiven ? '候補を確認' : '次へ'}（{photos.length}枚）</Text>
                     </Pressable>
                   )}
                 </View>
@@ -893,6 +918,7 @@ export default function ScanScreen() {
         transparent
         animationType={reduceMotion ? 'none' : 'fade'}
         onRequestClose={() => { if (!savingUnidentified) setScanNotice(null); }}
+        onDismiss={handleNoticeDismissed}
       >
         <View style={[styles.noticeOverlay, { backgroundColor: theme.colors.overlay }, noticePadding]}>
           <View style={[styles.noticeCard, { backgroundColor: theme.colors.surfacePrimary }]} accessibilityViewIsModal>
@@ -905,6 +931,11 @@ export default function ScanScreen() {
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
                 <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
               </Pressable>
+              {shownNotice?.offerConsent && (
+                <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={handleReviewConsent} accessibilityRole="button">
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>内容を確認してオンにする</Text>
+                </Pressable>
+              )}
               {shownNotice?.canSaveUnidentified && (
                 <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
                   <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
@@ -919,8 +950,6 @@ export default function ScanScreen() {
         visible={isFocused && modalVisible}
         plant={result?.plant ?? null}
         isNewDiscovery={result?.isNewDiscovery ?? false}
-        usedRealAI={result?.usedRealAI ?? false}
-        isDemo={!result?.usedRealAI}
         savingAs={savingObservation ? 'candidate' : savingUnidentified ? 'unidentified' : undefined}
         reason={result?.reason}
         candidates={result?.candidates}
@@ -931,6 +960,14 @@ export default function ScanScreen() {
         onAddToZukan={(traitChecks) => saveObservation('candidate', traitChecks)}
         onSaveUnidentified={() => saveObservation('unidentified')}
         onScanAgain={handleReturnToPhotos}
+      />
+      <AiConsentModal
+        visible={isFocused && consentVisible}
+        onAgree={() => {
+          setAiConsentGiven(true);
+          setConsentVisible(false);
+        }}
+        onDecline={() => setConsentVisible(false)}
       />
     </View>
   );
@@ -1017,7 +1054,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
   },
-  aiModeMock: {
+  aiModeOff: {
     backgroundColor: 'rgba(60,60,60,0.88)',
   },
   aiModeText: {

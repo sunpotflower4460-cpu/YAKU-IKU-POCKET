@@ -789,7 +789,7 @@ export default function ProfileScreen() {
           <View style={[styles.settingsRowHeader, compactLayout && styles.settingsRowHeaderStacked]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingsGroupLabel, { color: theme.colors.textPrimary, marginBottom: 2 }]}>AI画像解析への同意</Text>
-              <Text style={[styles.settingsMiniStatus, { color: aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>{aiConsentGiven ? 'オン' : 'オフ・デモモード'}</Text>
+              <Text style={[styles.settingsMiniStatus, { color: aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>{aiConsentGiven ? 'オン' : 'オフ'}</Text>
             </View>
             <Switch
               value={aiConsentGiven}
@@ -803,7 +803,7 @@ export default function ProfileScreen() {
             />
           </View>
           <Text style={[styles.settingsDesc, { color: theme.colors.textSecondary }]}>
-            オンにすると、撮影した写真を米国 Anthropic 社のAI「Claude」へ送信し、植物候補の表示に使います。オフではデモモードになり、写真は外部へ送信されません。デモ結果は図鑑・XP・履歴に反映しません。
+            オンにすると、撮影した写真を米国 Anthropic 社のAI「Claude」へ送信し、植物候補の表示に使います。オフでは写真を外部へ送信せず、植物の候補は表示しません。写真は未特定の観察として残せます。
           </Text>
         </View>
 

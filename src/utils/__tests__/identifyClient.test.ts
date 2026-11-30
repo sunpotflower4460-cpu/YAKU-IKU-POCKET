@@ -3,7 +3,6 @@ import { PLANTS } from '../../data/plants';
 import { CapturedPhoto } from '../../types/capture';
 import { scanPlant } from '../aiRecognition';
 import { identifyPlant } from '../identifyClient';
-import { isDemoMode } from '../appMode';
 
 const photo = (id: string, organ: CapturedPhoto['organ'] = 'auto'): CapturedPhoto => ({
   id, uri: `file://${id}.jpg`, base64: '/9j/2Q==', organ,
@@ -72,12 +71,10 @@ describe('identifyPlant', () => {
 describe('scanPlant consent boundary', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it('stays in demo mode and sends nothing without consent', async () => {
+  it('sends nothing and names no plant without consent', async () => {
     const spy = jest.spyOn(global, 'fetch');
     const outcome = await scanPlant([], [photo('a')], false);
-    expect(outcome).toMatchObject({ status: 'identified', usedRealAI: false });
+    expect(outcome).toEqual({ status: 'ai_off' });
     expect(spy).not.toHaveBeenCalled();
-    expect(isDemoMode(false)).toBe(true);
-    expect(isDemoMode(true)).toBe(false);
   });
 });

@@ -10,7 +10,7 @@
 ## 実装済みルール（PR6）
 1. **本番でランダム植物を返さない**：実AIが特定不能/低信頼/DB外/失敗のときは `unidentified` / `error` を返し、ランダムな代替を出さない（`server/identify.ts`, `src/utils/identifyClient.ts`, `src/utils/aiRecognition.ts`）。
 2. **判定不能を正式状態化**：`IdentificationState`（`src/types/observation.ts`）。UIは断定しない。
-3. **デモ（モック）と本番の完全分離**：`isDemoMode()`（`src/utils/appMode.ts`）。デモ結果は閲覧のみで、**XP・観察履歴・図鑑に一切反映しない**（`app/(tabs)/scan.tsx`, `ScanResultModal`）。
+3. **サンプル結果を出さない**：AI候補への同意がない間は何も送信せず、植物名を一切表示しない（`scanPlant()` は `ai_off` を返す）。利用者は同意内容を確認するか、写真を未特定として保存する（`app/(tabs)/scan.tsx`）。
 4. **危険類似種の警告**：LLMではなくデータ（`src/data/safety.ts`）を真実源に、`getSafetyWarnings()` が危険な類似種を返し、`SafetyBanner` が結果画面・詳細画面に色以外（アイコン+見出し+本文）で表示。
 5. **禁止表現の撤去**：`食用可 / 食用可能 / 食用植物 / 安全な収穫 / AI認識精度` はUI・データ・共有文・クエストから0件（CIで回帰検査）。
 6. **薬効の非掲載**：図鑑の用途タグは `src/data/plantUseTags.ts` の「暮らし・文化」の分類だけを使い、体への働きを書かない。「出典未確認」と表示し、`src/data/__tests__/plantCopy.test.ts` で回帰検査する。
@@ -33,5 +33,5 @@ LLMは「検索済み情報の説明」に限定。禁止: 根拠のない薬効
 情報を追加する際は、出典を記録し、専門家によるレビューを経た項目だけを `reviewStatus: expert` とする。
 
 ## 審査（App Store）向け
-- Reviewer Notes に「現状はデモ（体験）モードで、実際の識別・収集は今後のアップデートで有効化する」旨を記載。
-- デモ結果が記録されないことは仕様であり、機能が壊れているのではない。
+- Reviewer Notes の原稿は [APP_STORE_METADATA.md](./store/APP_STORE_METADATA.md) を使う。
+- 同意前に候補が出ないことは仕様であり、機能が壊れているのではない。
