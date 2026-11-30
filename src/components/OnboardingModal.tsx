@@ -81,12 +81,14 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   // available viewport even in a short browser window / split-view layout.
   const cardMaxHeight = Math.max(1, height - modalPadding.paddingTop - modalPadding.paddingBottom);
   const stackActions = fontScale >= 1.3 || width < 360;
-  const visualHeaderHeight = Math.min(160, Math.max(80, Math.round(height * 0.22)));
-  const safetyHeaderHeight = Math.min(132, Math.max(72, Math.round(height * 0.18)));
-  const controlsReserve = stackActions ? 188 : 132;
+  // With very large text the decorative header gives its room to the words.
+  const largeText = fontScale >= 1.6;
+  const visualHeaderHeight = largeText ? 80 : Math.min(160, Math.max(80, Math.round(height * 0.22)));
+  const safetyHeaderHeight = largeText ? 72 : Math.min(132, Math.max(72, Math.round(height * 0.18)));
+  const controlsReserve = largeText ? 240 : stackActions ? 188 : 132;
   const slideContentMaxHeight = Math.max(
     20,
-    Math.min(260, cardMaxHeight - visualHeaderHeight - controlsReserve)
+    Math.min(largeText ? Number.POSITIVE_INFINITY : 260, cardMaxHeight - visualHeaderHeight - controlsReserve)
   );
   const illustrationSize = Math.min(94, Math.max(60, visualHeaderHeight - 18));
   const mainIconSize = Math.min(47, Math.max(30, Math.round(illustrationSize * 0.5)));
@@ -304,7 +306,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     <ScrollView
                       style={{ maxHeight: slideContentMaxHeight }}
                       contentContainerStyle={styles.slideContent}
-                      showsVerticalScrollIndicator={false}
+                      showsVerticalScrollIndicator={largeText}
                       bounces={false}
                     >
                       <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
@@ -377,7 +379,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
           </View>
 
           <View style={[styles.actions, { backgroundColor: theme.colors.surfacePrimary }]}>
-            <Text
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE}
               style={[styles.progressLabel, { color: theme.colors.textTertiary }]}
               accessibilityRole="text"
               accessibilityLabel={`${slideIndex + 1}/${SLIDES.length}ページ。${SLIDES[slideIndex].label}`}
