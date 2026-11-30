@@ -168,7 +168,10 @@ function TabIcon({ name, color, focused, featured }: {
   );
 }
 
+// The navigator gives icons a box this tall; anything taller covers the label.
+const TAB_ICON_HEIGHT = 28;
+
 const styles = StyleSheet.create({
-  tabIcon: { width: 48, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  cameraTabIcon: { width: 49, height: 34, borderRadius: 12 },
+  tabIcon: { width: 48, height: TAB_ICON_HEIGHT, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cameraTabIcon: { width: 52, borderRadius: 10 },
 });

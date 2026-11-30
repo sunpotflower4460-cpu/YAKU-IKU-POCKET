@@ -66,6 +66,12 @@ const DEMO_STAGE_LABEL: Record<ProcessingStage, string> = {
   safety: '安全情報を確認中...',
 };
 
+// Space reserved below the status bar for the camera controls, and around the frame.
+const TOP_CONTROLS_HEIGHT = 8 + 44 + 12;
+const HINT_HEIGHT = 66;
+const FRAME_BOTTOM_GAP = 12;
+const MIN_VIEWFINDER_SIZE = 96;
+
 export default function ScanScreen() {
   const router = useRouter();
   const [isFocused, setIsFocused] = useState(false);
@@ -76,7 +82,8 @@ export default function ScanScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useLayoutDimensions();
-  const viewfinderSize = Math.min(width * 0.62, height * 0.28, 280);
+  // The photo tray shrinks the camera area, so the frame is also fitted to what is left.
+  const [cameraAreaHeight, setCameraAreaHeight] = useState(0);
   const compactControls = width < 380 || fontScale >= 1.3;
   const {
     discoveredPlantIds,
@@ -130,6 +137,19 @@ export default function ScanScreen() {
   const cameraControlsLocked = scanState !== 'idle' || capturing || savingUnidentified;
   const hasPhotos = photos.length > 0;
   const captureDisabled = cameraControlsLocked || photos.length >= MAX_CAPTURE_PHOTOS || !cameraReady;
+
+  const processing = scanState === 'scanning' || savingUnidentified;
+  const topControlsSpace = insets.top + TOP_CONTROLS_HEIGHT;
+  const bottomSpace = processing ? HINT_HEIGHT : FRAME_BOTTOM_GAP;
+  // Margin, padding and one or two lines of the status label under the frame.
+  const statusSpace = 34 + 18 * fontScale * (fontScale >= 1.3 ? 2 : 1);
+  const fittedHeight = cameraAreaHeight
+    ? cameraAreaHeight - topControlsSpace - bottomSpace - statusSpace
+    : Number.POSITIVE_INFINITY;
+  const viewfinderSize = Math.max(
+    MIN_VIEWFINDER_SIZE,
+    Math.min(width * 0.62, height * 0.28, 280, fittedHeight)
+  );
 
   // "Delete all data" removes the captured files, so drop the tray that shows them.
   useEffect(() => {
@@ -551,7 +571,10 @@ export default function ScanScreen() {
   return (
     <View style={styles.container}>
       {isFocused && <StatusBar style="light" />}
-      <View style={styles.cameraArea}>
+      <View
+        style={styles.cameraArea}
+        onLayout={(event) => setCameraAreaHeight(event.nativeEvent.layout.height)}
+      >
         {isFocused && <CameraView
           ref={cameraRef}
           style={StyleSheet.absoluteFill}
@@ -634,7 +657,7 @@ export default function ScanScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.viewfinderWrapper}>
+        <View style={[styles.viewfinderWrapper, { paddingTop: topControlsSpace, paddingBottom: bottomSpace }]}>
           <View style={[styles.viewfinder, { width: viewfinderSize, height: viewfinderSize }]} accessibilityElementsHidden>
             <View style={styles.cornerTL} />
             <View style={styles.cornerTR} />
@@ -677,18 +700,16 @@ export default function ScanScreen() {
           </View>
         </View>
 
-        <View style={styles.hintBar}>
-          {scanState !== 'scanning' && !savingUnidentified && (
-            <Ionicons name="shield-outline" size={14} color="rgba(255,255,255,0.82)" />
-          )}
-          <Text style={styles.hintText}>
-            {savingUnidentified
-              ? '保存が終わるまで写真をそのまま残しています'
-              : scanState === 'scanning'
-                ? '処理が終わるまで、そのままお待ちください'
-                : 'AIの候補は参考情報です。採取・摂取はアプリだけで判断しないでください'}
-          </Text>
-        </View>
+        {/* The safety guide below the controls is always shown, so this only reports progress. */}
+        {processing && (
+          <View style={styles.hintBar}>
+            <Text style={styles.hintText}>
+              {savingUnidentified
+                ? '保存が終わるまで写真をそのまま残しています'
+                : '処理が終わるまで、そのままお待ちください'}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={[styles.controlArea, { backgroundColor: theme.colors.canvas }]}>
@@ -982,8 +1003,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 40,
-    paddingBottom: 54,
   },
   viewfinder: {
     position: 'relative',
