@@ -884,7 +884,7 @@ const styles = StyleSheet.create({
   hero: { position: 'relative', padding: 20, alignItems: 'flex-start' },
   identityRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 13 },
   identityCopy: { flex: 1, minWidth: 0 },
-  heroContrastScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.18)' },
+  heroContrastScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.18)' },
   alertBanner: { width: '100%', maxWidth: 720, minHeight: 52, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.40)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },
   alertBannerText: { flex: 1, color: '#FFF2F0', fontWeight: '800', fontSize: 13, lineHeight: 19 },
   warningBanner: { width: '100%', maxWidth: 720, minHeight: 50, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.34)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },

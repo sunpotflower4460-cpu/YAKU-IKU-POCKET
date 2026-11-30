@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   coverHorizontal: { flexDirection: 'row-reverse', minHeight: 220 },
   cardBookmark: { position: 'absolute', top: 9, right: 9, borderRadius: 22 },
   photoFrame: { width: '100%', aspectRatio: 1.48 },
-  photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   photoFeatured: { aspectRatio: 2 },
   photoHorizontal: { width: '44%', aspectRatio: undefined },
   cardBody: { padding: 12, gap: 5 },

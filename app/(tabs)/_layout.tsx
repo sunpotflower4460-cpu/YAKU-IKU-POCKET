@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
-import { View, AppState, Platform, StyleSheet } from 'react-native';
+import { View, AppState, Platform, StyleSheet, type ColorValue } from 'react-native';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -135,7 +135,7 @@ export default function TabLayout() {
 
 function TabIcon({ name, color, focused, featured }: {
   name: React.ComponentProps<typeof Ionicons>['name'];
-  color: string;
+  color: ColorValue;
   focused: boolean;
   featured?: boolean;
 }) {

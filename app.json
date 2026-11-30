@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "yakuiku",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#E8F5E9"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ueki.yakuiku-pocket",
@@ -45,7 +40,16 @@
           "cameraPermission": "植物を撮影し、候補を確認して観察記録を残すためにカメラを使用します。"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#E8F5E9",
+          "imageWidth": 200
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

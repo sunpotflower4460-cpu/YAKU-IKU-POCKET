@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   summary: { fontSize: 16, lineHeight: 26 },
   figure: { gap: 8 },
   imageFrame: { borderRadius: 17, overflow: 'hidden' },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   caption: { fontSize: 13, lineHeight: 19 },
   figureMeta: { borderStartWidth: 2, paddingStart: 9, gap: 3 },
   credit: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14 },

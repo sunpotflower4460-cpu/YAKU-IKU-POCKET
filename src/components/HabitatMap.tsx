@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   mapColumn: { gap: 11 },
   mapColumnWide: { flex: 1.12, minWidth: 0 },
   mapFrame: { aspectRatio: 4 / 3, minHeight: 248, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  mapImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  mapImage: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   mapTitle: { position: 'absolute', top: 14, left: 14, maxWidth: '54%', fontSize: 13, lineHeight: 19, fontWeight: '700' },
   gridHorizontal: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },
