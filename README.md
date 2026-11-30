@@ -14,9 +14,15 @@
 
 Web は既定で同じサイトの API を使用し、iOS・Android は公開サイトの API を使用します。`EXPO_PUBLIC_PLANT_NEWS_URL` で主配信先を指定でき、`EXPO_PUBLIC_PLANT_NEWS_BACKUP_URLS` に HTTPS の URL をカンマ区切りで指定すると既定の予備配信より先に確認します。
 
+## AI候補
+
+撮影した写真は、利用者が同意した場合のみ `/api/identify`（[server/identify.ts](server/identify.ts)）を経由して Claude に送ります。APIキーはサーバーにだけ置きます。設定する環境変数は [.env.example](.env.example) を参照してください。
+
 ## Design sources of truth
 
 - App Store初回リリース: [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md)
+- 公開までの残り作業: [docs/store/RELEASE_RUNBOOK.md](docs/store/RELEASE_RUNBOOK.md)
+- ストア原稿: [docs/store/APP_STORE_METADATA.md](docs/store/APP_STORE_METADATA.md)
 - Global Plant Brain 長期設計: [docs/global-plant-brain/00_OVERVIEW.md](docs/global-plant-brain/00_OVERVIEW.md)
 - Global Plant Brain 実装計画: [docs/global-plant-brain/05_IMPLEMENTATION_PLAN.md](docs/global-plant-brain/05_IMPLEMENTATION_PLAN.md)
 - 現行知識スキーマ: [docs/KNOWLEDGE_SCHEMA.md](docs/KNOWLEDGE_SCHEMA.md)

@@ -2,6 +2,8 @@
 
 # 識別パイプライン（IDENTIFICATION_PIPELINE）
 
+> **現行の構成（2026-11-30）**: アプリは `api/identify.ts`（本体は `server/identify.ts`）に写真を送り、サーバーが Claude を呼びます。回答の検査は `src/shared/identification.ts` をアプリとサーバーで共有します。APIキーはサーバーの環境変数のみです。以下の本文にある `claudeAI.ts` とクライアント直接呼び出しは過去の構成です。
+
 > 統合仕様書 §8, §9 準拠。**実装は PR9/PR10/PR14**。本書はアウトライン。
 
 ## 原則
