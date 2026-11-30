@@ -24,8 +24,9 @@ describe('showAlert on native platforms', () => {
     ['android', 3],
   ])('uses the system alert on %s with %d choices', (os, count) => {
     runOn(os);
-    showAlert('title', undefined, choices(count));
-    expect(alert).toHaveBeenCalledTimes(1);
+    const buttons = choices(count);
+    showAlert('title', undefined, buttons);
+    expect(alert).toHaveBeenCalledWith('title', undefined, buttons);
   });
 
   it('shows every choice itself when Android would drop some', () => {

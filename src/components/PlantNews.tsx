@@ -58,7 +58,7 @@ export function PlantNews() {
   const checked = snapshot ? checkedTime.format(new Date(snapshot.checkedAt)) : undefined;
   const wide = width >= 740 && fontScale < 1.35;
   // Beside the refresh button, a large heading would break inside a word.
-  const stackTitle = fontScale >= 1.3;
+  const stackTitle = fontScale >= 1.3 || (width < 360 && fontScale > 1.15);
 
   const lead = category === 'all' ? items.find(({ source }) => PLANT_NEWS_SOURCES[source].category !== 'safety') : undefined;
   const otherTopics = lead ? categories.flatMap((value) => {
