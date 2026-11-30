@@ -865,7 +865,7 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="名前の変更をキャンセル"
               >
-                <Text style={[styles.modalBtnText, { color: theme.colors.textSecondary }]}>キャンセル</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: theme.colors.textSecondary }]}>キャンセル</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [
@@ -880,7 +880,7 @@ export default function ProfileScreen() {
                 accessibilityState={{ disabled: !canSaveName }}
                 accessibilityLabel="名前を保存"
               >
-                <Text style={[styles.modalBtnText, { color: canSaveName ? theme.colors.textOnAccent : theme.colors.textTertiary }]}>保存</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: canSaveName ? theme.colors.textOnAccent : theme.colors.textTertiary }]}>保存</Text>
               </Pressable>
             </View>
           </View>
@@ -927,7 +927,7 @@ export default function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="出典情報を閉じる"
             >
-              <Text style={[styles.modalBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text>
             </Pressable>
           </View>
         </View>

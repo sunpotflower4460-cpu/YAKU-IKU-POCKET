@@ -897,11 +897,11 @@ export default function ScanScreen() {
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
-                <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
               </Pressable>
               {shownNotice?.canSaveUnidentified && (
                 <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
-                  <Text style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
                 </Pressable>
               )}
             </View>

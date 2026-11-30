@@ -457,7 +457,7 @@ export default function ZukanScreen() {
                   </View>
                   <View style={styles.hintFooterRow}><Ionicons name="camera-outline" size={16} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /><Text style={[styles.hintFooter, { color: theme.colors.textSecondary }]}>観察して特徴を見比べよう</Text></View>
                 </ScrollView>
-                <Pressable ref={hintCloseButtonRef} style={({ pressed }) => [styles.hintCloseBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]} onPress={closeHint} accessibilityRole="button" accessibilityLabel="ヒントを閉じる"><Text style={[styles.hintCloseBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text></Pressable>
+                <Pressable ref={hintCloseButtonRef} style={({ pressed }) => [styles.hintCloseBtn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]} onPress={closeHint} accessibilityRole="button" accessibilityLabel="ヒントを閉じる"><Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.hintCloseBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text></Pressable>
               </>
             )}
           </View>

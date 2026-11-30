@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGameStore } from '../store/useGameStore';
 import { useTheme } from '../theme/ThemeProvider';
+import { CONTROL_TEXT_SCALE } from '../theme/textScale';
 
 export const STORAGE_MESSAGE = {
   load: '保存した記録を読み込めませんでした。上書きを防ぐため、今の操作は保存しません。アプリを再起動してください。',
@@ -27,7 +28,7 @@ export function StorageWarning() {
       accessibilityLiveRegion="assertive"
     >
       <Ionicons name="warning" size={18} color={theme.colors.statusDanger} accessibilityElementsHidden />
-      <Text style={[styles.text, { color: theme.colors.textPrimary }]}>{STORAGE_MESSAGE[problem]}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.text, { color: theme.colors.textPrimary }]}>{STORAGE_MESSAGE[problem]}</Text>
       {problem === 'recovered' && (
         <Pressable
           style={styles.close}

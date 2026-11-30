@@ -18,7 +18,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { NATIVE_DRIVER } from '../utils/animation';
 import { useModalPadding } from '../ui/useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -285,7 +285,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel="観察を続ける"
               >
-                <Text style={styles.continueText}>観察を続ける</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.continueText}>観察を続ける</Text>
                 <Ionicons name="arrow-forward" size={18} color="#21472B" />
               </Pressable>
             </View>

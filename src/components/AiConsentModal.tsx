@@ -3,7 +3,7 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { PRIVACY_POLICY_URL } from '../constants/app';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from '../ui/useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -71,14 +71,14 @@ export function AiConsentModal({ visible, onAgree, onDecline }: Props) {
             onPress={onAgree}
             accessibilityRole="button"
           >
-            <Text style={[styles.buttonText, { color: theme.colors.textOnAccent }]}>同意してオンにする</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.buttonText, { color: theme.colors.textOnAccent }]}>同意してオンにする</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.button, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.pressed]}
             onPress={onDecline}
             accessibilityRole="button"
           >
-            <Text style={[styles.buttonText, { color: theme.colors.textPrimary }]}>同意しない</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.buttonText, { color: theme.colors.textPrimary }]}>同意しない</Text>
           </Pressable>
         </View>
       </View>

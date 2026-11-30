@@ -18,7 +18,7 @@ import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { showAlert } from '../ui/dialog';
 import { shareText } from '../utils/shareText';
 import { useModalPadding } from '../ui/useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Achievement {
   icon: string;
@@ -318,7 +318,7 @@ export function ShareCard(props: ShareCardProps) {
               accessibilityLabel="観察サマリーを共有"
             >
               <Ionicons name="share-outline" size={20} color={theme.colors.textOnAccent} />
-              <Text style={[styles.shareBtnText, { color: theme.colors.textOnAccent }]}>観察サマリーを共有</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.shareBtnText, { color: theme.colors.textOnAccent }]}>観察サマリーを共有</Text>
             </Pressable>
 
             <Pressable
@@ -327,7 +327,7 @@ export function ShareCard(props: ShareCardProps) {
               accessibilityRole="button"
               accessibilityLabel="閉じる"
             >
-              <Text style={[styles.closeBtnText, { color: theme.colors.textSecondary }]}>閉じる</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.closeBtnText, { color: theme.colors.textSecondary }]}>閉じる</Text>
             </Pressable>
           </ScrollView>
         </View>

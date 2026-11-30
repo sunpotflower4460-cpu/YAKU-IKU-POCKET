@@ -18,7 +18,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { NATIVE_DRIVER } from '../utils/animation';
 import { useModalPadding } from '../ui/useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -398,7 +398,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="安全ガイドを見る"
                 >
-                  <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>安全ガイド</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>安全ガイド</Text>
                 </Pressable>
               ) : (
                 <Pressable
@@ -413,7 +413,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityLabel="前の説明に戻る"
                 >
                   <Ionicons name="arrow-back" size={18} color={theme.colors.textSecondary} />
-                  <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>戻る</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>戻る</Text>
                 </Pressable>
               )}
 
@@ -429,7 +429,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="安全ガイドを確認してはじめる"
                 >
-                  <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>確認してはじめる</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>確認してはじめる</Text>
                   <Ionicons name="arrow-forward" size={18} color={theme.colors.textOnAccent} />
                 </Pressable>
               ) : (
@@ -444,7 +444,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="次へ"
                 >
-                  <Text style={[styles.btnNextText, { color: theme.colors.textOnAccent }]}>次へ</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnNextText, { color: theme.colors.textOnAccent }]}>次へ</Text>
                   <Ionicons name="arrow-forward" size={18} color={theme.colors.textOnAccent} />
                 </Pressable>
               )}

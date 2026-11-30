@@ -11,7 +11,7 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
-import { HEADING_TEXT_SCALE } from '../../src/theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 export function generateStaticParams() {
   return FIELD_READINGS.map(({ id }) => ({ id }));
@@ -66,7 +66,7 @@ export default function ReadingScreen() {
           >
             <Ionicons name="arrow-back" size={20} color={colors.accentPrimary} aria-hidden />
           </Pressable>
-          <Text style={[styles.barLabel, { color: colors.textPrimary }]}>フィールドブック</Text>
+          <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.barLabel, { color: colors.textPrimary }]}>フィールドブック</Text>
           <GuideBookmark id={article.id} title={article.title} showLabel={wide} />
         </ResponsiveFrame>
       </View>

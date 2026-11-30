@@ -2,7 +2,7 @@ import { Alert, AlertButton, Modal, Platform, Pressable, ScrollView, StyleSheet,
 import { create } from 'zustand';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from './useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 type Dialog = { title: string; message?: string; buttons: AlertButton[] };
 
@@ -57,7 +57,7 @@ export function DialogHost() {
                 onPress={() => choose(button)}
                 accessibilityRole="button"
               >
-                <Text
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE}
                   style={[
                     styles.buttonText,
                     { color: button.style === 'destructive' ? theme.colors.statusDanger : theme.colors.textPrimary },

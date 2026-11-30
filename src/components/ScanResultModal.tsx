@@ -30,7 +30,7 @@ import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { shareText } from '../utils/shareText';
 import { showAlert } from '../ui/dialog';
 import { useModalPadding } from '../ui/useModalPadding';
-import { HEADING_TEXT_SCALE } from '../theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -523,7 +523,7 @@ export function ScanResultModal({
           </ScrollView>
 
           <View style={[styles.actions, { borderTopColor: theme.colors.borderSubtle, backgroundColor: theme.colors.surfacePrimary }]}>
-            {saveError && <Text style={[styles.saveError, { color: theme.colors.statusDanger }]} accessibilityRole="alert">{saveError}</Text>}
+            {saveError && <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.saveError, { color: theme.colors.statusDanger }]} accessibilityRole="alert">{saveError}</Text>}
             {isDemo ? (
               <Pressable
                 style={({ pressed }) => [styles.btn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
@@ -531,12 +531,12 @@ export function ScanResultModal({
                 accessibilityRole="button"
                 accessibilityLabel="デモ結果を閉じて写真に戻る"
               >
-                <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>写真に戻る</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>写真に戻る</Text>
               </Pressable>
             ) : (
               <>
                 <View style={styles.actionContextRow}>
-                  <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
                     候補　{plant.name}
                   </Text>
                   <Pressable
@@ -546,7 +546,7 @@ export function ScanResultModal({
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isSaving }}
                   >
-                    <Text style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
                   </Pressable>
                 </View>
                 <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
@@ -564,7 +564,7 @@ export function ScanResultModal({
                     accessibilityState={{ disabled: isSaving, busy: savingAs === 'unidentified' }}
                   >
                     {savingAs === 'unidentified' && <ActivityIndicator color={unidentifiedColor} />}
-                    <Text style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
                       {savingAs === 'unidentified' ? '保存中…' : '未特定として保存'}
                     </Text>
                   </Pressable>
@@ -582,7 +582,7 @@ export function ScanResultModal({
                     accessibilityState={{ disabled: isSaving, busy: savingAs === 'candidate' }}
                   >
                     {savingAs === 'candidate' && <ActivityIndicator color={candidateColor} />}
-                    <Text style={[styles.btnPrimaryText, { color: candidateColor }]}>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: candidateColor }]}>
                       {savingAs === 'candidate' ? '保存中…' : '候補として保存'}
                     </Text>
                   </Pressable>
