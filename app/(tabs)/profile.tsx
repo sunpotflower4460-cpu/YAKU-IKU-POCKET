@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
-  findNodeHandle,
   View,
   Text,
   StyleSheet,
@@ -40,6 +38,7 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL, APP_VERSION } from '../../src/constants/app';
 import { ScanRecord } from '../../src/types';
+import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -295,8 +294,7 @@ export default function ProfileScreen() {
       }, 0);
     } else {
       timer = setTimeout(() => {
-        const node = findNodeHandle(sourcesTitleRef.current);
-        if (node) AccessibilityInfo.setAccessibilityFocus(node);
+        focusForAccessibility(sourcesTitleRef.current);
       }, reduceMotion ? 70 : 180);
     }
 

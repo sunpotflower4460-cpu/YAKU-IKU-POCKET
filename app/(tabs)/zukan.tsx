@@ -1,7 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
-  AccessibilityInfo,
-  findNodeHandle,
   View,
   Text,
   StyleSheet,
@@ -33,6 +31,7 @@ import { getCurrentSeason, SEASON_CONFIG, isPlantInSeason } from '../../src/util
 import { normalizeForSearch } from '../../src/utils/kana';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
+import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 
 type FilterDiscovered = 'all' | 'discovered' | 'undiscovered' | 'favorites' | 'noted';
 type FilterDanger = 'all' | DangerLevel;
@@ -136,8 +135,7 @@ export default function ZukanScreen() {
         }, 0);
       } else {
         timer = setTimeout(() => {
-          const node = findNodeHandle(hintTitleRef.current);
-          if (node) AccessibilityInfo.setAccessibilityFocus(node);
+          focusForAccessibility(hintTitleRef.current);
         }, reduceMotion ? 70 : 320);
       }
     } else if (!visible && hintWasVisibleRef.current && Platform.OS === 'web') {

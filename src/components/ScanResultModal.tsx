@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
   View,
   Text,
   StyleSheet,
   Modal,
-  findNodeHandle,
   Pressable,
   ScrollView,
   Image,
@@ -29,6 +27,7 @@ import { buildTraitChecklist } from '../utils/traitChecklist';
 import { TraitCheck, TraitCheckState, summarizeTraitChecks } from '../types/traitCheck';
 import { FEATURE_FLAGS } from '../constants/featureFlags';
 import * as Haptics from '../utils/haptics';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
 
 interface Props {
   visible: boolean;
@@ -105,8 +104,7 @@ export function ScanResultModal({
     if (!visible) return;
     const delay = reduceMotion ? 70 : theme.motion.stateChange + 100;
     const timer = setTimeout(() => {
-      const node = findNodeHandle(resultHeadingRef.current);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+      focusForAccessibility(resultHeadingRef.current);
     }, delay);
     return () => clearTimeout(timer);
   }, [visible, reduceMotion, theme.motion.stateChange]);

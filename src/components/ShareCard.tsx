@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  AccessibilityInfo,
   Alert,
-  findNodeHandle,
   Modal,
   Platform,
   Pressable,
@@ -18,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
 
 interface Achievement {
   icon: string;
@@ -130,8 +129,7 @@ export function ShareCard(props: ShareCardProps) {
         }, 0);
       } else {
         timer = setTimeout(() => {
-          const node = findNodeHandle(titleRef.current);
-          if (node) AccessibilityInfo.setAccessibilityFocus(node);
+          focusForAccessibility(titleRef.current);
         }, reduceMotion ? 70 : 260);
       }
     } else if (!visible && wasVisibleRef.current && Platform.OS === 'web') {

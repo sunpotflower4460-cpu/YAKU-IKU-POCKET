@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
-  findNodeHandle,
   Modal,
   Platform,
   Pressable,
@@ -17,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../utils/haptics';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
 
 interface Props {
   visible: boolean;
@@ -151,8 +150,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
       } else {
         const delay = reduceMotion ? 60 : theme.motion.stateChange + 100;
         timer = setTimeout(() => {
-          const node = findNodeHandle(contextHeadingRef.current);
-          if (node) AccessibilityInfo.setAccessibilityFocus(node);
+          focusForAccessibility(contextHeadingRef.current);
         }, delay);
       }
     } else if (!visible && wasVisibleRef.current && Platform.OS === 'web') {

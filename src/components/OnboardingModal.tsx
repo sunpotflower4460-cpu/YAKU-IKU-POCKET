@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
-  findNodeHandle,
   Modal,
   Pressable,
   ScrollView,
@@ -17,6 +15,7 @@ import * as Haptics from '../utils/haptics';
 import { TOTAL_PLANTS } from '../data/plants';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
 
 interface Props {
   visible: boolean;
@@ -154,8 +153,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
     if (!visible) return;
     const delay = reduceMotion ? 70 : theme.motion.expand + 90;
     const timer = setTimeout(() => {
-      const node = findNodeHandle(slideTitleRefs.current[slideIndex]);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+      focusForAccessibility(slideTitleRefs.current[slideIndex]);
     }, delay);
     return () => clearTimeout(timer);
   }, [visible, slideIndex, reduceMotion, theme.motion.expand]);

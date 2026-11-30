@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "build:web": "expo export -p web",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app src --ext .ts,.tsx",
+    "lint": "eslint app src server api scripts --ext .ts,.tsx,.mjs --max-warnings 0",
     "test": "jest",
     "test:watch": "jest --watch",
     "doctor": "expo-doctor",
