@@ -86,7 +86,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const largeText = fontScale >= 1.6;
   const visualHeaderHeight = largeText ? 80 : Math.min(160, Math.max(80, Math.round(height * 0.22)));
   const safetyHeaderHeight = largeText ? 72 : Math.min(132, Math.max(72, Math.round(height * 0.18)));
-  const controlsReserve = largeText ? 240 : stackActions ? 188 : 132;
+  const controlsReserve = largeText ? 240 : stackActions ? 200 : 132;
   // Only the screen limits the words: a fixed cap hid the safety notice at the
   // larger standard text sizes.
   const slideContentMaxHeight = Math.max(20, cardMaxHeight - visualHeaderHeight - controlsReserve);
@@ -326,15 +326,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                       >
                         {slide.title}
                       </Text>
-                      <Text
-                        style={[
-                          styles.slideBody,
-                          { color: theme.colors.textSecondary },
-                        ]}
-                      >
-                        {slide.body}
-                      </Text>
-
+                      {/* Above the body, so short screens show it without scrolling. */}
                       {slide.isSafety && (
                         <View
                           style={[
@@ -357,6 +349,14 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                           </View>
                         </View>
                       )}
+                      <Text
+                        style={[
+                          styles.slideBody,
+                          { color: theme.colors.textSecondary },
+                        ]}
+                      >
+                        {slide.body}
+                      </Text>
                     </ScrollView>
                   </View>
                 );
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   safetyBox: {
-    marginTop: 16,
+    marginBottom: 14,
     borderRadius: 14,
     padding: 14,
     borderWidth: StyleSheet.hairlineWidth,

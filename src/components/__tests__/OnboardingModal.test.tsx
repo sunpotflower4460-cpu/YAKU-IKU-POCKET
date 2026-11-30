@@ -1,8 +1,13 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { OnboardingModal } from '../OnboardingModal';
 
+// A tall phone at the largest standard text size.
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => ({ width: 402, height: 874, scale: 3, fontScale: 1.353 }),
+}));
 jest.mock('../../utils/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../../utils/haptics', () => ({
   impactAsync: jest.fn(), notificationAsync: jest.fn(),
@@ -30,5 +35,33 @@ describe('OnboardingModal on web', () => {
     act(() => next.props.onPress());
     expect(inert()).toEqual([true, false, true]);
     act(() => renderer.unmount());
+  });
+});
+
+describe('OnboardingModal safety page', () => {
+  let renderer: TestRenderer.ReactTestRenderer;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    act(() => { renderer = TestRenderer.create(<OnboardingModal visible onComplete={() => {}} />); });
+  });
+  afterEach(() => {
+    act(() => renderer.unmount());
+    jest.useRealTimers();
+  });
+
+  it('lets the screen, not a fixed height, limit the words', () => {
+    for (const page of renderer.root.findAllByType(ScrollView)) {
+      expect(page.props.style.maxHeight).toBeGreaterThan(400);
+      expect(page.props.showsVerticalScrollIndicator).toBe(true);
+    }
+  });
+
+  it('puts the warning above the long body text', () => {
+    const safetyPage = renderer.root.findAllByType(ScrollView)[2];
+    const texts = safetyPage.findAllByType(Text).map((node) => String(node.props.children));
+    const warning = texts.findIndex((text) => text.startsWith('採取・摂取の前に'));
+    const body = texts.findIndex((text) => text.startsWith('このアプリは'));
+    expect(warning).toBeGreaterThan(-1);
+    expect(warning).toBeLessThan(body);
   });
 });
