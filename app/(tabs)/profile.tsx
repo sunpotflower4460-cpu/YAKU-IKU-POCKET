@@ -28,6 +28,7 @@ import { useGameStore } from '../../src/store/useGameStore';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
 import { ShareCard } from '../../src/components/ShareCard';
+import { AiConsentModal } from '../../src/components/AiConsentModal';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { XP_PER_LEVEL } from '../../src/store/useGameStore';
@@ -166,6 +167,7 @@ export default function ProfileScreen() {
   const [tempName, setTempName] = useState(playerName);
   const [shareCardVisible, setShareCardVisible] = useState(false);
   const [sourcesVisible, setSourcesVisible] = useState(false);
+  const [consentVisible, setConsentVisible] = useState(false);
   const [historySearch, setHistorySearch] = useState('');
   const [showAllAchievements, setShowAllAchievements] = useState(false);
   const editNamePreviousWebFocusRef = useRef<WebFocusable | null>(null);
@@ -722,13 +724,17 @@ export default function ProfileScreen() {
             </View>
             <Switch
               value={aiConsentGiven}
-              onValueChange={setAiConsentGiven}
+              onValueChange={(next) => {
+                // Turning it on goes through the disclosure; turning it off is immediate.
+                if (next) setConsentVisible(true);
+                else setAiConsentGiven(false);
+              }}
               trackColor={{ false: theme.colors.surfaceTertiary, true: theme.colors.accentPrimary }}
               accessibilityLabel="AI画像解析への同意"
             />
           </View>
           <Text style={[styles.settingsDesc, { color: theme.colors.textSecondary }]}>
-            オンにすると、撮影した写真を外部AIサービスへ送信し植物候補の解析に使用します。オフではデモモードになり、写真は外部へ送信されません。デモ結果は図鑑・XP・履歴に反映しません。
+            オンにすると、撮影した写真を米国 Anthropic 社のAI「Claude」へ送信し、植物候補の表示に使います。オフではデモモードになり、写真は外部へ送信されません。デモ結果は図鑑・XP・履歴に反映しません。
           </Text>
         </View>
 
@@ -826,6 +832,15 @@ export default function ProfileScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
+      <AiConsentModal
+        visible={consentVisible}
+        onAgree={() => {
+          setAiConsentGiven(true);
+          setConsentVisible(false);
+        }}
+        onDecline={() => setConsentVisible(false)}
+      />
+
       <Modal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
         <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeSources} accessible={false} />
@@ -847,7 +862,7 @@ export default function ProfileScreen() {
                 {'\n\n'}
                 暮らしでの使われ方の分類は編集部がまとめたもので、個別の出典は確認していません。体への働きを示すものではありません。
                 {'\n\n'}
-                AI画像解析は、同意がオンの場合のみ外部AIサービスを利用します。将来的に専門データベースとの連携や専門家レビューを追加し、出典をより明確にしていく予定です。
+                AI画像解析は、同意がオンの場合のみ Anthropic 社のAI「Claude」を利用します。将来的に専門データベースとの連携や専門家レビューを追加し、出典をより明確にしていく予定です。
               </Text>
             </ScrollView>
             <Pressable

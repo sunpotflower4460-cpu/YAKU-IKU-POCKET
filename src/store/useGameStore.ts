@@ -6,6 +6,7 @@ import { ScanRecord, SavedIdentificationState, UnidentifiedObservation, Practice
 import { TraitCheck } from '../types/traitCheck';
 import { SourceOrigin } from '../types/plantUse';
 import { generateId } from '../utils/id';
+import { AI_CONSENT_VERSION } from '../constants/ai';
 import { PLANTS } from '../data/plants';
 import { getFieldReading } from '../data/fieldGuide';
 import {
@@ -98,6 +99,8 @@ interface GameState {
   seasonalQuestMonth: string;
   themeOverride: 'system' | 'light' | 'dark';
   aiConsentGiven: boolean;
+  /** Disclosure version the user agreed to; consent applies only to the current one. */
+  aiConsentVersion: number;
   viewedSafetyCardPlantIds: string[];
   hasComparedCandidates: boolean;
   unidentifiedObservations: UnidentifiedObservation[];
@@ -163,6 +166,7 @@ const INITIAL_USER_DATA = {
   hasOnboarded: false,
   themeOverride: 'system' as const,
   aiConsentGiven: false,
+  aiConsentVersion: 0,
   viewedSafetyCardPlantIds: [] as string[],
   hasComparedCandidates: false,
   unidentifiedObservations: [] as UnidentifiedObservation[],
@@ -333,7 +337,8 @@ export const useGameStore = create<GameState>()(
       setPlayerName: (name: string) => set({ playerName: name }),
       setLastCelebrated: (count: number) => set({ lastCelebrated: count }),
       setThemeOverride: (mode) => set({ themeOverride: mode }),
-      setAiConsentGiven: (given: boolean) => set({ aiConsentGiven: given }),
+      setAiConsentGiven: (given: boolean) =>
+        set({ aiConsentGiven: given, aiConsentVersion: given ? AI_CONSENT_VERSION : 0 }),
 
       markSafetyCardViewed: (plantId: string) => {
         if (!findKnownPlant(plantId)) return;

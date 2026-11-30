@@ -297,11 +297,17 @@ export default function ScanScreen() {
       if (outcome.status === 'error') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setScanState('idle');
-        setScanNotice({
-          title: 'AIに接続できませんでした',
-          message: '写真を残しています。通信状況を確認してから、もう一度候補を確認してください。',
-          canSaveUnidentified: false,
-        });
+        setScanNotice(outcome.failure === 'rate_limited'
+          ? {
+              title: 'AIの利用上限に達しました',
+              message: '時間をおいてから、もう一度候補を確認してください。写真だけでも観察ノートに残せます。',
+              canSaveUnidentified: true,
+            }
+          : {
+              title: 'AIに接続できませんでした',
+              message: '写真を残しています。通信状況を確認してから、もう一度候補を確認してください。',
+              canSaveUnidentified: false,
+            });
         return;
       }
 

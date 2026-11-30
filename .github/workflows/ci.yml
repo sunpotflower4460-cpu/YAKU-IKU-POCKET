@@ -31,3 +31,8 @@ jobs:
           fi
       - name: Web export
         run: npm run build:web
+      - name: No provider key or direct provider call in the app bundle
+        run: |
+          if grep -rlE 'api\.anthropic\.com|sk-ant-|x-api-key' dist; then
+            echo "::error::The shipped bundle must reach the AI provider only through the proxy"; exit 1
+          fi

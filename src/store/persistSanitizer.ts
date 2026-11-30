@@ -5,6 +5,7 @@ import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
 import { rebaseObservationPhotoUri } from '../utils/observationPhotoStorage';
+import { AI_CONSENT_VERSION } from '../constants/ai';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
@@ -52,6 +53,7 @@ export interface PersistedUserData {
   seasonalQuestMonth: string;
   themeOverride: 'system' | 'light' | 'dark';
   aiConsentGiven: boolean;
+  aiConsentVersion: number;
   viewedSafetyCardPlantIds: string[];
   hasComparedCandidates: boolean;
   unidentifiedObservations: UnidentifiedObservation[];
@@ -325,7 +327,13 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (claimedSeasonalQuestIds) out.claimedSeasonalQuestIds = claimedSeasonalQuestIds;
 
   if (typeof value.hasOnboarded === 'boolean') out.hasOnboarded = value.hasOnboarded;
-  if (typeof value.aiConsentGiven === 'boolean') out.aiConsentGiven = value.aiConsentGiven;
+  // Consent given to an earlier disclosure (or before versions existed) does not
+  // carry over: the user is asked again.
+  if (typeof value.aiConsentGiven === 'boolean') {
+    const current = value.aiConsentVersion === AI_CONSENT_VERSION;
+    out.aiConsentGiven = value.aiConsentGiven && current;
+    out.aiConsentVersion = out.aiConsentGiven ? AI_CONSENT_VERSION : 0;
+  }
   if (typeof value.hasComparedCandidates === 'boolean') out.hasComparedCandidates = value.hasComparedCandidates;
 
   const favoritePlantIds = uniqueStrings(value.favoritePlantIds, (id) => KNOWN_PLANT_IDS.has(id));

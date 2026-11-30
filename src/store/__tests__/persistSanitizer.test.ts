@@ -41,6 +41,7 @@ describe('sanitizePersistedGameState', () => {
       xp: 123,
       themeOverride: 'dark',
       aiConsentGiven: true,
+      aiConsentVersion: 1,
     });
 
     expect(safe.discoveredPlantIds).toEqual([plant.id]);
@@ -68,6 +69,12 @@ describe('sanitizePersistedGameState', () => {
       scanHistory: [{ id: 's', plantId: PLANTS[0].id, scannedAt: '2026-08-28T00:00:00.000Z', identificationState: stored }],
     });
     expect(safe.scanHistory?.[0].identificationState).toBe(restored);
+  });
+
+  it.each([[undefined], [0], [999]])('asks again when consent was given under version %s', (version) => {
+    const safe = sanitizePersistedGameState({ aiConsentGiven: true, aiConsentVersion: version });
+    expect(safe.aiConsentGiven).toBe(false);
+    expect(safe.aiConsentVersion).toBe(0);
   });
 
   it('caps persisted record arrays and rejects invalid nested trait/source values', () => {
