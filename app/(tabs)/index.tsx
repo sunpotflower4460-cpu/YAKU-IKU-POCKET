@@ -37,6 +37,7 @@ import {
   ChallengeSnap,
 } from '../../src/data/challenges';
 import { useClientReady } from '../../src/utils/useClientReady';
+import { observationTimes } from '../../src/utils/observationTimes';
 
 // Milestones: [ threshold, iconName, title, desc ]. The final milestone
 // always tracks TOTAL_PLANTS so it doesn't go stale as the catalog grows.
@@ -57,7 +58,7 @@ export default function HomeScreen() {
   const compactLayout = width < 360 || fontScale >= 1.3;
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
-    discoveredPlantIds, scanHistory, playerName, getLevel, getXpForCurrentLevel,
+    discoveredPlantIds, scanHistory, unidentifiedObservations, playerName, getLevel, getXpForCurrentLevel,
     todayScanCount, todayNewCount, todayMaxRarity, todayDangers, todayCategories,
     claimedChallengeIds, claimChallenge,
     claimedSeasonalQuestIds, claimSeasonalChallenge,
@@ -126,8 +127,9 @@ export default function HomeScreen() {
 
   const thisMonthCount = useMemo(() => {
     const thisMonth = todayDateStr.slice(0, 7);
-    return scanHistory.filter((r) => localDayFromISO(r.scannedAt).slice(0, 7) === thisMonth).length;
-  }, [scanHistory, todayDateStr]);
+    return observationTimes(scanHistory, unidentifiedObservations)
+      .filter((time) => localDayFromISO(time).slice(0, 7) === thisMonth).length;
+  }, [scanHistory, unidentifiedObservations, todayDateStr]);
 
   // Animated XP bar. Respect Reduce Motion and cancel stale transitions when
   // XP changes quickly (e.g. claiming several completed quests in a row).

@@ -41,6 +41,7 @@ import { showAlert } from '../../src/ui/dialog';
 import { shareText } from '../../src/utils/shareText';
 import { useClientReady } from '../../src/utils/useClientReady';
 import { useModalPadding } from '../../src/ui/useModalPadding';
+import { observationTimes } from '../../src/utils/observationTimes';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -235,14 +236,18 @@ export default function ProfileScreen() {
     );
   }, [unidentifiedObservations, normalizedHistorySearch]);
 
+  const observedTimes = useMemo(
+    () => observationTimes(scanHistory, unidentifiedObservations),
+    [scanHistory, unidentifiedObservations]
+  );
   const seasonCounts = useMemo(() => {
     const counts: Record<string, number> = { 春: 0, 夏: 0, 秋: 0, 冬: 0 };
-    for (const record of scanHistory) {
-      const seasonName = safeSeasonForIso(record.scannedAt);
+    for (const time of observedTimes) {
+      const seasonName = safeSeasonForIso(time);
       if (seasonName && seasonName in counts) counts[seasonName]++;
     }
     return counts;
-  }, [scanHistory]);
+  }, [observedTimes]);
 
   const upcomingRevisits = useMemo(() => {
     const fromScans = scanHistory
@@ -268,12 +273,12 @@ export default function ProfileScreen() {
 
   const dayObservationCount = useMemo(() => {
     const map: Record<string, number> = {};
-    for (const record of scanHistory) {
-      const day = localDayFromISO(record.scannedAt);
+    for (const time of observedTimes) {
+      const day = localDayFromISO(time);
       map[day] = (map[day] ?? 0) + 1;
     }
     return map;
-  }, [scanHistory]);
+  }, [observedTimes]);
 
   const calendarData = useMemo(() => {
     const now = new Date();
@@ -684,7 +689,7 @@ export default function ProfileScreen() {
         </Pressable>
       </Section>
 
-      {scanHistory.length > 0 && (
+      {observedTimes.length > 0 && (
         <Section title="季節別の観察数" icon="flower-outline">
           <View style={[styles.seasonBreakdownRow, compactLayout && styles.seasonBreakdownRowCompact]}>
             {(['春', '夏', '秋', '冬'] as const).map((seasonName) => (
