@@ -159,6 +159,9 @@ export default function ProfileScreen() {
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const compactLayout = width < 380 || fontScale >= 1.3;
+  // A seventh of the calendar card's inner width, so circles never touch in narrow windows.
+  const calendarDaySize = Math.min(34, Math.floor((Math.min(width, 720) - 62) / 7) - 2);
+  const calendarDayShape = { width: calendarDaySize, height: calendarDaySize, borderRadius: calendarDaySize / 2 };
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
     playerName, xp, discoveredPlantIds, setPlayerName, streak, getLevel, getXpForCurrentLevel,
@@ -210,7 +213,8 @@ export default function ProfileScreen() {
   const rarity5Count = PLANTS.filter((p) => p.rarity === 5 && discoveredPlantIds.includes(p.id)).length;
 
   // Without records the search box is gone, so a query left behind must not apply.
-  const canSearchHistory = scanHistory.length > 0 || unidentifiedObservations.length > 0;
+  // Unidentified records can only match through a note.
+  const canSearchHistory = scanHistory.length > 0 || unidentifiedObservations.some((record) => record.note);
   const trimmedSearch = canSearchHistory ? historySearch.trim() : '';
   const normalizedHistorySearch = normalizeForSearch(trimmedSearch);
   const allScansWithPlant = useMemo(
@@ -605,6 +609,7 @@ export default function ProfileScreen() {
                     <View
                       style={[
                         styles.calendarDay,
+                        calendarDayShape,
                         fillColor ? { backgroundColor: fillColor } : undefined,
                         !fillColor && isToday ? { borderWidth: 2, borderColor: theme.colors.accentPrimary } : undefined,
                         !fillColor && !isToday ? { backgroundColor: theme.colors.surfaceSecondary } : undefined,
@@ -1186,7 +1191,7 @@ const styles = StyleSheet.create({
   calendarDow: { flex: 1, textAlign: 'center', fontSize: 11, lineHeight: 14, fontWeight: '700' },
   calendarWeek: { flexDirection: 'row' },
   calendarCell: { flex: 1, alignItems: 'center', paddingVertical: 2 },
-  calendarDay: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  calendarDay: { alignItems: 'center', justifyContent: 'center' },
   calendarDayNum: { fontSize: 11, lineHeight: 14, fontWeight: '700', textAlign: 'center' },
   calendarLegend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 10, gap: 4, flexWrap: 'wrap' },
   calendarLegendLabel: { fontSize: 10, lineHeight: 13, fontWeight: '600' },
