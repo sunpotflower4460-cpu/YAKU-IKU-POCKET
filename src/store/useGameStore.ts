@@ -577,6 +577,9 @@ export const useGameStore = create<GameState>()(
       name: 'yaku-iku-storage',
       storage: createJSONStorage(() => persistence.storage),
       version: 1,
+      // On web the saved state is applied after React has hydrated the static
+      // HTML (app/_layout.tsx); loading earlier makes the markup mismatch.
+      skipHydration: Platform.OS === 'web',
       migrate: (persisted, _version) => sanitizePersistedGameState(persisted) as GameState,
       // The default Zustand merge trusts every parsed field. Quarantine current-
       // version payloads too (migrate only runs on version mismatches) so a

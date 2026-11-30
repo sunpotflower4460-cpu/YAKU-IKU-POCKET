@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
 import { useGameStore, XP_PER_LEVEL } from '../../src/store/useGameStore';
 import { LevelUpModal } from '../../src/components/LevelUpModal';
-import { StorageWarning } from '../../src/components/StorageWarning';
 import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
@@ -93,7 +92,6 @@ export default function TabLayout() {
 
   return (
     <>
-      <StorageWarning />
       <Tabs
         screenOptions={{
           headerShown: false,
