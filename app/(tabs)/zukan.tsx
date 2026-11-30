@@ -34,6 +34,7 @@ import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 import { useClientReady } from '../../src/utils/useClientReady';
 import { useModalPadding } from '../../src/ui/useModalPadding';
+import { useLastShown } from '../../src/ui/useLastShown';
 
 type FilterDiscovered = 'all' | 'discovered' | 'undiscovered' | 'favorites' | 'noted';
 type FilterDanger = 'all' | DangerLevel;
@@ -95,6 +96,7 @@ export default function ZukanScreen() {
   }, [scanHistory]);
 
   const [hintPlant, setHintPlant] = useState<Plant | null>(null);
+  const shownHint = useLastShown(hintPlant);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -433,7 +435,7 @@ export default function ZukanScreen() {
         <View style={[styles.hintOverlay, { backgroundColor: theme.colors.overlay, paddingTop: sheetTopPadding }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} accessible={false} />
           <View style={[styles.hintCard, { backgroundColor: theme.colors.surfacePrimary, shadowColor: theme.colors.shadow, paddingBottom: Math.max(insets.bottom + 20, 32) }]} accessibilityViewIsModal onAccessibilityEscape={closeHint}>
-            {hintPlant && (
+            {shownHint && (
               <>
                 <View style={styles.hintHandle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                 <ScrollView style={styles.hintScroll} contentContainerStyle={styles.hintScrollContent} showsVerticalScrollIndicator={false} bounces={false}>
@@ -443,13 +445,13 @@ export default function ZukanScreen() {
                   </View>
                   <View style={[styles.hintMystery, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.hintQuestion, { color: theme.colors.textTertiary }]}>？</Text></View>
                   <View style={[styles.hintRows, { backgroundColor: theme.colors.surfaceSecondary }]}>
-                    {getPlantDefinitionById(hintPlant.id)?.taxonomy.family && <HintRow icon="git-branch-outline" label="科" value={getPlantDefinitionById(hintPlant.id)!.taxonomy.family!} />}
-                    <HintRow icon="calendar-outline" label="旬の時期" value={hintPlant.season} />
-                    <HintRow icon="folder-outline" label="カテゴリ" value={hintPlant.category === '野草' ? '野草' : 'スパイス・ハーブ'} />
-                    <HintRow icon="warning-outline" label="注意区分" value={DANGER_LABEL[hintPlant.danger]} />
+                    {getPlantDefinitionById(shownHint.id)?.taxonomy.family && <HintRow icon="git-branch-outline" label="科" value={getPlantDefinitionById(shownHint.id)!.taxonomy.family!} />}
+                    <HintRow icon="calendar-outline" label="旬の時期" value={shownHint.season} />
+                    <HintRow icon="folder-outline" label="カテゴリ" value={shownHint.category === '野草' ? '野草' : 'スパイス・ハーブ'} />
+                    <HintRow icon="warning-outline" label="注意区分" value={DANGER_LABEL[shownHint.danger]} />
                     <View style={[styles.hintRowItem, { borderBottomColor: theme.colors.borderSubtle }]}>
                       <View style={styles.hintLabelRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Ionicons name="star-outline" size={14} color={theme.colors.textTertiary} /><Text style={[styles.hintLabel, { color: theme.colors.textSecondary }]}>珍しさ</Text></View>
-                      <RarityStars rarity={hintPlant.rarity} size="sm" />
+                      <RarityStars rarity={shownHint.rarity} size="sm" />
                     </View>
                   </View>
                   <View style={styles.hintFooterRow}><Ionicons name="camera-outline" size={16} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /><Text style={[styles.hintFooter, { color: theme.colors.textSecondary }]}>観察して特徴を見比べよう</Text></View>

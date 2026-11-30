@@ -47,6 +47,7 @@ import {
 } from '../../src/types/capture';
 import { NATIVE_DRIVER } from '../../src/utils/animation';
 import { useModalPadding } from '../../src/ui/useModalPadding';
+import { useLastShown } from '../../src/ui/useLastShown';
 
 type ScanState = 'idle' | 'scanning' | 'done';
 type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
@@ -120,6 +121,7 @@ export default function ScanScreen() {
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
   const [reviewPhotoId, setReviewPhotoId] = useState<string>();
   const [scanNotice, setScanNotice] = useState<ScanNotice | null>(null);
+  const shownNotice = useLastShown(scanNotice);
   const [capturing, setCapturing] = useState(false);
   const [savingObservation, setSavingObservation] = useState(false);
   const [saveError, setSaveError] = useState<string>();
@@ -872,14 +874,14 @@ export default function ScanScreen() {
           <View style={[styles.noticeCard, { backgroundColor: theme.colors.surfacePrimary }]} accessibilityViewIsModal>
             <ScrollView style={styles.noticeScroll} contentContainerStyle={styles.noticeContent}>
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
-              <Text style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{scanNotice?.title}</Text>
-              <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{scanNotice?.message}</Text>
+              <Text style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{shownNotice?.title}</Text>
+              <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{shownNotice?.message}</Text>
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
                 <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
               </Pressable>
-              {scanNotice?.canSaveUnidentified && (
+              {shownNotice?.canSaveUnidentified && (
                 <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
                   <Text style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
                 </Pressable>
