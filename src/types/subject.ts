@@ -32,17 +32,3 @@ export const SUBJECT_CATEGORY_GUIDANCE: Record<SubjectCategory, string> = {
   multiple_subjects: '複数の被写体が写っている可能性があります。1つの植物にズームして撮り直すと精度が上がります。',
   unclear: '画像から判定できませんでした。明るい場所で、葉や花がはっきり写るように撮り直してください。',
 };
-
-export const SUBJECT_CATEGORY_LABEL: Record<SubjectCategory, string> = {
-  vascular_plant: '植物',
-  moss_or_lichen: 'コケ・地衣類',
-  algae: '藻類',
-  dead_or_processed_plant: '枯れた植物・加工品',
-  mushroom: 'キノコ',
-  insect: '昆虫',
-  animal: '動物',
-  food_or_processed: '食材・加工品',
-  artificial_object: '人工物',
-  multiple_subjects: '複数の被写体',
-  unclear: '判定不能',
-};

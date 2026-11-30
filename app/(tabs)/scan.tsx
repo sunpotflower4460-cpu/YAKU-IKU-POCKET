@@ -29,7 +29,6 @@ import { GuideLink } from '../../src/components/GuideLink';
 import { Plant } from '../../src/types';
 import { IdentificationCandidate } from '../../src/types/observation';
 import { TraitCheck } from '../../src/types/traitCheck';
-import { SUBJECT_CATEGORY_LABEL } from '../../src/types/subject';
 import { isDemoMode } from '../../src/utils/appMode';
 import { stateForSavedCandidate } from '../../src/utils/identificationState';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
@@ -335,7 +334,8 @@ export default function ScanScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setScanNotice({
-          title: `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
+          // The guidance names what the photo seems to show.
+          title: '植物の候補を出せませんでした',
           message: outcome.guidance,
           canSaveUnidentified: true,
         });
