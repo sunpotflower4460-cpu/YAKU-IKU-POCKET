@@ -129,6 +129,14 @@ function sanitizeScanRecord(value: unknown): ScanRecord | null {
   };
   if (typeof value.imageUri === 'string' && value.imageUri.length > 0) record.imageUri = value.imageUri;
   if (typeof value.revisitAt === 'string' && LOCAL_DAY_RE.test(value.revisitAt)) record.revisitAt = value.revisitAt;
+  // Records saved before this field existed stay provisional. Review states
+  // cannot come from this app, so a stored one is lowered to the user's choice.
+  record.identificationState =
+    value.identificationState === 'user_selected' ||
+    value.identificationState === 'community_supported' ||
+    value.identificationState === 'expert_verified'
+      ? 'user_selected'
+      : 'candidates';
   if (typeof value.sourceOrigin === 'string' && SOURCE_ORIGINS.has(value.sourceOrigin as SourceOrigin)) {
     record.sourceOrigin = value.sourceOrigin as SourceOrigin;
   }

@@ -21,6 +21,9 @@ export interface Plant {
   warningNote?: string;
 }
 
+/** States an app action can persist on a saved observation. */
+export type SavedIdentificationState = 'candidates' | 'user_selected';
+
 export interface ScanRecord {
   id: string;
   plantId: string;
@@ -30,6 +33,11 @@ export interface ScanRecord {
   revisitAt?: string; // ISO date string
   /** The user's 現物確認 checklist against this candidate, if they used it (v3 §7.3, PR18). */
   traitChecks?: TraitCheck[];
+  /**
+   * How settled the species is (§5). Only 'candidates' and 'user_selected' are
+   * ever written: no expert or community review workflow exists yet.
+   */
+  identificationState?: SavedIdentificationState;
   /** How this specimen was obtained — gates which 暮らし content categories can be shown (v3 §10.2/10.3, PR22). */
   sourceOrigin?: SourceOrigin;
 }

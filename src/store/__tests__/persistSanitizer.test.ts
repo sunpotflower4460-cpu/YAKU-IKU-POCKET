@@ -45,7 +45,7 @@ describe('sanitizePersistedGameState', () => {
 
     expect(safe.discoveredPlantIds).toEqual([plant.id]);
     expect(safe.scanHistory).toEqual([
-      { id: 'ok', plantId: plant.id, scannedAt: '2026-08-28T00:00:00.000Z', imageUri: 'file://ok.jpg' },
+      { id: 'ok', plantId: plant.id, scannedAt: '2026-08-28T00:00:00.000Z', imageUri: 'file://ok.jpg', identificationState: 'candidates' },
     ]);
     expect(safe.favoritePlantIds).toEqual([plant.id]);
     expect(safe.bookmarkedReadingIds).toEqual(['susuki', 'shiso-onigiri']);
@@ -54,6 +54,20 @@ describe('sanitizePersistedGameState', () => {
     expect(safe.xp).toBe(123);
     expect(safe.themeOverride).toBe('dark');
     expect(safe.aiConsentGiven).toBe(true);
+  });
+
+  it.each([
+    [undefined, 'candidates'],
+    ['unidentified', 'candidates'],
+    ['nonsense', 'candidates'],
+    ['user_selected', 'user_selected'],
+    ['community_supported', 'user_selected'],
+    ['expert_verified', 'user_selected'],
+  ])('restores identification state %s as %s without granting review states', (stored, restored) => {
+    const safe = sanitizePersistedGameState({
+      scanHistory: [{ id: 's', plantId: PLANTS[0].id, scannedAt: '2026-08-28T00:00:00.000Z', identificationState: stored }],
+    });
+    expect(safe.scanHistory?.[0].identificationState).toBe(restored);
   });
 
   it('caps persisted record arrays and rejects invalid nested trait/source values', () => {

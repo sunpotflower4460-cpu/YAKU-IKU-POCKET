@@ -19,6 +19,7 @@ import { getPlantById, PLANTS } from '../../src/data/plants';
 import { RarityStars } from '../../src/components/RarityStars';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
+import { IconButton } from '../../src/ui/IconButton';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
 import { RARITY_XP, useGameStore } from '../../src/store/useGameStore';
@@ -78,6 +79,7 @@ export default function PlantDetailScreen() {
     markSafetyCardViewed,
     setScanRevisit,
     setScanOrigin,
+    deleteScanRecord,
     practiceRecords,
     addPracticeRecord,
     deletePracticeRecord,
@@ -181,13 +183,20 @@ export default function PlantDetailScreen() {
   const achievedGate: UseGate = plant
     ? determineMaxGate({
         origin: bestOrigin ?? 'unknown',
-        identificationState: latestScan ? 'user_selected' : 'unidentified',
+        identificationState: latestScan ? latestScan.identificationState ?? 'candidates' : 'unidentified',
         hasDangerousLookalike,
         plantDanger: plant.danger,
       })
     : 'gate0';
   const plantUses = plant ? getPlantUses(plant) : [];
   const plantPracticeRecords = practiceRecords.filter((record) => record.plantId === (id ?? ''));
+
+  function handleDeleteScan(scanId: string) {
+    Alert.alert('観察記録を削除', 'この観察記録と保存した写真を削除します。記録で得たXPも取り消します。', [
+      { text: 'キャンセル', style: 'cancel' },
+      { text: '削除', style: 'destructive', onPress: () => deleteScanRecord(scanId) },
+    ]);
+  }
 
   function handleSetOrigin() {
     if (!latestScan) return;
@@ -408,6 +417,25 @@ export default function PlantDetailScreen() {
             </View>
           )}
         </Section>
+
+        {plantScans.length > 0 && (
+          <Section icon="journal-outline" title="あなたの観察記録">
+            {plantScans.map((record) => {
+              const date = new Date(record.scannedAt).toLocaleDateString('ja-JP');
+              const stateLabel = record.identificationState === 'user_selected' ? 'あなたが選んだ候補' : '未確定の候補';
+              return (
+                <View key={record.id} style={[styles.practiceRow, { borderBottomColor: theme.colors.borderSubtle }]}>
+                  <Text style={[styles.practiceNote, { color: theme.colors.textPrimary }]}>{date}・{stateLabel}</Text>
+                  <IconButton
+                    icon="trash-outline"
+                    accessibilityLabel={`${date}の観察記録を削除`}
+                    onPress={() => handleDeleteScan(record.id)}
+                  />
+                </View>
+              );
+            })}
+          </Section>
+        )}
 
         <Section icon="star-outline" title="見つけやすさ">
           <View style={styles.rarityDetail}>

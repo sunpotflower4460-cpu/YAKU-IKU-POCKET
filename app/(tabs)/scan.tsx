@@ -31,6 +31,7 @@ import { IdentificationCandidate } from '../../src/types/observation';
 import { TraitCheck } from '../../src/types/traitCheck';
 import { SUBJECT_CATEGORY_LABEL } from '../../src/types/subject';
 import { isDemoMode } from '../../src/utils/appMode';
+import { stateForSavedCandidate } from '../../src/utils/identificationState';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { PageMasthead } from '../../src/ui/PageMasthead';
@@ -376,7 +377,15 @@ export default function ScanScreen() {
       const durableUri = await persistObservationPhoto(photoUri);
       const savedPlant = kind === 'candidate' ? candidate : null;
       const outcome = savedPlant
-        ? recordObservation(savedPlant.id, durableUri, traitChecks)
+        ? recordObservation(
+            savedPlant.id,
+            durableUri,
+            traitChecks,
+            stateForSavedCandidate(
+              result?.candidates?.find((item) => item.plant.id === savedPlant.id),
+              traitChecks
+            )
+          )
         : recordUnidentifiedObservation(durableUri);
       if (outcome !== 'saved') {
         showSaveError(outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE : '候補の植物が図鑑に見つかりませんでした。');

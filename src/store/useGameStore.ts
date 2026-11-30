@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
+import { ScanRecord, SavedIdentificationState, UnidentifiedObservation, PracticeRecord } from '../types';
 import { TraitCheck } from '../types/traitCheck';
 import { SourceOrigin } from '../types/plantUse';
 import { generateId } from '../utils/id';
@@ -106,7 +106,14 @@ interface GameState {
   startSession: () => void;
   discoverPlant: (plantId: string) => void;
   addScan: (plantId: string, imageUri?: string) => void;
-  recordObservation: (plantId: string, imageUri?: string, traitChecks?: TraitCheck[]) => 'saved' | 'duplicate' | 'unknown_plant';
+  recordObservation: (
+    plantId: string,
+    imageUri?: string,
+    traitChecks?: TraitCheck[],
+    identificationState?: SavedIdentificationState
+  ) => 'saved' | 'duplicate' | 'unknown_plant';
+  /** Removes one saved observation, its photo, and the XP that saving it earned. */
+  deleteScanRecord: (scanId: string) => void;
   setPlayerName: (name: string) => void;
   // Keep the old second argument optional for source compatibility. It is
   // intentionally ignored; reward amounts are owned by challenge data only.
@@ -241,6 +248,7 @@ export const useGameStore = create<GameState>()(
           plantId,
           scannedAt: new Date().toISOString(),
           imageUri,
+          identificationState: 'candidates',
         };
         set((state) => ({
           scanHistory: [record, ...state.scanHistory].slice(0, 100),
@@ -249,7 +257,12 @@ export const useGameStore = create<GameState>()(
         cleanupDroppedPhotos(dropped, get());
       },
 
-      recordObservation: (plantId: string, imageUri?: string, traitChecks?: TraitCheck[]) => {
+      recordObservation: (
+        plantId: string,
+        imageUri?: string,
+        traitChecks?: TraitCheck[],
+        identificationState: SavedIdentificationState = 'candidates'
+      ) => {
         const plant = findKnownPlant(plantId);
         if (!plant) return 'unknown_plant';
         get().startSession();
@@ -267,6 +280,7 @@ export const useGameStore = create<GameState>()(
           scannedAt: new Date().toISOString(),
           imageUri,
           traitChecks: traitChecks && traitChecks.length > 0 ? traitChecks : undefined,
+          identificationState,
         };
         set((state) => {
           const isNew = !state.discoveredPlantIds.includes(plantId);
@@ -290,6 +304,29 @@ export const useGameStore = create<GameState>()(
         });
         cleanupDroppedPhotos(dropped, get());
         return 'saved';
+      },
+
+      deleteScanRecord: (scanId: string) => {
+        const target = get().scanHistory.find((record) => record.id === scanId);
+        if (!target) return;
+        const rarity = findKnownPlant(target.plantId)?.rarity;
+
+        set((state) => {
+          const scanHistory = state.scanHistory.filter((record) => record.id !== scanId);
+          const wasLast = !scanHistory.some((record) => record.plantId === target.plantId);
+          // Take back what saving earned, so delete-and-save cannot add XP.
+          const earned = wasLast ? (RARITY_XP[rarity ?? 0] ?? 100) : XP_PER_RESCAN;
+          return {
+            scanHistory,
+            discoveredPlantIds: wasLast
+              ? state.discoveredPlantIds.filter((id) => id !== target.plantId)
+              : state.discoveredPlantIds,
+            xp: Math.max(0, state.xp - earned),
+          };
+        });
+        if (target.imageUri && !isPhotoReferenced(get(), target.imageUri)) {
+          void deleteObservationPhoto(target.imageUri);
+        }
       },
 
       setHasOnboarded: () => set({ hasOnboarded: true }),
