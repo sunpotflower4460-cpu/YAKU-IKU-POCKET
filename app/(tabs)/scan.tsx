@@ -738,8 +738,8 @@ export default function ScanScreen() {
                 {photos.length > 0 && (
                   <View style={[styles.photoTray, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
                     <View style={styles.photoTrayHeader}>
-                      <Text style={[styles.photoTrayTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">撮影した写真</Text>
-                      <Text style={[styles.photoCount, { color: theme.colors.textSecondary }]}>{photos.length} / {MAX_CAPTURE_PHOTOS} 枚</Text>
+                      <Text style={[styles.photoTrayTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header" maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>撮影した写真</Text>
+                      <Text style={[styles.photoCount, { color: theme.colors.textSecondary }]} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>{photos.length} / {MAX_CAPTURE_PHOTOS} 枚</Text>
                     </View>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStripContent}>
                       {photos.map((photo, index) => (
@@ -754,7 +754,7 @@ export default function ScanScreen() {
                         >
                           <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityIgnoresInvertColors />
                           <View style={styles.photoTileLabel}>
-                            <Text style={[styles.photoOrganText, { color: theme.colors.textPrimary }]}>{ORGAN_LABEL[photo.organ]}</Text>
+                            <Text style={[styles.photoOrganText, { color: theme.colors.textPrimary }]} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>{ORGAN_LABEL[photo.organ]}</Text>
                             <Ionicons name="create-outline" size={13} color={theme.colors.accentPrimary} />
                           </View>
                         </Pressable>
