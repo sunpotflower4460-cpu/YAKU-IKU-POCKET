@@ -146,9 +146,11 @@ export default function ProfileScreen() {
   // Saving a photo without a plant lands here: bring the new record into view once.
   const { saved } = useLocalSearchParams<{ saved?: string }>();
   const scrollRef = useRef<ScrollView>(null);
-  // The section reports its position inside the frame, so both are needed.
-  const [frameTop, setFrameTop] = useState<number>();
-  const [unidentifiedTop, setUnidentifiedTop] = useState<number>();
+  // The section reports its position inside the frame that starts below the hero.
+  // It is mounted afresh for each save, because the web reports a new position
+  // only for a new or resized element.
+  const [heroBottom, setHeroBottom] = useState<number>();
+  const [sectionPlace, setSectionPlace] = useState<{ save?: string; top: number }>();
   const revealedSaveRef = useRef<string>(undefined);
   const theme = useTheme();
   const clientReady = useClientReady();
@@ -181,19 +183,15 @@ export default function ProfileScreen() {
 
   const hasUnidentified = unidentifiedObservations.length > 0;
   useEffect(() => {
-    // A section that comes back must be measured again.
-    if (!hasUnidentified) setUnidentifiedTop(undefined);
-  }, [hasUnidentified]);
-  useEffect(() => {
-    if (!saved || !hasUnidentified || frameTop === undefined || unidentifiedTop === undefined) return;
+    if (!saved || !hasUnidentified || heroBottom === undefined || sectionPlace?.save !== saved) return;
     if (revealedSaveRef.current === saved) return;
     // Wait for the layout to settle; a new position restarts the wait.
     const timer = setTimeout(() => {
       revealedSaveRef.current = saved;
-      scrollRef.current?.scrollTo({ y: frameTop + unidentifiedTop, animated: false });
+      scrollRef.current?.scrollTo({ y: heroBottom + sectionPlace.top, animated: false });
     }, 150);
     return () => clearTimeout(timer);
-  }, [saved, hasUnidentified, frameTop, unidentifiedTop]);
+  }, [saved, hasUnidentified, heroBottom, sectionPlace]);
 
   const season = getCurrentSeason();
   const seasonCfg = SEASON_CONFIG[season];
@@ -436,7 +434,7 @@ export default function ProfileScreen() {
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.heroOuter}>
+      <View style={styles.heroOuter} onLayout={(event) => setHeroBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
       <LinearGradient colors={['#112D24', '#1B4030', '#315740']} style={styles.hero}>
         <View style={styles.identityRow}>
           {/* With very large text the decorative avatar gives its room to the name. */}
@@ -494,7 +492,7 @@ export default function ProfileScreen() {
       </LinearGradient>
       </View>
 
-      <ResponsiveFrame maxWidth={READING_MAX_WIDTH} onLayout={(event) => setFrameTop(event.nativeEvent.layout.y)}>
+      <ResponsiveFrame maxWidth={READING_MAX_WIDTH}>
       <Section title="観察の記録" icon="stats-chart-outline">
         <View style={styles.statsGrid}>
           <StatBox label="記録した種類" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
@@ -562,7 +560,7 @@ export default function ProfileScreen() {
       </Section>
 
       {unidentifiedObservations.length > 0 && (
-        <View onLayout={(event) => setUnidentifiedTop(event.nativeEvent.layout.y)}>
+        <View key={saved ?? ''} onLayout={(event) => setSectionPlace({ save: saved, top: event.nativeEvent.layout.y })}>
           <Section title="未特定の観察" icon="help-circle-outline">
             <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
               {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
