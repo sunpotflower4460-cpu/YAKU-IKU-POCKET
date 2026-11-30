@@ -26,9 +26,11 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#E8F5E9"
       },
-      "package": "com.ueki.yakuiku-pocket",
+      "package": "com.ueki.yakuikupocket",
       "versionCode": 1,
-      "permissions": ["android.permission.CAMERA"]
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -42,7 +44,8 @@
         {
           "cameraPermission": "植物を撮影し、候補を確認して観察記録を残すためにカメラを使用します。"
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
