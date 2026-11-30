@@ -37,7 +37,7 @@ import { SourceOrigin, USE_GATE_LABEL, UseGate } from '../../src/types/plantUse'
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { showAlert } from '../../src/ui/dialog';
-import { HEADING_TEXT_SCALE } from '../../src/theme/textScale';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
@@ -337,19 +337,19 @@ export default function PlantDetailScreen() {
             </View>
             <View style={styles.identityCopy}>
               <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
-              <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
-              <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.plantNameEn}>{plant.nameEn}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.plantNameLatin}>{plant.nameLatin}</Text>
             </View>
           </View>
           <View style={styles.heroMetaRow}>
             <View style={styles.categoryChip}>
-              <Text style={styles.categoryText}>{plant.category}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.categoryText}>{plant.category}</Text>
             </View>
             <RarityStars rarity={plant.rarity} size="lg" />
             {showHeroImage && (
               <View style={styles.photoIndicator}>
                 <Ionicons name="camera-outline" size={14} color="#F2F8F2" />
-                <Text style={styles.photoIndicatorText}>撮影した写真</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.photoIndicatorText}>撮影した写真</Text>
               </View>
             )}
           </View>
@@ -365,7 +365,7 @@ export default function PlantDetailScreen() {
             accessibilityState={{ selected: isFavorite }}
           >
             <Ionicons name={isFavorite ? 'heart' : 'heart-outline'} size={19} color={isFavorite ? '#FFD2D2' : '#FFFFFF'} />
-            <Text style={styles.favoriteBtnText}>{isFavorite ? 'お気に入り' : 'お気に入りに追加'}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.favoriteBtnText}>{isFavorite ? 'お気に入り' : 'お気に入りに追加'}</Text>
           </Pressable>
         </LinearGradient>
       </View>

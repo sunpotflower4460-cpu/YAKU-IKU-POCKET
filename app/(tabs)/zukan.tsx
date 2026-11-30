@@ -334,7 +334,7 @@ export default function ZukanScreen() {
         <View style={styles.filterToggleRow}>
           <Pressable style={({ pressed }) => [styles.filterToggleBtn, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setFiltersOpen((v) => !v); }} accessibilityRole="button" accessibilityLabel="フィルター" accessibilityState={{ expanded: filtersOpen }}>
             <Ionicons name="options-outline" size={17} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <Text style={[styles.filterToggleText, { color: theme.colors.textPrimary }]}>詳しい絞り込み</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.filterToggleText, { color: theme.colors.textPrimary }]}>詳しい絞り込み</Text>
             {activeFilterCount > 0 && <View style={[styles.filterBadge, { backgroundColor: theme.colors.accentPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.filterBadgeText, { color: theme.colors.textOnAccent }]}>{activeFilterCount}</Text></View>}
             <Ionicons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           </Pressable>
@@ -346,11 +346,11 @@ export default function ZukanScreen() {
             accessibilityState={{ expanded: statsOpen }}
           >
             <Ionicons name="stats-chart-outline" size={17} color={theme.colors.accentPrimary} />
-            <Text style={[styles.filterResetText, { color: theme.colors.textSecondary }]}>内訳</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.filterResetText, { color: theme.colors.textSecondary }]}>内訳</Text>
           </Pressable>
           {activeFilterCount > 0 && (
             <Pressable style={({ pressed }) => [styles.filterResetBtn, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]} onPress={resetFilters} accessibilityRole="button" accessibilityLabel="すべてのフィルターをリセット">
-              <Text style={[styles.filterResetText, { color: theme.colors.textSecondary }]}>リセット</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.filterResetText, { color: theme.colors.textSecondary }]}>リセット</Text>
             </Pressable>
           )}
         </View>
@@ -393,7 +393,7 @@ export default function ZukanScreen() {
       )}
 
       <View style={styles.countRow}>
-        <Text style={[styles.countText, { color: theme.colors.textPrimary }]} accessibilityLiveRegion="polite">{filtered.length} 種類</Text>
+        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.countText, { color: theme.colors.textPrimary }]} accessibilityLiveRegion="polite">{filtered.length} 種類</Text>
         <View style={[styles.viewModeRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]} accessibilityRole="tablist">
           <ViewModeBtn icon="grid-outline" active={viewMode === 'grid'} onPress={() => setViewMode('grid')} label="グリッド" />
           <ViewModeBtn icon="list-outline" active={viewMode === 'list'} onPress={() => setViewMode('list')} label="リスト" />

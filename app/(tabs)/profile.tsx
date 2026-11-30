@@ -445,8 +445,8 @@ export default function ProfileScreen() {
 
         <View style={styles.levelBox} accessible accessibilityRole="text" accessibilityLabel={`レベル${level}。次のレベルまで${xpToNext}XP`}>
           <View style={[styles.levelTitleRow, compactLayout && styles.levelTitleRowCompact]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text style={styles.levelLabel}>Level {level}</Text>
-            <Text style={styles.xpLabel}>{xpCurrent} / {XP_PER_LEVEL} XP</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.levelLabel}>Level {level}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.xpLabel}>{xpCurrent} / {XP_PER_LEVEL} XP</Text>
           </View>
           <View style={styles.xpBarOuter} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={[styles.xpBarInner, { width: `${Math.min((xpCurrent / XP_PER_LEVEL) * 100, 100)}%` }]} />
@@ -462,7 +462,7 @@ export default function ProfileScreen() {
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.streakVisualRow}>
               <Ionicons name="calendar-outline" size={17} color="#E7F3E8" />
-              <Text style={styles.streakText}>{streak > 0 ? `${streak}日継続` : '今日から'}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.streakText}>{streak > 0 ? `${streak}日継続` : '今日から'}</Text>
             </View>
           </View>
           <Pressable
@@ -472,7 +472,7 @@ export default function ProfileScreen() {
             accessibilityLabel="観察カードを開く"
           >
             <Ionicons name="share-outline" size={17} color="#FFFFFF" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <Text style={styles.shareBtnText}>観察カード</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.shareBtnText}>観察カード</Text>
           </Pressable>
         </View>
       </LinearGradient>

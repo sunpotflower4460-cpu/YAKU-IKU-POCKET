@@ -221,7 +221,7 @@ export default function HomeScreen() {
                     accessibilityLabel="カメラで観察"
                   >
                     <Ionicons name="camera-outline" size={21} color="#193629" />
-                    <Text style={styles.heroActionText}>カメラで観察</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroActionText}>カメラで観察</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [styles.heroAction, pressed && styles.heroActionPressed]}
@@ -230,7 +230,7 @@ export default function HomeScreen() {
                     accessibilityLabel="読みもの"
                   >
                     <Ionicons name="book-outline" size={21} color="#193629" />
-                    <Text style={styles.heroActionText}>読みもの</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroActionText}>読みもの</Text>
                   </Pressable>
                 </View>
                 <Pressable
@@ -240,7 +240,7 @@ export default function HomeScreen() {
                   accessibilityLabel="環境マップ"
                 >
                   <Ionicons name="map-outline" size={16} color="#F0F5E9" />
-                  <Text style={styles.heroMapText}>環境マップ</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroMapText}>環境マップ</Text>
                   <Ionicons name="chevron-forward" size={14} color="#F0F5E9" />
                 </Pressable>
               </View>
