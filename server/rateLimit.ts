@@ -1,38 +1,50 @@
 import { createHash } from 'node:crypto';
 
 export type RateDecision = 'ok' | 'rate_limited' | 'unavailable';
-export type RateLimiter = (clientAddress: string, now?: Date) => Promise<RateDecision>;
+
+export type RateLimiter = {
+  /** Counted for every well-formed request, before any work is done for it. */
+  client: (clientAddress: string, now?: Date) => Promise<RateDecision>;
+  /** Counted only when a paid provider call is about to be made. */
+  providerCall: (now?: Date) => Promise<RateDecision>;
+};
 
 /** Adds one to `key`, which expires `ttlSeconds` after its first use. */
 export type Counter = (key: string, ttlSeconds: number) => Promise<number>;
 
-export type RateLimits = { perClientPerHour: number; totalPerDay: number };
+export type RateLimits = { perClientPerHour: number; perClientPerDay: number; totalPerDay: number };
 
 const HOUR_SECONDS = 60 * 60;
 const DAY_SECONDS = 24 * HOUR_SECONDS;
 
 /**
- * Per-client hourly limit plus a daily total that caps provider cost. The client
- * address is only stored as a salted hash that changes every hour, so counters
- * cannot be linked into a lasting identifier (§7.3).
+ * Per-client hourly and daily limits plus a daily total that caps provider cost.
+ * The client address is only stored as a salted hash that changes with the
+ * period counted, so counters cannot be linked into a lasting identifier (§7.3).
  */
 export function createRateLimiter(count: Counter, limits: RateLimits, salt: string): RateLimiter {
-  return async (clientAddress, now = new Date()) => {
-    const hour = now.toISOString().slice(0, 13);
-    const client = createHash('sha256').update(`${salt}|${hour}|${clientAddress}`).digest('hex').slice(0, 32);
+  async function within(key: string, ttlSeconds: number, limit: number): Promise<RateDecision> {
     try {
-      if ((await count(`identify:client:${client}`, HOUR_SECONDS)) > limits.perClientPerHour) {
-        return 'rate_limited';
-      }
-      // Counted after the client check so one blocked client cannot use up the day.
-      if ((await count(`identify:day:${now.toISOString().slice(0, 10)}`, DAY_SECONDS)) > limits.totalPerDay) {
-        return 'rate_limited';
-      }
-      return 'ok';
-    } catch {
+      return (await count(key, ttlSeconds)) > limit ? 'rate_limited' : 'ok';
+    } catch (error) {
+      console.warn('[identify] rate store failed:', error instanceof Error ? error.message : 'unknown');
       // Without a working counter the cost ceiling cannot be enforced.
       return 'unavailable';
     }
+  }
+
+  return {
+    client: async (clientAddress, now = new Date()) => {
+      const day = now.toISOString().slice(0, 10);
+      const hour = now.toISOString().slice(0, 13);
+      const hash = (period: string) =>
+        createHash('sha256').update(`${salt}|${period}|${clientAddress}`).digest('hex').slice(0, 32);
+      const hourly = await within(`identify:client:${hash(hour)}`, HOUR_SECONDS, limits.perClientPerHour);
+      if (hourly !== 'ok') return hourly;
+      return within(`identify:client-day:${hash(day)}`, DAY_SECONDS, limits.perClientPerDay);
+    },
+    providerCall: (now = new Date()) =>
+      within(`identify:day:${now.toISOString().slice(0, 10)}`, DAY_SECONDS, limits.totalPerDay),
   };
 }
 

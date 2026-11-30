@@ -29,7 +29,7 @@ function setup(overrides: Partial<IdentifyDependencies> = {}) {
   const log = jest.fn();
   const dependencies: IdentifyDependencies = {
     messages: { create } as unknown as IdentifyDependencies['messages'],
-    rateLimit: async () => 'ok',
+    rateLimit: { client: async () => 'ok', providerCall: async () => 'ok' },
     model: 'test-model',
     log,
     ...overrides,
@@ -120,18 +120,38 @@ describe('identification proxy', () => {
   it.each([
     ['rate_limited' as const, 429],
     ['unavailable' as const, 503],
-  ])('stops when the rate limiter says %s', async (decision, status) => {
-    const { create, dependencies } = setup({ rateLimit: async () => decision });
-    const result = await run(valid(), dependencies);
-    expect(result.status).toBe(status);
-    expect(create).not.toHaveBeenCalled();
+  ])('stops when either limit says %s', async (decision, status) => {
+    for (const rateLimit of [
+      { client: async () => decision, providerCall: async () => 'ok' as const },
+      { client: async () => 'ok' as const, providerCall: async () => decision },
+    ]) {
+      const { create, dependencies } = setup({ rateLimit });
+      expect((await run(valid(), dependencies)).status).toBe(status);
+      expect(create).not.toHaveBeenCalled();
+    }
+  });
+
+  it('does not count a provider call for an unreadable photo', async () => {
+    const providerCall = jest.fn(async () => 'ok' as const);
+    const { dependencies } = setup({ rateLimit: { client: async () => 'ok', providerCall } });
+    await run({ ...valid(), photos: [{ data: 'AAAA', organ: 'auto' }] }, dependencies);
+    expect(providerCall).not.toHaveBeenCalled();
+    await run(valid(), dependencies);
+    expect(providerCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs why a request failed without any content', async () => {
+    const { log, dependencies } = setup({ messages: { create: jest.fn().mockRejectedValue(new TypeError('secret detail')) } as unknown as IdentifyDependencies['messages'] });
+    await run(valid(), dependencies);
+    expect(log.mock.calls[0][0].reason).toBe('TypeError');
+    expect(JSON.stringify(log.mock.calls[0][0])).not.toContain('secret detail');
   });
 
   it('limits by the platform-provided client address', async () => {
-    const rateLimit = jest.fn(async () => 'ok' as const);
-    const { dependencies } = setup({ rateLimit });
+    const client = jest.fn(async () => 'ok' as const);
+    const { dependencies } = setup({ rateLimit: { client, providerCall: async () => 'ok' } });
     await run(valid(), dependencies, { 'x-real-ip': '203.0.113.9', 'x-forwarded-for': 'spoofed' });
-    expect(rateLimit).toHaveBeenCalledWith('203.0.113.9');
+    expect(client).toHaveBeenCalledWith('203.0.113.9');
   });
 
   it.each([
@@ -190,11 +210,12 @@ describe('server configuration', () => {
     expect(dependenciesFromEnv({} as NodeJS.ProcessEnv)).toBeUndefined();
   });
 
-  it.each(['production', 'preview'])('requires the shared rate store on Vercel %s', (VERCEL_ENV) => {
-    expect(dependenciesFromEnv({ ...key, VERCEL_ENV } as unknown as NodeJS.ProcessEnv)).toBeUndefined();
-    expect(dependenciesFromEnv({
-      ...key, VERCEL_ENV, UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
-    } as unknown as NodeJS.ProcessEnv)).toBeDefined();
+  it.each(['production', 'preview'])('requires the shared rate store and a salt on Vercel %s', (VERCEL_ENV) => {
+    const store = { UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't' };
+    const configure = (extra: object) => dependenciesFromEnv({ ...key, VERCEL_ENV, ...extra } as unknown as NodeJS.ProcessEnv);
+    expect(configure({})).toBeUndefined();
+    expect(configure(store)).toBeUndefined();
+    expect(configure({ ...store, IDENTIFY_RATE_SALT: 's' })).toBeDefined();
   });
 
   it('allows an in-memory limit for local development', () => {
@@ -203,30 +224,38 @@ describe('server configuration', () => {
 });
 
 describe('rate limiting', () => {
-  it('limits each client per hour and everyone per day', async () => {
-    const limit = createRateLimiter(memoryCounter(), { perClientPerHour: 2, totalPerDay: 3 }, 'salt');
-    const now = new Date('2026-11-30T10:00:00Z');
-    expect(await limit('a', now)).toBe('ok');
-    expect(await limit('a', now)).toBe('ok');
-    expect(await limit('a', now)).toBe('rate_limited');
-    expect(await limit('b', now)).toBe('ok');
-    expect(await limit('c', now)).toBe('rate_limited');
+  const now = new Date('2026-11-30T10:00:00Z');
+  const later = new Date('2026-11-30T11:00:00Z');
+
+  it('limits each client per hour and per day', async () => {
+    const limit = createRateLimiter(memoryCounter(), { perClientPerHour: 2, perClientPerDay: 3, totalPerDay: 99 }, 'salt');
+    expect([await limit.client('a', now), await limit.client('a', now), await limit.client('a', now)])
+      .toEqual(['ok', 'ok', 'rate_limited']);
+    expect(await limit.client('b', now)).toBe('ok');
+    expect([await limit.client('a', later), await limit.client('a', later)]).toEqual(['ok', 'rate_limited']);
   });
 
-  it('never stores the client address and changes the key every hour', async () => {
+  it('caps provider calls for everyone per day', async () => {
+    const limit = createRateLimiter(memoryCounter(), { perClientPerHour: 9, perClientPerDay: 9, totalPerDay: 2 }, 'salt');
+    expect([await limit.providerCall(now), await limit.providerCall(later), await limit.providerCall(later)])
+      .toEqual(['ok', 'ok', 'rate_limited']);
+  });
+
+  it('never stores the client address and changes the keys with the period', async () => {
     const keys: string[] = [];
-    const limit = createRateLimiter(async (key) => (keys.push(key), 1), { perClientPerHour: 5, totalPerDay: 5 }, 'salt');
-    await limit('203.0.113.9', new Date('2026-11-30T10:00:00Z'));
-    await limit('203.0.113.9', new Date('2026-11-30T11:00:00Z'));
-    const clientKeys = keys.filter((key) => key.startsWith('identify:client:'));
-    expect(clientKeys[0]).not.toBe(clientKeys[1]);
+    const limit = createRateLimiter(async (key) => (keys.push(key), 1), { perClientPerHour: 5, perClientPerDay: 5, totalPerDay: 5 }, 'salt');
+    await limit.client('203.0.113.9', now);
+    await limit.client('203.0.113.9', later);
+    const hourly = keys.filter((key) => key.startsWith('identify:client:'));
+    expect(hourly[0]).not.toBe(hourly[1]);
     expect(keys.join()).not.toContain('203.0.113.9');
   });
 
   it('fails closed when the store is unreachable', async () => {
     const counter = upstashCounter('https://redis.test', 't', jest.fn().mockResolvedValue(new Response('', { status: 500 })));
-    const limit = createRateLimiter(counter, { perClientPerHour: 5, totalPerDay: 5 }, 'salt');
-    expect(await limit('a')).toBe('unavailable');
+    const limit = createRateLimiter(counter, { perClientPerHour: 5, perClientPerDay: 5, totalPerDay: 5 }, 'salt');
+    expect(await limit.client('a')).toBe('unavailable');
+    expect(await limit.providerCall()).toBe('unavailable');
   });
 
   it('increments with an expiry through the store pipeline', async () => {

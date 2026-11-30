@@ -2,6 +2,9 @@
   "name": "yaku-iku-pocket",
   "version": "1.0.0",
   "main": "expo-router/entry",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -14,7 +17,8 @@
     "test:watch": "jest --watch",
     "doctor": "expo-doctor",
     "audit:release": "node scripts/check-audit.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "check:api": "tsc -p tsconfig.api.json && node -e \"require('./.api-check/api/identify.js'); require('./.api-check/api/plant-news.js')\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

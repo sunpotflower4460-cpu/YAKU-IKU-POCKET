@@ -14,12 +14,13 @@ import {
   PHOTO_ORGANS,
 } from '../src/shared/identification';
 import { MAX_CAPTURE_PHOTOS, PhotoOrgan } from '../src/types/capture';
-import { createRateLimiter, memoryCounter, RateLimiter, upstashCounter } from './rateLimit';
+import { createRateLimiter, memoryCounter, RateDecision, RateLimiter, upstashCounter } from './rateLimit';
 
 /** Below the 4.5 MB request limit of the hosting platform. */
 export const MAX_BODY_BYTES = 4_000_000;
 export const MAX_PHOTO_BYTES = 1_500_000;
-const MAX_INPUT_PIXELS = 40_000_000;
+// The app sends at most 1280 px on the long edge (about 1.6 MP).
+const MAX_INPUT_PIXELS = 8_000_000;
 const MAX_EDGE = 1568;
 const PROVIDER_TIMEOUT_MS = 20_000;
 export const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
@@ -129,6 +130,18 @@ async function askModel(
   return parseModelOutput(block.text);
 }
 
+function enforce(decision: RateDecision): void {
+  if (decision === 'rate_limited') throw new Rejection(429, 'rate_limited');
+  if (decision === 'unavailable') throw new Rejection(503, 'not_configured');
+}
+
+/** A cause for the operator's log: error class and upstream status, no content. */
+function describeFailure(error: unknown): string {
+  if (error instanceof Rejection) return error.code;
+  if (error instanceof Anthropic.APIError) return `${error.constructor.name}:${error.status ?? 'none'}`;
+  return error instanceof Error ? error.constructor.name : 'unknown';
+}
+
 function toRejection(error: unknown): Rejection {
   if (error instanceof Rejection) return error;
   if (error instanceof Anthropic.APIConnectionTimeoutError) return new Rejection(504, 'timeout');
@@ -142,23 +155,25 @@ export async function handleIdentify(request: Request, dependencies: IdentifyDep
   const log = dependencies.log ?? ((entry) => console.log(JSON.stringify(entry)));
   let bytes = 0;
   let response: Response;
+  let reason: string | undefined;
   try {
     const photos = await readRequest(request);
     bytes = photos.reduce((total, photo) => total + photo.data.length, 0);
 
     // Vercel sets x-real-ip itself; a caller cannot choose it.
     const address = request.headers.get('x-real-ip') ?? 'unknown';
-    const decision = await dependencies.rateLimit(address);
-    if (decision === 'rate_limited') throw new Rejection(429, 'rate_limited');
-    if (decision === 'unavailable') throw new Rejection(503, 'not_configured');
+    enforce(await dependencies.rateLimit.client(address));
 
     const clean: { data: string; organ: PhotoOrgan }[] = [];
     // One at a time keeps decoded images from piling up in memory.
     for (const [index, photo] of photos.entries()) {
       clean.push({ organ: photo.organ, data: await reencodePhoto(photo.data, index) });
     }
+    // Unreadable photos are rejected above and do not use up the shared total.
+    enforce(await dependencies.rateLimit.providerCall());
     response = json(await askModel(dependencies, clean));
   } catch (error) {
+    reason = describeFailure(error);
     const rejection = toRejection(error);
     response = json(
       { error: rejection.code, ...rejection.extra },
@@ -173,6 +188,7 @@ export async function handleIdentify(request: Request, dependencies: IdentifyDep
     latencyMs: Date.now() - started,
     model: dependencies.model,
     requestBytes: bytes,
+    ...(reason ? { reason } : {}),
   });
   return response;
 }
@@ -192,7 +208,9 @@ export function dependenciesFromEnv(env: NodeJS.ProcessEnv): IdentifyDependencie
   const storeUrl = env.UPSTASH_REDIS_REST_URL;
   const storeToken = env.UPSTASH_REDIS_REST_TOKEN;
   const shared = storeUrl && storeToken ? upstashCounter(storeUrl, storeToken) : undefined;
-  if (!shared && env.VERCEL_ENV && env.VERCEL_ENV !== 'development') return undefined;
+  const deployed = Boolean(env.VERCEL_ENV && env.VERCEL_ENV !== 'development');
+  // A deployment needs the shared counter and a private salt for client hashes.
+  if (deployed && (!shared || !env.IDENTIFY_RATE_SALT)) return undefined;
 
   return {
     messages: new Anthropic({ apiKey }).messages,
@@ -201,9 +219,10 @@ export function dependenciesFromEnv(env: NodeJS.ProcessEnv): IdentifyDependencie
       shared ?? memoryCounter(),
       {
         perClientPerHour: positiveInteger(env.IDENTIFY_LIMIT_PER_CLIENT_HOUR, 20),
+        perClientPerDay: positiveInteger(env.IDENTIFY_LIMIT_PER_CLIENT_DAY, 60),
         totalPerDay: positiveInteger(env.IDENTIFY_LIMIT_PER_DAY, 300),
       },
-      env.IDENTIFY_RATE_SALT || storeToken || 'local-development'
+      env.IDENTIFY_RATE_SALT || 'local-development'
     ),
   };
 }

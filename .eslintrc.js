@@ -1,6 +1,6 @@
 module.exports = {
   extends: ['expo'],
-  ignorePatterns: ['/dist/*', '/node_modules/*'],
+  ignorePatterns: ['/dist/*', '/node_modules/*', '/.api-check/*'],
   overrides: [
     // Maintenance scripts run in Node, not in the app.
     { files: ['scripts/**/*.mjs'], env: { node: true, es2022: true } },

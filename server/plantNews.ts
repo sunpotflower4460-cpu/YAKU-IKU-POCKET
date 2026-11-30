@@ -70,7 +70,7 @@ function parsePalace(html: string): Candidate[] {
     title: $(row).find('.c-head-line__title a').text(),
     href: $(row).find('.c-head-line__title a').attr('href'),
     day: japaneseDay($(row).find('.c-head-line__date').text()),
-  })).filter(({ title }) => !UNRELATED_SEASONAL_TITLE.test(title));
+  }));
 }
 
 function parseNibn(html: string): Candidate[] {
@@ -81,7 +81,7 @@ function parseNibn(html: string): Candidate[] {
     title: $(row).find('.infoText > p').first().text(),
     href: $(row).attr('href'),
     day: japaneseDay($(row).find('.infoDate > p').first().text()),
-  })).filter(({ title }) => MEDICINAL_PLANTS.test(title));
+  }));
 }
 
 function parseTokyoHerbs(html: string): Candidate[] {
@@ -92,7 +92,7 @@ function parseTokyoHerbs(html: string): Candidate[] {
     title: $(row).find('.col-sm-8 a').text(),
     href: $(row).find('.col-sm-8 a').attr('href'),
     day: dottedDay($(row).find('.col-sm-4 p').text()),
-  })).filter(({ title }) => MEDICINAL_PLANTS.test(title) && !/ケシの開花状況/.test(title));
+  }));
 }
 
 function parseOzu(xml: string): Candidate[] {
@@ -103,39 +103,83 @@ function parseOzu(xml: string): Candidate[] {
     title: $(row).children('title').text(),
     href: $(row).children('link').text().trim(),
     day: newsDayInJapan(Date.parse($(row).children('dc\\:date').text())),
-  })).filter(({ title }) => PLANT_FOOD.test(title));
+  }));
 }
 
 const collectors = {
   mhlw: { url: PLANT_NEWS_SOURCES.mhlw.page, parse: parseMhlw, limit: 5 },
   makino: { url: 'https://makinomigoro.jp/category/guide/feed/', parse: parseMakino, limit: 8 },
-  palace: { url: PLANT_NEWS_SOURCES.palace.page, parse: parsePalace, limit: 8 },
-  nibn: { url: 'https://www.nibn.go.jp/', parse: parseNibn, limit: 5 },
-  tokyoHerbs: { url: PLANT_NEWS_SOURCES.tokyoHerbs.page, parse: parseTokyoHerbs, limit: 4 },
-  ozu: { url: 'https://www.city.ozu.ehime.jp/rss/10/soshiki-4-79.xml', parse: parseOzu, limit: 4 },
+  palace: {
+    url: PLANT_NEWS_SOURCES.palace.page,
+    parse: parsePalace,
+    limit: 8,
+    relevant: (title: string) => !UNRELATED_SEASONAL_TITLE.test(title),
+  },
+  nibn: { url: 'https://www.nibn.go.jp/', parse: parseNibn, limit: 5, relevant: (title: string) => MEDICINAL_PLANTS.test(title) },
+  tokyoHerbs: {
+    url: PLANT_NEWS_SOURCES.tokyoHerbs.page,
+    parse: parseTokyoHerbs,
+    limit: 4,
+    relevant: (title: string) => MEDICINAL_PLANTS.test(title) && !/ケシの開花状況/.test(title),
+  },
+  ozu: {
+    url: 'https://www.city.ozu.ehime.jp/rss/10/soshiki-4-79.xml',
+    parse: parseOzu,
+    limit: 4,
+    relevant: (title: string) => PLANT_FOOD.test(title),
+  },
 } satisfies Record<NewsSourceId, {
   url: `https://${string}`;
   parse: (document: string) => Candidate[];
   limit: number;
+  relevant?: (title: string) => boolean;
 }>;
 
+const MAX_FEED_BYTES = 1_000_000;
+
+/** Read a feed, stopping as soon as it is larger than any real one. */
+async function readBounded(response: Response): Promise<string> {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    bytes += value.byteLength;
+    if (bytes > MAX_FEED_BYTES) {
+      await reader.cancel();
+      throw new Error('Unexpected feed size');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 async function collectSource(source: NewsSourceId, now: Date, fetcher: typeof fetch): Promise<PlantNewsItem[]> {
-  const { url, parse, limit } = collectors[source];
+  const collector = collectors[source];
+  const { url, parse, limit } = collector;
+  const relevant: (title: string) => boolean = 'relevant' in collector ? collector.relevant : () => true;
   const response = await fetcher(url, {
     signal: AbortSignal.timeout(6500),
     redirect: 'error',
     headers: { 'User-Agent': 'YAKU-IKU-POCKET Plant News (https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET)' },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const document = await response.text();
-  if (document.length > 1_000_000) throw new Error('Unexpected feed size');
+  const document = await readBounded(response);
 
-  const items: PlantNewsItem[] = [];
-  for (const { title, href, day } of parse(document)) {
+  const rows = parse(document);
+  const readable = rows.flatMap(({ title, href, day }) => {
     const headline = title.replace(/\s+/g, ' ').trim();
     const article = href && resolveArticleLink(source, href, url);
-    if (!article || !headline || headline.length > 240 || !isNewsDay(day)) continue;
-    if (!withinNewsWindow(source, day, now.getTime())) continue;
+    return article && headline && headline.length <= 240 && isNewsDay(day) ? [{ headline, article, day }] : [];
+  });
+  // Rows that all fail to parse mean the page changed, not that there is no news.
+  if (rows.length > 0 && readable.length === 0) throw new Error('No readable entries');
+
+  const items: PlantNewsItem[] = [];
+  for (const { headline, article, day } of readable) {
+    if (!relevant(headline) || !withinNewsWindow(source, day, now.getTime())) continue;
     if (source !== 'mhlw' && PROMOTION_OR_HEALTH_CLAIM.test(headline)) continue;
     items.push({ source, url: article, title: headline, publishedOn: day });
   }
