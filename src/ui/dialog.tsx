@@ -2,6 +2,7 @@ import { Alert, AlertButton, Modal, Platform, Pressable, ScrollView, StyleSheet,
 import { create } from 'zustand';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from './useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 type Dialog = { title: string; message?: string; buttons: AlertButton[] };
 
@@ -46,7 +47,7 @@ export function DialogHost() {
           style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}
           accessibilityViewIsModal
         >
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]} accessibilityRole="header">{dialog.title}</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.title, { color: theme.colors.textPrimary }]} accessibilityRole="header">{dialog.title}</Text>
           {!!dialog.message && <Text style={[styles.message, { color: theme.colors.textSecondary }]}>{dialog.message}</Text>}
           <ScrollView style={styles.choices} contentContainerStyle={styles.choicesContent}>
             {dialog.buttons.map((button) => (

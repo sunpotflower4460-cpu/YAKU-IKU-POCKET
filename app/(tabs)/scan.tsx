@@ -47,6 +47,7 @@ import {
 import { NATIVE_DRIVER } from '../../src/utils/animation';
 import { useModalPadding } from '../../src/ui/useModalPadding';
 import { useLastShown } from '../../src/ui/useLastShown';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 type ScanState = 'idle' | 'scanning' | 'done';
 type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
@@ -75,7 +76,6 @@ const MIN_VIEWFINDER_SIZE = 96;
 // Text on this screen shares a fixed height with the camera and shutter, so it
 // stops growing here instead of pushing the controls away.
 const OVERLAY_TEXT_SCALE = 1.4;
-const CONTROL_TEXT_SCALE = 1.6;
 
 export default function ScanScreen() {
   const router = useRouter();
@@ -519,7 +519,7 @@ export default function ScanScreen() {
               <Ionicons name="scan-outline" size={56} color={theme.colors.accentPrimary} style={styles.permissionFrameIcon} />
               <Ionicons name="leaf-outline" size={27} color={theme.colors.accentPrimary} />
             </View>
-            <Text style={[styles.permissionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">写真から観察を始めよう</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.permissionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">写真から観察を始めよう</Text>
             <Text style={[styles.permissionDesc, { color: theme.colors.textSecondary }]}>
               {blockedInBrowser
                 ? 'ブラウザーのサイト設定でカメラを許可し、このページを再読み込みしてください。'
@@ -549,7 +549,7 @@ export default function ScanScreen() {
             </Pressable>
           </ResponsiveFrame>
           <ResponsiveFrame maxWidth={FOCUSED_MAX_WIDTH} style={styles.permissionGuide}>
-            <Text style={[styles.permissionGuideTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">観察の流れ</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.permissionGuideTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">観察の流れ</Text>
             <View style={[styles.permissionSteps, compactControls && styles.permissionStepsStacked]}>
               {[
                 ['1', '全体を撮る', '姿や大きさを記録'],
@@ -892,7 +892,7 @@ export default function ScanScreen() {
           <View style={[styles.noticeCard, { backgroundColor: theme.colors.surfacePrimary }]} accessibilityViewIsModal>
             <ScrollView style={styles.noticeScroll} contentContainerStyle={styles.noticeContent}>
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
-              <Text style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{shownNotice?.title}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{shownNotice?.title}</Text>
               <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{shownNotice?.message}</Text>
             </ScrollView>
             <View style={styles.noticeActions}>

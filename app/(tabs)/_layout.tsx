@@ -27,10 +27,9 @@ export default function TabLayout() {
   const [levelUpData, setLevelUpData] = useState({ level: 1, title: '' });
 
   const tabBottomInset = Math.max(insets.bottom, theme.space[2]);
-  // Navigation labels follow Dynamic Type. Scale the bar far enough for the
-  // largest accessibility categories instead of capping growth while the
-  // label itself keeps growing. Normal text remains at the original height.
-  const dynamicTypeExtra = Math.min(Math.max((fontScale - 1) * 24, 0), 40);
+  // Outside iOS the labels follow the text size, so the bar grows with them.
+  // iOS keeps them small and offers a large preview on long press instead.
+  const dynamicTypeExtra = Platform.OS === 'ios' ? 0 : Math.min(Math.max((fontScale - 1) * 24, 0), 40);
   const tabBarHeight = 64 + tabBottomInset + dynamicTypeExtra;
   const webGutter = Math.max(0, (width - CONTENT_MAX_WIDTH) / 2);
 

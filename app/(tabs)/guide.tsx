@@ -16,6 +16,7 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { getCurrentSeason, SEASON_ORDER, type Season } from '../../src/utils/season';
 import { useClientReady } from '../../src/utils/useClientReady';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 const readingCategories = [
   { id: 'all', label: 'すべて' },
@@ -111,7 +112,7 @@ export default function GuideScreen() {
             ]}
           >
             <Ionicons name="map-outline" size={17} color={colors.accentPrimary} aria-hidden />
-            <Text style={[styles.mapLabel, { color: colors.accentPrimary }]}>環境マップ</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.mapLabel, { color: colors.accentPrimary }]}>環境マップ</Text>
           </Pressable>
         )}
       />
@@ -136,7 +137,7 @@ export default function GuideScreen() {
                 ]}
               >
                 <Ionicons name={item.icon} size={17} color={ink} importantForAccessibility="no" />
-                <Text style={[styles.switchLabel, { color: ink }]}>{item.label}</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.switchLabel, { color: ink }]}>{item.label}</Text>
               </Pressable>
             );
           })}
@@ -196,14 +197,14 @@ export default function GuideScreen() {
                   <ReadingCard article={feature} featureLabel={currentSeason ? `${currentSeason}の特集` : '季節の特集'} horizontal={width >= 365 && fontScale < 1.35} />
                 )}
                 <View style={styles.shelfHeading}>
-                  <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
                   <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
                     {browsing ? `全${FIELD_READINGS.length}本` : `${matches.length}件`}
                   </Text>
                 </View>
                 {matches.length === 0 && (
                   <View style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
-                    <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
                       {emptyBookmarks ? 'しおりはまだありません' : '条件に合う読みものがありません'}
                     </Text>
                     {emptyBookmarks ? (
@@ -277,7 +278,7 @@ function ReadingCard({ article, featureLabel, horizontal = false }: { article: F
               {featured && <Ionicons name="leaf-outline" size={16} color={cover.accent} aria-hidden />}
               <Text style={[styles.category, { color: featured ? cover.accent : colors.accentPrimary }]}>{featureLabel ?? category}</Text>
             </View>
-            <Text style={[styles.cardTitle, { color: featured ? cover.title : colors.textPrimary }, featured && styles.featureTitle]}>{article.title}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.cardTitle, { color: featured ? cover.title : colors.textPrimary }, featured && styles.featureTitle]}>{article.title}</Text>
             <Text style={[styles.cardSummary, { color: featured ? cover.text : colors.textSecondary }]}>{article.summary}</Text>
             {featured && (
               <View style={styles.readAction}>

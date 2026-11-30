@@ -37,6 +37,7 @@ import { SourceOrigin, USE_GATE_LABEL, UseGate } from '../../src/types/plantUse'
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { showAlert } from '../../src/ui/dialog';
+import { HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
@@ -332,10 +333,10 @@ export default function PlantDetailScreen() {
 
           <View style={styles.identityRow}>
             <View style={[styles.emojiCircle, plant.danger === 'RED' && styles.emojiCircleDanger]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={styles.emoji}>{plant.emoji}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.emoji}>{plant.emoji}</Text>
             </View>
             <View style={styles.identityCopy}>
-              <Text style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
               <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
               <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
             </View>
@@ -785,7 +786,7 @@ export default function PlantDetailScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${related.name}。${DANGER_LABEL[related.danger]}。詳細を見る`}
                   >
-                    <Text style={styles.relatedEmoji}>{related.emoji}</Text>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.relatedEmoji}>{related.emoji}</Text>
                     <Text style={[styles.relatedName, { color: theme.colors.textPrimary }]} numberOfLines={2}>{related.name}</Text>
                     <View style={[styles.relatedDangerDot, { backgroundColor: statusColor }]} />
                   </Pressable>

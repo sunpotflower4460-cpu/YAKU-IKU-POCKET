@@ -43,6 +43,7 @@ import { useClientReady } from '../../src/utils/useClientReady';
 import { useModalPadding } from '../../src/ui/useModalPadding';
 import { observationTimes } from '../../src/utils/observationTimes';
 import { formatRecordedAt } from '../../src/utils/relativeTime';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -429,7 +430,7 @@ export default function ProfileScreen() {
             <Ionicons name="person-outline" size={34} color="#FFFFFF" />
           </View>
           <View style={styles.identityText}>
-            <Text style={styles.playerName} numberOfLines={2}>{playerName}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.playerName} numberOfLines={2}>{playerName}</Text>
             <Text style={styles.titleText}>{title}</Text>
           </View>
           <Pressable
@@ -532,7 +533,7 @@ export default function ProfileScreen() {
             {matchingUnidentified.map((observation) => (
               <View key={observation.id} style={[styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }]}>
                 <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text style={styles.historyEmoji}>❔</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>❔</Text>
                 </View>
                 <View style={styles.historyInfo}>
                   <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note}</Text>
@@ -701,7 +702,7 @@ export default function ProfileScreen() {
             {(['春', '夏', '秋', '冬'] as const).map((seasonName) => (
               <View key={seasonName} style={[styles.seasonBreakdownCell, compactLayout && styles.seasonBreakdownCellCompact, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
                 <Text style={[styles.seasonBreakdownLabel, { color: theme.colors.textSecondary }]}>{seasonName}</Text>
-                <Text style={[styles.seasonBreakdownValue, { color: theme.colors.accentPrimary }]}>{seasonCounts[seasonName]}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.seasonBreakdownValue, { color: theme.colors.accentPrimary }]}>{seasonCounts[seasonName]}</Text>
               </View>
             ))}
           </View>
@@ -761,7 +762,7 @@ export default function ProfileScreen() {
                   accessibilityState={{ selected }}
                   accessibilityLabel={mode === 'system' ? '外観、自動' : mode === 'light' ? '外観、ライト' : '外観、ダーク'}
                 >
-                  <Text style={[styles.segmentBtnText, { color: selected ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.segmentBtnText, { color: selected ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>
                     {mode === 'system' ? '自動' : mode === 'light' ? 'ライト' : 'ダーク'}
                   </Text>
                 </Pressable>
@@ -834,7 +835,7 @@ export default function ProfileScreen() {
             accessibilityViewIsModal
             onAccessibilityEscape={closeEditName}
           >
-            <Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">名前を変更</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.modalTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">名前を変更</Text>
             <TextInput
               style={[styles.nameInput, { borderColor: theme.colors.accentPrimary, color: theme.colors.textPrimary, backgroundColor: theme.colors.surfaceSecondary }]}
               value={tempName}
@@ -903,7 +904,7 @@ export default function ProfileScreen() {
             accessibilityViewIsModal
             onAccessibilityEscape={closeSources}
           >
-            <Text
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
               ref={sourcesTitleRef}
               style={[styles.modalTitle, { color: theme.colors.textPrimary }]}
               accessibilityRole="header"
@@ -950,7 +951,7 @@ function Section({
     <View style={styles.section}>
       <View style={styles.sectionTitleRow}>
         <Ionicons name={icon} size={18} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
       </View>
       {children}
     </View>
@@ -1046,7 +1047,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
           </Pressable>
         ) : (
           <View style={[styles.historyEmojiWrap, { backgroundColor: colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text style={styles.historyEmoji}>❔</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>❔</Text>
           </View>
         )}
         {children}
@@ -1097,7 +1098,7 @@ function HistoryRow({
         />
       ) : (
         <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.historyEmoji}>{plant.emoji}</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>{plant.emoji}</Text>
         </View>
       )}
       <View style={styles.historyInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -1139,7 +1140,7 @@ function StatBox({
       accessibilityLabel={`${label} ${value} ${unit}`}
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.statVisual}>
-        <Text style={[styles.statValue, { color }]}>{value}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.statValue, { color }]}>{value}</Text>
         <Text style={[styles.statUnit, { color: theme.colors.textTertiary }]}>{unit}</Text>
         <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{label}</Text>
       </View>

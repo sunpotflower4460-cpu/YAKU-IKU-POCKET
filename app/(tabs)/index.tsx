@@ -38,6 +38,7 @@ import {
 } from '../../src/data/challenges';
 import { useClientReady } from '../../src/utils/useClientReady';
 import { observationTimes } from '../../src/utils/observationTimes';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 // Milestones: [ threshold, iconName, title, desc ]. The final milestone
 // always tracks TOTAL_PLANTS so it doesn't go stale as the catalog grows.
@@ -176,7 +177,7 @@ export default function HomeScreen() {
             accessibilityLabel={`${playerName}、レベル${level}。観察記録を開く`}
           >
             <Ionicons name="person-outline" size={15} color={theme.colors.accentPrimary} />
-            <Text style={[styles.profileLevel, { color: theme.colors.textPrimary }]}>Lv.{level}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.profileLevel, { color: theme.colors.textPrimary }]}>Lv.{level}</Text>
           </Pressable>
         }
       />
@@ -206,9 +207,9 @@ export default function HomeScreen() {
               <View style={[styles.heroContent, wideLayout && styles.heroContentWide]}>
                 <View style={styles.heroSeason}>
                   <Ionicons name={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} size={15} color="#E2EEAC" />
-                  <Text style={styles.heroSeasonText}>{season}の観察シーズン</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroSeasonText}>{season}の観察シーズン</Text>
                 </View>
-                <Text style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
                   身近な植物を、{wideLayout ? '' : '\n'}もっと知ろう。
                 </Text>
                 <Text style={styles.heroSubline}>野草や薬草の姿と、暮らしとのつながりを知る。</Text>
@@ -303,7 +304,7 @@ export default function HomeScreen() {
             >
               <View style={[styles.learnCardHeader, compactLayout && styles.learnCardHeaderCompact]}>
                 <View style={[styles.learnEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                  <Text style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
                 </View>
                 <View style={styles.learnCardTextBlock}>
                   <Text style={[styles.learnCardName, { color: theme.colors.textPrimary }]}>{learnCard.plant.name}</Text>
@@ -358,7 +359,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${plant.name}の詳細を見る。${DANGER_LABEL[plant.danger]}`}
                 >
-                  <Text style={styles.recentEmoji}>{plant.emoji}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.recentEmoji}>{plant.emoji}</Text>
                   <Text style={[styles.recentName, { color: theme.colors.textPrimary }]} numberOfLines={2}>
                     {plant.name}
                   </Text>
@@ -415,7 +416,7 @@ export default function HomeScreen() {
                   >
                     <RarityStars rarity={plant.rarity} size="sm" />
                     {found ? (
-                      <Text style={styles.spotlightEmoji}>{plant.emoji}</Text>
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.spotlightEmoji}>{plant.emoji}</Text>
                     ) : (
                       <View style={styles.spotlightIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                         <Ionicons name="leaf-outline" size={27} color={theme.colors.accentSecondary} />
@@ -596,9 +597,9 @@ function OverviewStat({ icon, label, value, children }: {
     <View style={styles.overviewItem} accessible accessibilityRole="text" accessibilityLabel={`${label} ${value}`}>
       <View style={styles.overviewLabelRow}>
         <Ionicons name={icon} size={15} color={colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={[styles.overviewLabel, { color: colors.textSecondary }]}>{label}</Text>
+        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.overviewLabel, { color: colors.textSecondary }]}>{label}</Text>
       </View>
-      <Text style={[styles.overviewValue, { color: colors.textPrimary }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.overviewValue, { color: colors.textPrimary }]}>{value}</Text>
       {children}
     </View>
   );
@@ -623,7 +624,7 @@ function SectionTitle({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
     </View>
   );
 }
@@ -761,7 +762,7 @@ function StatCard({
       <View style={[styles.statIconWrap, { backgroundColor: `${color}14` }]} accessibilityElementsHidden>
         <Ionicons name={icon} size={19} color={color} />
       </View>
-      <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.statValue, { color: theme.colors.textPrimary }]}>{value}</Text>
       <Text style={[styles.statLabel, { color: theme.colors.textTertiary }]}>{label}</Text>
     </View>
   );

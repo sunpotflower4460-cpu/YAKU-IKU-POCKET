@@ -18,6 +18,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { ResponsiveFrame } from '../ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../ui/useLayoutDimensions';
 import { usePlantNews } from '../utils/usePlantNews';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const categories = Object.keys(NEWS_CATEGORY_LABELS) as NewsCategory[];
@@ -71,7 +72,7 @@ export function PlantNews() {
         <View style={[styles.edition, { borderColor: colors.accentPrimary }]}>
           <View style={styles.editionTitleRow}>
             <View style={styles.editionHeading}>
-              <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>植物ニュース</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>植物ニュース</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>植物園や公的機関の発表から</Text>
             </View>
             <Pressable
@@ -124,7 +125,7 @@ export function PlantNews() {
 
         {headlines.length > 0 && (
           <View style={styles.section}>
-            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{lead ? 'ほかの新着' : '記事一覧'}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{lead ? 'ほかの新着' : '記事一覧'}</Text>
             <View style={[styles.list, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
               {headlines.map((item, index) => <NewsEntry key={item.url} article={item} bordered={index > 0} />)}
             </View>
@@ -141,7 +142,7 @@ export function PlantNews() {
         )}
 
         <View style={[styles.sources, { borderColor: colors.borderSubtle }]}>
-          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
           <View style={styles.sourceLinks}>
             {NEWS_SOURCE_IDS.map((source) => {
               const publisher = PLANT_NEWS_SOURCES[source];
@@ -187,7 +188,7 @@ function NewsEntry({ article, variant = 'row', bordered }: { article: PlantNewsI
           </View>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>{date}{pdf ? ' ・ PDF' : ''}</Text>
         </View>
-        <Text
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
           textBreakStrategy="balanced"
           lineBreakStrategyIOS="standard"
           style={[styles.rowTitle, { color: colors.textPrimary }, featured && styles.leadTitle]}

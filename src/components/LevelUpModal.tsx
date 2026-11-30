@@ -18,6 +18,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { NATIVE_DRIVER } from '../utils/animation';
 import { useModalPadding } from '../ui/useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -257,14 +258,14 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
                 成長の記録
               </Text>
 
-              <Animated.Text
+              <Animated.Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                 style={[styles.levelNum, { transform: [{ scale: levelScale }] }]}
                 accessibilityLabel={`レベル${level}`}
               >
                 Level {level}
               </Animated.Text>
 
-              <Text style={styles.titleText}>{title}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.titleText}>{title}</Text>
               <Text style={styles.messageText}>
                 観察の積み重ねが、新しい段階に届きました。
               </Text>

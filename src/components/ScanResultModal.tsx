@@ -30,6 +30,7 @@ import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { shareText } from '../utils/shareText';
 import { showAlert } from '../ui/dialog';
 import { useModalPadding } from '../ui/useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -168,7 +169,7 @@ export function ScanResultModal({
             <View style={[styles.headerIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Ionicons name={isDemo ? 'flask-outline' : 'scan-outline'} size={21} color={theme.colors.accentPrimary} />
             </View>
-            <Text ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
               {isDemo ? 'デモ結果' : '植物候補を見比べる'}
             </Text>
             {!isDemo && isNewDiscovery && (
@@ -267,7 +268,7 @@ export function ScanResultModal({
 
             {showCompare && candidates && (
               <View style={styles.compareContainer}>
-                <Text style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
                 <Text style={[styles.compareSubtext, { color: theme.colors.textSecondary }]}>特徴を確認する候補を選んでください。</Text>
 
                 <View style={styles.candidateList} accessibilityRole="radiogroup">
@@ -293,7 +294,7 @@ export function ScanResultModal({
                         accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${candidate.plant.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[candidate.plant.danger]}${selected ? '、選択中' : ''}`}
                       >
                         <View style={[styles.candidateEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                          <Text style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
+                          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
                         </View>
                         <View style={styles.candidateTextBlock}>
                           <View style={styles.candidateNameRow}>
@@ -326,10 +327,10 @@ export function ScanResultModal({
 
             <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
               <View style={[styles.identityIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={styles.identityEmoji}>{plant.emoji}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.identityEmoji}>{plant.emoji}</Text>
               </View>
               <View style={styles.identityCopy}>
-                <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
                 <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
                 {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" />}
               </View>

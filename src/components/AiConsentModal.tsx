@@ -3,6 +3,7 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { PRIVACY_POLICY_URL } from '../constants/app';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from '../ui/useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -47,7 +48,7 @@ export function AiConsentModal({ visible, onAgree, onDecline }: Props) {
           accessibilityViewIsModal
           onAccessibilityEscape={onDecline}
         >
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]} accessibilityRole="header">
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.title, { color: theme.colors.textPrimary }]} accessibilityRole="header">
             写真をAIに送信しますか？
           </Text>
           <ScrollView style={styles.scroll}>

@@ -11,6 +11,7 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
+import { HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 export function generateStaticParams() {
   return FIELD_READINGS.map(({ id }) => ({ id }));
@@ -36,7 +37,7 @@ export default function ReadingScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
         <ResponsiveFrame maxWidth={READER_WIDTH} style={[styles.frame, { paddingTop: insets.top + 19 }]}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>読みものが見つかりません</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>読みものが見つかりません</Text>
           <GuideLink dismissTo href={guideHref} label="読みもの一覧を開く" />
         </ResponsiveFrame>
       </View>
@@ -75,7 +76,7 @@ export default function ReadingScreen() {
             <View style={[styles.eyebrowFrame, { backgroundColor: colors.surfaceSecondary }]}>
               <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
             </View>
-            <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
             {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
             <Text style={[styles.summary, { color: colors.textSecondary }]}>{article.summary}</Text>
           </View>
@@ -91,7 +92,7 @@ export default function ReadingScreen() {
 
           {observation && (
             <View style={[styles.observation, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-              <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>観察の目安</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>観察の目安</Text>
               <View style={[styles.facts, wide && styles.factsWide]}>
                 {([
                   ['calendar-outline', '見どころの時期', observation.timing],
@@ -122,7 +123,7 @@ export default function ReadingScreen() {
             <>
               <View style={[styles.ingredients, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
                 <View style={styles.ingredientsTitle}>
-                  <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>材料</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>材料</Text>
                   <Text style={[styles.caption, { color: colors.textSecondary }]}>{article.yield}</Text>
                 </View>
                 {article.ingredients.map((ingredient) => (
@@ -130,7 +131,7 @@ export default function ReadingScreen() {
                 ))}
               </View>
               <View style={styles.section}>
-                <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>作り方</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>作り方</Text>
                 {article.steps.map((step, index) => (
                   <View key={step} style={styles.step}>
                     <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{index + 1}.</Text>
@@ -147,7 +148,7 @@ export default function ReadingScreen() {
             </>
           ) : article.sections.map((section) => (
             <View key={section.title} style={styles.section}>
-              <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{section.title}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{section.title}</Text>
               {section.paragraphs.map((paragraph) => (
                 <Text key={paragraph} style={[styles.body, { color: colors.textPrimary }]}>{paragraph}</Text>
               ))}
@@ -156,7 +157,7 @@ export default function ReadingScreen() {
           ))}
 
           <View style={[styles.sources, { borderTopColor: colors.borderSubtle }]}>
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
               {article.kind === 'recipe' ? '食材と衛生の参考資料' : '参考資料'}
             </Text>
             {article.sources.map((source) => (
@@ -166,7 +167,7 @@ export default function ReadingScreen() {
 
           {related.length > 0 && (
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>あわせて読む</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>あわせて読む</Text>
               {related.map((reading) => <GuideReadingTeaser key={reading.id} article={reading} />)}
             </View>
           )}

@@ -35,6 +35,7 @@ import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 import { useClientReady } from '../../src/utils/useClientReady';
 import { useModalPadding } from '../../src/ui/useModalPadding';
 import { useLastShown } from '../../src/ui/useLastShown';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 type FilterDiscovered = 'all' | 'discovered' | 'undiscovered' | 'favorites' | 'noted';
 type FilterDanger = 'all' | DangerLevel;
@@ -316,7 +317,7 @@ export default function ZukanScreen() {
             <Ionicons name="time-outline" size={13} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             {recentSearches.map((q) => (
               <Pressable key={q} style={({ pressed }) => [styles.recentSearchChip, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSearch(q); }} accessibilityRole="button" accessibilityLabel={`最近の検索 ${q}`}>
-                <Text style={[styles.recentSearchChipText, { color: theme.colors.textPrimary }]} numberOfLines={2}>{q}</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.recentSearchChipText, { color: theme.colors.textPrimary }]} numberOfLines={2}>{q}</Text>
               </Pressable>
             ))}
           </View>
@@ -426,7 +427,7 @@ export default function ZukanScreen() {
         title="観察図鑑"
         icon="book-outline"
         action={
-          <Text style={[styles.collectionCount, { color: theme.colors.textSecondary, backgroundColor: theme.colors.surfaceSecondary }]}>
+          <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.collectionCount, { color: theme.colors.textSecondary, backgroundColor: theme.colors.surfaceSecondary }]}>
             {discoveredCount} / {PLANTS.length} 種を記録
           </Text>
         }
@@ -441,9 +442,9 @@ export default function ZukanScreen() {
                 <ScrollView style={styles.hintScroll} contentContainerStyle={styles.hintScrollContent} showsVerticalScrollIndicator={false} bounces={false}>
                   <View style={styles.hintTitleRow}>
                     <Ionicons name="search-outline" size={18} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-                    <Text ref={hintTitleRef} style={[styles.hintTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header" accessibilityLabel="未記録の植物のヒント">未記録の植物のヒント</Text>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} ref={hintTitleRef} style={[styles.hintTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header" accessibilityLabel="未記録の植物のヒント">未記録の植物のヒント</Text>
                   </View>
-                  <View style={[styles.hintMystery, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.hintQuestion, { color: theme.colors.textTertiary }]}>？</Text></View>
+                  <View style={[styles.hintMystery, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.hintQuestion, { color: theme.colors.textTertiary }]}>？</Text></View>
                   <View style={[styles.hintRows, { backgroundColor: theme.colors.surfaceSecondary }]}>
                     {getPlantDefinitionById(shownHint.id)?.taxonomy.family && <HintRow icon="git-branch-outline" label="科" value={getPlantDefinitionById(shownHint.id)!.taxonomy.family!} />}
                     <HintRow icon="calendar-outline" label="旬の時期" value={shownHint.season} />
@@ -515,7 +516,7 @@ function ViewModeBtn({ icon, active, onPress, label }: { icon: React.ComponentPr
   return (
     <Pressable style={({ pressed }) => [styles.viewModeBtn, active && { backgroundColor: theme.colors.accentPrimary }, pressed && styles.rowPressed]} onPress={() => { Haptics.selectionAsync(); onPress(); }} accessibilityRole="tab" accessibilityLabel={`表示切替: ${label}`} accessibilityState={{ selected: active }}>
       <Ionicons name={icon} size={16} color={active ? theme.colors.textOnAccent : theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-      <Text style={[styles.viewModeBtnText, { color: active ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.viewModeBtnText, { color: active ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -529,7 +530,7 @@ function PlantListRow({ plant, discovered, isFavorite, onPress }: { plant: Plant
     : `未記録の植物。${family ?? 'ヒントなし'}。珍しさ5段階中${plant.rarity}。ヒントを見る`;
   return (
     <Pressable style={({ pressed }) => [styles.listRow, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }, pressed && styles.cardPressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-      <View style={[styles.listEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{discovered ? <Text style={styles.listEmoji}>{plant.emoji}</Text> : <Ionicons name="leaf-outline" size={20} color={theme.colors.accentSecondary} />}</View>
+      <View style={[styles.listEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{discovered ? <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.listEmoji}>{plant.emoji}</Text> : <Ionicons name="leaf-outline" size={20} color={theme.colors.accentSecondary} />}</View>
       <View style={styles.listInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={[styles.listName, { color: theme.colors.textPrimary }]} numberOfLines={2}>{discovered ? plant.name : '未記録の植物'}</Text><Text style={[styles.listSub, { color: theme.colors.textTertiary }]} numberOfLines={2}>{discovered ? plant.nameLatin : (family ?? '未記録')}</Text></View>
       <RarityStars rarity={plant.rarity} size="sm" accessible={false} />
       {discovered && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
@@ -559,7 +560,7 @@ function FilterChip({ label, active, onPress, activeColor }: { label: string; ac
   return (
     <Pressable style={({ pressed }) => [styles.chip, { backgroundColor: active ? theme.colors.surfacePrimary : theme.colors.surfaceSecondary, borderColor: active ? activeColor : theme.colors.borderSubtle, borderWidth: active ? 2 : StyleSheet.hairlineWidth }, pressed && styles.rowPressed]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${label}${active ? '、選択中' : ''}`}>
       {active && <Ionicons name="checkmark" size={14} color={theme.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />}
-      <Text style={[styles.chipText, { color: active ? theme.colors.textPrimary : theme.colors.textSecondary }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipText, { color: active ? theme.colors.textPrimary : theme.colors.textSecondary }]}>{label}</Text>
     </Pressable>
   );
 }

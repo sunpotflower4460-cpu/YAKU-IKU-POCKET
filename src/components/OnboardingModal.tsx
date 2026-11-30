@@ -18,6 +18,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { NATIVE_DRIVER } from '../utils/animation';
 import { useModalPadding } from '../ui/useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -306,7 +307,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                       showsVerticalScrollIndicator={false}
                       bounces={false}
                     >
-                      <Text
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                         ref={(node) => {
                           slideTitleRefs.current[index] = node;
                         }}

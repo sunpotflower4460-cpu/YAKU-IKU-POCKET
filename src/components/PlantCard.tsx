@@ -8,6 +8,7 @@ import { DangerBadge, DANGER_LABEL } from './DangerBadge';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { NATIVE_DRIVER } from '../utils/animation';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   plant: Plant;
@@ -145,7 +146,7 @@ export function PlantCard({
               accessibilityIgnoresInvertColors
             />
           ) : discovered ? (
-            <Text style={styles.emoji}>{plant.emoji}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.emoji}>{plant.emoji}</Text>
           ) : (
             <Ionicons name="leaf-outline" size={27} color={theme.colors.accentSecondary} />
           )}

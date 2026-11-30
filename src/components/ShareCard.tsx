@@ -18,6 +18,7 @@ import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { showAlert } from '../ui/dialog';
 import { shareText } from '../utils/shareText';
 import { useModalPadding } from '../ui/useModalPadding';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Achievement {
   icon: string;
@@ -197,7 +198,7 @@ export function ShareCard(props: ShareCardProps) {
               <Ionicons name="leaf-outline" size={20} color={theme.colors.accentPrimary} />
             </View>
             <View style={styles.sheetTitleText}>
-              <Text
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                 ref={titleRef}
                 style={[styles.sheetTitle, { color: theme.colors.textPrimary }]}
                 accessibilityRole="header"
@@ -242,7 +243,7 @@ export function ShareCard(props: ShareCardProps) {
               </View>
 
               <View style={styles.cardIdentity}>
-                <Text style={styles.cardPlayerName} numberOfLines={2}>{playerName}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.cardPlayerName} numberOfLines={2}>{playerName}</Text>
                 <Text style={styles.cardTitle}>{title}</Text>
               </View>
 
@@ -338,7 +339,7 @@ export function ShareCard(props: ShareCardProps) {
 function CardStat({ value, label, compact }: { value: string; label: string; compact: boolean }) {
   return (
     <View style={[styles.cardStat, compact && styles.cardStatStacked]}>
-      <Text style={styles.cardStatValue} numberOfLines={compact ? 2 : 1}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.cardStatValue} numberOfLines={compact ? 2 : 1}>{value}</Text>
       <Text style={styles.cardStatLabel}>{label}</Text>
     </View>
   );
