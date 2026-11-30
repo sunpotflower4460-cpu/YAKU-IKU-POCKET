@@ -56,6 +56,11 @@ describe('OnboardingModal safety page', () => {
     }
   });
 
+  it('gives the safety page the room its shorter header leaves', () => {
+    const [first, , safety] = renderer.root.findAllByType(ScrollView);
+    expect(safety.props.style.maxHeight).toBeGreaterThan(first.props.style.maxHeight);
+  });
+
   it('puts the warning above the long body text', () => {
     const safetyPage = renderer.root.findAllByType(ScrollView)[2];
     const texts = safetyPage.findAllByType(Text).map((node) => String(node.props.children));

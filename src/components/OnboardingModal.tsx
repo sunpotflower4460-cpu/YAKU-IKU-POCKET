@@ -89,7 +89,11 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const controlsReserve = largeText ? 240 : stackActions ? 200 : 132;
   // Only the screen limits the words: a fixed cap hid the safety notice at the
   // larger standard text sizes.
-  const slideContentMaxHeight = Math.max(20, cardMaxHeight - visualHeaderHeight - controlsReserve);
+  // The safety page has a shorter header, which leaves it more room for words.
+  const contentMaxHeight = (isSafety?: boolean) => Math.max(
+    20,
+    cardMaxHeight - (isSafety ? safetyHeaderHeight : visualHeaderHeight) - controlsReserve
+  );
   const illustrationSize = Math.min(94, Math.max(60, visualHeaderHeight - 18));
   const mainIconSize = Math.min(47, Math.max(30, Math.round(illustrationSize * 0.5)));
   const safetyIllustrationSize = Math.min(84, Math.max(56, safetyHeaderHeight - 20));
@@ -307,7 +311,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     )}
 
                     <ScrollView
-                      style={{ maxHeight: slideContentMaxHeight }}
+                      style={{ maxHeight: contentMaxHeight(slide.isSafety) }}
                       contentContainerStyle={styles.slideContent}
                       showsVerticalScrollIndicator
                       persistentScrollbar
