@@ -4,7 +4,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -17,6 +16,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { showAlert } from '../ui/dialog';
+import { shareText } from '../utils/shareText';
 
 interface Achievement {
   icon: string;
@@ -149,7 +149,7 @@ export function ShareCard(props: ShareCardProps) {
   async function handleShare() {
     const message = buildShareText({ ...rest, unlockedAchievements });
     try {
-      await Share.share({ message });
+      if ((await shareText(message)) === 'copied') showAlert('コピーしました', '共有する内容をクリップボードにコピーしました。');
     } catch (error) {
       console.error('Share failed:', error);
       showAlert('共有できませんでした', 'もう一度お試しください。');

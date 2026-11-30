@@ -8,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   Image,
-  Share,
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +27,8 @@ import { TraitCheck, TraitCheckState, summarizeTraitChecks } from '../types/trai
 import { FEATURE_FLAGS } from '../constants/featureFlags';
 import * as Haptics from '../utils/haptics';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { shareText } from '../utils/shareText';
+import { showAlert } from '../ui/dialog';
 
 interface Props {
   visible: boolean;
@@ -124,7 +125,7 @@ export function ScanResultModal({
       `※AIの候補は参考情報です。採取・摂取はアプリだけで判断せず、専門家に確認してください。\n` +
       `#薬育ポケット #植物観察 #${plant.name}`;
     try {
-      await Share.share({ message: msg });
+      if ((await shareText(msg)) === 'copied') showAlert('コピーしました', '共有する内容をクリップボードにコピーしました。');
     } catch { /* user cancellation */ }
   }
 
