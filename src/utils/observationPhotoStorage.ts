@@ -8,7 +8,7 @@ import { encodeJpeg } from './encodeJpeg';
 // until they're saved as an observation, at which point the OS is free to
 // evict them at any time — a saved observation's photo could silently break.
 // This copies the photo into the app's persistent document directory only at
-// save time (never for demo/discarded scans, to avoid wasting storage).
+// save time (never for discarded scans, to avoid wasting storage).
 //
 // Web has no durable/cache distinction worth copying between (no
 // FileSystem.documentDirectory), so this is a native-only concern and is a
