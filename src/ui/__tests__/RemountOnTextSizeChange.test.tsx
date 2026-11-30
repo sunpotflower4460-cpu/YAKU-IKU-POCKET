@@ -43,14 +43,28 @@ describe('RemountOnTextSizeChange', () => {
     expect(dialogShown()).toBe(true);
   });
 
-  it('keeps the screens if the size returns before they are rebuilt', () => {
+  it('finishes a started rebuild even if the size is put back', () => {
     runOn('ios');
     render();
     resize(1.353);
     resize(1);
+    // The dialog is still closing, so it must not be reopened yet.
+    expect(dialogShown()).toBe(false);
     act(() => { jest.advanceTimersByTime(REMOUNT_PAUSE_MS); });
-    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(mounted).toHaveBeenCalledTimes(2);
     expect(dialogShown()).toBe(true);
+  });
+
+  it('waits for the size to stop changing', () => {
+    runOn('ios');
+    render();
+    resize(1.118);
+    act(() => { jest.advanceTimersByTime(REMOUNT_PAUSE_MS - 1); });
+    resize(1.353);
+    act(() => { jest.advanceTimersByTime(REMOUNT_PAUSE_MS - 1); });
+    expect(unmounted).not.toHaveBeenCalled();
+    act(() => { jest.advanceTimersByTime(1); });
+    expect(unmounted).toHaveBeenCalledTimes(1);
   });
 
   it.each(['web', 'android'])('leaves the screens alone on %s', (os) => {

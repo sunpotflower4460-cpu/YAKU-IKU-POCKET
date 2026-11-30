@@ -8,24 +8,32 @@ export const REMOUNT_PAUSE_MS = 600;
 /**
  * React Native 0.86 does not measure text again when the iOS text size changes
  * while the app is running, which leaves it clipped until a restart. Rebuild the
- * screens instead. Saved records are kept; the open screen and photos that are
- * not saved yet are not.
+ * screens instead. Saved records and the current screen are kept; open dialogs,
+ * typed text and photos that are not saved yet are not.
  */
 export function RemountOnTextSizeChange({ children }: { children: React.ReactNode }) {
   const { fontScale } = useWindowDimensions();
-  const [builtFor, setBuiltFor] = useState(fontScale);
-  const outdated = Platform.OS === 'ios' && builtFor !== fontScale;
+  const [built, setBuilt] = useState({ fontScale, generation: 0 });
+  const [started, setStarted] = useState(false);
+  const rebuilding = Platform.OS === 'ios' && (started || built.fontScale !== fontScale);
+  // Once dialogs start closing, finish even if the size is put back: iOS cannot
+  // reopen a dialog that is still on its way out.
+  if (rebuilding && !started) setStarted(true);
 
   useEffect(() => {
-    if (!outdated) return;
-    const timer = setTimeout(() => setBuiltFor(fontScale), REMOUNT_PAUSE_MS);
+    if (!started) return;
+    // Each further change restarts the pause.
+    const timer = setTimeout(() => {
+      setBuilt((previous) => ({ fontScale, generation: previous.generation + 1 }));
+      setStarted(false);
+    }, REMOUNT_PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [outdated, fontScale]);
+  }, [started, fontScale]);
 
   // Dialogs close first; the screens are replaced once they are gone.
   return (
-    <RebuildingContext.Provider value={outdated}>
-      <Fragment key={builtFor}>{children}</Fragment>
+    <RebuildingContext.Provider value={rebuilding}>
+      <Fragment key={built.generation}>{children}</Fragment>
     </RebuildingContext.Provider>
   );
 }
