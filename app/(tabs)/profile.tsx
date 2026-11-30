@@ -146,13 +146,10 @@ export default function ProfileScreen() {
   // Saving a photo without a plant lands here: bring the new record into view once.
   const { saved } = useLocalSearchParams<{ saved?: string }>();
   const scrollRef = useRef<ScrollView>(null);
+  // The section reports its position inside the frame, so both are needed.
+  const [frameTop, setFrameTop] = useState<number>();
   const [unidentifiedTop, setUnidentifiedTop] = useState<number>();
   const revealedSaveRef = useRef<string>(undefined);
-  useEffect(() => {
-    if (!saved || unidentifiedTop === undefined || revealedSaveRef.current === saved) return;
-    revealedSaveRef.current = saved;
-    scrollRef.current?.scrollTo({ y: unidentifiedTop, animated: false });
-  }, [saved, unidentifiedTop]);
   const theme = useTheme();
   const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
@@ -181,6 +178,22 @@ export default function ProfileScreen() {
   const sourcesPreviousWebFocusRef = useRef<WebFocusable | null>(null);
   const sourcesTitleRef = useRef<React.ElementRef<typeof Text>>(null);
   const sourcesCloseButtonRef = useRef<React.ElementRef<typeof Pressable>>(null);
+
+  const hasUnidentified = unidentifiedObservations.length > 0;
+  useEffect(() => {
+    // A section that comes back must be measured again.
+    if (!hasUnidentified) setUnidentifiedTop(undefined);
+  }, [hasUnidentified]);
+  useEffect(() => {
+    if (!saved || !hasUnidentified || frameTop === undefined || unidentifiedTop === undefined) return;
+    if (revealedSaveRef.current === saved) return;
+    // Wait for the layout to settle; a new position restarts the wait.
+    const timer = setTimeout(() => {
+      revealedSaveRef.current = saved;
+      scrollRef.current?.scrollTo({ y: frameTop + unidentifiedTop, animated: false });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [saved, hasUnidentified, frameTop, unidentifiedTop]);
 
   const season = getCurrentSeason();
   const seasonCfg = SEASON_CONFIG[season];
@@ -426,12 +439,15 @@ export default function ProfileScreen() {
       <View style={styles.heroOuter}>
       <LinearGradient colors={['#112D24', '#1B4030', '#315740']} style={styles.hero}>
         <View style={styles.identityRow}>
-          <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Ionicons name="person-outline" size={34} color="#FFFFFF" />
-          </View>
+          {/* With very large text the decorative avatar gives its room to the name. */}
+          {fontScale < 1.6 && (
+            <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name="person-outline" size={34} color="#FFFFFF" />
+            </View>
+          )}
           <View style={styles.identityText}>
             <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.playerName} numberOfLines={2}>{playerName}</Text>
-            <Text style={styles.titleText}>{title}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.titleText}>{title}</Text>
           </View>
           <Pressable
             style={({ pressed }) => [styles.editNameBtn, pressed && styles.glassPressed]}
@@ -478,7 +494,7 @@ export default function ProfileScreen() {
       </LinearGradient>
       </View>
 
-      <ResponsiveFrame maxWidth={READING_MAX_WIDTH}>
+      <ResponsiveFrame maxWidth={READING_MAX_WIDTH} onLayout={(event) => setFrameTop(event.nativeEvent.layout.y)}>
       <Section title="観察の記録" icon="stats-chart-outline">
         <View style={styles.statsGrid}>
           <StatBox label="記録した種類" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
