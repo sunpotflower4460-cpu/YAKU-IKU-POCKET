@@ -42,6 +42,8 @@ export interface ScanRecord {
   xpAwarded?: number;
   /** True on the record that added the plant to the collection. */
   firstDiscovery?: boolean;
+  /** True when this record counted toward that day's "new plant" quests. */
+  countedAsNew?: boolean;
   /** How this specimen was obtained — gates which 暮らし content categories can be shown (v3 §10.2/10.3, PR22). */
   sourceOrigin?: SourceOrigin;
 }

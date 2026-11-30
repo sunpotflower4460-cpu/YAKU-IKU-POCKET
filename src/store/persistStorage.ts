@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StateStorage } from 'zustand/middleware';
 
-export type StorageProblem = 'load' | 'save' | null;
+export type StorageProblem = 'load' | 'save' | 'recovered' | null;
+
+const backupName = (name: string) => `${name}.corrupt`;
 
 /**
  * Storage adapter that never replaces saved data the app has not read.
@@ -10,7 +12,13 @@ export type StorageProblem = 'load' | 'save' | null;
  * failed read followed by any update would overwrite the save with defaults.
  * Writes stay blocked until `allowWrites()` is called after a successful load.
  */
-export function createPersistStorage(onWriteResult: (ok: boolean) => void) {
+export function createPersistStorage({
+  onWriteResult,
+  onRecovered,
+}: {
+  onWriteResult: (ok: boolean) => void;
+  onRecovered: () => void;
+}) {
   let writable = false;
 
   const storage: StateStorage = {
@@ -22,7 +30,8 @@ export function createPersistStorage(onWriteResult: (ok: boolean) => void) {
       } catch {
         // Unreadable for good: keep a copy before the app starts a new save.
         // If the copy fails this throws, and the original stays untouched.
-        await AsyncStorage.setItem(`${name}.corrupt`, raw);
+        await AsyncStorage.setItem(backupName(name), raw);
+        onRecovered();
         return null;
       }
       return raw;
@@ -45,5 +54,6 @@ export function createPersistStorage(onWriteResult: (ok: boolean) => void) {
     allowWrites: () => {
       writable = true;
     },
+    discardBackup: (name: string) => AsyncStorage.removeItem(backupName(name)),
   };
 }

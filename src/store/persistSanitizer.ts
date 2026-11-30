@@ -30,6 +30,7 @@ const SOURCE_ORIGINS = new Set<SourceOrigin>([
 const LOCAL_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_MONTH_RE = /^\d{4}-\d{2}$/;
 const MAX_RAW_RECORDS_TO_INSPECT = 1000;
+const LEGACY_HISTORY_LIMIT = 100;
 
 export interface PersistedUserData {
   discoveredPlantIds: string[];
@@ -149,6 +150,7 @@ function sanitizeScanRecord(value: unknown): ScanRecord | null {
   const xpAwarded = nonNegativeSafeInteger(value.xpAwarded);
   if (xpAwarded !== undefined && xpAwarded <= 500) record.xpAwarded = xpAwarded;
   if (typeof value.firstDiscovery === 'boolean') record.firstDiscovery = value.firstDiscovery;
+  if (value.countedAsNew === true) record.countedAsNew = true;
   const traitChecks = sanitizeTraitChecks(value.traitChecks);
   if (traitChecks) record.traitChecks = traitChecks;
   return record;
@@ -273,7 +275,15 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (!isRecord(value)) return {};
   const out: SanitizedPersistedUserData = {};
 
-  const scanHistory = sanitizeScanHistory(value.scanHistory);
+  let scanHistory = sanitizeScanHistory(value.scanHistory);
+  // Earlier versions kept 100 records. A history that long may have lost the
+  // record that discovered a plant, so older entries are marked as not that one.
+  const stored = Array.isArray(value.scanHistory) ? value.scanHistory.length : 0;
+  if (stored === LEGACY_HISTORY_LIMIT) {
+    scanHistory = scanHistory?.map((record) =>
+      record.firstDiscovery === undefined ? { ...record, firstDiscovery: false } : record
+    );
+  }
   if (scanHistory) out.scanHistory = scanHistory;
 
   const rawDiscovered = uniqueStrings(value.discoveredPlantIds, (id) => KNOWN_PLANT_IDS.has(id)) ?? [];

@@ -142,3 +142,40 @@ describe('deleting everything', () => {
     expect([store().xp, store().dataResetCount]).toEqual([0, resets + 1]);
   });
 });
+
+describe("today's new-plant count", () => {
+  const other = getPlantById('p002')!;
+
+  it("is not lowered when yesterday's discovery and a rescan of it are deleted", () => {
+    store().recordObservation(plant.id);
+    jest.setSystemTime(new Date(2026, 3, 11, 12));
+    store().recordObservation(plant.id);
+    store().recordObservation(other.id);
+    expect(store().todayNewCount).toBe(1);
+
+    const first = () => store().scanHistory.at(-1)!;
+    store().deleteScanRecord(first().id); // yesterday's discovery
+    store().deleteScanRecord(first().id); // today's rescan, now the discovery
+    expect(store().todayNewCount).toBe(1);
+    expect(store().discoveredPlantIds).toEqual([other.id]);
+  });
+
+  it("moves to another of today's records of the same plant", () => {
+    store().recordObservation(plant.id);
+    store().recordObservation(plant.id);
+    store().deleteScanRecord(store().scanHistory.at(-1)!.id);
+    expect(store().todayNewCount).toBe(1);
+    store().deleteScanRecord(store().scanHistory[0].id);
+    expect(store().todayNewCount).toBe(0);
+  });
+});
+
+describe('claims made under the previous monthly key', () => {
+  it('stay claimed within the same season', () => {
+    const spring = SEASONAL_CHALLENGES['春'][0];
+    useGameStore.setState({ seasonalQuestMonth: '2026-04', claimedSeasonalQuestIds: [spring.id] });
+    store().startSession();
+    expect(store().claimedSeasonalQuestIds).toEqual([spring.id]);
+    expect(store().seasonalQuestMonth).toBe('2026-03');
+  });
+});

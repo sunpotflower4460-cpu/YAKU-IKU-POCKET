@@ -32,6 +32,7 @@ import { normalizeForSearch } from '../../src/utils/kana';
 import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
+import { useClientReady } from '../../src/utils/useClientReady';
 
 type FilterDiscovered = 'all' | 'discovered' | 'undiscovered' | 'favorites' | 'noted';
 type FilterDanger = 'all' | DangerLevel;
@@ -63,6 +64,7 @@ const FAMILY_OPTIONS: string[] = Array.from(
 export default function ZukanScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const clientReady = useClientReady();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
@@ -409,6 +411,10 @@ export default function ZukanScreen() {
 
     </View>
   );
+
+  // The static web page is built on one day and read on another, so the dated
+  // content is rendered in the browser only.
+  if (!clientReady) return <View style={{ flex: 1, backgroundColor: theme.colors.canvas }} />;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>

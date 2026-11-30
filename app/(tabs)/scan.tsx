@@ -238,6 +238,8 @@ export default function ScanScreen() {
       });
       const { uri, base64 } = photo ?? {};
       if (!uri || !base64) throw new Error('Camera returned an empty photo');
+      // iOS also reports a session restart as a mount error; a photo proves it works.
+      setCameraError(false);
       setPhotos((prev) => [
         ...prev,
         { id: `photo_${Date.now()}_${prev.length}`, uri, base64, organ: 'auto' },

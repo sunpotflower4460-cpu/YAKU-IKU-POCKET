@@ -176,3 +176,14 @@ describe('sanitizePersistedGameState', () => {
     expect(safe.seasonalQuestMonth).toBeUndefined();
   });
 });
+
+describe('records from a history the previous version had trimmed', () => {
+  const history = (length: number) => Array.from({ length }, (_, index) => ({
+    id: `s${index}`, plantId: PLANTS[0].id, scannedAt: '2026-08-28T00:00:00.000Z',
+  }));
+
+  it('are marked as not the discovery when the history was at its old limit', () => {
+    expect(sanitizePersistedGameState({ scanHistory: history(100) }).scanHistory?.[0].firstDiscovery).toBe(false);
+    expect(sanitizePersistedGameState({ scanHistory: history(99) }).scanHistory?.[0].firstDiscovery).toBeUndefined();
+  });
+});

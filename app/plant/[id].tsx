@@ -81,6 +81,7 @@ export default function PlantDetailScreen() {
     setPlantNote,
     discoveredPlantIds,
     markSafetyCardViewed,
+    _hasHydrated: hasHydrated,
     setScanRevisit,
     setScanOrigin,
     deleteScanRecord,
@@ -95,10 +96,11 @@ export default function PlantDetailScreen() {
   const hasDangerousLookalike = lookalikes.some((risk) => risk.severity === 'high_risk');
 
   useEffect(() => {
-    if (plant?.danger === 'RED') {
+    // A write before the save is restored would be overwritten by it.
+    if (hasHydrated && plant?.danger === 'RED') {
       markSafetyCardViewed(plant.id);
     }
-  }, [plant?.id, plant?.danger, markSafetyCardViewed]);
+  }, [hasHydrated, plant?.id, plant?.danger, markSafetyCardViewed]);
 
   const isFavorite = favoritePlantIds.includes(id ?? '');
   const savedNote = plantNotes[id ?? ''] ?? '';

@@ -39,6 +39,7 @@ import { ScanRecord } from '../../src/types';
 import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
 import { showAlert } from '../../src/ui/dialog';
 import { shareText } from '../../src/utils/shareText';
+import { useClientReady } from '../../src/utils/useClientReady';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -151,6 +152,7 @@ function formatScanDate(iso: string): string {
 export default function ProfileScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const compactLayout = width < 380 || fontScale >= 1.3;
@@ -390,6 +392,10 @@ export default function ProfileScreen() {
       ]
     );
   }
+
+  // The static web page is built on one day and read on another, so the dated
+  // content is rendered in the browser only.
+  if (!clientReady) return <View style={{ flex: 1, backgroundColor: theme.colors.canvas }} />;
 
   return (
     <>

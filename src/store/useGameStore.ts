@@ -55,10 +55,17 @@ function isPhotoReferenced(state: PhotoReferenceState, imageUri: string): boolea
   );
 }
 
-const persistence = createPersistStorage((ok) => {
-  const problem: StorageProblem = ok ? null : 'save';
-  // Only on change: setting state writes again, which would loop while saving fails.
-  if (useGameStore.getState().storageProblem !== problem) useGameStore.setState({ storageProblem: problem });
+const STORAGE_KEY = 'yaku-iku-storage';
+
+const persistence = createPersistStorage({
+  onWriteResult: (ok) => {
+    const current = useGameStore.getState().storageProblem;
+    // A good write clears only a write problem; a recovery notice stays until dismissed.
+    const next: StorageProblem = ok ? (current === 'save' ? null : current) : 'save';
+    // Only on change: setting state writes again, which would loop while saving fails.
+    if (current !== next) useGameStore.setState({ storageProblem: next });
+  },
+  onRecovered: () => useGameStore.setState({ storageProblem: 'recovered' }),
 });
 
 function seasonalObservedCount(scanHistory: ScanRecord[], today: string): number {
@@ -76,11 +83,18 @@ function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState>
   // History is newest first, so the last match is the oldest remaining record.
   const heir = target.firstDiscovery ? samePlant[samePlant.length - 1] : undefined;
   let removedXp = target.xpAwarded;
+  const isToday = (record: ScanRecord) => localDayFromISO(record.scannedAt) === state.todayDate;
+  // Today's "new plant" count moves to another of today's records of the same
+  // plant; otherwise deleting the counted record lowers it.
+  const countsToday = target.countedAsNew === true && isToday(target);
+  const heirTakesCount = countsToday && heir !== undefined && isToday(heir);
   if (heir) {
     // The oldest remaining record becomes the discovery and keeps its reward.
     removedXp = heir.xpAwarded;
     scanHistory = scanHistory.map((record) =>
-      record.id === heir.id ? { ...record, firstDiscovery: true, xpAwarded: target.xpAwarded } : record
+      record.id === heir.id
+        ? { ...record, firstDiscovery: true, xpAwarded: target.xpAwarded, ...(heirTakesCount ? { countedAsNew: true } : {}) }
+        : record
     );
   }
 
@@ -89,7 +103,6 @@ function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState>
   const legacyOnly = target.firstDiscovery === undefined && state.scanHistory.length < 100;
   const removeDiscovery = samePlant.length === 0 && (target.firstDiscovery === true || legacyOnly);
 
-  const isToday = (record: ScanRecord) => localDayFromISO(record.scannedAt) === state.todayDate;
   const changes: Partial<GameState> = {
     scanHistory,
     discoveredPlantIds: removeDiscovery
@@ -104,8 +117,7 @@ function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState>
 
   if (isToday(target)) {
     const plants = scanHistory.filter(isToday).flatMap((record) => findKnownPlant(record.plantId) ?? []);
-    const newCount =
-      state.todayNewCount - (target.firstDiscovery ? 1 : 0) + (heir && isToday(heir) ? 1 : 0);
+    const newCount = state.todayNewCount - (countsToday && !heirTakesCount ? 1 : 0);
     changes.todayScanCount = Math.max(0, state.todayScanCount - 1);
     changes.todayNewCount = Math.max(0, newCount);
     changes.todayMaxRarity = Math.max(0, ...plants.map((plant) => plant.rarity));
@@ -279,7 +291,8 @@ export const useGameStore = create<GameState>()(
           1;
 
         const isNewDay = todayDate !== today;
-        const isNewSeason = seasonalQuestMonth !== period;
+        // Earlier versions stored the current month; any month of this season counts.
+        const isNewSeason = !seasonalQuestMonth || seasonPeriodKey(`${seasonalQuestMonth}-01`) !== period;
 
         set({
           lastLoginDate: today,
@@ -293,10 +306,8 @@ export const useGameStore = create<GameState>()(
             todayCategories: [],
             claimedChallengeIds: [],
           }),
-          ...(isNewSeason && {
-            claimedSeasonalQuestIds: [],
-            seasonalQuestMonth: period,
-          }),
+          ...(isNewSeason && { claimedSeasonalQuestIds: [] }),
+          seasonalQuestMonth: period,
         });
       },
 
@@ -371,7 +382,12 @@ export const useGameStore = create<GameState>()(
         set((state) => {
           const isNew = !state.discoveredPlantIds.includes(plantId);
           const gainedXp = isNew ? (RARITY_XP[rarity] ?? 100) : XP_PER_RESCAN;
-          const saved: ScanRecord = { ...record, xpAwarded: gainedXp, firstDiscovery: isNew };
+          const saved: ScanRecord = {
+            ...record,
+            xpAwarded: gainedXp,
+            firstDiscovery: isNew,
+            ...(isNew ? { countedAsNew: true } : {}),
+          };
           return {
             discoveredPlantIds: isNew
               ? [...state.discoveredPlantIds, plantId]
@@ -495,6 +511,7 @@ export const useGameStore = create<GameState>()(
         if (get().storageProblem === 'load') return false;
         set((state) => ({ ...INITIAL_USER_DATA, dataResetCount: state.dataResetCount + 1 }));
         void clearObservationPhotos();
+        void persistence.discardBackup(STORAGE_KEY);
         return true;
       },
 
@@ -574,7 +591,7 @@ export const useGameStore = create<GameState>()(
       getXpToNextLevel: () => XP_PER_LEVEL - (get().xp % XP_PER_LEVEL),
     }),
     {
-      name: 'yaku-iku-storage',
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => persistence.storage),
       version: 1,
       // On web the saved state is applied after React has hydrated the static

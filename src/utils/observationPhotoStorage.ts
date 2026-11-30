@@ -48,8 +48,9 @@ let storageGeneration = 0;
 // makes cross-restart collisions vanishingly unlikely.
 let photoSequence = 0;
 
-const WEB_PHOTO_MAX_EDGE = 480;
-const WEB_PHOTO_QUALITY = 0.6;
+// About 15–25 KB each, so both web limits fit in browser storage.
+const WEB_PHOTO_MAX_EDGE = 360;
+const WEB_PHOTO_QUALITY = 0.5;
 
 // Cache folders where expo-camera and expo-image-manipulator write photos.
 const PHOTO_CACHE_DIRS = FileSystem.cacheDirectory
@@ -215,6 +216,11 @@ export async function deleteObservationPhoto(uri?: string): Promise<void> {
     typeof FileSystem.deleteAsync !== 'function'
   ) {
     return;
+  }
+
+  // A repeated save of the same capture must copy it again, not reuse this file.
+  for (const [sourceUri, cached] of recentCopies) {
+    if (cached.uri === uri) recentCopies.delete(sourceUri);
   }
 
   try {

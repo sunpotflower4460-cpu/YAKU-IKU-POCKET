@@ -49,6 +49,16 @@ describe('persistObservationPhoto', () => {
     jest.clearAllMocks();
   });
 
+  it('copies again after the saved copy was deleted', async () => {
+    mockGetInfoAsync.mockResolvedValue({ exists: true });
+    mockCopyAsync.mockResolvedValue(undefined);
+    const first = await persistObservationPhoto('file:///cache/again.jpg');
+    await deleteObservationPhoto(first);
+    const second = await persistObservationPhoto('file:///cache/again.jpg');
+    expect(second).not.toBe(first);
+    expect(mockCopyAsync).toHaveBeenCalledTimes(2);
+  });
+
   it('copies the cache photo into the documents dir and returns the new URI', async () => {
     mockGetInfoAsync.mockResolvedValue({ exists: true });
     mockCopyAsync.mockResolvedValue(undefined);

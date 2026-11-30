@@ -36,6 +36,7 @@ import {
   Challenge,
   ChallengeSnap,
 } from '../../src/data/challenges';
+import { useClientReady } from '../../src/utils/useClientReady';
 
 // Milestones: [ threshold, iconName, title, desc ]. The final milestone
 // always tracks TOTAL_PLANTS so it doesn't go stale as the catalog grows.
@@ -49,6 +50,7 @@ const MILESTONES: [number, string, string, string][] = [
 export default function HomeScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const wideLayout = width >= 768 && fontScale < 1.3;
@@ -154,6 +156,10 @@ export default function HomeScreen() {
     if (danger === 'YELLOW') return theme.colors.statusCaution;
     return theme.colors.statusObserved;
   }
+
+  // The static web page is built on one day and read on another, so the dated
+  // content is rendered in the browser only.
+  if (!clientReady) return <View style={{ flex: 1, backgroundColor: theme.colors.canvas }} />;
 
   return (
     <>
@@ -489,10 +495,10 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionRow}>
             <View style={styles.sectionHeadingGrow}>
-              <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title="今月の季節クエスト" iconColor={seasonAccent} />
+              <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title="今の季節のクエスト" iconColor={seasonAccent} />
             </View>
             <View style={[styles.sectionBadge, { backgroundColor: theme.colors.surfaceSecondary }]}>
-              <Text style={[styles.sectionBadgeText, { color: theme.colors.textSecondary }]}>月次</Text>
+              <Text style={[styles.sectionBadgeText, { color: theme.colors.textSecondary }]}>季節ごと</Text>
             </View>
           </View>
           {seasonalChallenges.map((challenge) => {
