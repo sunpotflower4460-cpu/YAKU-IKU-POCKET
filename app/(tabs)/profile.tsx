@@ -384,7 +384,7 @@ export default function ProfileScreen() {
   function handleDeleteAllData() {
     showAlert(
       'すべてのデータを削除',
-      '図鑑・XP・履歴・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
+      '図鑑・XP・履歴・写真・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
       [
         { text: 'キャンセル', style: 'cancel' },
         {
@@ -784,7 +784,7 @@ export default function ProfileScreen() {
         <View style={[styles.settingsCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
           <Text style={[styles.settingsGroupLabel, { color: theme.colors.textPrimary }]}>データ管理</Text>
           <SettingsRow icon="share-outline" label="観察データをエクスポート" onPress={handleExportData} />
-          <SettingsRow icon="trash-outline" label="すべてのデータを削除" onPress={handleDeleteAllData} danger />
+          <SettingsRow icon="trash-outline" label="すべてのデータを削除" onPress={handleDeleteAllData} danger last />
         </View>
 
         <View style={[styles.settingsCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
@@ -983,17 +983,20 @@ function SettingsRow({
   label,
   onPress,
   danger = false,
+  last = false,
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
   onPress: () => void;
   danger?: boolean;
+  /** The final row of a card has nothing below it to separate. */
+  last?: boolean;
 }) {
   const theme = useTheme();
   const color = danger ? theme.colors.statusDanger : theme.colors.textSecondary;
   return (
     <Pressable
-      style={({ pressed }) => [styles.legalRow, { borderBottomColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
+      style={({ pressed }) => [styles.legalRow, { borderBottomColor: theme.colors.borderSubtle }, last && styles.legalRowLast, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -1235,6 +1238,7 @@ const styles = StyleSheet.create({
   segmentBtnStacked: { flex: 0, width: '100%' },
   segmentBtnText: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
   legalRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2, paddingVertical: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  legalRowLast: { borderBottomWidth: 0 },
   legalRowText: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 19, fontWeight: '600' },
   versionText: { marginTop: 12, fontSize: 12, lineHeight: 16, textAlign: 'center' },
   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
