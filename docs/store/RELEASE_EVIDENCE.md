@@ -12,7 +12,7 @@
 | `npm ci --dry-run`（lockfile との整合） | 成功 |
 | typecheck / `check:api` | 成功 |
 | lint（`--max-warnings 0`） | 成功 |
-| Jest | 54スイート、714件成功 |
+| Jest | 54スイート、715件成功 |
 | Web export | 成功 |
 | 禁止表現の確認（CIと同じ語） | `src/`・`app/` に一致なし |
 | 配布物の秘密情報確認 | `dist/` に `api.anthropic.com`・`sk-ant-`・`x-api-key` なし |
