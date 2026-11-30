@@ -3,6 +3,7 @@ import {
   clearObservationPhotos,
   deleteObservationPhoto,
   persistObservationPhoto,
+  rebaseObservationPhotoUri,
 } from '../observationPhotoStorage';
 
 const mockGetInfoAsync = jest.fn();
@@ -17,6 +18,25 @@ jest.mock('expo-file-system/legacy', () => ({
   copyAsync: (...args: unknown[]) => mockCopyAsync(...args),
   deleteAsync: (...args: unknown[]) => mockDeleteAsync(...args),
 }));
+
+describe('rebaseObservationPhotoUri', () => {
+  const name = '1700000000000_1_abc123.jpg';
+
+  it('moves a managed photo from an earlier app container to the current one', () => {
+    expect(rebaseObservationPhotoUri(`file:///var/mobile/Containers/Data/Application/OLD/Documents/observations/${name}`))
+      .toBe(`file:///mock-documents/observations/${name}`);
+  });
+
+  it.each([
+    'file:///cache/photo.jpg',
+    'file:///x/Documents/observations/other.jpg',
+    `file:///x/Documents/observations/../${name}`,
+    `https://example.test/Documents/observations/${name}`,
+    'data:image/jpeg;base64,AAAA',
+  ])('leaves %s unchanged', (uri) => {
+    expect(rebaseObservationPhotoUri(uri)).toBe(uri);
+  });
+});
 
 describe('persistObservationPhoto', () => {
   beforeEach(async () => {

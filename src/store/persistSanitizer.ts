@@ -4,6 +4,7 @@ import { CHALLENGES, SEASONAL_CHALLENGES } from '../data/challenges';
 import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
+import { rebaseObservationPhotoUri } from '../utils/observationPhotoStorage';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
@@ -127,7 +128,9 @@ function sanitizeScanRecord(value: unknown): ScanRecord | null {
     plantId: value.plantId,
     scannedAt: value.scannedAt,
   };
-  if (typeof value.imageUri === 'string' && value.imageUri.length > 0) record.imageUri = value.imageUri;
+  if (typeof value.imageUri === 'string' && value.imageUri.length > 0) {
+    record.imageUri = rebaseObservationPhotoUri(value.imageUri);
+  }
   if (typeof value.revisitAt === 'string' && LOCAL_DAY_RE.test(value.revisitAt)) record.revisitAt = value.revisitAt;
   // Records saved before this field existed stay provisional. Review states
   // cannot come from this app, so a stored one is lowered to the user's choice.
@@ -186,7 +189,7 @@ function sanitizeUnidentified(
       continue;
     }
     const imageUri = typeof raw.imageUri === 'string' && raw.imageUri.length > 0
-      ? raw.imageUri
+      ? rebaseObservationPhotoUri(raw.imageUri)
       : undefined;
     // If an old/corrupt save assigned one photo to both an identified and an
     // unidentified entry, prefer the identified history owner. This restores

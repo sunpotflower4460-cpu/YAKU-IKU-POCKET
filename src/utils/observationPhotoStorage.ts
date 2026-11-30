@@ -102,6 +102,17 @@ function isManagedObservationPhoto(uri: string): boolean {
   return MANAGED_PHOTO_NAME.test(fileName);
 }
 
+/**
+ * iOS gives the app a new container path after an update or a restore, so a
+ * stored absolute photo URI stops resolving. Point a managed photo back at the
+ * current documents directory; every other URI is returned unchanged.
+ */
+export function rebaseObservationPhotoUri(uri: string): string {
+  if (!OBSERVATIONS_DIR || !uri.startsWith('file://')) return uri;
+  const match = uri.match(/\/Documents\/observations\/([^/]+)$/);
+  return match && MANAGED_PHOTO_NAME.test(match[1]) ? `${OBSERVATIONS_DIR}${match[1]}` : uri;
+}
+
 async function copyToDurableStorage(cacheUri: string): Promise<string> {
   try {
     await ensureObservationsDir();
