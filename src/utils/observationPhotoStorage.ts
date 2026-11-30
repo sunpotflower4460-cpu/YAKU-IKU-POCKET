@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+// SDK 54 moved these calls to the legacy entry point; the new File/Directory
+// API can replace them after the first release (§6.3).
+import * as FileSystem from 'expo-file-system/legacy';
 
 // Camera-captured photos live in the OS cache directory (expo-camera default)
 // until they're saved as an observation, at which point the OS is free to
