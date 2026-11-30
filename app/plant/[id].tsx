@@ -481,7 +481,7 @@ export default function PlantDetailScreen() {
         <ExpandableTier
           icon="library-outline"
           title="深く学ぶ"
-          subtitle="分類・言い伝え・出典"
+          subtitle="分類・暮らし・出典"
           expanded={expandedTier === 'deep'}
           onToggle={() => setExpandedTier((tier) => (tier === 'deep' ? null : 'deep'))}
         >
@@ -491,7 +491,7 @@ export default function PlantDetailScreen() {
 
           {plant.effects.length > 0 && (
             <>
-              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>用途・言い伝え（根拠未確認）</Text>
+              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>暮らしでの使われ方（出典未確認）</Text>
               <View style={styles.effectTags}>
                 {plant.effects.map((effect) => (
                   <Pressable
@@ -514,7 +514,7 @@ export default function PlantDetailScreen() {
                 ))}
               </View>
               <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>
-                個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。
+                個別の出典は確認していません。効果や安全性の判断には使わないでください。
               </Text>
             </>
           )}

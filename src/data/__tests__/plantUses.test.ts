@@ -10,13 +10,13 @@ describe('getPlantUses (PR22, honesty policy)', () => {
     expect(uses.some((u) => u.category === 'decoration')).toBe(true);
   });
 
-  it('surfaces the existing effects tags as traditional_record culture content, never as a medical claim', () => {
+  it('surfaces use tags as unverified culture content, never as a medical claim', () => {
     const plant = getPlantById('p001')!;
     const uses = getPlantUses(plant);
     const culture = uses.find((u) => u.category === 'culture')!;
-    expect(culture.evidenceLevel).toBe('traditional_record');
+    expect(culture.evidenceLevel).toBe('unverified');
     expect(culture.summary).toContain(plant.effects[0]);
-    expect(culture.warnings.some((w) => w.includes('保証するものではありません'))).toBe(true);
+    expect(culture.warnings.some((w) => w.includes('出典は確認していません'))).toBe(true);
   });
 
   it('never fabricates preparation steps — the food category (if present) says data is pending, not a recipe', () => {

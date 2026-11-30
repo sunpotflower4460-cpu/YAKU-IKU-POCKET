@@ -493,7 +493,7 @@ export function ScanResultModal({
                   <View style={styles.effectsContainer}>
                     <View style={styles.effectsTitleRow}>
                       <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
-                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>用途・言い伝え（根拠未確認）</Text>
+                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>暮らしでの使われ方（出典未確認）</Text>
                     </View>
                     <View style={styles.effectTags}>
                       {plant.effects.map((effect) => (
@@ -508,7 +508,7 @@ export function ScanResultModal({
                         </View>
                       ))}
                     </View>
-                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。</Text>
+                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の出典は確認していません。効果や安全性の判断には使わないでください。</Text>
                   </View>
                 )}
 

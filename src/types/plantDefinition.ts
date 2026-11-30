@@ -65,10 +65,10 @@ export interface ConservationProfile {
 }
 
 export interface CulturalUseRecord {
-  /** e.g. "消化促進" — carried over from the existing `effects` tags. */
+  /** One of PLANT_USE_TAGS — carried over from the catalog's `effects` field. */
   label: string;
-  /** Always present: these are folklore/traditional-use tags, not medical claims. */
-  evidenceStatus: 'traditional_folklore';
+  /** Editorial grouping without a per-entry source. Never a medical claim. */
+  evidenceStatus: 'editorial_unverified';
 }
 
 export interface PlantDefinition {
