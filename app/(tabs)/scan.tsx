@@ -6,13 +6,13 @@ import {
   StyleSheet,
   Animated,
   Pressable,
-  Modal,
   Platform,
   Easing,
   Linking,
   ScrollView,
   Image,
 } from 'react-native';
+import { AppModal } from '../../src/ui/AppModal';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
@@ -522,6 +522,8 @@ export default function ScanScreen() {
         accessibilityRole="text"
         accessibilityLabel="カメラを準備中"
       >
+        {/* The camera view uses light status text, which is unreadable here. */}
+        {isFocused && <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />}
         <ActivityIndicator size="large" color={theme.colors.accentPrimary} />
         <Text style={[styles.permissionLoadingText, { color: theme.colors.textSecondary }]}>カメラを準備中…</Text>
       </View>
@@ -913,7 +915,7 @@ export default function ScanScreen() {
           setReviewPhotoId(undefined);
         }}
       />
-      <Modal
+      <AppModal
         visible={isFocused && scanNotice !== null}
         transparent
         animationType={reduceMotion ? 'none' : 'fade'}
@@ -944,7 +946,7 @@ export default function ScanScreen() {
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       <ScanResultModal
         visible={isFocused && modalVisible}

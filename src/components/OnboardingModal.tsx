@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../utils/haptics';
@@ -204,7 +204,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const isLastSlide = slideIndex === SLIDES.length - 1;
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
@@ -462,7 +462,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
           </View>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

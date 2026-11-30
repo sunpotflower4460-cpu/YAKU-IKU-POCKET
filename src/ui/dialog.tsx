@@ -1,4 +1,5 @@
-import { Alert, AlertButton, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AlertButton, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from './AppModal';
 import { create } from 'zustand';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from './useModalPadding';
@@ -41,7 +42,7 @@ export function DialogHost() {
   const cancel = dialog.buttons.find((button) => button.style === 'cancel');
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={() => choose(cancel)}>
+    <AppModal visible transparent animationType="none" onRequestClose={() => choose(cancel)}>
       <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}
@@ -70,7 +71,7 @@ export function DialogHost() {
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

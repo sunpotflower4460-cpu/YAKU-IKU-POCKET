@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { PRIVACY_POLICY_URL } from '../constants/app';
 import { useTheme } from '../theme/ThemeProvider';
 import { useModalPadding } from '../ui/useModalPadding';
@@ -41,7 +42,7 @@ export function AiConsentModal({ visible, onAgree, onDecline }: Props) {
   const modalPadding = useModalPadding(20);
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDecline}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onDecline}>
       <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           style={[styles.card, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}
@@ -82,7 +83,7 @@ export function AiConsentModal({ visible, onAgree, onDecline }: Props) {
           </Pressable>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

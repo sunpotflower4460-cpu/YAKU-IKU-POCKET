@@ -6,13 +6,13 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Modal,
   Image,
   Linking,
   Switch,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { AppModal } from '../../src/ui/AppModal';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -838,7 +838,7 @@ export default function ProfileScreen() {
         seasonIcon={seasonCfg.icon}
       />
 
-      <Modal visible={editNameVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeEditName}>
+      <AppModal visible={editNameVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeEditName}>
         <KeyboardAvoidingView
           style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay, paddingTop: modalPadding.paddingTop }]}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -899,7 +899,7 @@ export default function ProfileScreen() {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
       <AiConsentModal
         visible={consentVisible}
@@ -910,7 +910,7 @@ export default function ProfileScreen() {
         onDecline={() => setConsentVisible(false)}
       />
 
-      <Modal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
+      <AppModal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
         <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeSources} accessible={false} />
           <View
@@ -945,7 +945,7 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </ScrollView>
     </>
   );

@@ -7,10 +7,10 @@ import {
   SectionList,
   Pressable,
   TextInput,
-  Modal,
   Platform,
   ScrollView,
 } from 'react-native';
+import { AppModal } from '../../src/ui/AppModal';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -432,7 +432,7 @@ export default function ZukanScreen() {
           </Text>
         }
       />
-      <Modal visible={hintPlant !== null} transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={closeHint}>
+      <AppModal visible={hintPlant !== null} transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={closeHint}>
         <View style={[styles.hintOverlay, { backgroundColor: theme.colors.overlay, paddingTop: sheetTopPadding }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} accessible={false} />
           <View style={[styles.hintCard, { backgroundColor: theme.colors.surfacePrimary, shadowColor: theme.colors.shadow, paddingBottom: Math.max(insets.bottom + 20, 32) }]} accessibilityViewIsModal onAccessibilityEscape={closeHint}>
@@ -462,7 +462,7 @@ export default function ZukanScreen() {
             )}
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {viewMode === 'family' ? (
         <SectionList

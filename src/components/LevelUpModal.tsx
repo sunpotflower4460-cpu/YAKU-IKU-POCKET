@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../utils/haptics';
@@ -177,7 +177,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
@@ -292,7 +292,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
           </LinearGradient>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

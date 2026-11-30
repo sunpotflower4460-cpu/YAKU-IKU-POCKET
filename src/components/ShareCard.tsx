@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -160,7 +160,7 @@ export function ShareCard(props: ShareCardProps) {
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType={reduceMotion ? 'none' : 'slide'}
       transparent
@@ -332,7 +332,7 @@ export function ShareCard(props: ShareCardProps) {
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

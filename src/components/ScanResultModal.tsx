@@ -4,12 +4,12 @@ import {
   View,
   Text,
   StyleSheet,
-  Modal,
   Pressable,
   ScrollView,
   Image,
   useWindowDimensions,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { Ionicons } from '@expo/vector-icons';
 import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
@@ -147,7 +147,7 @@ export function ScanResultModal({
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
@@ -572,7 +572,7 @@ export function ScanResultModal({
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

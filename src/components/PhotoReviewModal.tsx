@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { useTheme } from '../theme/ThemeProvider';
 import { CapturedPhoto, ORGAN_CYCLE, ORGAN_LABEL, PhotoOrgan } from '../types/capture';
 import { useReduceMotion } from '../utils/reduceMotion';
@@ -21,7 +22,7 @@ export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRe
   if (!photo) return null;
 
   return (
-    <Modal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+    <AppModal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: colors.overlay }, modalPadding]}>
         <View style={[styles.sheet, { backgroundColor: colors.surfacePrimary }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={[styles.header, { borderColor: colors.borderSubtle }]}>
@@ -66,7 +67,7 @@ export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRe
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

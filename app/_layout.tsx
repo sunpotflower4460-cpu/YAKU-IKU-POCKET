@@ -10,6 +10,7 @@ import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { DialogHost } from '../src/ui/dialog';
 import { StorageWarning } from '../src/components/StorageWarning';
+import { RemountOnTextSizeChange } from '../src/ui/RemountOnTextSizeChange';
 import { useGameStore } from '../src/store/useGameStore';
 
 function ThemedStack() {
@@ -50,7 +51,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <ErrorBoundary>
-            <ThemedStack />
+            <RemountOnTextSizeChange>
+              <ThemedStack />
+            </RemountOnTextSizeChange>
           </ErrorBoundary>
         </ThemeProvider>
       </SafeAreaProvider>
