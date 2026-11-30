@@ -36,7 +36,8 @@ import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { FOCUSED_MAX_WIDTH } from '../../src/theme/layout';
-import { persistObservationPhoto } from '../../src/utils/observationPhotoStorage';
+import { deleteObservationPhoto, persistObservationPhoto } from '../../src/utils/observationPhotoStorage';
+import { MAX_OBSERVATIONS } from '../../src/store/limits';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import {
   CapturedPhoto,
@@ -82,6 +83,7 @@ export default function ScanScreen() {
     recordUnidentifiedObservation,
     aiConsentGiven,
     markCandidatesCompared,
+    dataResetCount,
   } = useGameStore();
   const demoMode = isDemoMode(aiConsentGiven);
 
@@ -90,6 +92,15 @@ export default function ScanScreen() {
   const [facing, setFacing] = useState<CameraType>('back');
   const [flash, setFlash] = useState<'on' | 'off'>('off');
   const cameraRef = useRef<CameraView>(null);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+  // The camera unmounts when the tab loses focus and must report ready again.
+  useEffect(() => {
+    if (!isFocused) {
+      setCameraReady(false);
+      setCameraError(false);
+    }
+  }, [isFocused]);
 
   // Scan state
   const [scanState, setScanState] = useState<ScanState>('idle');
@@ -117,7 +128,16 @@ export default function ScanScreen() {
   const photoUri = photos[0]?.uri ?? null;
   const cameraControlsLocked = scanState !== 'idle' || capturing || savingUnidentified;
   const hasPhotos = photos.length > 0;
-  const captureDisabled = cameraControlsLocked || photos.length >= MAX_CAPTURE_PHOTOS;
+  const captureDisabled = cameraControlsLocked || photos.length >= MAX_CAPTURE_PHOTOS || !cameraReady;
+
+  // "Delete all data" removes the captured files, so drop the tray that shows them.
+  useEffect(() => {
+    setPhotos([]);
+    setResult(null);
+    setModalVisible(false);
+    setScanNotice(null);
+    setScanState('idle');
+  }, [dataResetCount]);
 
   // Animations
   const reduceMotion = useReduceMotion();
@@ -194,6 +214,8 @@ export default function ScanScreen() {
     ? '未特定の観察記録を保存中...'
     : capturing
       ? '写真を撮影中...'
+      : cameraError
+        ? 'カメラを起動できませんでした。画面を開き直してください'
       : scanState === 'idle'
         ? (photos.length === 0
             ? '植物にカメラをかざしてください'
@@ -305,8 +327,8 @@ export default function ScanScreen() {
             }
           : {
               title: 'AIに接続できませんでした',
-              message: '写真を残しています。通信状況を確認してから、もう一度候補を確認してください。',
-              canSaveUnidentified: false,
+              message: '写真を残しています。通信状況を確認してからもう一度候補を確認するか、未特定のまま記録してください。',
+              canSaveUnidentified: true,
             });
         return;
       }
@@ -334,7 +356,7 @@ export default function ScanScreen() {
       console.error('[Scan] Error:', err);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setScanState('idle');
-      setScanNotice({ title: '候補を確認できませんでした', message: '写真を残しています。もう一度候補を確認してください。', canSaveUnidentified: false });
+      setScanNotice({ title: '候補を確認できませんでした', message: '写真を残しています。もう一度候補を確認するか、未特定のまま記録してください。', canSaveUnidentified: true });
     }
   }
 
@@ -394,7 +416,13 @@ export default function ScanScreen() {
           )
         : recordUnidentifiedObservation(durableUri);
       if (outcome !== 'saved') {
-        showSaveError(outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE : '候補の植物が図鑑に見つかりませんでした。');
+        // Do not leave a copy behind for a record that was not made.
+        if (outcome !== 'duplicate' && durableUri !== photoUri) void deleteObservationPhoto(durableUri);
+        showSaveError(
+          outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE
+            : outcome === 'full' ? `観察記録は${MAX_OBSERVATIONS}件まで保存できます。不要な記録を削除してから保存してください。`
+              : '候補の植物が図鑑に見つかりませんでした。'
+        );
         return;
       }
 
@@ -526,6 +554,8 @@ export default function ScanScreen() {
           style={StyleSheet.absoluteFill}
           facing={facing}
           flash={flash}
+          onCameraReady={() => setCameraReady(true)}
+          onMountError={() => setCameraError(true)}
         />}
 
         {(scanState === 'scanning' || savingUnidentified) && (

@@ -1,6 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import {
-  Alert,
   Image,
   Linking,
   Platform,
@@ -37,6 +36,7 @@ import {
 import { SourceOrigin, USE_GATE_LABEL, UseGate } from '../../src/types/plantUse';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
+import { showAlert } from '../../src/ui/dialog';
 
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
@@ -116,6 +116,15 @@ export default function PlantDetailScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedNote]);
 
+  // Leaving the screen keeps what was typed. Clearing a note still goes through
+  // the delete button's confirmation.
+  const draftRef = useRef({ text: noteText, saved: savedNote });
+  draftRef.current = { text: noteText, saved: savedNote };
+  useEffect(() => () => {
+    const { text, saved } = draftRef.current;
+    if (text.trim() && text !== saved) useGameStore.getState().setPlantNote(id ?? '', text);
+  }, [id]);
+
   function handleSaveNote() {
     if (noteText === savedNote) return;
     setPlantNote(id ?? '', noteText);
@@ -124,7 +133,7 @@ export default function PlantDetailScreen() {
   }
 
   function handleDeleteNote() {
-    Alert.alert('メモを削除', 'このメモを削除してもよいですか？', [
+    showAlert('メモを削除', 'このメモを削除してもよいですか？', [
       { text: 'キャンセル', style: 'cancel' },
       {
         text: '削除',
@@ -167,7 +176,7 @@ export default function PlantDetailScreen() {
 
   function handleSetRevisit() {
     if (!latestScan) return;
-    Alert.alert('再訪の目安を設定', '花や実がつく頃に、もう一度観察するための目安です。', [
+    showAlert('再訪の目安を設定', '花や実がつく頃に、もう一度観察するための目安です。', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '2週間後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(14)) },
       { text: '1ヶ月後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(30)) },
@@ -177,7 +186,7 @@ export default function PlantDetailScreen() {
 
   function handleClearRevisit() {
     if (!latestScan) return;
-    Alert.alert('再訪予定を取り消す', 'この再訪予定を取り消しますか？', [
+    showAlert('再訪予定を取り消す', 'この再訪予定を取り消しますか？', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '取り消す', style: 'destructive', onPress: () => setScanRevisit(latestScan.id, undefined) },
     ]);
@@ -196,7 +205,7 @@ export default function PlantDetailScreen() {
   const plantPracticeRecords = practiceRecords.filter((record) => record.plantId === (id ?? ''));
 
   function handleDeleteScan(scanId: string) {
-    Alert.alert('観察記録を削除', 'この観察記録と保存した写真を削除します。記録で得たXPも取り消します。', [
+    showAlert('観察記録を削除', 'この観察記録と保存した写真を削除します。記録で得たXPも取り消します。', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '削除', style: 'destructive', onPress: () => deleteScanRecord(scanId) },
     ]);
@@ -204,7 +213,7 @@ export default function PlantDetailScreen() {
 
   function handleSetOrigin() {
     if (!latestScan) return;
-    Alert.alert('入手経路を選択', 'この観察のメモとして保存します。', [
+    showAlert('入手経路を選択', 'この観察のメモとして保存します。', [
       { text: 'キャンセル', style: 'cancel' },
       ...(Object.keys(ORIGIN_LABEL) as SourceOrigin[]).map((origin) => ({
         text: ORIGIN_LABEL[origin],
@@ -222,7 +231,7 @@ export default function PlantDetailScreen() {
   }
 
   function handleDeletePracticeRecord(recordId: string) {
-    Alert.alert('実践記録を削除', 'この記録を削除してもよいですか？', [
+    showAlert('実践記録を削除', 'この記録を削除してもよいですか？', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '削除', style: 'destructive', onPress: () => deletePracticeRecord(recordId) },
     ]);
@@ -278,6 +287,7 @@ export default function PlantDetailScreen() {
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.heroOuter}>
@@ -500,7 +510,7 @@ export default function PlantDetailScreen() {
             style={({ pressed }) => [styles.compareCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push('/(tabs)/scan');
+              router.dismissTo('/(tabs)/scan');
             }}
             accessibilityRole="button"
             accessibilityLabel="観察画面を開いて現物と見比べる"
@@ -535,7 +545,7 @@ export default function PlantDetailScreen() {
                     ]}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      router.push(`/(tabs)/zukan?filterEffect=${encodeURIComponent(effect)}`);
+                      router.dismissTo({ pathname: '/(tabs)/zukan', params: { filterEffect: effect, from: String(Date.now()) } });
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={`${effect}に関連する植物を図鑑で見る`}
@@ -786,7 +796,7 @@ export default function PlantDetailScreen() {
 
         <Pressable
           style={({ pressed }) => [styles.scanCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
-          onPress={() => router.push('/(tabs)/scan')}
+          onPress={() => router.dismissTo('/(tabs)/scan')}
           accessibilityRole="button"
           accessibilityLabel="観察を続ける"
         >

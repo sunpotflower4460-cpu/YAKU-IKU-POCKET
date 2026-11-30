@@ -1,4 +1,5 @@
 import { sanitizePersistedGameState } from '../persistSanitizer';
+import { MAX_OBSERVATIONS } from '../limits';
 import { PLANTS } from '../../data/plants';
 import { CHALLENGES, SEASONAL_CHALLENGES } from '../../data/challenges';
 
@@ -79,7 +80,7 @@ describe('sanitizePersistedGameState', () => {
 
   it('caps persisted record arrays and rejects invalid nested trait/source values', () => {
     const plant = PLANTS[0];
-    const scanHistory = Array.from({ length: 130 }, (_, index) => ({
+    const scanHistory = Array.from({ length: MAX_OBSERVATIONS + 30 }, (_, index) => ({
       id: `scan_${index}`,
       plantId: plant.id,
       scannedAt: '2026-08-28T00:00:00.000Z',
@@ -94,7 +95,7 @@ describe('sanitizePersistedGameState', () => {
     const scans = safe.scanHistory;
 
     expect(scans).toBeDefined();
-    expect(scans).toHaveLength(100);
+    expect(scans).toHaveLength(MAX_OBSERVATIONS);
     expect(scans?.[0].sourceOrigin).toBeUndefined();
     expect(scans?.[1].sourceOrigin).toBe('wild_observed');
     expect(scans?.[0].traitChecks).toEqual([{ traitId: 'leaf', state: 'match', userNote: 'ok' }]);

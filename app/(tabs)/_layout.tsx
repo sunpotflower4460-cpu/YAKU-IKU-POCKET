@@ -12,6 +12,8 @@ import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
 
+const LEVEL_UP_DELAY_MS = 700;
+
 export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -76,12 +78,17 @@ export default function TabLayout() {
       prevLevelRef.current = currentLevel;
       return;
     }
-    if (currentLevel > prevLevelRef.current) {
+    const leveledUp = currentLevel > prevLevelRef.current;
+    prevLevelRef.current = currentLevel;
+    if (!leveledUp) return;
+    // XP often arrives while the result sheet is closing. iOS drops a modal
+    // presented during that transition, so wait for it to finish.
+    const timer = setTimeout(() => {
       setLevelUpData({ level: currentLevel, title: getPlayerTitle(currentLevel) });
       setLevelUpVisible(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
-    prevLevelRef.current = currentLevel;
+    }, LEVEL_UP_DELAY_MS);
+    return () => clearTimeout(timer);
   }, [currentLevel, hasHydrated]);
 
   return (

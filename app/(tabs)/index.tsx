@@ -108,8 +108,11 @@ export default function HomeScreen() {
     (p) => p.rarity >= 4 && discoveredPlantIds.includes(p.id)
   );
 
-  const recentPlants = [...discoveredPlantIds]
-    .reverse()
+  // Newest observation first; plants collected without a record follow.
+  const recentPlants = [...new Set([
+    ...scanHistory.map((record) => record.plantId),
+    ...[...discoveredPlantIds].reverse(),
+  ])]
     .slice(0, 6)
     .map((id) => PLANTS.find((p) => p.id === id))
     .filter((p): p is (typeof PLANTS)[number] => p !== undefined);

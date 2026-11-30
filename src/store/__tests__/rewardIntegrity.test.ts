@@ -2,6 +2,7 @@ import { getDailyChallenges, SEASONAL_CHALLENGES } from '../../data/challenges';
 import { getPlantById, PLANTS } from '../../data/plants';
 import { getCurrentSeason, getSeasonalPlants } from '../../utils/season';
 import { seasonPeriodKey } from '../../utils/seasonalQuest';
+import { MAX_OBSERVATIONS } from '../limits';
 import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../useGameStore';
 
 jest.mock('../../utils/observationPhotoStorage', () => ({
@@ -97,5 +98,47 @@ describe('a calendar that moves back a day', () => {
     store().startSession();
     expect({ streak: store().streak, count: store().todayScanCount, day: store().todayDate }).toEqual(before);
     expect(before.streak).toBe(2);
+  });
+});
+
+describe('the observation limit', () => {
+  const records = () => Array.from({ length: MAX_OBSERVATIONS }, (_, index) => ({
+    id: `s${index}`, plantId: plant.id, scannedAt: '2026-01-01T00:00:00.000Z', imageUri: `file://${index}.jpg`,
+  }));
+  const notes = () => Array.from({ length: MAX_OBSERVATIONS }, (_, index) => ({
+    id: `u${index}`, observedAt: '2026-01-01T00:00:00.000Z',
+  }));
+
+  it('refuses a new record instead of dropping the oldest one', () => {
+    useGameStore.setState({ scanHistory: records(), unidentifiedObservations: notes() });
+    expect(store().recordObservation(plant.id, 'file://new.jpg')).toBe('full');
+    expect(store().recordUnidentifiedObservation('file://other.jpg')).toBe('full');
+    expect(store().scanHistory).toHaveLength(MAX_OBSERVATIONS);
+    expect(store().scanHistory.at(-1)?.id).toBe(`s${MAX_OBSERVATIONS - 1}`);
+    expect(store().xp).toBe(0);
+  });
+});
+
+describe('records saved before XP was stored on them', () => {
+  it('takes back what saving used to award, so re-saving gains nothing', () => {
+    useGameStore.setState({
+      scanHistory: [{ id: 'old', plantId: plant.id, scannedAt: '2026-01-01T00:00:00.000Z' }],
+      discoveredPlantIds: [plant.id],
+      xp: RARITY_XP[plant.rarity],
+    });
+    store().deleteScanRecord('old');
+    expect([store().xp, store().discoveredPlantIds]).toEqual([0, []]);
+  });
+});
+
+describe('deleting everything', () => {
+  it('is refused while the save could not be loaded', () => {
+    useGameStore.setState({ xp: 10, storageProblem: 'load' });
+    expect(store().resetAllData()).toBe(false);
+    expect(store().xp).toBe(10);
+    useGameStore.setState({ storageProblem: null });
+    const resets = store().dataResetCount;
+    expect(store().resetAllData()).toBe(true);
+    expect([store().xp, store().dataResetCount]).toEqual([0, resets + 1]);
   });
 });

@@ -6,6 +6,7 @@ import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
 import { rebaseObservationPhotoUri } from '../utils/observationPhotoStorage';
 import { AI_CONSENT_VERSION } from '../constants/ai';
+import { MAX_OBSERVATIONS } from './limits';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
@@ -168,7 +169,7 @@ function sanitizeScanHistory(value: unknown): ScanRecord[] | undefined {
     seenIds.add(record.id);
     if (record.imageUri) seenImageUris.add(record.imageUri);
     result.push(record);
-    if (result.length >= 100) break;
+    if (result.length >= MAX_OBSERVATIONS) break;
   }
   return result;
 }
@@ -212,7 +213,7 @@ function sanitizeUnidentified(
         ? { revisitAt: raw.revisitAt }
         : {}),
     });
-    if (result.length >= 100) break;
+    if (result.length >= MAX_OBSERVATIONS) break;
   }
   return result;
 }

@@ -10,7 +10,6 @@ import {
   Image,
   Linking,
   Share,
-  Alert,
   Switch,
   KeyboardAvoidingView,
   Platform,
@@ -39,6 +38,7 @@ import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL, APP_VERSION } from '../../src/constants/app';
 import { ScanRecord } from '../../src/types';
 import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
+import { showAlert } from '../../src/ui/dialog';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -167,6 +167,7 @@ export default function ProfileScreen() {
   const [shareCardVisible, setShareCardVisible] = useState(false);
   const [sourcesVisible, setSourcesVisible] = useState(false);
   const [consentVisible, setConsentVisible] = useState(false);
+  const [unidentifiedLimit, setUnidentifiedLimit] = useState(20);
   const [historySearch, setHistorySearch] = useState('');
   const [showAllAchievements, setShowAllAchievements] = useState(false);
   const editNamePreviousWebFocusRef = useRef<WebFocusable | null>(null);
@@ -366,17 +367,25 @@ export default function ProfileScreen() {
     try {
       await Share.share({ message: JSON.stringify(payload, null, 2) });
     } catch {
-      Alert.alert('観察データを共有できませんでした', '通信状態や共有先を確認して、もう一度お試しください。');
+      showAlert('観察データを共有できませんでした', '通信状態や共有先を確認して、もう一度お試しください。');
     }
   }
 
   function handleDeleteAllData() {
-    Alert.alert(
+    showAlert(
       'すべてのデータを削除',
       '図鑑・XP・履歴・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
       [
         { text: 'キャンセル', style: 'cancel' },
-        { text: '削除する', style: 'destructive', onPress: () => resetAllData() },
+        {
+          text: '削除する',
+          style: 'destructive',
+          onPress: () => {
+            if (!resetAllData()) {
+              showAlert('削除できません', '保存した記録を読み込めていません。アプリを再起動してから、もう一度お試しください。');
+            }
+          },
+        },
       ]
     );
   }
@@ -388,6 +397,8 @@ export default function ProfileScreen() {
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
     >
       <View style={styles.heroOuter}>
       <LinearGradient colors={['#112D24', '#1B4030', '#315740']} style={styles.hero}>
@@ -514,7 +525,7 @@ export default function ProfileScreen() {
       {unidentifiedObservations.length > 0 && (
         <Section title="未同定の観察" icon="help-circle-outline">
           <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            {unidentifiedObservations.slice(0, 20).map((observation) => (
+            {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
               <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
                 <View style={styles.historyInfo}>
                   <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
@@ -524,7 +535,7 @@ export default function ProfileScreen() {
                   icon="trash-outline"
                   label="この未同定の観察記録を削除"
                   danger
-                  onPress={() => Alert.alert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
+                  onPress={() => showAlert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
                     { text: 'キャンセル', style: 'cancel' },
                     { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
                   ])}
@@ -532,6 +543,17 @@ export default function ProfileScreen() {
               </UnidentifiedPhotoCard>
             ))}
           </View>
+          {unidentifiedObservations.length > unidentifiedLimit && (
+            <Pressable
+              style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary, alignSelf: 'center', marginTop: 10 }, pressed && styles.buttonPressed]}
+              onPress={() => setUnidentifiedLimit((limit) => limit + 20)}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>
+                さらに表示（残り{unidentifiedObservations.length - unidentifiedLimit}件）
+              </Text>
+            </Pressable>
+          )}
         </Section>
       )}
 
@@ -748,9 +770,9 @@ export default function ProfileScreen() {
 
         <View style={[styles.settingsCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
           <SettingsRow icon="library-outline" label="データソース・出典について" onPress={openSources} />
-          <SettingsRow icon="shield-checkmark-outline" label="プライバシーポリシー" onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => Alert.alert('プライバシーポリシーを開けませんでした', 'もう一度お試しください。'))} />
-          <SettingsRow icon="document-text-outline" label="利用規約" onPress={() => Linking.openURL(TERMS_URL).catch(() => Alert.alert('利用規約を開けませんでした', 'もう一度お試しください。'))} />
-          <SettingsRow icon="mail-outline" label="お問い合わせ" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => Alert.alert('メールアプリを開けませんでした', `お問い合わせ先: ${SUPPORT_EMAIL}`))} />
+          <SettingsRow icon="shield-checkmark-outline" label="プライバシーポリシー" onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => showAlert('プライバシーポリシーを開けませんでした', 'もう一度お試しください。'))} />
+          <SettingsRow icon="document-text-outline" label="利用規約" onPress={() => Linking.openURL(TERMS_URL).catch(() => showAlert('利用規約を開けませんでした', 'もう一度お試しください。'))} />
+          <SettingsRow icon="mail-outline" label="お問い合わせ" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => showAlert('メールアプリを開けませんでした', `お問い合わせ先: ${SUPPORT_EMAIL}`))} />
           <Text style={[styles.versionText, { color: theme.colors.textTertiary }]}>バージョン {APP_VERSION}</Text>
         </View>
       </Section>

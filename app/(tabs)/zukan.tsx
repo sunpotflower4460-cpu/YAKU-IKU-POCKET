@@ -104,9 +104,9 @@ export default function ZukanScreen() {
   const [onlyLookalikeRisk, setOnlyLookalikeRisk] = useState(false);
   const [sortRarity, setSortRarity] = useState<SortRarity>('none');
   const [filterRarity, setFilterRarity] = useState<FilterRarity>('all');
-  const decodedInitialEffect = initialFilterEffect ? decodeURIComponent(initialFilterEffect) : null;
-  const [filterEffect, setFilterEffect] = useState<string | null>(decodedInitialEffect);
-  const appliedEffectParam = useRef<string | undefined>(initialFilterEffect);
+  const [filterEffect, setFilterEffect] = useState<string | null>(initialFilterEffect ?? null);
+  // The `from` stamp lets the same tag be chosen again after the filter was cleared.
+  const appliedEffectParam = useRef(`${initialFilterEffect}|${from}`);
   const hintTitleRef = useRef<React.ElementRef<typeof Text>>(null);
   const hintCloseButtonRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const previousWebFocusRef = useRef<WebFocusable | null>(null);
@@ -117,11 +117,12 @@ export default function ZukanScreen() {
   }, [initialSeason, from]);
 
   useEffect(() => {
-    if (initialFilterEffect && initialFilterEffect !== appliedEffectParam.current) {
-      appliedEffectParam.current = initialFilterEffect;
-      setFilterEffect(decodeURIComponent(initialFilterEffect));
+    const request = `${initialFilterEffect}|${from}`;
+    if (initialFilterEffect && request !== appliedEffectParam.current) {
+      appliedEffectParam.current = request;
+      setFilterEffect(initialFilterEffect);
     }
-  }, [initialFilterEffect]);
+  }, [initialFilterEffect, from]);
 
   useEffect(() => {
     const visible = hintPlant !== null;
@@ -395,8 +396,8 @@ export default function ZukanScreen() {
 
       {filterEffect && (
         <View style={styles.activeEffectRow}>
-          <Ionicons name="medical-outline" size={15} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-          <Text style={[styles.activeEffectLabel, { color: theme.colors.textSecondary }]}>用途:</Text>
+          <Ionicons name="pricetag-outline" size={15} color={theme.colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          <Text style={[styles.activeEffectLabel, { color: theme.colors.textSecondary }]}>暮らしでの使われ方（出典未確認）:</Text>
           <View style={[styles.activeEffectChip, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
             <Text style={[styles.activeEffectText, { color: theme.colors.textPrimary }]}>{filterEffect}</Text>
             <Pressable style={({ pressed }) => [styles.activeEffectClose, pressed && styles.rowPressed]} onPress={() => { setFilterEffect(null); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }} accessibilityRole="button" accessibilityLabel="用途フィルターを解除">

@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
+import { DialogHost } from '../src/ui/dialog';
 
 function ThemedStack() {
   const theme = useTheme();
@@ -21,10 +22,12 @@ function ThemedStack() {
         headerShadowVisible: false,
         presentation: 'card',
       }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* The title is the back label of screens opened over the tabs. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: '戻る' }} />
         <Stack.Screen name="plant/[id]" options={{ title: '植物詳細' }} />
         <Stack.Screen name="read/[id]" options={{ title: 'フィールドブック', headerShown: false }} />
       </Stack>
+      <DialogHost />
     </>
   );
 }

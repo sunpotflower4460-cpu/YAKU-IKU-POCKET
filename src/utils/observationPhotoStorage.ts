@@ -132,6 +132,9 @@ async function copyToDurableStorage(cacheUri: string): Promise<string> {
     await FileSystem.copyAsync({ from: cacheUri, to: destUri });
     return destUri;
   } catch (err) {
+    // A source that no longer exists cannot be saved at all.
+    const source = await FileSystem.getInfoAsync(cacheUri).catch(() => undefined);
+    if (source && !source.exists) throw new Error('The captured photo no longer exists');
     console.warn('[observationPhotoStorage] copy failed, keeping cache URI:', err);
     return cacheUri;
   }

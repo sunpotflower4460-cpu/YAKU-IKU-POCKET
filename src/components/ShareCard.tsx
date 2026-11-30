@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  Alert,
   Modal,
   Platform,
   Pressable,
@@ -17,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { showAlert } from '../ui/dialog';
 
 interface Achievement {
   icon: string;
@@ -152,7 +152,7 @@ export function ShareCard(props: ShareCardProps) {
       await Share.share({ message });
     } catch (error) {
       console.error('Share failed:', error);
-      Alert.alert('共有できませんでした', 'もう一度お試しください。');
+      showAlert('共有できませんでした', 'もう一度お試しください。');
     }
   }
 

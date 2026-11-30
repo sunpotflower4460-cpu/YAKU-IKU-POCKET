@@ -24,7 +24,7 @@ export interface Challenge {
 export const CHALLENGES: Challenge[] = [
   {
     id: 'q1', icon: 'camera-outline', title: '今日の採集家',
-    desc: '植物を2種観察する', xpReward: 30,
+    desc: '植物の観察を2回記録する', xpReward: 30,
     type: 'scan_count', target: 2,
   },
   {
@@ -34,7 +34,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'q3', icon: 'search-outline', title: '熱心な調査',
-    desc: '植物を5種観察する', xpReward: 80,
+    desc: '植物の観察を5回記録する', xpReward: 80,
     type: 'scan_count', target: 5,
   },
   {
@@ -69,7 +69,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'q10', icon: 'medical-outline', title: '養生マスター',
-    desc: '植物を10種観察する', xpReward: 150,
+    desc: '植物の観察を10回記録する', xpReward: 150,
     type: 'scan_count', target: 10,
   },
 ];

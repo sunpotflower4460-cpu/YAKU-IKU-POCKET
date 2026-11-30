@@ -19,6 +19,7 @@ import { getCurrentSeason, getSeasonalPlants } from '../utils/season';
 import { clearObservationPhotos, deleteObservationPhoto } from '../utils/observationPhotoStorage';
 import { sanitizePersistedGameState } from './persistSanitizer';
 import { createPersistStorage, StorageProblem } from './persistStorage';
+import { MAX_OBSERVATIONS } from './limits';
 import { countSeasonalObservations, seasonPeriodKey } from '../utils/seasonalQuest';
 import { localDayFromISO } from '../utils/date';
 
@@ -54,17 +55,6 @@ function isPhotoReferenced(state: PhotoReferenceState, imageUri: string): boolea
   );
 }
 
-function cleanupDroppedPhotos(
-  records: { imageUri?: string }[],
-  retainedState: PhotoReferenceState
-): void {
-  for (const record of records) {
-    if (record.imageUri && !isPhotoReferenced(retainedState, record.imageUri)) {
-      void deleteObservationPhoto(record.imageUri);
-    }
-  }
-}
-
 const persistence = createPersistStorage((ok) => {
   const problem: StorageProblem = ok ? null : 'save';
   // Only on change: setting state writes again, which would loop while saving fails.
@@ -85,10 +75,10 @@ function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState>
   const samePlant = scanHistory.filter((record) => record.plantId === target.plantId);
   // History is newest first, so the last match is the oldest remaining record.
   const heir = target.firstDiscovery ? samePlant[samePlant.length - 1] : undefined;
-  let removedXp = target.xpAwarded ?? 0;
+  let removedXp = target.xpAwarded;
   if (heir) {
     // The oldest remaining record becomes the discovery and keeps its reward.
-    removedXp = heir.xpAwarded ?? 0;
+    removedXp = heir.xpAwarded;
     scanHistory = scanHistory.map((record) =>
       record.id === heir.id ? { ...record, firstDiscovery: true, xpAwarded: target.xpAwarded } : record
     );
@@ -106,7 +96,11 @@ function withoutRecord(state: GameState, target: ScanRecord): Partial<GameState>
       ? state.discoveredPlantIds.filter((id) => id !== target.plantId)
       : state.discoveredPlantIds,
   };
-  let xp = Math.max(0, state.xp - removedXp);
+  // Records saved before XP was stored per record: use what saving awarded then.
+  const legacyXp = removeDiscovery
+    ? (RARITY_XP[findKnownPlant(target.plantId)?.rarity ?? 0] ?? 100)
+    : XP_PER_RESCAN;
+  let xp = Math.max(0, state.xp - (removedXp ?? legacyXp));
 
   if (isToday(target)) {
     const plants = scanHistory.filter(isToday).flatMap((record) => findKnownPlant(record.plantId) ?? []);
@@ -196,7 +190,7 @@ interface GameState {
     imageUri?: string,
     traitChecks?: TraitCheck[],
     identificationState?: SavedIdentificationState
-  ) => 'saved' | 'duplicate' | 'unknown_plant';
+  ) => 'saved' | 'duplicate' | 'unknown_plant' | 'full';
   /** Removes one saved observation, its photo, and the XP that saving it earned. */
   deleteScanRecord: (scanId: string) => void;
   setPlayerName: (name: string) => void;
@@ -212,14 +206,17 @@ interface GameState {
   setAiConsentGiven: (given: boolean) => void;
   markSafetyCardViewed: (plantId: string) => void;
   markCandidatesCompared: () => void;
-  recordUnidentifiedObservation: (imageUri?: string, note?: string) => 'saved' | 'duplicate';
+  recordUnidentifiedObservation: (imageUri?: string, note?: string) => 'saved' | 'duplicate' | 'full';
   deleteUnidentifiedObservation: (id: string) => void;
   setScanRevisit: (scanId: string, revisitAt: string | undefined) => void;
   setUnidentifiedRevisit: (observationId: string, revisitAt: string | undefined) => void;
   setScanOrigin: (scanId: string, origin: SourceOrigin) => void;
   addPracticeRecord: (plantId: string, category: string, note: string) => void;
   deletePracticeRecord: (id: string) => void;
-  resetAllData: () => void;
+  /** Returns false, changing nothing, while the saved data could not be loaded. */
+  resetAllData: () => boolean;
+  /** Not persisted: rises on each full reset so screens drop what they hold. */
+  dataResetCount: number;
   getLevel: () => number;
   getXpForCurrentLevel: () => number;
   getXpToNextLevel: () => number;
@@ -261,6 +258,7 @@ export const useGameStore = create<GameState>()(
       ...INITIAL_USER_DATA,
       _hasHydrated: false,
       storageProblem: null,
+      dataResetCount: 0,
       setHasHydrated: (v: boolean) => set({ _hasHydrated: v }),
 
       startSession: () => {
@@ -333,9 +331,7 @@ export const useGameStore = create<GameState>()(
         const snapshot = get();
         if (imageUri && isPhotoReferenced(snapshot, imageUri)) return;
 
-        const dropped = snapshot.scanHistory.length >= 100
-          ? snapshot.scanHistory.slice(99)
-          : [];
+        if (snapshot.scanHistory.length >= MAX_OBSERVATIONS) return;
         const record: ScanRecord = {
           id: generateId('scan'),
           plantId,
@@ -344,10 +340,9 @@ export const useGameStore = create<GameState>()(
           identificationState: 'candidates',
         };
         set((state) => ({
-          scanHistory: [record, ...state.scanHistory].slice(0, 100),
+          scanHistory: [record, ...state.scanHistory],
           todayScanCount: state.todayScanCount + 1,
         }));
-        cleanupDroppedPhotos(dropped, get());
       },
 
       recordObservation: (
@@ -363,9 +358,7 @@ export const useGameStore = create<GameState>()(
         const snapshot = get();
         if (imageUri && isPhotoReferenced(snapshot, imageUri)) return 'duplicate';
 
-        const dropped = snapshot.scanHistory.length >= 100
-          ? snapshot.scanHistory.slice(99)
-          : [];
+        if (snapshot.scanHistory.length >= MAX_OBSERVATIONS) return 'full';
         const rarity = plant.rarity;
         const record: ScanRecord = {
           id: generateId('scan'),
@@ -384,7 +377,7 @@ export const useGameStore = create<GameState>()(
               ? [...state.discoveredPlantIds, plantId]
               : state.discoveredPlantIds,
             xp: state.xp + gainedXp,
-            scanHistory: [saved, ...state.scanHistory].slice(0, 100),
+            scanHistory: [saved, ...state.scanHistory],
             todayScanCount: state.todayScanCount + 1,
             todayNewCount: isNew ? state.todayNewCount + 1 : state.todayNewCount,
             todayMaxRarity: Math.max(state.todayMaxRarity, rarity),
@@ -396,7 +389,6 @@ export const useGameStore = create<GameState>()(
               : state.todayCategories,
           };
         });
-        cleanupDroppedPhotos(dropped, get());
         return 'saved';
       },
 
@@ -437,9 +429,7 @@ export const useGameStore = create<GameState>()(
         const snapshot = get();
         if (imageUri && isPhotoReferenced(snapshot, imageUri)) return 'duplicate';
 
-        const dropped = snapshot.unidentifiedObservations.length >= 100
-          ? snapshot.unidentifiedObservations.slice(99)
-          : [];
+        if (snapshot.unidentifiedObservations.length >= MAX_OBSERVATIONS) return 'full';
         const observation: UnidentifiedObservation = {
           id: generateId('unid'),
           observedAt: new Date().toISOString(),
@@ -447,9 +437,8 @@ export const useGameStore = create<GameState>()(
           note,
         };
         set((state) => ({
-          unidentifiedObservations: [observation, ...state.unidentifiedObservations].slice(0, 100),
+          unidentifiedObservations: [observation, ...state.unidentifiedObservations],
         }));
-        cleanupDroppedPhotos(dropped, get());
         return 'saved';
       },
 
@@ -502,8 +491,11 @@ export const useGameStore = create<GameState>()(
       },
 
       resetAllData: () => {
-        set({ ...INITIAL_USER_DATA });
+        // Deleting photos while the records stay unread would break them later.
+        if (get().storageProblem === 'load') return false;
+        set((state) => ({ ...INITIAL_USER_DATA, dataResetCount: state.dataResetCount + 1 }));
         void clearObservationPhotos();
+        return true;
       },
 
       toggleFavorite: (plantId: string) => {
@@ -593,7 +585,7 @@ export const useGameStore = create<GameState>()(
         ...current,
         ...sanitizePersistedGameState(persisted),
       }) as GameState,
-      partialize: ({ _hasHydrated, setHasHydrated, storageProblem, ...rest }) => rest,
+      partialize: ({ _hasHydrated, setHasHydrated, storageProblem, dataResetCount, ...rest }) => rest,
       onRehydrateStorage: () => (_state, error) => {
         // Static web export runs this module in Node where AsyncStorage's web
         // implementation has no `window`. Its read failure is expected there;

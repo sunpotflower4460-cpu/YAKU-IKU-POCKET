@@ -37,7 +37,7 @@ export default function ReadingScreen() {
       <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
         <ResponsiveFrame maxWidth={READER_WIDTH} style={[styles.frame, { paddingTop: insets.top + 19 }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>読みものが見つかりません</Text>
-          <GuideLink href={guideHref} label="読みもの一覧を開く" />
+          <GuideLink dismissTo href={guideHref} label="読みもの一覧を開く" />
         </ResponsiveFrame>
       </View>
     );
@@ -110,6 +110,7 @@ export default function ReadingScreen() {
               <Text style={[styles.caption, { color: colors.textSecondary }]}>時期は地域やその年の気候によって前後します。</Text>
               {environment && (
                 <GuideLink
+                  dismissTo
                   href={{ pathname: '/(tabs)/guide', params: { view: 'map', environment: environment.id } }}
                   label={`${environment.label}の環境を見る`}
                 />
@@ -170,9 +171,9 @@ export default function ReadingScreen() {
             </View>
           )}
 
-          {article.kind === 'tip' && article.next === 'camera' && <GuideLink href="/(tabs)/scan" label="カメラで観察する" />}
+          {article.kind === 'tip' && article.next === 'camera' && <GuideLink dismissTo href="/(tabs)/scan" label="カメラで観察する" />}
           {article.kind === 'tip' && article.next === 'map' && (
-            <GuideLink href={{ pathname: '/(tabs)/guide', params: { view: 'map' } }} label="環境マップを開く" />
+            <GuideLink dismissTo href={{ pathname: '/(tabs)/guide', params: { view: 'map' } }} label="環境マップを開く" />
           )}
         </ResponsiveFrame>
       </ScrollView>
