@@ -287,7 +287,11 @@ export default function ProfileScreen() {
       ...Array(startOffset).fill(null),
       ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
     ];
-    return { cells, year, month, mm, todayStr: todayKey };
+    // One row per week: Yoga overlaps wrapped rows whose height comes from an aspect ratio.
+    const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) =>
+      Array.from({ length: 7 }, (_, day) => cells[week * 7 + day] ?? null)
+    );
+    return { weeks, year, month, mm, todayStr: todayKey };
   }, [todayKey]);
 
   useEffect(() => {
@@ -575,42 +579,47 @@ export default function ProfileScreen() {
               <Text key={day} maxFontSizeMultiplier={1.6} style={[styles.calendarDow, { color: theme.colors.textTertiary }]}>{day}</Text>
             ))}
           </View>
-          <View style={styles.calendarGrid}>
-            {calendarData.cells.map((day, index) => {
-              if (day === null) return <View key={`pad-${index}`} style={styles.calendarCell} />;
-              const dd = String(day).padStart(2, '0');
-              const dateStr = `${calendarData.year}-${calendarData.mm}-${dd}`;
-              const isToday = dateStr === calendarData.todayStr;
-              const count = dayObservationCount[dateStr] ?? 0;
-              const intensityIndex = count <= 0 ? -1 : Math.min(count - 1, observationIntensity.length - 1);
-              const fillColor = intensityIndex >= 0 ? observationIntensity[intensityIndex] : undefined;
-              return (
-                <View
-                  key={dateStr}
-                  accessible
-                  accessibilityRole="text"
-                  accessibilityLabel={`${calendarData.month + 1}月${day}日${isToday ? '、今日' : ''}。観察${count}件`}
-                  style={[
-                    styles.calendarCell,
-                    styles.calendarDayCell,
-                    fillColor ? { backgroundColor: fillColor } : undefined,
-                    !fillColor && isToday ? { borderWidth: 2, borderColor: theme.colors.accentPrimary } : undefined,
-                    !fillColor && !isToday ? { backgroundColor: theme.colors.surfaceSecondary } : undefined,
-                    isToday && fillColor ? { borderWidth: 2, borderColor: theme.colors.textOnAccent } : undefined,
-                  ]}
-                >
-                  <Text
-                    maxFontSizeMultiplier={1.6}
-                    style={[styles.calendarDayNum, { color: fillColor ? theme.colors.textOnAccent : isToday ? theme.colors.accentPrimary : theme.colors.textSecondary }]}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
+          {calendarData.weeks.map((week, weekIndex) => (
+            <View key={weekIndex} style={styles.calendarWeek}>
+              {week.map((day, dayIndex) => {
+                if (day === null) return <View key={`pad-${dayIndex}`} style={styles.calendarCell} />;
+                const dd = String(day).padStart(2, '0');
+                const dateStr = `${calendarData.year}-${calendarData.mm}-${dd}`;
+                const isToday = dateStr === calendarData.todayStr;
+                const count = dayObservationCount[dateStr] ?? 0;
+                const intensityIndex = count <= 0 ? -1 : Math.min(count - 1, observationIntensity.length - 1);
+                const fillColor = intensityIndex >= 0 ? observationIntensity[intensityIndex] : undefined;
+                return (
+                  <View
+                    key={dateStr}
+                    accessible
+                    accessibilityRole="text"
+                    accessibilityLabel={`${calendarData.month + 1}月${day}日${isToday ? '、今日' : ''}。観察${count}件`}
+                    style={styles.calendarCell}
                   >
-                    {day}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+                    <View
+                      style={[
+                        styles.calendarDay,
+                        fillColor ? { backgroundColor: fillColor } : undefined,
+                        !fillColor && isToday ? { borderWidth: 2, borderColor: theme.colors.accentPrimary } : undefined,
+                        !fillColor && !isToday ? { backgroundColor: theme.colors.surfaceSecondary } : undefined,
+                        isToday && fillColor ? { borderWidth: 2, borderColor: theme.colors.textOnAccent } : undefined,
+                      ]}
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.6}
+                        style={[styles.calendarDayNum, { color: fillColor ? theme.colors.textOnAccent : isToday ? theme.colors.accentPrimary : theme.colors.textSecondary }]}
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                      >
+                        {day}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          ))}
           <View style={styles.calendarLegend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Text maxFontSizeMultiplier={1.6} style={[styles.calendarLegendLabel, { color: theme.colors.textTertiary }]}>観察数: 少</Text>
             {observationIntensity.map((color, index) => <View key={index} style={[styles.calendarLegendDot, { backgroundColor: color }]} />)}
@@ -1167,9 +1176,9 @@ const styles = StyleSheet.create({
   calendarMonth: { fontSize: 14, lineHeight: 19, fontWeight: '800', textAlign: 'center', marginBottom: 10 },
   calendarDowRow: { flexDirection: 'row', marginBottom: 4 },
   calendarDow: { flex: 1, textAlign: 'center', fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calendarCell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2, alignItems: 'center', justifyContent: 'center' },
-  calendarDayCell: { borderRadius: 100 },
+  calendarWeek: { flexDirection: 'row' },
+  calendarCell: { flex: 1, alignItems: 'center', paddingVertical: 2 },
+  calendarDay: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   calendarDayNum: { fontSize: 11, lineHeight: 14, fontWeight: '700', textAlign: 'center' },
   calendarLegend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 10, gap: 4, flexWrap: 'wrap' },
   calendarLegendLabel: { fontSize: 10, lineHeight: 13, fontWeight: '600' },
