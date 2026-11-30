@@ -130,6 +130,10 @@ export default function ScanScreen() {
   const [reviewPhotoId, setReviewPhotoId] = useState<string>();
   const [scanNotice, setScanNotice] = useState<ScanNotice | null>(null);
   const shownNotice = useLastShown(scanNotice);
+  // An unidentified record keeps one photo. Held like the notice while it closes.
+  const warnsOfDroppedPhotos = useLastShown(
+    scanNotice ? scanNotice.canSaveUnidentified && photos.length > 1 : null
+  );
   const [capturing, setCapturing] = useState(false);
   const [savingObservation, setSavingObservation] = useState(false);
   const [saveError, setSaveError] = useState<string>();
@@ -927,10 +931,11 @@ export default function ScanScreen() {
             <ScrollView style={styles.noticeScroll} contentContainerStyle={styles.noticeContent}>
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
               <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{shownNotice?.title}</Text>
-              <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{shownNotice?.message}</Text>
-              {shownNotice?.canSaveUnidentified && photos.length > 1 && (
+              {/* Above the message, so large text does not push it out of sight. */}
+              {warnsOfDroppedPhotos && (
                 <Text style={[styles.noticeMessage, { color: theme.colors.statusCaution }]}>未特定として保存すると、写真1だけが残り、ほかの写真は消えます。</Text>
               )}
+              <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{shownNotice?.message}</Text>
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
