@@ -569,7 +569,7 @@ export default function PlantDetailScreen() {
           <Text style={[styles.tierEmptyText, { color: theme.colors.textSecondary }]}>
             {def?.reviewStatus === 'expert'
               ? '専門家によるレビュー済みの情報です。'
-              : '編集部が一般的な植物学の知見をもとに整理した情報です。専門データベース連携・専門家レビューは今後の対応予定です。'}
+              : '編集部が一般的な植物学の知見をもとに整理した情報です。専門家のレビューは受けていません。'}
           </Text>
           {def && def.sourceRefs.length > 0 && (
             <View style={styles.sourceRefList}>

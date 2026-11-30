@@ -931,7 +931,7 @@ export default function ProfileScreen() {
                 {'\n\n'}
                 暮らしでの使われ方の分類は編集部がまとめたもので、個別の出典は確認していません。体への働きを示すものではありません。
                 {'\n\n'}
-                AI画像解析は、同意がオンの場合のみ Anthropic 社のAI「Claude」を利用します。将来的に専門データベースとの連携や専門家レビューを追加し、出典をより明確にしていく予定です。
+                AI画像解析は、同意がオンの場合のみ Anthropic 社のAI「Claude」を利用します。
               </Text>
             </ScrollView>
             <Pressable
