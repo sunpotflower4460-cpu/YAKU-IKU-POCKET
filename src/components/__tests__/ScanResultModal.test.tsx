@@ -5,6 +5,9 @@ import { ScanResultModal } from '../ScanResultModal';
 import { PLANTS, getPlantById } from '../../data/plants';
 import { IdentificationCandidate } from '../../types/observation';
 
+// The real hook reads the OS setting asynchronously and updates after the test.
+jest.mock('../../utils/reduceMotion', () => ({ useReduceMotion: () => false }));
+
 function allText(root: TestRenderer.ReactTestInstance): string[] {
   return root.findAllByType(Text).map((n) => (Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')));
 }
