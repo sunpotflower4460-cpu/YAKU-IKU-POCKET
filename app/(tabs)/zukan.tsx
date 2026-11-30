@@ -393,7 +393,7 @@ export default function ZukanScreen() {
       )}
 
       <View style={styles.countRow}>
-        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.countText, { color: theme.colors.textPrimary }]} accessibilityLiveRegion="polite">{filtered.length} 種類</Text>
+        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.countText, { color: theme.colors.textPrimary }]} accessibilityLiveRegion="polite">{filtered.length} 項目</Text>
         <View style={[styles.viewModeRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]} accessibilityRole="tablist">
           <ViewModeBtn icon="grid-outline" active={viewMode === 'grid'} onPress={() => setViewMode('grid')} label="グリッド" />
           <ViewModeBtn icon="list-outline" active={viewMode === 'list'} onPress={() => setViewMode('list')} label="リスト" />
@@ -428,7 +428,7 @@ export default function ZukanScreen() {
         icon="book-outline"
         action={
           <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.collectionCount, { color: theme.colors.textSecondary, backgroundColor: theme.colors.surfaceSecondary }]}>
-            {discoveredCount} / {PLANTS.length} 種を記録
+            {discoveredCount} / {PLANTS.length} 項目を記録
           </Text>
         }
       />
@@ -471,7 +471,7 @@ export default function ZukanScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.grid}
           keyboardShouldPersistTaps="handled"
-          renderSectionHeader={({ section }) => <View style={[styles.familySectionHeader, { backgroundColor: theme.colors.canvas }]}><Text style={[styles.familySectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{section.title}</Text><Text style={[styles.familySectionCount, { color: theme.colors.textTertiary }]}>{section.data.length}種</Text></View>}
+          renderSectionHeader={({ section }) => <View style={[styles.familySectionHeader, { backgroundColor: theme.colors.canvas }]}><Text style={[styles.familySectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{section.title}</Text><Text style={[styles.familySectionCount, { color: theme.colors.textTertiary }]}>{section.data.length}項目</Text></View>}
           renderItem={({ item }) => <PlantListRow plant={item} discovered={discoveredPlantIds.includes(item.id)} isFavorite={favoritePlantIds.includes(item.id)} onPress={() => handlePlantPress(item)} />}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={<EmptyState canReset={hasActiveDiscoveryQuery} onReset={resetSearchAndFilters} />}

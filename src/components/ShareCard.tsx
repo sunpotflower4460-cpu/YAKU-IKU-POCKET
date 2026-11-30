@@ -73,7 +73,7 @@ function buildShareText(props: Omit<ShareCardProps, 'visible' | 'onClose'>): str
     '薬育ポケット｜観察サマリー',
     '',
     `${playerName} — ${title}`,
-    `🌿 植物の記録 ${discoveredCount}/${totalCount}種（${pct}%）`,
+    `🌿 植物の記録 ${discoveredCount}/${totalCount}項目（${pct}%）`,
     `📓 Level ${level} · ${xp.toLocaleString()} XP`,
     `🍃 ${season}のフィールドノート`,
     ...(streak >= 2 ? [`🗓️ ${streak}日連続で継続中`] : []),
@@ -110,7 +110,7 @@ export function ShareCard(props: ShareCardProps) {
   const spokenSummary = [
     `${playerName}の観察サマリー`,
     `称号 ${title}`,
-    `植物の記録 ${discoveredCount}/${totalCount}種類`,
+    `植物の記録 ${discoveredCount}/${totalCount}項目`,
     `レベル${level}`,
     `${xp.toLocaleString()}XP`,
     `${season}のフィールドノート`,

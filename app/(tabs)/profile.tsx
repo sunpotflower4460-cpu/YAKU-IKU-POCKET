@@ -83,19 +83,19 @@ function safeSeasonForIso(iso: string): string | null {
 
 const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first_discovery', icon: 'leaf-outline', label: '初めての観察', desc: '初めて植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 1 },
-  { id: 'ten_plants', icon: 'book-outline', label: '10種類の記録', desc: '10種類の植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 10 },
-  { id: 'twenty_five', icon: 'ribbon-outline', label: '25種類の記録', desc: '25種類の植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 25 },
-  { id: 'all_fifty', icon: 'trophy-outline', label: '図鑑の記録達成', desc: `全${TOTAL_PLANTS}種類の植物を記録した`, check: (ctx) => ctx.discoveredPlantIds.length >= TOTAL_PLANTS },
+  { id: 'ten_plants', icon: 'book-outline', label: '10項目の記録', desc: '図鑑の10項目を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 10 },
+  { id: 'twenty_five', icon: 'ribbon-outline', label: '25項目の記録', desc: '図鑑の25項目を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 25 },
+  { id: 'all_fifty', icon: 'trophy-outline', label: '図鑑の記録達成', desc: `図鑑の全${TOTAL_PLANTS}項目を記録した`, check: (ctx) => ctx.discoveredPlantIds.length >= TOTAL_PLANTS },
   {
     id: 'danger_master', icon: 'shield-checkmark-outline', label: '危険植物を学ぶ', desc: '危険（RED）植物を記録した',
     check: (ctx) => PLANTS.filter((p) => p.danger === 'RED').some((p) => ctx.discoveredPlantIds.includes(p.id)),
   },
   {
-    id: 'herb_collector', icon: 'leaf', label: 'ハーブの観察者', desc: 'ハーブを10種類記録した',
+    id: 'herb_collector', icon: 'leaf', label: 'ハーブの観察者', desc: 'ハーブを10項目記録した',
     check: (ctx) => PLANTS.filter((p) => p.category === 'スパイス・ハーブ' && ctx.discoveredPlantIds.includes(p.id)).length >= 10,
   },
   {
-    id: 'wild_hunter', icon: 'compass-outline', label: '野草の観察者', desc: '野草を10種類記録した',
+    id: 'wild_hunter', icon: 'compass-outline', label: '野草の観察者', desc: '野草を10項目記録した',
     check: (ctx) => PLANTS.filter((p) => p.category === '野草' && ctx.discoveredPlantIds.includes(p.id)).length >= 10,
   },
   {
@@ -495,12 +495,12 @@ export default function ProfileScreen() {
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH}>
       <Section title="観察の記録" icon="stats-chart-outline">
         <View style={styles.statsGrid}>
-          <StatBox label="記録した種類" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="記録した項目" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="合計XP" value={String(xp)} unit="XP" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="一般区分" value={String(greenCount)} unit="種" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="要注意" value={String(yellowCount)} unit="種" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="危険植物" value={String(redCount)} unit="種" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="珍しい植物" value={String(rareCount)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="一般区分" value={String(greenCount)} unit="項目" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="要注意" value={String(yellowCount)} unit="項目" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="危険植物" value={String(redCount)} unit="項目" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="珍しい植物" value={String(rareCount)} unit="項目" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
         </View>
       </Section>
 

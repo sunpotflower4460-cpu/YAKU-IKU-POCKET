@@ -43,7 +43,7 @@ const SLIDES: Slide[] = [
     icon: 'camera-outline',
     subIcon: 'leaf-outline',
     title: '野草・ハーブを観察',
-    body: `植物を撮影して候補を確認し、特徴を見比べます。${TOTAL_PLANTS}種類の野草・ハーブとの出会いを、自分のフィールドノートに残せます。`,
+    body: `植物を撮影して候補を確認し、特徴を見比べます。野草・ハーブ${TOTAL_PLANTS}項目の図鑑と、自分のフィールドノートで出会いを残せます。`,
     gradient: ['#174F2A', '#286B38', '#41824B'],
     label: '観察',
   },

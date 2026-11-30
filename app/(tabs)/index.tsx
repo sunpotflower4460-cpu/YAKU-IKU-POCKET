@@ -44,9 +44,9 @@ import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScal
 // always tracks TOTAL_PLANTS so it doesn't go stale as the catalog grows.
 const MILESTONES: [number, string, string, string][] = [
   [1, 'leaf-outline', '初めての観察！', 'フィールドノートが始まりました'],
-  [10, 'book-outline', '10種類を記録！', '観察の積み重ねが形になってきました'],
-  [25, 'ribbon-outline', '25種類を記録！', '植物を見る目が育ってきました'],
-  [TOTAL_PLANTS, 'book-outline', '観察図鑑の記録達成！', `全${TOTAL_PLANTS}種類との出会いを記録しました`],
+  [10, 'book-outline', '10項目を記録！', '観察の積み重ねが形になってきました'],
+  [25, 'ribbon-outline', '25項目を記録！', '植物を見る目が育ってきました'],
+  [TOTAL_PLANTS, 'book-outline', '観察図鑑の記録達成！', `図鑑の全${TOTAL_PLANTS}項目を記録しました`],
 ];
 
 export default function HomeScreen() {
@@ -249,7 +249,7 @@ export default function HomeScreen() {
 
           <View style={[styles.overview, compactLayout && styles.overviewCompact, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <OverviewStat icon="camera-outline" label="今月の観察" value={`${thisMonthCount} 件`} />
-            <OverviewStat icon="book-outline" label="記録した種類" value={`${discoveredCount} / ${TOTAL_PLANTS}`} />
+            <OverviewStat icon="book-outline" label="記録した項目" value={`${discoveredCount} / ${TOTAL_PLANTS}`} />
             <OverviewStat icon="trending-up-outline" label="レベル内XP" value={`${xpCurrent} / ${XP_PER_LEVEL}`}>
               <View style={[styles.overviewTrack, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <Animated.View style={[styles.overviewFill, { width: xpBarWidth, backgroundColor: theme.colors.accentPrimary }]} />
@@ -528,7 +528,7 @@ export default function HomeScreen() {
             <StatCard
               icon="book-outline"
               value={`${discoveredCount}/${TOTAL_PLANTS}`}
-              label="記録した種類"
+              label="記録した項目"
               color={theme.colors.accentPrimary}
               compact={compactLayout}
               singleColumn={singleColumnStats}
