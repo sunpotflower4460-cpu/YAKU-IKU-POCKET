@@ -421,14 +421,14 @@ export default function ScanScreen() {
 
     const fromCandidateResult = modalVisible && !!candidate;
     const setSaving = kind === 'candidate' ? setSavingObservation : setSavingUnidentified;
-    function showSaveError(message: string) {
+    function showSaveError(message: string, canRetry = true) {
       if (fromCandidateResult) {
         setSaveError(message);
       } else {
         setScanNotice({
           title: '観察記録を保存できませんでした',
           message,
-          canSaveUnidentified: true,
+          canSaveUnidentified: canRetry,
         });
       }
     }
@@ -456,7 +456,9 @@ export default function ScanScreen() {
         showSaveError(
           outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE
             : outcome === 'full' ? `観察記録は${MAX_OBSERVATIONS}件まで保存できます。不要な記録を削除してから保存してください。`
-              : '候補の植物が図鑑に見つかりませんでした。'
+              : '候補の植物が図鑑に見つかりませんでした。',
+          // Saving the same photo again, or into a full notebook, cannot succeed.
+          outcome !== 'duplicate' && outcome !== 'full'
         );
         return;
       }
