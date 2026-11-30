@@ -57,6 +57,8 @@ export function PlantNews() {
   const deliveryInk = mode === 'saved' || mode === 'unavailable' ? colors.statusCaution : colors.accentPrimary;
   const checked = snapshot ? checkedTime.format(new Date(snapshot.checkedAt)) : undefined;
   const wide = width >= 740 && fontScale < 1.35;
+  // Beside the refresh button, a large heading would break inside a word.
+  const stackTitle = fontScale >= 1.3;
 
   const lead = category === 'all' ? items.find(({ source }) => PLANT_NEWS_SOURCES[source].category !== 'safety') : undefined;
   const otherTopics = lead ? categories.flatMap((value) => {
@@ -70,8 +72,8 @@ export function PlantNews() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.frame}>
         <View style={[styles.edition, { borderColor: colors.accentPrimary }]}>
-          <View style={styles.editionTitleRow}>
-            <View style={styles.editionHeading}>
+          <View style={[styles.editionTitleRow, stackTitle && styles.editionTitleStacked]}>
+            <View style={[styles.editionHeading, stackTitle && styles.editionHeadingStacked]}>
               <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>植物ニュース</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>植物園や公的機関の発表から</Text>
             </View>
@@ -216,7 +218,9 @@ const styles = StyleSheet.create({
   frame: { paddingHorizontal: 16, paddingTop: 12, gap: 13 },
   edition: { borderTopWidth: 3, paddingTop: 14, gap: 12 },
   editionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  editionTitleStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   editionHeading: { gap: 3, minWidth: 0, flex: 1 },
+  editionHeadingStacked: { flex: 0, alignSelf: 'stretch' },
   headline: { fontSize: 28, lineHeight: 37, fontWeight: '700', fontFamily: readingTitleFont },
   body: { fontSize: 15, lineHeight: 23 },
   meta: { fontSize: 12, lineHeight: 18 },

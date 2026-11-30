@@ -206,7 +206,7 @@ export function ShareCard(props: ShareCardProps) {
               >
                 観察サマリー
               </Text>
-              <Text style={[styles.sheetSubtitle, { color: theme.colors.textTertiary }]}>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.sheetSubtitle, { color: theme.colors.textTertiary }]}>
                 今までの記録を、ひとつのカードに
               </Text>
             </View>

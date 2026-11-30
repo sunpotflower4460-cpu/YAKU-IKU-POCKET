@@ -547,7 +547,9 @@ function StatMini({ label, value, color }: { label: string; value: string; color
 
 function HintRow({ icon, label, value }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }) {
   const theme = useTheme();
-  return <View style={[styles.hintRowItem, { borderBottomColor: theme.colors.borderSubtle }]} accessible accessibilityRole="text" accessibilityLabel={`${label} ${value}`}><View style={styles.hintLabelRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Ionicons name={icon} size={14} color={theme.colors.textTertiary} /><Text style={[styles.hintLabel, { color: theme.colors.textSecondary }]}>{label}</Text></View><Text style={[styles.hintValue, { color: theme.colors.textPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{value}</Text></View>;
+  // Beside its label, a large value breaks inside words.
+  const stacked = useLayoutDimensions().fontScale >= 1.3;
+  return <View style={[styles.hintRowItem, { borderBottomColor: theme.colors.borderSubtle }]} accessible accessibilityRole="text" accessibilityLabel={`${label} ${value}`}><View style={styles.hintLabelRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Ionicons name={icon} size={14} color={theme.colors.textTertiary} /><Text style={[styles.hintLabel, { color: theme.colors.textSecondary }]}>{label}</Text></View><Text style={[styles.hintValue, stacked && styles.hintValueStacked, { color: theme.colors.textPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{value}</Text></View>;
 }
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -640,6 +642,7 @@ const styles = StyleSheet.create({
   hintLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   hintLabel: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
   hintValue: { fontSize: 13, lineHeight: 19, fontWeight: '700', textAlign: 'right', flex: 1, minWidth: '50%' },
+  hintValueStacked: { minWidth: '100%', textAlign: 'left' },
   hintFooterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginBottom: 15 },
   hintFooter: { fontSize: 13, lineHeight: 19, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
   hintCloseBtn: { minHeight: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 8, paddingHorizontal: 16, paddingVertical: 8 },

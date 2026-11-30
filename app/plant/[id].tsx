@@ -391,12 +391,12 @@ export default function PlantDetailScreen() {
           {firstScanLabel && (
             <View style={[styles.discoveryChip, { backgroundColor: theme.colors.surfaceSecondary }]} accessible accessibilityLabel={`初めて観察した日 ${firstScanLabel}`}>
               <Ionicons name="calendar-outline" size={15} color={theme.colors.textTertiary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>初観察 {firstScanLabel}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>初観察 {firstScanLabel}</Text>
             </View>
           )}
           <View style={[styles.discoveryChip, { backgroundColor: theme.colors.surfaceSecondary }]} accessible accessibilityLabel={`観察回数 ${scanCount}回`}>
             <Ionicons name="camera-outline" size={15} color={theme.colors.textTertiary} />
-            <Text style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>{scanCount}回観察</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>{scanCount}回観察</Text>
           </View>
           {revisitLabel ? (
             <Pressable
@@ -407,7 +407,7 @@ export default function PlantDetailScreen() {
               accessibilityHint="ダブルタップで予定を取り消します"
             >
               <Ionicons name="alarm-outline" size={16} color={theme.colors.accentPrimary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪 {revisitLabel}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪 {revisitLabel}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -417,7 +417,7 @@ export default function PlantDetailScreen() {
               accessibilityLabel="再訪の目安を設定"
             >
               <Ionicons name="alarm-outline" size={16} color={theme.colors.accentPrimary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪を設定</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪を設定</Text>
             </Pressable>
           )}
         </View>
@@ -929,9 +929,9 @@ const styles = StyleSheet.create({
   safetyCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
   safetyLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
   discoveryBar: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  discoveryChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 11 },
-  discoveryActionChip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth },
-  discoveryChipText: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  discoveryChip: { maxWidth: '100%', minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 5 },
+  discoveryActionChip: { maxWidth: '100%', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 5, borderWidth: StyleSheet.hairlineWidth },
+  discoveryChipText: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
   disclaimer: { marginHorizontal: -16 },
   body: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', padding: 16, gap: 0 },
   section: { borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: StyleSheet.hairlineWidth, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
