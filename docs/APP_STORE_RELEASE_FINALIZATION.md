@@ -60,7 +60,7 @@ The app must preserve these invariants:
 
 - AI returns **candidates**, never guaranteed truth.
 - AI failure / timeout / malformed output never falls back to a random real result.
-- Demo mode never creates durable discovery/XP/history state.
+- Without consent no candidate is shown and nothing is sent; there is no sample result.
 - Dangerous look-alikes are surfaced before use-oriented content.
 - RED/high-risk plants never unlock ingestion/use guidance.
 - The app never asserts that a wild specimen is safe to ingest.
@@ -583,7 +583,7 @@ Recommended story:
 2. 観察 — 葉・花・全体を撮影して候補を確認
 3. 候補比較 — AIを鵜呑みにせず候補を見比べる
 4. 安全 — 似ている有毒植物も一緒に確認
-5. 図鑑 — 150種を観察しながら学ぶ
+5. 図鑑 — 150項目の図鑑で観察しながら学ぶ
 6. 記録 — 自分だけの植物観察記録を育てる
 
 Do not market the app as “accurate definitive AI identification”, “edible plant detector”, or “medical effect guide”.

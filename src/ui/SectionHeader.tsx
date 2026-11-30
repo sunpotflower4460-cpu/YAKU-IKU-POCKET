@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { DynamicText } from './DynamicText';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   title: string;
@@ -18,6 +19,7 @@ export function SectionHeader({ title, action }: Props) {
         weight="secondary"
         style={styles.title}
         accessibilityRole="header"
+        maxFontSizeMultiplier={HEADING_TEXT_SCALE}
       >
         {title}
       </DynamicText>

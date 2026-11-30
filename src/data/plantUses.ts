@@ -83,8 +83,11 @@ export function getPlantUses(plant: Plant): PlantUse[] {
       id: `${plant.id}_press`,
       plantId: plant.id,
       category: 'decoration',
-      title: '押し花・スケッチにする',
-      summary: '摘み取らずに観察するか、公共の場所での採取ルールを確認した上で、押し花やスケッチとして残せます。',
+      // Pressing means handling the plant: only for plants without a caution level.
+      title: plant.danger === 'GREEN' ? '押し花・スケッチにする' : '写真やスケッチで残す',
+      summary: plant.danger === 'GREEN'
+        ? '摘み取らずに観察するか、公共の場所での採取ルールを確認した上で、押し花やスケッチとして残せます。'
+        : '触れたり摘んだりせず、離れて撮影やスケッチをして観察を残せます。',
       partsUsed: [],
       allowedOrigins: ['wild_observed', 'wild_collected', 'home_grown_verified', 'nursery_plant'],
       evidenceLevel: 'unverified',
@@ -99,12 +102,12 @@ export function getPlantUses(plant: Plant): PlantUse[] {
       id: `${plant.id}_culture`,
       plantId: plant.id,
       category: 'culture',
-      title: '伝統的な用途・言い伝えを知る',
+      title: '暮らしでの使われ方を知る',
       summary: plant.effects.join(' / '),
       partsUsed: [],
       allowedOrigins: ['wild_observed', 'wild_collected', 'home_grown_verified', 'nursery_plant', 'store_bought_food', 'store_bought_herb', 'unknown'],
-      evidenceLevel: 'traditional_record',
-      warnings: ['伝統的な言い伝えであり、効果・効能を保証するものではありません。医療目的での使用はしないでください。'],
+      evidenceLevel: 'unverified',
+      warnings: ['編集部がまとめた分類で、個別の出典は確認していません。効果や安全性の判断、医療目的には使わないでください。'],
       contraindications: [],
       sourceRefs: [],
     });

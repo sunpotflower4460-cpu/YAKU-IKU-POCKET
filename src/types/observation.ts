@@ -61,8 +61,7 @@ export interface SafetyProfile {
  * Per-candidate score breakdown (PR10, §10.1 CandidateScore).
  *
  * Only fields we can honestly compute are populated:
- * - `visionScore`  : the model's own confidence (or, in demo mode, undefined —
- *                    demo mode does no real analysis, so it gets no score here).
+ * - `visionScore`  : the model's own confidence.
  * - `seasonScore`  : computed locally from the plant's season data, not the LLM.
  * `regionScore`/`morphologyScore` are omitted until real location/morphology
  * data exists (see docs/IDENTIFICATION_PIPELINE.md) — we do not fabricate them.

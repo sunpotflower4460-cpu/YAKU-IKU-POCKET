@@ -14,6 +14,7 @@ import { useLayoutDimensions } from '../ui/useLayoutDimensions';
 import { GuideFilter } from './GuideFilter';
 import { GuideLink } from './GuideLink';
 import { GuideReadingTeaser } from './GuideReadingTeaser';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 const gridLines = ['25%', '50%', '75%'] as const;
 
@@ -42,7 +43,7 @@ export function HabitatMap() {
   return (
     <View style={styles.content}>
       <View style={styles.intro}>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>植物が育つ場所を知る</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>植物が育つ場所を知る</Text>
         <Text style={[styles.body, { color: colors.textSecondary }]}>
           草地や林の縁、水辺。気になる環境を選んで、観察できる植物園や公園を探しましょう。
         </Text>
@@ -118,7 +119,7 @@ export function HabitatMap() {
             </View>
           )}
           <View style={styles.resultsHeading}>
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>公開施設</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>公開施設</Text>
             <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: colors.textSecondary }]}>
               {selectedRegion?.label ?? '全国'}{selectedEnvironment ? `・${selectedEnvironment.label}` : ''}　{places.length}件
             </Text>
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
   mapColumn: { gap: 11 },
   mapColumnWide: { flex: 1.12, minWidth: 0 },
   mapFrame: { aspectRatio: 4 / 3, minHeight: 248, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  mapImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  mapImage: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   mapTitle: { position: 'absolute', top: 14, left: 14, maxWidth: '54%', fontSize: 13, lineHeight: 19, fontWeight: '700' },
   gridHorizontal: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },

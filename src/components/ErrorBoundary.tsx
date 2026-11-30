@@ -1,7 +1,5 @@
 import React from 'react';
 import {
-  AccessibilityInfo,
-  findNodeHandle,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +10,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme, useTheme } from '../theme/ThemeProvider';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   children: React.ReactNode;
@@ -48,8 +48,7 @@ class ErrorBoundaryImpl extends React.Component<BoundaryProps, State> {
   componentDidUpdate(_prevProps: BoundaryProps, prevState: State) {
     if (!prevState.hasError && this.state.hasError) {
       this.focusTimer = setTimeout(() => {
-        const node = findNodeHandle(this.titleRef.current);
-        if (node) AccessibilityInfo.setAccessibilityFocus(node);
+        focusForAccessibility(this.titleRef.current);
       }, 80);
     }
   }
@@ -99,7 +98,7 @@ class ErrorBoundaryImpl extends React.Component<BoundaryProps, State> {
               <Ionicons name="leaf-outline" size={36} color={theme.colors.accentPrimary} />
             </View>
 
-            <Text
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
               ref={this.titleRef}
               style={[styles.title, { color: theme.colors.textPrimary }]}
               accessibilityRole="header"

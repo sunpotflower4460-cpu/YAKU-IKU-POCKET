@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { useTheme } from '../theme/ThemeProvider';
 import { CapturedPhoto, ORGAN_CYCLE, ORGAN_LABEL, PhotoOrgan } from '../types/capture';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   photo: CapturedPhoto | undefined;
@@ -15,14 +18,15 @@ interface Props {
 export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRemove }: Props) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   if (!photo) return null;
 
   return (
-    <Modal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+    <AppModal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }, modalPadding]}>
         <View style={[styles.sheet, { backgroundColor: colors.surfacePrimary }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={[styles.header, { borderColor: colors.borderSubtle }]}>
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>
             <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceSecondary }]} accessibilityRole="button" accessibilityLabel="写真の確認を閉じる">
               <Ionicons name="close" size={20} color={colors.textPrimary} />
             </Pressable>
@@ -46,7 +50,7 @@ export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRe
                     ]}
                   >
                     {selected && <Ionicons name="checkmark" size={14} color={colors.textOnAccent} />}
-                    <Text style={[styles.chipLabel, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{ORGAN_LABEL[organ]}</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{ORGAN_LABEL[organ]}</Text>
                   </Pressable>
                 );
               })}
@@ -55,15 +59,15 @@ export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRe
           <View style={[styles.footer, { borderColor: colors.borderSubtle }]}>
             <Pressable onPress={onRemove} style={({ pressed }) => [styles.action, pressed && styles.pressed]} accessibilityRole="button">
               <Ionicons name="trash-outline" size={17} color={colors.statusDanger} />
-              <Text style={[styles.chipLabel, { color: colors.statusDanger }]}>写真を削除</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: colors.statusDanger }]}>写真を削除</Text>
             </Pressable>
             <Pressable onPress={onClose} style={({ pressed }) => [styles.action, { backgroundColor: colors.accentPrimary }, pressed && styles.pressed]} accessibilityRole="button">
-              <Text style={[styles.chipLabel, { color: colors.textOnAccent }]}>完了</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: colors.textOnAccent }]}>完了</Text>
             </Pressable>
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

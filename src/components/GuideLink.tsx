@@ -9,16 +9,18 @@ export const externalAnchorProps = Platform.select({
   default: {},
 });
 
-export function GuideLink({ href, label, accessibilityLabel = label, external = false }: {
+export function GuideLink({ href, label, accessibilityLabel = label, external = false, dismissTo = false }: {
   href: Href;
   label: string;
   accessibilityLabel?: string;
   external?: boolean;
+  /** For a link from a stacked screen back to a tab: reuse the open tabs. */
+  dismissTo?: boolean;
 }) {
   const { colors, minTapTarget } = useTheme();
 
   return (
-    <Link href={href} asChild>
+    <Link href={href} dismissTo={dismissTo} asChild>
       <TouchableOpacity
         {...(external ? externalAnchorProps : {})}
         accessibilityRole="link"

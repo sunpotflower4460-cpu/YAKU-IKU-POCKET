@@ -9,7 +9,10 @@ export function katakanaToHiragana(str: string): string {
   return str.replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 }
 
-/** Lowercase + katakana→hiragana, so a search query matches regardless of script/case. */
+/**
+ * Match regardless of script, case, width (half-width kana, full-width Latin),
+ * and surrounding spaces.
+ */
 export function normalizeForSearch(str: string): string {
-  return katakanaToHiragana(str.toLowerCase());
+  return katakanaToHiragana(str.normalize('NFKC').trim().toLowerCase());
 }

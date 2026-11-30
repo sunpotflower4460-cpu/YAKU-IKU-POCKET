@@ -60,7 +60,7 @@ describe('PLANT_DEFINITIONS (§10.1 knowledge schema derivation)', () => {
     const plant = PLANTS.find((p) => p.id === 'p001')!;
     expect(def.culturalUses).toHaveLength(plant.effects.length);
     for (const use of def.culturalUses ?? []) {
-      expect(use.evidenceStatus).toBe('traditional_folklore');
+      expect(use.evidenceStatus).toBe('editorial_unverified');
     }
   });
 

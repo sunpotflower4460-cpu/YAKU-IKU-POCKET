@@ -1,18 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
   View,
   Text,
   StyleSheet,
-  Modal,
-  findNodeHandle,
   Pressable,
   ScrollView,
   Image,
-  Share,
   useWindowDimensions,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { Ionicons } from '@expo/vector-icons';
 import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
@@ -29,14 +26,16 @@ import { buildTraitChecklist } from '../utils/traitChecklist';
 import { TraitCheck, TraitCheckState, summarizeTraitChecks } from '../types/traitCheck';
 import { FEATURE_FLAGS } from '../constants/featureFlags';
 import * as Haptics from '../utils/haptics';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { shareText } from '../utils/shareText';
+import { showAlert } from '../ui/dialog';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
   plant: Plant | null;
   isNewDiscovery: boolean;
-  usedRealAI: boolean;
-  /** Demo (mock) mode: result is view-only — no save, no XP, no registration. */
-  isDemo?: boolean;
   savingAs?: 'candidate' | 'unidentified';
   reason?: string;
   candidates?: IdentificationCandidate[];
@@ -54,8 +53,6 @@ export function ScanResultModal({
   visible,
   plant,
   isNewDiscovery,
-  usedRealAI,
-  isDemo = false,
   savingAs,
   reason,
   candidates,
@@ -75,6 +72,7 @@ export function ScanResultModal({
   const showCompare = !!candidates && candidates.length > 1;
   const candidateSafety = candidates ? assessCandidateSafety(candidates) : null;
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   const resultHeadingRef = useRef<React.ElementRef<typeof Text>>(null);
   const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
   const [showDescription, setShowDescription] = useState(false);
@@ -82,8 +80,8 @@ export function ScanResultModal({
   const preview = photos[previewIndex] ?? photos[0];
   const traitStates = plant ? traitStatesByPlant[plant.id] : undefined;
   const traitItems = useMemo(
-    () => (FEATURE_FLAGS.compareInField && plant && usedRealAI && !isDemo ? buildTraitChecklist(plant) : []),
-    [plant, usedRealAI, isDemo]
+    () => (FEATURE_FLAGS.compareInField && plant ? buildTraitChecklist(plant) : []),
+    [plant]
   );
   useEffect(() => {
     if (!visible) {
@@ -105,8 +103,7 @@ export function ScanResultModal({
     if (!visible) return;
     const delay = reduceMotion ? 70 : theme.motion.stateChange + 100;
     const timer = setTimeout(() => {
-      const node = findNodeHandle(resultHeadingRef.current);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+      focusForAccessibility(resultHeadingRef.current);
     }, delay);
     return () => clearTimeout(timer);
   }, [visible, reduceMotion, theme.motion.stateChange]);
@@ -126,7 +123,7 @@ export function ScanResultModal({
       `※AIの候補は参考情報です。採取・摂取はアプリだけで判断せず、専門家に確認してください。\n` +
       `#薬育ポケット #植物観察 #${plant.name}`;
     try {
-      await Share.share({ message: msg });
+      if ((await shareText(msg)) === 'copied') showAlert('コピーしました', '共有する内容をクリップボードにコピーしました。');
     } catch { /* user cancellation */ }
   }
 
@@ -150,14 +147,14 @@ export function ScanResultModal({
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
       statusBarTranslucent
       onRequestClose={requestClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={requestClose}
@@ -165,12 +162,12 @@ export function ScanResultModal({
         >
           <View style={[styles.sheetHeader, { borderColor: theme.colors.borderSubtle }]}>
             <View style={[styles.headerIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Ionicons name={isDemo ? 'flask-outline' : 'scan-outline'} size={21} color={theme.colors.accentPrimary} />
+              <Ionicons name="scan-outline" size={21} color={theme.colors.accentPrimary} />
             </View>
-            <Text ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
-              {isDemo ? 'デモ結果' : '植物候補を見比べる'}
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
+              植物候補を見比べる
             </Text>
-            {!isDemo && isNewDiscovery && (
+            {isNewDiscovery && (
               <Pressable
                 style={({ pressed }) => [styles.headerButton, pressed && styles.buttonPressed]}
                 onPress={handleShareDiscovery}
@@ -201,13 +198,11 @@ export function ScanResultModal({
             <View style={[styles.fallbackNotice, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
               <Ionicons name="information-circle-outline" size={19} color={theme.colors.accentPrimary} />
               <Text style={[styles.fallbackText, { color: theme.colors.textPrimary }]}>
-                {isDemo
-                  ? '写真の内容とは関係のないサンプル候補です。観察記録・図鑑・XPには反映されません。'
-                  : '写真から推定した候補です。採取・摂取の判断には使用しないでください。'}
+                写真から推定した候補です。採取・摂取の判断には使用しないでください。
               </Text>
             </View>
 
-            {!isDemo && needsRiskAlert && (
+            {needsRiskAlert && (
               <View
                 style={[styles.compareSafetyBlock, { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` }]}
                 accessibilityRole="alert"
@@ -238,7 +233,7 @@ export function ScanResultModal({
                 <View style={styles.photoCopy}>
                   <Text style={[styles.photoLabel, { color: theme.colors.textPrimary }]}>撮影した写真</Text>
                   <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>写真 {previewIndex + 1} · {ORGAN_LABEL[preview.organ]}</Text>
-                  {!isDemo && photos.length > 1 && (
+                  {photos.length > 1 && (
                     <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>観察ノートには写真1を保存します。</Text>
                   )}
                   {photos.length > 1 && (
@@ -266,7 +261,7 @@ export function ScanResultModal({
 
             {showCompare && candidates && (
               <View style={styles.compareContainer}>
-                <Text style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.compareHeadline, { color: theme.colors.textPrimary }]} accessibilityRole="header">候補が{candidates.length}件あります</Text>
                 <Text style={[styles.compareSubtext, { color: theme.colors.textSecondary }]}>特徴を確認する候補を選んでください。</Text>
 
                 <View style={styles.candidateList} accessibilityRole="radiogroup">
@@ -292,7 +287,7 @@ export function ScanResultModal({
                         accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${candidate.plant.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[candidate.plant.danger]}${selected ? '、選択中' : ''}`}
                       >
                         <View style={[styles.candidateEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                          <Text style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
+                          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
                         </View>
                         <View style={styles.candidateTextBlock}>
                           <View style={styles.candidateNameRow}>
@@ -325,10 +320,10 @@ export function ScanResultModal({
 
             <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
               <View style={[styles.identityIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={styles.identityEmoji}>{plant.emoji}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.identityEmoji}>{plant.emoji}</Text>
               </View>
               <View style={styles.identityCopy}>
-                <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
                 <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
                 {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" />}
               </View>
@@ -363,7 +358,7 @@ export function ScanResultModal({
 
             <SafetyBanner warnings={selectedWarnings} />
 
-            {usedRealAI && reason && (
+            {!!reason && (
               <View
                 style={[
                   styles.reasonBox,
@@ -493,7 +488,7 @@ export function ScanResultModal({
                   <View style={styles.effectsContainer}>
                     <View style={styles.effectsTitleRow}>
                       <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
-                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>用途・言い伝え（根拠未確認）</Text>
+                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>暮らしでの使われ方（出典未確認）</Text>
                     </View>
                     <View style={styles.effectTags}>
                       {plant.effects.map((effect) => (
@@ -508,7 +503,7 @@ export function ScanResultModal({
                         </View>
                       ))}
                     </View>
-                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。</Text>
+                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の出典は確認していません。効果や安全性の判断には使わないでください。</Text>
                   </View>
                 )}
 
@@ -521,76 +516,63 @@ export function ScanResultModal({
           </ScrollView>
 
           <View style={[styles.actions, { borderTopColor: theme.colors.borderSubtle, backgroundColor: theme.colors.surfacePrimary }]}>
-            {saveError && <Text style={[styles.saveError, { color: theme.colors.statusDanger }]} accessibilityRole="alert">{saveError}</Text>}
-            {isDemo ? (
+            {saveError && <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.saveError, { color: theme.colors.statusDanger }]} accessibilityRole="alert">{saveError}</Text>}
+            <View style={styles.actionContextRow}>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
+                候補　{plant.name}
+              </Text>
               <Pressable
-                style={({ pressed }) => [styles.btn, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.buttonPressed]}
-                onPress={onScanAgain}
+                style={({ pressed }) => [styles.backAction, pressed && styles.buttonPressed]}
+                onPress={requestClose}
+                disabled={isSaving}
                 accessibilityRole="button"
-                accessibilityLabel="デモ結果を閉じて写真に戻る"
+                accessibilityState={{ disabled: isSaving }}
               >
-                <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>写真に戻る</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
               </Pressable>
-            ) : (
-              <>
-                <View style={styles.actionContextRow}>
-                  <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
-                    候補　{plant.name}
-                  </Text>
-                  <Pressable
-                    style={({ pressed }) => [styles.backAction, pressed && styles.buttonPressed]}
-                    onPress={requestClose}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: isSaving }}
-                  >
-                    <Text style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
-                  </Pressable>
-                </View>
-                <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.btn,
-                      { backgroundColor: preferUnidentified ? theme.colors.accentPrimary : theme.colors.surfaceSecondary },
-                      isSaving && styles.controlDisabled,
-                      pressed && !isSaving && styles.buttonPressed,
-                    ]}
-                    onPress={onSaveUnidentified}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityLabel="未特定として保存"
-                    accessibilityState={{ disabled: isSaving, busy: savingAs === 'unidentified' }}
-                  >
-                    {savingAs === 'unidentified' && <ActivityIndicator color={unidentifiedColor} />}
-                    <Text style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
-                      {savingAs === 'unidentified' ? '保存中…' : '未特定として保存'}
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.btn,
-                      { backgroundColor: preferUnidentified ? theme.colors.surfaceSecondary : theme.colors.accentPrimary },
-                      isSaving && styles.controlDisabled,
-                      pressed && !isSaving && styles.buttonPressed,
-                    ]}
-                    onPress={() => onAddToZukan(traitChecks)}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityLabel="候補として保存"
-                    accessibilityState={{ disabled: isSaving, busy: savingAs === 'candidate' }}
-                  >
-                    {savingAs === 'candidate' && <ActivityIndicator color={candidateColor} />}
-                    <Text style={[styles.btnPrimaryText, { color: candidateColor }]}>
-                      {savingAs === 'candidate' ? '保存中…' : '候補として保存'}
-                    </Text>
-                  </Pressable>
-                </View>
-              </>
-            )}
+            </View>
+            <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.btn,
+                  { backgroundColor: preferUnidentified ? theme.colors.accentPrimary : theme.colors.surfaceSecondary },
+                  isSaving && styles.controlDisabled,
+                  pressed && !isSaving && styles.buttonPressed,
+                ]}
+                onPress={onSaveUnidentified}
+                disabled={isSaving}
+                accessibilityRole="button"
+                accessibilityLabel="未特定として保存"
+                accessibilityState={{ disabled: isSaving, busy: savingAs === 'unidentified' }}
+              >
+                {savingAs === 'unidentified' && <ActivityIndicator color={unidentifiedColor} />}
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
+                  {savingAs === 'unidentified' ? '保存中…' : '未特定として保存'}
+                </Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.btn,
+                  { backgroundColor: preferUnidentified ? theme.colors.surfaceSecondary : theme.colors.accentPrimary },
+                  isSaving && styles.controlDisabled,
+                  pressed && !isSaving && styles.buttonPressed,
+                ]}
+                onPress={() => onAddToZukan(traitChecks)}
+                disabled={isSaving}
+                accessibilityRole="button"
+                accessibilityLabel="候補として保存"
+                accessibilityState={{ disabled: isSaving, busy: savingAs === 'candidate' }}
+              >
+                {savingAs === 'candidate' && <ActivityIndicator color={candidateColor} />}
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: candidateColor }]}>
+                  {savingAs === 'candidate' ? '保存中…' : '候補として保存'}
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

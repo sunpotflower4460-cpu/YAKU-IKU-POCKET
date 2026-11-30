@@ -1,9 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
-  findNodeHandle,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,11 +9,16 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../utils/haptics';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { NATIVE_DRIVER } from '../utils/animation';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -49,12 +51,13 @@ const MOTIF_ICONS: React.ComponentProps<typeof Ionicons>['name'][] = [
 export function LevelUpModal({ visible, level, title, onClose }: Props) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   const { height, fontScale } = useWindowDimensions();
   const compactLayout = height < 650 || fontScale >= 1.3;
   // The overlay itself reserves 16pt above and below. Never give the card a
   // max-height taller than that remaining viewport, including short web
   // windows and device split/landscape configurations.
-  const cardMaxHeight = Math.max(1, height - 32);
+  const cardMaxHeight = Math.max(1, height - modalPadding.paddingTop - modalPadding.paddingBottom);
   const cardScale = useRef(new Animated.Value(0.97)).current;
   const cardOpacity = useRef(new Animated.Value(0)).current;
   const levelScale = useRef(new Animated.Value(0.9)).current;
@@ -87,12 +90,12 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
         toValue: 1,
         tension: 72,
         friction: 10,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
       Animated.timing(cardOpacity, {
         toValue: 1,
         duration: theme.motion.stateChange,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
     ]);
 
@@ -103,13 +106,13 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
           Animated.timing(animation.opacity, {
             toValue: 1,
             duration: 220,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
           Animated.spring(animation.translateY, {
             toValue: 0,
             tension: 68,
             friction: 9,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
         ]),
       ])
@@ -121,7 +124,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
         toValue: 1,
         tension: 60,
         friction: 8,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }),
     ]);
 
@@ -151,8 +154,7 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
       } else {
         const delay = reduceMotion ? 60 : theme.motion.stateChange + 100;
         timer = setTimeout(() => {
-          const node = findNodeHandle(contextHeadingRef.current);
-          if (node) AccessibilityInfo.setAccessibilityFocus(node);
+          focusForAccessibility(contextHeadingRef.current);
         }, delay);
       }
     } else if (!visible && wasVisibleRef.current && Platform.OS === 'web') {
@@ -175,14 +177,14 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
 
         <Animated.View
@@ -256,14 +258,14 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
                 成長の記録
               </Text>
 
-              <Animated.Text
+              <Animated.Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                 style={[styles.levelNum, { transform: [{ scale: levelScale }] }]}
                 accessibilityLabel={`レベル${level}`}
               >
                 Level {level}
               </Animated.Text>
 
-              <Text style={styles.titleText}>{title}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.titleText}>{title}</Text>
               <Text style={styles.messageText}>
                 観察の積み重ねが、新しい段階に届きました。
               </Text>
@@ -283,14 +285,14 @@ export function LevelUpModal({ visible, level, title, onClose }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel="観察を続ける"
               >
-                <Text style={styles.continueText}>観察を続ける</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.continueText}>観察を続ける</Text>
                 <Ionicons name="arrow-forward" size={18} color="#21472B" />
               </Pressable>
             </View>
           </LinearGradient>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

@@ -123,9 +123,7 @@ export function parseCanonicalId<K extends CanonicalIdKind>(
 }
 
 export function getCanonicalIdKind(value: string): CanonicalIdKind | undefined {
-  for (const [kind, prefix] of Object.entries(PREFIX_BY_KIND) as Array<
-    [CanonicalIdKind, string]
-  >) {
+  for (const [kind, prefix] of Object.entries(PREFIX_BY_KIND) as [CanonicalIdKind, string][]) {
     if (value.startsWith(prefix) && LOCAL_ID_PATTERN.test(value.slice(prefix.length))) {
       return kind;
     }

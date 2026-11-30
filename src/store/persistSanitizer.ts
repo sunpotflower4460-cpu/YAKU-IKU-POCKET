@@ -4,8 +4,13 @@ import { CHALLENGES, SEASONAL_CHALLENGES } from '../data/challenges';
 import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
+import { rebaseObservationPhotoUri } from '../utils/observationPhotoStorage';
+import { AI_CONSENT_VERSION } from '../constants/ai';
+import { MAX_OBSERVATIONS } from './limits';
+import { RARITY_XP, XP_PER_RESCAN } from './rewards';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
+const PLANT_RARITY = new Map(PLANTS.map((plant) => [plant.id, plant.rarity]));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
 const DAILY_CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const SEASONAL_CHALLENGE_IDS = new Set(
@@ -27,6 +32,7 @@ const SOURCE_ORIGINS = new Set<SourceOrigin>([
 const LOCAL_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_MONTH_RE = /^\d{4}-\d{2}$/;
 const MAX_RAW_RECORDS_TO_INSPECT = 1000;
+const LEGACY_HISTORY_LIMIT = 100;
 
 export interface PersistedUserData {
   discoveredPlantIds: string[];
@@ -51,6 +57,7 @@ export interface PersistedUserData {
   seasonalQuestMonth: string;
   themeOverride: 'system' | 'light' | 'dark';
   aiConsentGiven: boolean;
+  aiConsentVersion: number;
   viewedSafetyCardPlantIds: string[];
   hasComparedCandidates: boolean;
   unidentifiedObservations: UnidentifiedObservation[];
@@ -127,11 +134,25 @@ function sanitizeScanRecord(value: unknown): ScanRecord | null {
     plantId: value.plantId,
     scannedAt: value.scannedAt,
   };
-  if (typeof value.imageUri === 'string' && value.imageUri.length > 0) record.imageUri = value.imageUri;
+  if (typeof value.imageUri === 'string' && value.imageUri.length > 0) {
+    record.imageUri = rebaseObservationPhotoUri(value.imageUri);
+  }
   if (typeof value.revisitAt === 'string' && LOCAL_DAY_RE.test(value.revisitAt)) record.revisitAt = value.revisitAt;
+  // Records saved before this field existed stay provisional. Review states
+  // cannot come from this app, so a stored one is lowered to the user's choice.
+  record.identificationState =
+    value.identificationState === 'user_selected' ||
+    value.identificationState === 'community_supported' ||
+    value.identificationState === 'expert_verified'
+      ? 'user_selected'
+      : 'candidates';
   if (typeof value.sourceOrigin === 'string' && SOURCE_ORIGINS.has(value.sourceOrigin as SourceOrigin)) {
     record.sourceOrigin = value.sourceOrigin as SourceOrigin;
   }
+  const xpAwarded = nonNegativeSafeInteger(value.xpAwarded);
+  if (xpAwarded !== undefined && xpAwarded <= 500) record.xpAwarded = xpAwarded;
+  if (typeof value.firstDiscovery === 'boolean') record.firstDiscovery = value.firstDiscovery;
+  if (value.countedAsNew === true) record.countedAsNew = true;
   const traitChecks = sanitizeTraitChecks(value.traitChecks);
   if (traitChecks) record.traitChecks = traitChecks;
   return record;
@@ -152,7 +173,31 @@ function sanitizeScanHistory(value: unknown): ScanRecord[] | undefined {
     seenIds.add(record.id);
     if (record.imageUri) seenImageUris.add(record.imageUri);
     result.push(record);
-    if (result.length >= 100) break;
+    if (result.length >= MAX_OBSERVATIONS) break;
+  }
+  return result;
+}
+
+/**
+ * Records from earlier versions do not say what saving them awarded. Fill that
+ * in once, so deleting them takes back the right amount. A plant's oldest record
+ * is its discovery, unless the history reached the old limit and may have lost
+ * the real one.
+ */
+function describeLegacyRecords(history: ScanRecord[], mayBeTrimmed: boolean): ScanRecord[] {
+  const discovered = new Set(history.filter((record) => record.firstDiscovery).map((record) => record.plantId));
+  const result = [...history];
+  // Newest first, so walk from the end to meet each plant's oldest record first.
+  for (let index = result.length - 1; index >= 0; index -= 1) {
+    const record = result[index];
+    if (record.firstDiscovery !== undefined) continue;
+    const isDiscovery = !mayBeTrimmed && !discovered.has(record.plantId);
+    if (isDiscovery) discovered.add(record.plantId);
+    result[index] = {
+      ...record,
+      firstDiscovery: isDiscovery,
+      xpAwarded: isDiscovery ? RARITY_XP[PLANT_RARITY.get(record.plantId) ?? 0] ?? 100 : XP_PER_RESCAN,
+    };
   }
   return result;
 }
@@ -178,7 +223,7 @@ function sanitizeUnidentified(
       continue;
     }
     const imageUri = typeof raw.imageUri === 'string' && raw.imageUri.length > 0
-      ? raw.imageUri
+      ? rebaseObservationPhotoUri(raw.imageUri)
       : undefined;
     // If an old/corrupt save assigned one photo to both an identified and an
     // unidentified entry, prefer the identified history owner. This restores
@@ -196,7 +241,7 @@ function sanitizeUnidentified(
         ? { revisitAt: raw.revisitAt }
         : {}),
     });
-    if (result.length >= 100) break;
+    if (result.length >= MAX_OBSERVATIONS) break;
   }
   return result;
 }
@@ -256,7 +301,11 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (!isRecord(value)) return {};
   const out: SanitizedPersistedUserData = {};
 
-  const scanHistory = sanitizeScanHistory(value.scanHistory);
+  let scanHistory = sanitizeScanHistory(value.scanHistory);
+  if (scanHistory) {
+    const stored = Array.isArray(value.scanHistory) ? value.scanHistory.length : 0;
+    scanHistory = describeLegacyRecords(scanHistory, stored >= LEGACY_HISTORY_LIMIT);
+  }
   if (scanHistory) out.scanHistory = scanHistory;
 
   const rawDiscovered = uniqueStrings(value.discoveredPlantIds, (id) => KNOWN_PLANT_IDS.has(id)) ?? [];
@@ -314,7 +363,13 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (claimedSeasonalQuestIds) out.claimedSeasonalQuestIds = claimedSeasonalQuestIds;
 
   if (typeof value.hasOnboarded === 'boolean') out.hasOnboarded = value.hasOnboarded;
-  if (typeof value.aiConsentGiven === 'boolean') out.aiConsentGiven = value.aiConsentGiven;
+  // Consent given to an earlier disclosure (or before versions existed) does not
+  // carry over: the user is asked again.
+  if (typeof value.aiConsentGiven === 'boolean') {
+    const current = value.aiConsentVersion === AI_CONSENT_VERSION;
+    out.aiConsentGiven = value.aiConsentGiven && current;
+    out.aiConsentVersion = out.aiConsentGiven ? AI_CONSENT_VERSION : 0;
+  }
   if (typeof value.hasComparedCandidates === 'boolean') out.hasComparedCandidates = value.hasComparedCandidates;
 
   const favoritePlantIds = uniqueStrings(value.favoritePlantIds, (id) => KNOWN_PLANT_IDS.has(id));
