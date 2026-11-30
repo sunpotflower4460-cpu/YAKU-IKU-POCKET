@@ -788,7 +788,10 @@ export default function PlantDetailScreen() {
           </View>
         )}
 
-        <DisclaimerBanner />
+        {/* The banner brings its own margins; cancel the body padding to line it up with the cards. */}
+        <View style={styles.disclaimer}>
+          <DisclaimerBanner />
+        </View>
 
         <Pressable
           style={({ pressed }) => [styles.scanCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
@@ -921,6 +924,7 @@ const styles = StyleSheet.create({
   discoveryChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 11 },
   discoveryActionChip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth },
   discoveryChipText: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  disclaimer: { marginHorizontal: -16 },
   body: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', padding: 16, gap: 0 },
   section: { borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: StyleSheet.hairlineWidth, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },

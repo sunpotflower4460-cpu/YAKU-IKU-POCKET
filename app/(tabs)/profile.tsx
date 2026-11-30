@@ -208,7 +208,9 @@ export default function ProfileScreen() {
   const redCount = PLANTS.filter((p) => p.danger === 'RED' && discoveredPlantIds.includes(p.id)).length;
   const rarity5Count = PLANTS.filter((p) => p.rarity === 5 && discoveredPlantIds.includes(p.id)).length;
 
-  const trimmedSearch = historySearch.trim();
+  // Without records the search box is gone, so a query left behind must not apply.
+  const canSearchHistory = scanHistory.length > 0 || unidentifiedObservations.length > 0;
+  const trimmedSearch = canSearchHistory ? historySearch.trim() : '';
   const normalizedHistorySearch = normalizeForSearch(trimmedSearch);
   const allScansWithPlant = useMemo(
     () => scanHistory.flatMap((record) => {
@@ -476,7 +478,7 @@ export default function ProfileScreen() {
       </Section>
 
       <Section title="観察履歴" icon="time-outline">
-        {scanHistory.length > 0 && (
+        {canSearchHistory && (
           <View style={[styles.historySearchBox, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <Ionicons name="search-outline" size={18} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <TextInput
