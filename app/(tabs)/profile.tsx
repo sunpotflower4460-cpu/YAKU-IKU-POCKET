@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { Ionicons } from '@expo/vector-icons';
 import { PLANTS, TOTAL_PLANTS } from '../../src/data/plants';
@@ -42,6 +42,7 @@ import { shareText } from '../../src/utils/shareText';
 import { useClientReady } from '../../src/utils/useClientReady';
 import { useModalPadding } from '../../src/ui/useModalPadding';
 import { observationTimes } from '../../src/utils/observationTimes';
+import { formatRecordedAt } from '../../src/utils/relativeTime';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -135,25 +136,22 @@ const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'candidate_comparer', icon: 'git-compare-outline', label: '見比べ上手', desc: '複数候補を見比べて選んだ', check: (ctx) => ctx.hasComparedCandidates },
 ];
 
-function formatScanDate(iso: string): string {
-  const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return '日時不明';
-
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  if (diffMs < 0) return `${d.getMonth() + 1}/${d.getDate()}`;
-
-  const diffH = Math.floor(diffMs / 3_600_000);
-  const diffD = Math.floor(diffMs / 86_400_000);
-  if (diffH < 1) return 'たった今';
-  if (diffH < 24) return `${diffH}時間前`;
-  if (diffD < 7) return `${diffD}日前`;
-  return `${d.getMonth() + 1}/${d.getDate()}`;
-}
-
 export default function ProfileScreen() {
   const modalPadding = useModalPadding(20);
   const router = useRouter();
+  // The tab stays mounted, so redraw on return to keep "minutes ago" current.
+  const [, setFocusedAt] = useState(0);
+  useFocusEffect(useCallback(() => setFocusedAt(Date.now()), []));
+  // Saving a photo without a plant lands here: bring the new record into view once.
+  const { saved } = useLocalSearchParams<{ saved?: string }>();
+  const scrollRef = useRef<ScrollView>(null);
+  const [unidentifiedTop, setUnidentifiedTop] = useState<number>();
+  const revealedSaveRef = useRef<string>(undefined);
+  useEffect(() => {
+    if (!saved || unidentifiedTop === undefined || revealedSaveRef.current === saved) return;
+    revealedSaveRef.current = saved;
+    scrollRef.current?.scrollTo({ y: unidentifiedTop, animated: false });
+  }, [saved, unidentifiedTop]);
   const theme = useTheme();
   const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
@@ -210,7 +208,7 @@ export default function ProfileScreen() {
   const greenCount = PLANTS.filter((p) => p.danger === 'GREEN' && discoveredPlantIds.includes(p.id)).length;
   const yellowCount = PLANTS.filter((p) => p.danger === 'YELLOW' && discoveredPlantIds.includes(p.id)).length;
   const redCount = PLANTS.filter((p) => p.danger === 'RED' && discoveredPlantIds.includes(p.id)).length;
-  const rarity5Count = PLANTS.filter((p) => p.rarity === 5 && discoveredPlantIds.includes(p.id)).length;
+  const rareCount = PLANTS.filter((p) => p.rarity >= 4 && discoveredPlantIds.includes(p.id)).length;
 
   // Without records the search box is gone, so a query left behind must not apply.
   // Unidentified records can only match through a note.
@@ -417,6 +415,7 @@ export default function ProfileScreen() {
     <>
     <PageMasthead title="観察ノート" icon="journal-outline" />
     <ScrollView
+      ref={scrollRef}
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
@@ -486,7 +485,7 @@ export default function ProfileScreen() {
           <StatBox label="一般区分" value={String(greenCount)} unit="種" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="要注意" value={String(yellowCount)} unit="種" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="危険植物" value={String(redCount)} unit="種" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="珍しい植物" value={String(rarity5Count)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="珍しい植物" value={String(rareCount)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
         </View>
       </Section>
 
@@ -537,7 +536,7 @@ export default function ProfileScreen() {
                 </View>
                 <View style={styles.historyInfo}>
                   <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
+                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatRecordedAt(observation.observedAt)}</Text>
                 </View>
               </View>
             ))}
@@ -546,38 +545,40 @@ export default function ProfileScreen() {
       </Section>
 
       {unidentifiedObservations.length > 0 && (
-        <Section title="未同定の観察" icon="help-circle-outline">
-          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
-              <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
-                <View style={styles.historyInfo}>
-                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
-                </View>
-                <IconButton
-                  icon="trash-outline"
-                  label="この未同定の観察記録を削除"
-                  danger
-                  onPress={() => showAlert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
-                    { text: 'キャンセル', style: 'cancel' },
-                    { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
-                  ])}
-                />
-              </UnidentifiedPhotoCard>
-            ))}
-          </View>
-          {unidentifiedObservations.length > unidentifiedLimit && (
-            <Pressable
-              style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary, alignSelf: 'center', marginTop: 10 }, pressed && styles.buttonPressed]}
-              onPress={() => setUnidentifiedLimit((limit) => limit + 20)}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>
-                さらに表示（残り{unidentifiedObservations.length - unidentifiedLimit}件）
-              </Text>
-            </Pressable>
-          )}
-        </Section>
+        <View onLayout={(event) => setUnidentifiedTop(event.nativeEvent.layout.y)}>
+          <Section title="未同定の観察" icon="help-circle-outline">
+            <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+              {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
+                <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
+                  <View style={styles.historyInfo}>
+                    <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
+                    <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatRecordedAt(observation.observedAt)}</Text>
+                  </View>
+                  <IconButton
+                    icon="trash-outline"
+                    label="この未同定の観察記録を削除"
+                    danger
+                    onPress={() => showAlert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
+                      { text: 'キャンセル', style: 'cancel' },
+                      { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
+                    ])}
+                  />
+                </UnidentifiedPhotoCard>
+              ))}
+            </View>
+            {unidentifiedObservations.length > unidentifiedLimit && (
+              <Pressable
+                style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary, alignSelf: 'center', marginTop: 10 }, pressed && styles.buttonPressed]}
+                onPress={() => setUnidentifiedLimit((limit) => limit + 20)}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>
+                  さらに表示（残り{unidentifiedObservations.length - unidentifiedLimit}件）
+                </Text>
+              </Pressable>
+            )}
+          </Section>
+        </View>
       )}
 
       <Section title="観察カレンダー" icon="calendar-outline">
@@ -1082,7 +1083,7 @@ function HistoryRow({
       style={({ pressed }) => [styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`観察ノートに保存した候補、${plant.name}。${plant.danger === 'GREEN' ? '種と安全性は未確認' : DANGER_LABEL[plant.danger]}。${formatScanDate(record.scannedAt)}。詳細を見る`}
+      accessibilityLabel={`観察ノートに保存した候補、${plant.name}。${plant.danger === 'GREEN' ? '種と安全性は未確認' : DANGER_LABEL[plant.danger]}。${formatRecordedAt(record.scannedAt)}。詳細を見る`}
     >
       {showThumb ? (
         <Image
@@ -1101,7 +1102,7 @@ function HistoryRow({
       )}
       <View style={styles.historyInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={[styles.historyName, { color: theme.colors.textPrimary }]}>{plant.name}</Text>
-        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>保存した候補 · {formatScanDate(record.scannedAt)}</Text>
+        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>保存した候補 · {formatRecordedAt(record.scannedAt)}</Text>
       </View>
       {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
       <Ionicons name="chevron-forward" size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />

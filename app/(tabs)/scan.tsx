@@ -72,6 +72,10 @@ const TOP_CONTROLS_HEIGHT = 8 + 44 + 12;
 const FRAME_BOTTOM_GAP = 12;
 // Below this the corner frame is left out instead of covering the text around it.
 const MIN_VIEWFINDER_SIZE = 96;
+// Text on this screen shares a fixed height with the camera and shutter, so it
+// stops growing here instead of pushing the controls away.
+const OVERLAY_TEXT_SCALE = 1.4;
+const CONTROL_TEXT_SCALE = 1.6;
 
 export default function ScanScreen() {
   const router = useRouter();
@@ -145,8 +149,8 @@ export default function ScanScreen() {
   const processing = scanState === 'scanning' || savingUnidentified;
   const topControlsSpace = insets.top + TOP_CONTROLS_HEIGHT;
   // Margin, padding and the lines of the status label under the frame.
-  const statusLines = fontScale >= 1.8 ? 3 : fontScale >= 1.3 ? 2 : 1;
-  const statusSpace = 34 + 18 * fontScale * statusLines;
+  const overlayScale = Math.min(fontScale, OVERLAY_TEXT_SCALE);
+  const statusSpace = 34 + 18 * overlayScale * (overlayScale >= 1.3 ? 2 : 1);
   const fittedHeight = frameAreaHeight
     ? frameAreaHeight - topControlsSpace - FRAME_BOTTOM_GAP - statusSpace
     : Number.POSITIVE_INFINITY;
@@ -242,7 +246,9 @@ export default function ScanScreen() {
       : scanState === 'idle'
         ? (photos.length === 0
             ? '植物にカメラをかざしてください'
-            : '同じ植物の別の部位も撮影できます')
+            : photos.length >= MAX_CAPTURE_PHOTOS
+              ? '写真がそろいました。候補を確認できます'
+              : '同じ植物の別の部位も撮影できます')
         : scanState === 'scanning'
           ? processingLabel
           : '候補を確認できます';
@@ -459,7 +465,7 @@ export default function ScanScreen() {
       setModalVisible(false);
       setResult(null);
       if (savedPlant) router.push(`/plant/${savedPlant.id}`);
-      else router.navigate('/(tabs)/profile');
+      else router.navigate({ pathname: '/(tabs)/profile', params: { saved: String(Date.now()) } });
     } catch (err) {
       console.error('[ObservationSave] Error:', err);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -701,7 +707,7 @@ export default function ScanScreen() {
                   color="#FFFFFF"
                 />
               )}
-              <Text style={styles.statusText}>{cameraStatusLabel}</Text>
+              <Text style={styles.statusText} maxFontSizeMultiplier={OVERLAY_TEXT_SCALE}>{cameraStatusLabel}</Text>
             </View>
           </View>
         </View>
@@ -709,7 +715,7 @@ export default function ScanScreen() {
         {/* The safety guide below the controls is always shown, so this only reports progress. */}
         {processing && (
           <View style={styles.hintBar}>
-            <Text style={styles.hintText}>
+            <Text style={styles.hintText} maxFontSizeMultiplier={OVERLAY_TEXT_SCALE}>
               {savingUnidentified
                 ? '保存が終わるまで写真をそのまま残しています'
                 : '処理が終わるまで、そのままお待ちください'}
@@ -727,83 +733,86 @@ export default function ScanScreen() {
         >
           {scanState === 'idle' && (
             <>
-              {photos.length > 0 && (
-                <View style={[styles.photoTray, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-                  <View style={styles.photoTrayHeader}>
-                    <Text style={[styles.photoTrayTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">撮影した写真</Text>
-                    <Text style={[styles.photoCount, { color: theme.colors.textSecondary }]}>{photos.length} / {MAX_CAPTURE_PHOTOS} 枚</Text>
-                  </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStripContent}>
-                    {photos.map((photo, index) => (
-                      <Pressable
-                        key={photo.id}
-                        onPress={() => setReviewPhotoId(photo.id)}
-                        disabled={cameraControlsLocked}
-                        accessibilityRole="button"
-                        accessibilityLabel={`写真 ${index + 1} · ${ORGAN_LABEL[photo.organ]}`}
-                        accessibilityHint="写真の確認、部位の変更、削除"
-                        style={({ pressed }) => [styles.photoTile, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
-                      >
-                        <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityIgnoresInvertColors />
-                        <View style={styles.photoTileLabel}>
-                          <Text style={[styles.photoOrganText, { color: theme.colors.textPrimary }]}>{ORGAN_LABEL[photo.organ]}</Text>
-                          <Ionicons name="create-outline" size={13} color={theme.colors.accentPrimary} />
-                        </View>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-
-              <View style={styles.captureRow}>
-                <Animated.View style={{ transform: [{ scale: hasPhotos ? 1 : pulseAnim }] }}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.scanBtn,
-                      hasPhotos && styles.addPhotoBtn,
-                      { backgroundColor: hasPhotos ? theme.colors.surfaceTertiary : theme.colors.accentPrimary, shadowColor: theme.colors.shadow },
-                      captureDisabled && styles.controlDisabled,
-                      pressed && styles.buttonPressed,
-                    ]}
-                    onPress={handleCapturePhoto}
-                    disabled={captureDisabled}
-                    accessibilityLabel={hasPhotos ? '写真を追加撮影' : '写真を撮影'}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: captureDisabled, busy: capturing || savingUnidentified }}
-                  >
-                    {hasPhotos ? (
-                      <>
-                        <Ionicons name="add" size={20} color={theme.colors.accentPrimary} />
-                        <Text style={[styles.addPhotoText, { color: theme.colors.accentPrimary }]}>撮り足す</Text>
-                      </>
-                    ) : (
-                      <View style={styles.scanBtnInner}>
-                        {capturing ? <ActivityIndicator color={theme.colors.textOnAccent} /> : <Ionicons name="camera-outline" size={32} color={theme.colors.textOnAccent} />}
-                      </View>
-                    )}
-                  </Pressable>
-                </Animated.View>
-
+              {/* With large text the shutter comes first, so it needs no scrolling. */}
+              <View style={[styles.captureGroup, fontScale >= 1.3 && styles.captureGroupShutterFirst]}>
                 {photos.length > 0 && (
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.identifyBtn,
-                      { backgroundColor: theme.colors.accentPrimary },
-                      cameraControlsLocked && styles.controlDisabled,
-                      pressed && !cameraControlsLocked && styles.buttonPressed,
-                    ]}
-                    onPress={handleIdentify}
-                    disabled={cameraControlsLocked}
-                    accessibilityLabel={savingUnidentified ? '未特定の観察記録を保存中' : `${photos.length}枚の写真から植物候補を確認する`}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: cameraControlsLocked, busy: capturing || savingUnidentified }}
-                  >
-                    <Ionicons name="search-outline" size={21} color={theme.colors.textOnAccent} />
-                    <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2}>候補を確認（{photos.length}枚）</Text>
-                  </Pressable>
+                  <View style={[styles.photoTray, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+                    <View style={styles.photoTrayHeader}>
+                      <Text style={[styles.photoTrayTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">撮影した写真</Text>
+                      <Text style={[styles.photoCount, { color: theme.colors.textSecondary }]}>{photos.length} / {MAX_CAPTURE_PHOTOS} 枚</Text>
+                    </View>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStripContent}>
+                      {photos.map((photo, index) => (
+                        <Pressable
+                          key={photo.id}
+                          onPress={() => setReviewPhotoId(photo.id)}
+                          disabled={cameraControlsLocked}
+                          accessibilityRole="button"
+                          accessibilityLabel={`写真 ${index + 1} · ${ORGAN_LABEL[photo.organ]}`}
+                          accessibilityHint="写真の確認、部位の変更、削除"
+                          style={({ pressed }) => [styles.photoTile, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
+                        >
+                          <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityIgnoresInvertColors />
+                          <View style={styles.photoTileLabel}>
+                            <Text style={[styles.photoOrganText, { color: theme.colors.textPrimary }]}>{ORGAN_LABEL[photo.organ]}</Text>
+                            <Ionicons name="create-outline" size={13} color={theme.colors.accentPrimary} />
+                          </View>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
                 )}
+
+                <View style={styles.captureRow}>
+                  <Animated.View style={{ transform: [{ scale: hasPhotos ? 1 : pulseAnim }] }}>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.scanBtn,
+                        hasPhotos && styles.addPhotoBtn,
+                        { backgroundColor: hasPhotos ? theme.colors.surfaceTertiary : theme.colors.accentPrimary, shadowColor: theme.colors.shadow },
+                        captureDisabled && styles.controlDisabled,
+                        pressed && styles.buttonPressed,
+                      ]}
+                      onPress={handleCapturePhoto}
+                      disabled={captureDisabled}
+                      accessibilityLabel={hasPhotos ? '写真を追加撮影' : '写真を撮影'}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: captureDisabled, busy: capturing || savingUnidentified }}
+                    >
+                      {hasPhotos ? (
+                        <>
+                          <Ionicons name="add" size={20} color={theme.colors.accentPrimary} />
+                          <Text style={[styles.addPhotoText, { color: theme.colors.accentPrimary }]} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>撮り足す</Text>
+                        </>
+                      ) : (
+                        <View style={styles.scanBtnInner}>
+                          {capturing ? <ActivityIndicator color={theme.colors.textOnAccent} /> : <Ionicons name="camera-outline" size={32} color={theme.colors.textOnAccent} />}
+                        </View>
+                      )}
+                    </Pressable>
+                  </Animated.View>
+
+                  {photos.length > 0 && (
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.identifyBtn,
+                        { backgroundColor: theme.colors.accentPrimary },
+                        cameraControlsLocked && styles.controlDisabled,
+                        pressed && !cameraControlsLocked && styles.buttonPressed,
+                      ]}
+                      onPress={handleIdentify}
+                      disabled={cameraControlsLocked}
+                      accessibilityLabel={savingUnidentified ? '未特定の観察記録を保存中' : `${photos.length}枚の写真から植物候補を確認する`}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: cameraControlsLocked, busy: capturing || savingUnidentified }}
+                    >
+                      <Ionicons name="search-outline" size={21} color={theme.colors.textOnAccent} />
+                      <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>候補を確認（{photos.length}枚）</Text>
+                    </Pressable>
+                  )}
+                </View>
               </View>
-              <Text style={[styles.scanLabel, { color: theme.colors.textSecondary }]}>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.scanLabel, { color: theme.colors.textSecondary }]}>
                 {savingUnidentified
                   ? '未特定の観察記録を保存中…'
                   : capturing
@@ -853,13 +862,13 @@ export default function ScanScreen() {
                   <Ionicons name="leaf-outline" size={32} color={theme.colors.textOnAccent} />
                 </View>
               </Pressable>
-              <Text style={[styles.scanLabel, { color: theme.colors.textSecondary }]}>植物候補を表示</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.scanLabel, { color: theme.colors.textSecondary }]}>植物候補を表示</Text>
             </>
           )}
         </ScrollView>
 
         <View style={styles.safetyNoticeWrap}>
-          <DisclaimerBanner compact />
+          <DisclaimerBanner compact maxFontSizeMultiplier={CONTROL_TEXT_SCALE} />
         </View>
       </View>
 
@@ -1109,7 +1118,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
   },
 
-  controlScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
+  // Never shorter than the shutter, whatever else has to fit.
+  controlScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1, minHeight: 110 },
+  captureGroup: { alignSelf: 'stretch', alignItems: 'center' },
+  captureGroupShutterFirst: { flexDirection: 'column-reverse' },
   controlScrollContent: { alignItems: 'center', paddingTop: 12 },
   photoTray: { width: '100%', maxWidth: 540, borderWidth: 1, borderRadius: 16, padding: 9, marginBottom: 8, gap: 6 },
   photoTrayHeader: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 5 },

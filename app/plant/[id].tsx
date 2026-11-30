@@ -22,9 +22,9 @@ import { IconButton } from '../../src/ui/IconButton';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
 import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../../src/store/useGameStore';
-import { getCurrentSeason, isPlantInSeason } from '../../src/utils/season';
+import { getCurrentSeason, isPlantInSeason, nextSeasonStart } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
-import { localDateStrOffset, parseLocalDay } from '../../src/utils/date';
+import { localDateStrOffset, parseLocalDay, toLocalDateStr } from '../../src/utils/date';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
 import { getPlantUses } from '../../src/data/plantUses';
 import {
@@ -168,8 +168,10 @@ export default function PlantDetailScreen() {
     : null;
 
   const latestScan = plantScans[0] ?? null;
-  const revisitLabel = latestScan?.revisitAt
-    ? parseLocalDay(latestScan.revisitAt).toLocaleDateString('ja-JP', {
+  // A reminder set on an earlier record still applies to this plant.
+  const revisitDays = plantScans.flatMap((record) => (record.revisitAt ? [record.revisitAt] : [])).sort();
+  const revisitLabel = revisitDays[0]
+    ? parseLocalDay(revisitDays[0]).toLocaleDateString('ja-JP', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -182,15 +184,20 @@ export default function PlantDetailScreen() {
       { text: 'キャンセル', style: 'cancel' },
       { text: '2週間後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(14)) },
       { text: '1ヶ月後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(30)) },
-      { text: '次の季節', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(90)) },
+      { text: '次の季節', onPress: () => setScanRevisit(latestScan.id, toLocalDateStr(nextSeasonStart(new Date()))) },
     ]);
   }
 
   function handleClearRevisit() {
-    if (!latestScan) return;
     showAlert('再訪予定を取り消す', 'この再訪予定を取り消しますか？', [
       { text: 'キャンセル', style: 'cancel' },
-      { text: '取り消す', style: 'destructive', onPress: () => setScanRevisit(latestScan.id, undefined) },
+      {
+        text: '取り消す',
+        style: 'destructive',
+        onPress: () => plantScans.forEach((record) => {
+          if (record.revisitAt) setScanRevisit(record.id, undefined);
+        }),
+      },
     ]);
   }
 

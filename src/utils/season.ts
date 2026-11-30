@@ -15,6 +15,15 @@ export function seasonForDate(date: Date): Season {
   return seasonForMonth(date.getMonth() + 1);
 }
 
+/** The first day of the season after the one `from` falls in. */
+export function nextSeasonStart(from: Date): Date {
+  // Seasons begin in March, June, September and December.
+  const month = [2, 5, 8, 11].find((start) => start > from.getMonth());
+  return month === undefined
+    ? new Date(from.getFullYear() + 1, 2, 1)
+    : new Date(from.getFullYear(), month, 1);
+}
+
 export function getCurrentSeason(): Season {
   return seasonForMonth(new Date().getMonth() + 1);
 }
