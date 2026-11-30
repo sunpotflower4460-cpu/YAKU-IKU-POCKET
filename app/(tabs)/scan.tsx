@@ -928,6 +928,9 @@ export default function ScanScreen() {
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
               <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{shownNotice?.title}</Text>
               <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{shownNotice?.message}</Text>
+              {shownNotice?.canSaveUnidentified && photos.length > 1 && (
+                <Text style={[styles.noticeMessage, { color: theme.colors.statusCaution }]}>未特定として保存すると、写真1だけが残り、ほかの写真は消えます。</Text>
+              )}
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
