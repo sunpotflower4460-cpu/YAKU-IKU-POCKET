@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -86,10 +87,9 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const visualHeaderHeight = largeText ? 80 : Math.min(160, Math.max(80, Math.round(height * 0.22)));
   const safetyHeaderHeight = largeText ? 72 : Math.min(132, Math.max(72, Math.round(height * 0.18)));
   const controlsReserve = largeText ? 240 : stackActions ? 188 : 132;
-  const slideContentMaxHeight = Math.max(
-    20,
-    Math.min(largeText ? Number.POSITIVE_INFINITY : 260, cardMaxHeight - visualHeaderHeight - controlsReserve)
-  );
+  // Only the screen limits the words: a fixed cap hid the safety notice at the
+  // larger standard text sizes.
+  const slideContentMaxHeight = Math.max(20, cardMaxHeight - visualHeaderHeight - controlsReserve);
   const illustrationSize = Math.min(94, Math.max(60, visualHeaderHeight - 18));
   const mainIconSize = Math.min(47, Math.max(30, Math.round(illustrationSize * 0.5)));
   const safetyIllustrationSize = Math.min(84, Math.max(56, safetyHeaderHeight - 20));
@@ -248,6 +248,9 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     ]}
                     accessibilityElementsHidden={!active}
                     importantForAccessibility={active ? 'yes' : 'no-hide-descendants'}
+                    // On web an off-screen page that can scroll would take focus
+                    // when the dialog opens and drag itself into view.
+                    {...(Platform.OS === 'web' ? ({ inert: !active } as object) : undefined)}
                   >
                     {slide.isSafety ? (
                       <View
@@ -306,7 +309,8 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     <ScrollView
                       style={{ maxHeight: slideContentMaxHeight }}
                       contentContainerStyle={styles.slideContent}
-                      showsVerticalScrollIndicator={largeText}
+                      showsVerticalScrollIndicator
+                      persistentScrollbar
                       bounces={false}
                     >
                       <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
