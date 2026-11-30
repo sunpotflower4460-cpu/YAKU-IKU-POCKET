@@ -92,6 +92,9 @@ export default function ScanScreen() {
   // also fitted to what is left.
   const [frameAreaHeight, setFrameAreaHeight] = useState(0);
   const compactControls = width < 380 || fontScale >= 1.3;
+  // On the narrowest screens "add" and "identify" must still share one row, or
+  // the identify button ends up below the fold.
+  const narrowCapture = width < 360 && fontScale < 1.3;
   const {
     discoveredPlantIds,
     recordObservation,
@@ -796,6 +799,7 @@ export default function ScanScreen() {
                     <Pressable
                       style={({ pressed }) => [
                         styles.identifyBtn,
+                        narrowCapture && styles.identifyBtnNarrow,
                         { backgroundColor: theme.colors.accentPrimary },
                         cameraControlsLocked && styles.controlDisabled,
                         pressed && !cameraControlsLocked && styles.buttonPressed,
@@ -806,7 +810,7 @@ export default function ScanScreen() {
                       accessibilityRole="button"
                       accessibilityState={{ disabled: cameraControlsLocked, busy: capturing || savingUnidentified }}
                     >
-                      <Ionicons name="search-outline" size={21} color={theme.colors.textOnAccent} />
+                      {!narrowCapture && <Ionicons name="search-outline" size={21} color={theme.colors.textOnAccent} />}
                       <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2} maxFontSizeMultiplier={CONTROL_TEXT_SCALE}>候補を確認（{photos.length}枚）</Text>
                     </Pressable>
                   )}
@@ -1165,6 +1169,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     maxWidth: '100%',
   },
+  identifyBtnNarrow: { paddingHorizontal: 12 },
   identifyBtnText: { fontWeight: '800', fontSize: 15, lineHeight: 21, textAlign: 'center', flexShrink: 1 },
 
   scanBtn: {
