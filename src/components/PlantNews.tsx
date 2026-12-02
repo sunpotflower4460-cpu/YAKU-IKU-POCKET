@@ -8,10 +8,11 @@ import {
   NEWS_CATEGORY_LABELS,
   NEWS_SOURCE_IDS,
   PLANT_NEWS_SOURCES,
-  prioritizePlantNews,
+  newsDayInJapan,
   type NewsCategory,
   type PlantNewsItem,
 } from '../data/plantNews';
+import { formatPlantNewsDay, organizePlantNews, presentPlantNewsHeadline } from '../data/plantNewsPresentation';
 import { READING_MAX_WIDTH } from '../theme/layout';
 import { readingTitleFont } from '../theme/reading';
 import { useTheme } from '../theme/ThemeProvider';
@@ -27,20 +28,17 @@ const categoryIcons: Record<NewsCategory, IconName> = {
   research: 'school-outline',
   safety: 'warning-outline',
 };
-const deliveryStates = {
-  live: { label: '主配信', icon: 'checkmark-circle-outline' },
-  backup: { label: '予備配信', icon: 'cloud-download-outline' },
-  saved: { label: '保存した情報', icon: 'time-outline' },
-  unavailable: { label: '取得できませんでした', icon: 'cloud-offline-outline' },
-  checking: { label: '配信元を確認中', icon: 'time-outline' },
-} as const;
 
+const cover = {
+  background: '#1B392C',
+  title: '#FAF6E8',
+  text: '#DFE9D9',
+  accent: '#EEDBA2',
+  rule: '#567062',
+};
 const checkedTime = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-  hour: '2-digit',
+  hour: 'numeric',
   minute: '2-digit',
   hourCycle: 'h23',
 });
@@ -50,56 +48,46 @@ export function PlantNews() {
   const { width, fontScale } = useLayoutDimensions();
   const { snapshot, loading, mode, refresh } = usePlantNews();
   const [category, setCategory] = useState<NewsCategory | 'all'>('all');
-  const items = snapshot ? prioritizePlantNews(snapshot.items, category) : [];
+  const { lead, recent, earlier } = organizePlantNews(snapshot, category, mode === 'saved');
   const partial = Boolean(snapshot?.unavailable.length);
-  const delivery = deliveryStates[mode ?? 'checking'];
-  const deliveryInk = mode === 'saved' || mode === 'unavailable' ? colors.statusCaution : colors.accentPrimary;
-  const checked = snapshot ? checkedTime.format(new Date(snapshot.checkedAt)) : undefined;
-  const wide = width >= 740 && fontScale < 1.35;
-
-  const lead = category === 'all' ? items.find(({ source }) => PLANT_NEWS_SOURCES[source].category !== 'safety') : undefined;
-  const otherTopics = lead ? categories.flatMap((value) => {
-    if (value === 'safety' || PLANT_NEWS_SOURCES[lead.source].category === value) return [];
-    const first = items.find(({ source }) => PLANT_NEWS_SOURCES[source].category === value);
-    return first ? [first] : [];
-  }) : [];
-  const headlines = lead ? items.filter((item) => item !== lead && !otherTopics.includes(item)) : items;
+  const checked = snapshot ? new Date(snapshot.checkedAt) : undefined;
+  const wide = width >= 820 && fontScale < 1.35;
+  const deliveryNotice = mode === 'saved' ? '前回確認した記事を表示しています。'
+    : mode === 'backup' ? '別の配信先で確認した記事を表示しています。' : undefined;
+  const emptyMessage = loading ? '配信元の記事を確認しています。'
+    : mode === 'unavailable' ? '記事を取得できませんでした。更新するか、配信元をご覧ください。'
+    : partial ? '配信元のページから記事を確認できます。'
+    : 'この分野で表示できる記事は現在ありません。';
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.frame}>
-        <View style={[styles.edition, { borderColor: colors.accentPrimary }]}>
-          <View style={styles.editionTitleRow}>
-            <View style={styles.editionHeading}>
-              <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>植物ニュース</Text>
-              <Text style={[styles.meta, { color: colors.textSecondary }]}>植物園や公的機関の発表から</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="ニュースを更新"
-              accessibilityState={{ disabled: loading, busy: loading }}
-              disabled={loading}
-              onPress={refresh}
-              style={({ pressed }) => [
-                styles.refresh,
-                { minHeight: minTapTarget, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
-                pressed && styles.pressed,
-              ]}
-            >
-              {loading
-                ? <ActivityIndicator size="small" color={colors.accentPrimary} />
-                : <Ionicons name="refresh" size={17} color={colors.accentPrimary} aria-hidden />}
-              <Text style={[styles.refreshLabel, { color: colors.accentPrimary }]}>{loading ? '確認中' : '更新'}</Text>
-            </Pressable>
+        <View style={[styles.masthead, { borderColor: colors.borderStrong }]}>
+          <View style={styles.mastheadCopy}>
+            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>植物ニュース</Text>
+            {checked && (
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                最終確認 {formatPlantNewsDay(newsDayInJapan(checked.getTime()))} {checkedTime.format(checked)}（日本時間）
+              </Text>
+            )}
           </View>
-          <View style={[styles.delivery, { backgroundColor: colors.surfaceSecondary }]} accessibilityLiveRegion="polite">
-            <View style={styles.deliveryStatus}>
-              <Ionicons name={delivery.icon} size={17} color={deliveryInk} aria-hidden />
-              <Text style={[styles.deliveryLabel, { color: deliveryInk }]}>{delivery.label}</Text>
-            </View>
-            {checked && <Text style={[styles.meta, { color: colors.textSecondary }]}>最終確認 {checked}（日本時間）</Text>}
-            {partial && <Text style={[styles.meta, { color: colors.textSecondary }]}>一部の配信元の情報を確認できませんでした。</Text>}
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="ニュースを更新"
+            accessibilityState={{ disabled: loading, busy: loading }}
+            disabled={loading}
+            onPress={refresh}
+            style={({ pressed }) => [
+              styles.refresh,
+              { minHeight: minTapTarget, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
+              pressed && styles.pressed,
+            ]}
+          >
+            {loading
+              ? <ActivityIndicator size="small" color={colors.accentPrimary} />
+              : <Ionicons name="refresh" size={17} color={colors.accentPrimary} aria-hidden />}
+            <Text style={[styles.actionLabel, { color: colors.accentPrimary }]}>更新</Text>
+          </Pressable>
         </View>
 
         <View accessibilityLabel="ニュースの分野" style={styles.filters}>
@@ -109,40 +97,29 @@ export function PlantNews() {
           ))}
         </View>
 
-        {lead && (
-          <View style={[styles.highlights, wide && styles.highlightsWide]}>
-            <View style={[styles.leadFrame, wide && styles.leadFrameWide]}>
-              <NewsEntry article={lead} variant="lead" />
+        {(deliveryNotice || partial) && (
+          <View style={[styles.notice, { backgroundColor: colors.surfaceSecondary }]} accessibilityLiveRegion="polite">
+            <Ionicons name="information-circle-outline" size={18} color={colors.accentPrimary} aria-hidden />
+            <View style={styles.noticeCopy}>
+              {deliveryNotice && <Text style={[styles.body, { color: colors.textPrimary }]}>{deliveryNotice}</Text>}
+              {partial && <Text style={[styles.body, { color: colors.textPrimary }]}>一部の配信元の記事を確認できませんでした。</Text>}
             </View>
-            {otherTopics.length > 0 && (
-              <View style={[styles.topicFrame, wide && styles.topicFrameWide, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-                {otherTopics.map((item, index) => <NewsEntry key={item.url} article={item} variant="topic" bordered={index > 0} />)}
+          </View>
+        )}
+
+        <View style={[styles.content, wide && styles.contentWide]}>
+          <View style={[styles.feed, wide && styles.feedWide]}>
+            {lead && <NewsEntry article={lead} featured />}
+            <NewsSection title="最近の記事" articles={recent} />
+            <NewsSection title={mode === 'saved' ? '記事一覧' : 'これまでの記事'} articles={earlier} />
+            {!lead && recent.length === 0 && earlier.length === 0 && (
+              <View style={[styles.empty, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+                <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.textPrimary }]}>{emptyMessage}</Text>
               </View>
             )}
           </View>
-        )}
-
-        {headlines.length > 0 && (
-          <View style={styles.section}>
-            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{lead ? 'ほかの新着' : '記事一覧'}</Text>
-            <View style={[styles.list, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-              {headlines.map((item, index) => <NewsEntry key={item.url} article={item} bordered={index > 0} />)}
-            </View>
-          </View>
-        )}
-        {items.length === 0 && (
-          <View style={[styles.empty, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-            <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.textPrimary }]}>
-              {loading ? '新着記事を探しています。'
-                : mode === 'unavailable' || partial ? '配信元のページから新着を確認できます。'
-                : 'この分野の新着記事はありません。'}
-            </Text>
-          </View>
-        )}
-
-        <View style={[styles.sources, { borderColor: colors.borderSubtle }]}>
-          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
-          <View style={styles.sourceLinks}>
+          <View style={[styles.sources, wide && styles.sourcesWide, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
             {NEWS_SOURCE_IDS.map((source) => {
               const publisher = PLANT_NEWS_SOURCES[source];
               return <GuideLink key={source} href={publisher.page} label={publisher.name} external />;
@@ -154,54 +131,64 @@ export function PlantNews() {
   );
 }
 
-function NewsEntry({ article, variant = 'row', bordered }: { article: PlantNewsItem; variant?: 'lead' | 'topic' | 'row'; bordered?: boolean }) {
+function NewsSection({ title, articles }: { title: string; articles: PlantNewsItem[] }) {
+  const { colors } = useTheme();
+  if (articles.length === 0) return null;
+
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{title}</Text>
+      <View style={[styles.list, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+        {articles.map((article, index) => <NewsEntry key={article.url} article={article} bordered={index > 0} />)}
+      </View>
+    </View>
+  );
+}
+
+function NewsEntry({ article, featured = false, bordered = false }: { article: PlantNewsItem; featured?: boolean; bordered?: boolean }) {
   const { colors } = useTheme();
   const publisher = PLANT_NEWS_SOURCES[article.source];
-  const label = NEWS_CATEGORY_LABELS[publisher.category];
-  const pdf = article.url.endsWith('.pdf');
-  const date = article.publishedOn.replace(/-/g, '/');
-  const featured = variant === 'lead';
-  const categoryInk = publisher.category === 'safety' ? colors.statusCaution : colors.accentPrimary;
-  const datedTitle = article.title.match(/^(.+?)\s*(（\d{1,2}\/\d{1,2}更新）)$/);
-  const headline = datedTitle?.[1] ?? article.title;
+  const { headline, detail } = presentPlantNewsHeadline(article);
+  const date = formatPlantNewsDay(article.publishedOn);
+  const pdf = /\.pdf(?:\?|$)/iu.test(article.url);
+  const titleColor = featured ? cover.title : colors.textPrimary;
+  const detailColor = featured ? cover.text : colors.textSecondary;
+  const accent = featured ? cover.accent
+    : publisher.category === 'safety' ? colors.statusCaution : colors.accentPrimary;
 
   return (
     <Link href={article.url} asChild>
       <TouchableOpacity
         {...externalAnchorProps}
         accessibilityRole="link"
-        accessibilityLabel={`${article.title}。発表元 ${publisher.name}、${date}${pdf ? '、PDF' : ''}`}
+        accessibilityLabel={[article.title, '発表元 ' + publisher.name, date, pdf ? 'PDF' : undefined].filter(Boolean).join('、')}
         activeOpacity={0.76}
         style={StyleSheet.flatten([
-          styles.row,
+          styles.entry,
+          featured && styles.featured,
           bordered && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
-          variant === 'topic' && styles.topic,
-          featured && styles.lead,
-          featured && { backgroundColor: colors.surfaceSecondary, borderColor: colors.borderSubtle, borderStartColor: colors.accentPrimary },
         ])}
       >
-        <View style={styles.rowMeta}>
-          <View style={styles.topicLabel}>
-            <Ionicons name={categoryIcons[publisher.category]} size={15} color={categoryInk} aria-hidden />
-            <Text style={[styles.category, { color: categoryInk }]}>{label}</Text>
-          </View>
-          <Text style={[styles.meta, { color: colors.textSecondary }]}>{date}{pdf ? ' ・ PDF' : ''}</Text>
+        <View style={styles.topicLabel}>
+          <Ionicons name={categoryIcons[publisher.category]} size={16} color={accent} aria-hidden />
+          <Text style={[styles.topic, { color: accent }]}>{NEWS_CATEGORY_LABELS[publisher.category]}</Text>
         </View>
-        <Text
-          textBreakStrategy="balanced"
-          lineBreakStrategyIOS="standard"
-          style={[styles.rowTitle, { color: colors.textPrimary }, featured && styles.leadTitle]}
-        >
+        <Text textBreakStrategy="balanced" lineBreakStrategyIOS="standard" style={[
+          styles.entryTitle,
+          featured && styles.featuredTitle,
+          { color: titleColor },
+        ]}>
           {headline}
         </Text>
-        <View style={styles.publisherRow}>
-          <View style={styles.publisherName}>
-            <Text style={[styles.meta, { color: colors.textSecondary }]}>{publisher.name}</Text>
-            {datedTitle && <Text style={[styles.meta, { color: colors.textSecondary }]}>{datedTitle[2]}</Text>}
+        {detail && <Text style={[styles.detail, { color: detailColor }]}>{detail}</Text>}
+        <View style={[styles.entryFooter, featured && styles.featuredFooter]}>
+          <View style={styles.byline}>
+            <Text style={[styles.meta, { color: detailColor }]}>{publisher.name}</Text>
+            <Text style={[styles.meta, { color: detailColor }]}>{date}{pdf ? ' · PDF' : ''}</Text>
           </View>
-          <View style={[styles.externalMark, featured && { backgroundColor: colors.canvasElevated }]}>
-            {featured && <Text style={[styles.meta, { color: colors.accentPrimary }]}>原文</Text>}
-            <Ionicons name="open-outline" color={colors.accentPrimary} size={16} aria-hidden />
+          <View style={styles.openArticle}>
+            {featured && <Text style={[styles.actionLabel, { color: cover.title }]}>原文を読む</Text>}
+            <Ionicons name="open-outline" color={featured ? cover.title : colors.accentPrimary} size={16} aria-hidden />
           </View>
         </View>
       </TouchableOpacity>
@@ -212,41 +199,37 @@ function NewsEntry({ article, variant = 'row', bordered }: { article: PlantNewsI
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 36 },
-  frame: { paddingHorizontal: 16, paddingTop: 12, gap: 13 },
-  edition: { borderTopWidth: 3, paddingTop: 14, gap: 12 },
-  editionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  editionHeading: { gap: 3, minWidth: 0, flex: 1 },
-  headline: { fontSize: 28, lineHeight: 37, fontWeight: '700', fontFamily: readingTitleFont },
-  body: { fontSize: 15, lineHeight: 23 },
-  meta: { fontSize: 12, lineHeight: 18 },
-  delivery: { paddingVertical: 9, paddingHorizontal: 10, borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, maxWidth: '100%', flexShrink: 1 },
-  deliveryStatus: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, flexShrink: 1 },
-  deliveryLabel: { fontSize: 12, lineHeight: 18, fontWeight: '800' },
+  frame: { paddingHorizontal: 16, paddingTop: 16, gap: 16 },
+  masthead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  mastheadCopy: { flex: 1, minWidth: 0, gap: 5 },
+  heading: { fontSize: 29, lineHeight: 40, fontWeight: '700', fontFamily: readingTitleFont },
+  meta: { fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  body: { fontSize: 14, lineHeight: 22 },
   refresh: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1 },
-  refreshLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  actionLabel: { fontSize: 13, lineHeight: 19, fontWeight: '700', flexShrink: 1 },
   pressed: { opacity: 0.74 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  highlights: { gap: 10 },
-  highlightsWide: { flexDirection: 'row', alignItems: 'stretch', gap: 14 },
-  leadFrame: { minWidth: 0 },
-  leadFrameWide: { flex: 1.15 },
-  topicFrame: { minWidth: 0, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
-  topicFrameWide: { flex: 1 },
-  lead: { flexGrow: 1, borderWidth: 1, borderStartWidth: 4, borderRadius: 17, paddingHorizontal: 16, paddingVertical: 17, gap: 8 },
-  topic: { paddingVertical: 11 },
-  leadTitle: { fontSize: 24, lineHeight: 34, fontFamily: readingTitleFont, fontWeight: '700' },
-  externalMark: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 4 },
-  empty: { padding: 15, borderRadius: 14, borderWidth: 1 },
+  notice: { flexDirection: 'row', gap: 9, alignItems: 'flex-start', padding: 12, borderRadius: 12 },
+  noticeCopy: { flex: 1, minWidth: 0, gap: 3 },
+  content: { gap: 22 },
+  contentWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
+  feed: { gap: 19, minWidth: 0 },
+  feedWide: { flex: 1 },
   section: { gap: 8 },
+  sectionTitle: { fontSize: 20, lineHeight: 29, fontWeight: '700', fontFamily: readingTitleFont },
   list: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
-  row: { gap: 5, paddingHorizontal: 14, paddingVertical: 12, minHeight: 64 },
-  rowMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 9, rowGap: 2 },
-  publisherRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  publisherName: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 7 },
-  topicLabel: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
-  category: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
-  rowTitle: { fontSize: 17, lineHeight: 25, fontWeight: '700' },
-  sources: { borderTopWidth: 1, paddingTop: 13, gap: 2 },
-  sectionTitle: { fontSize: 18, lineHeight: 26, fontWeight: '700', fontFamily: readingTitleFont },
-  sourceLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 },
+  entry: { gap: 7, paddingHorizontal: 15, paddingVertical: 13, minHeight: 64 },
+  featured: { backgroundColor: cover.background, borderRadius: 19, padding: 19, gap: 10 },
+  topicLabel: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
+  topic: { fontSize: 13, lineHeight: 19, fontWeight: '700', flexShrink: 1 },
+  entryTitle: { fontSize: 18, lineHeight: 27, fontWeight: '700' },
+  featuredTitle: { fontSize: 26, lineHeight: 36, fontFamily: readingTitleFont },
+  detail: { fontSize: 14, lineHeight: 23 },
+  entryFooter: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  featuredFooter: { paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: cover.rule },
+  byline: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', columnGap: 9, rowGap: 2 },
+  openArticle: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '42%' },
+  empty: { padding: 15, borderRadius: 14, borderWidth: 1 },
+  sources: { gap: 4, padding: 14, borderRadius: 16, borderWidth: 1 },
+  sourcesWide: { width: 228 },
 });
