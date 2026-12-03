@@ -153,7 +153,7 @@ export const FIELD_GUIDE_HEALTH_NOTES: Readonly<Record<string, GuideHealthNote |
     paragraphs: [
       '砂糖を加えていないそば茶は、水分補給の飲みものの一つです。甘い飲料から替える場合は、原材料に甘みを加える素材が入っているかも確認できます。',
     ],
-    caution: 'そばアレルギーがある方は、そば茶や、そばを含むブレンドを避けてください。',
+    caution: 'そばはアレルギー表示の対象です。そばアレルギーがある方は原材料を確認し、そばを含む飲みものは避けてください。',
     sources: [unsweetenedDrinks, allergens],
   },
   'rooibos-tea': {
