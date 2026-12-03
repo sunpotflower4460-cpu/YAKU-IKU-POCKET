@@ -3,7 +3,7 @@ import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
 import {
   findReadingSection, readingTextSectionId, READER_HEALTH, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
-  READER_REFERENCES, READER_START, READER_TIP, type ReaderSection,
+  READER_REFERENCES, READER_START, READER_TIP, READER_WISDOM, type ReaderSection,
 } from './fieldBookSections';
 import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
 import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
@@ -24,6 +24,7 @@ import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } 
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
 import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
 import { FIELD_GUIDE_TEA_READINGS } from './fieldGuideTea';
+import { FIELD_GUIDE_WISDOM_NOTES, type GuideWisdomNote } from './fieldGuideWisdomNotes';
 import { FIELD_GUIDE_MORE_AYURVEDA, FIELD_GUIDE_MORE_SPICES } from './fieldGuideWorldPlants';
 import type { ObservationEnvironment } from './observationPlaces';
 
@@ -65,6 +66,7 @@ type ReadingBase = {
   comparison?: GuidePhotoComparison;
   note?: string;
   health?: GuideHealthNote;
+  wisdom?: GuideWisdomNote;
   sources: GuideSource[];
 };
 
@@ -165,14 +167,15 @@ export const FIELD_READING_TOPICS = {
   }),
   ayurveda: readingChapter({
     title: 'アーユルヴェーダと健康',
-    comparisonReadingId: 'spices-and-extracts',
-    summary: 'インドの伝統医学、薬用植物、健康情報の読み方。',
+    comparisonReadingId: 'ayurveda-dinacharya',
+    summary: '朝の習慣、季節の過ごし方、食卓の味。植物と暮らしを一緒に読む。',
     opening: [
-      'インドで育まれたアーユルヴェーダの資料を開くと、植物の名前と並んで、食事や日々の習慣を表す言葉が出てきます。まずは、その言葉と植物の姿をたどります。',
-      'トゥルシーの花を見たあとで、今の健康食品の表示や研究にも目を移します。同じ植物でも、葉一枚と、瓶の中の抽出物では、確かめたいことが変わります。',
+      '身支度をする順番。雨の季節に思い出す食卓。インドで受け継がれてきた資料には、植物の名前とともに、毎日の過ごし方が書かれています。',
+      '習慣や季節の話から入り、葉や実の姿を眺めます。植物がいまの健康食品や研究に出てくるときも、使われた部位や形までたどれます。',
     ],
     sections: [
       { title: 'インドの伝統医学を読む', readingIds: ['ayurveda-overview', 'ayurveda-dosha'] },
+      { title: '一日、季節、食卓の知恵', readingIds: ['ayurveda-dinacharya', 'ayurveda-ritucharya', 'ayurveda-six-tastes'] },
       { title: '葉と小さな花の薬用植物', readingIds: ['tulsi', 'brahmi-bacopa', 'gotu-kola'] },
       { title: '根や果実が出てくる資料', readingIds: ['amla', 'ashwagandha', 'shatavari', 'neem', 'haritaki'] },
       { title: '健康食品と研究の読み方', readingIds: ['spices-and-extracts', 'supplement-label', 'health-claims'] },
@@ -559,7 +562,8 @@ const baseReadings: readonly FieldReading[] = [
 
 export const FIELD_READINGS: readonly FieldReading[] = baseReadings.map((article) => {
   const health = FIELD_GUIDE_HEALTH_NOTES[article.id];
-  return health ? { ...article, health } : article;
+  const wisdom = FIELD_GUIDE_WISDOM_NOTES[article.id];
+  return health || wisdom ? { ...article, health, wisdom } : article;
 });
 
 export function getFieldReading(id: string | undefined): FieldReading | undefined {
@@ -632,10 +636,15 @@ function indexReadingSections(article: FieldReading): IndexedSection[] {
     ? [comparison.title, comparison.introduction, ...comparison.photos.flatMap(({ label, detail, photo }) => [label, detail, photo.description])]
     : [article.photo.description];
   const health = article.health;
+  const wisdom = article.wisdom;
   const sections = [
     { id: READER_START.id, text: normalizeReadingText([...(article.opening ?? []), article.note ?? '']) },
     { id: READER_PHOTO, text: normalizeReadingText(photoText) },
     ...body,
+    ...(wisdom ? [{
+      id: READER_WISDOM.id,
+      text: normalizeReadingText([READER_WISDOM.title, wisdom.heading, ...wisdom.paragraphs, wisdom.tryToday ?? '']),
+    }] : []),
     ...(health ? [{
       id: READER_HEALTH.id,
       text: normalizeReadingText([READER_HEALTH.title, health.heading, ...health.paragraphs, health.caution ?? '']),

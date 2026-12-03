@@ -7,6 +7,7 @@ export const READER_PHOTO = 'photo';
 export const READER_INGREDIENTS: ReaderSection = { id: 'ingredients', title: '材料' };
 export const READER_METHOD: ReaderSection = { id: 'method', title: '作り方' };
 export const READER_TIP: ReaderSection = { id: 'tip', title: 'ひと工夫' };
+export const READER_WISDOM: ReaderSection = { id: 'wisdom', title: '暮らしの知恵' };
 export const READER_HEALTH: ReaderSection = { id: 'health', title: '健康との関わり' };
 export const READER_REFERENCES = 'references';
 
@@ -23,6 +24,7 @@ export function readingSections(article: FieldReading): ReaderSection[] {
     READER_START,
     { id: READER_PHOTO, title: article.comparison?.title ?? '写真' },
     ...body,
+    ...(article.wisdom ? [READER_WISDOM] : []),
     ...(article.health ? [READER_HEALTH] : []),
     { id: READER_REFERENCES, title: article.kind === 'recipe' ? '食材と衛生の参考資料' : '参考資料' },
   ];

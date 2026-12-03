@@ -1,6 +1,7 @@
 import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
-import { readingSections, READER_HEALTH } from '../fieldBookSections';
+import { readingSections, READER_HEALTH, READER_WISDOM } from '../fieldBookSections';
 import { FIELD_GUIDE_HEALTH_NOTES } from '../fieldGuideHealthNotes';
+import { FIELD_GUIDE_WISDOM_NOTES } from '../fieldGuideWisdomNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -148,6 +149,24 @@ describe('field guide discovery', () => {
     expect(roselle.map(({ article, section }) => [article.id, section?.id])).toEqual([['hibiscus-infusion', 'health']]);
     const matcha = searchFieldReadings('カフェインを見積もる', 'recipe', undefined, undefined, 'tea');
     expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([['matcha-chawan', 'health']]);
+  });
+
+  it('gives each sourced wisdom note its own section alongside existing health notes', () => {
+    for (const [id, note] of Object.entries(FIELD_GUIDE_WISDOM_NOTES)) {
+      const article = getFieldReading(id);
+      if (!article || !note) throw new Error(`Wisdom note without a reading: ${id}`);
+      expect(article.wisdom).toBe(note);
+      expect(readingSections(article)).toContainEqual(READER_WISDOM);
+      expect(note.sources.every(({ url }) => url.startsWith('https://'))).toBe(true);
+    }
+    const sencha = getFieldReading('sencha-leaves')!;
+    const sections = readingSections(sencha);
+    expect(sections.indexOf(READER_WISDOM)).toBeLessThan(sections.indexOf(READER_HEALTH));
+  });
+
+  it('opens the practical prompt when an Ayurveda search matches it', () => {
+    const hits = searchFieldReadings('朝の気温', 'culture', undefined, undefined, 'ayurveda');
+    expect(hits.map(({ article, section }) => [article.id, section?.id])).toEqual([['ayurveda-ritucharya', 'wisdom']]);
   });
 
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
