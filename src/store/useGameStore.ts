@@ -8,6 +8,7 @@ import { SourceOrigin } from '../types/plantUse';
 import { generateId } from '../utils/id';
 import { PLANTS } from '../data/plants';
 import { getFieldReading } from '../data/fieldGuide';
+import { findReadingSection } from '../data/fieldBookSections';
 import {
   SEASONAL_CHALLENGES,
   getChallengePct,
@@ -93,6 +94,8 @@ interface GameState {
   lastCelebrated: number;
   favoritePlantIds: string[];
   bookmarkedReadingIds: string[];
+  lastOpenedReadingId: string | null;
+  lastOpenedSectionId: string | null;
   plantNotes: Record<string, string>;
   claimedSeasonalQuestIds: string[];
   seasonalQuestMonth: string;
@@ -115,6 +118,7 @@ interface GameState {
   setLastCelebrated: (count: number) => void;
   toggleFavorite: (plantId: string) => void;
   toggleReadingBookmark: (readingId: string) => void;
+  rememberReading: (readingId: string, sectionId?: string | null) => void;
   setPlantNote: (plantId: string, note: string) => void;
   setThemeOverride: (mode: 'system' | 'light' | 'dark') => void;
   setAiConsentGiven: (given: boolean) => void;
@@ -150,6 +154,8 @@ const INITIAL_USER_DATA = {
   lastCelebrated: 0,
   favoritePlantIds: [] as string[],
   bookmarkedReadingIds: [] as string[],
+  lastOpenedReadingId: null as string | null,
+  lastOpenedSectionId: null as string | null,
   plantNotes: {} as Record<string, string>,
   claimedSeasonalQuestIds: [] as string[],
   seasonalQuestMonth: '',
@@ -402,6 +408,14 @@ export const useGameStore = create<GameState>()(
             ? state.bookmarkedReadingIds.filter((id) => id !== readingId)
             : [...state.bookmarkedReadingIds, readingId],
         }));
+      },
+
+      rememberReading: (readingId: string, sectionId = null) => {
+        const { _hasHydrated, lastOpenedReadingId, lastOpenedSectionId } = get();
+        if (!_hasHydrated || (lastOpenedReadingId === readingId && lastOpenedSectionId === sectionId)) return;
+        const article = getFieldReading(readingId);
+        if (!article || (sectionId !== null && !findReadingSection(article, sectionId))) return;
+        set({ lastOpenedReadingId: readingId, lastOpenedSectionId: sectionId });
       },
 
       setPlantNote: (plantId: string, note: string) => {

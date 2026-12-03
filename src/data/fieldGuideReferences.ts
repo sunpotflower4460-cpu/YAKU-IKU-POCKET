@@ -17,7 +17,32 @@ export const foodHygiene: GuideSource = {
   url: 'https://www.maff.go.jp/j/syouan/seisaku/foodpoisoning/point.html',
 };
 
+export const healthFoodSafety: GuideSource = {
+  label: '消費者庁 ｜ 健康食品を利用する際に気をつけたいこと',
+  url: 'https://www.caa.go.jp/policies/policy/consumer_safety/food_safety/food_safety_portal/health_food/',
+};
+
+export const turmericResearch: GuideSource = {
+  label: '米国国立補完統合衛生センター ｜ ウコンの研究と安全性',
+  url: 'https://www.nccih.nih.gov/health/turmeric',
+};
+
+export const spiceParts: GuideSource = {
+  label: '農林水産省 ｜ 香辛料に使う植物の部位',
+  url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_01.html',
+};
+
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';
+
+export const camelliaPhoto: GuidePhoto = {
+  source: require('../../assets/field-guide/camellia.jpg'),
+  description: 'つやのある緑の葉の間に、赤いヤブツバキの花が開いている',
+  credit: {
+    author: 'Alpsdake',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Camellia_japonica_(flower).jpg' },
+    license: ccBySa4,
+  },
+};
 
 export const fieldGuidePlantSources = {
   shepherdsPurse: {

@@ -130,7 +130,7 @@ export const FIELD_GUIDE_MORE_READINGS: readonly FieldReading[] = [
     title: '栽培セリのみそ白和え',
     summary: '宮崎の「せりのよごし」を参考に。しゃきっとした茎を、ごまと豆腐のみそ衣で和えます。',
     searchTerms: ['せり', '芹', '白あえ', '郷土料理', '宮崎', '豆腐'],
-    relatedIds: ['wild-lookalikes', 'mitsuba-egg-soup'],
+    relatedIds: ['seri', 'seri-nabe', 'wild-lookalikes', 'mitsuba-egg-soup'],
     photo: photos.seriYogoshi,
     note: '食用として販売されている栽培セリを使います。ドクゼリの誤食を防ぐため、水辺などで採った植物は使わないでください。',
     yield: '2人分',

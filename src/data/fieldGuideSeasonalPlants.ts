@@ -337,7 +337,11 @@ export const FIELD_GUIDE_SEASONAL_PLANTS: readonly FieldReading[] = [
       feature: '先の細い葉と、花の後ろへ伸びる距',
       environment: 'grass',
     },
-    summary: '春の足元に咲く紫の花。横からは花の後ろに伸びる部分が分かる。',
+    summary: '足元に紫の花。正面から一枚、横からもう一枚。',
+    opening: [
+      '春の草地で、小さな紫の花が目に留まります。',
+      '写真を一枚撮ったら、その横顔も。花の後ろへ伸びる部分は、見る角度で印象が変わります。',
+    ],
     searchTerms: ['菫', 'すみれ', '距', 'きょ', '紫の花', '春の草'],
     relatedIds: ['observation-photos', 'saxifrage', 'field-journal'],
     photo: photos.violet,
@@ -345,11 +349,11 @@ export const FIELD_GUIDE_SEASONAL_PLANTS: readonly FieldReading[] = [
     sections: [
       {
         title: '正面と横で違う輪郭',
-        paragraphs: ['花の後ろ側に突き出す袋のような部分を距（きょ）と呼びます。花を正面から撮ったあと、横から見える位置に回ると、距がどの方向へ伸びるかを見られます。'],
+        paragraphs: ['花の後ろへ伸びる袋のような部分は「距（きょ）」と呼ばれます。正面からの写真を見て、横からの一枚も見る。花のどちら側に伸びるかが分かります。'],
       },
       {
         title: '葉が地面の近くから出る',
-        paragraphs: ['スミレの葉は株元から伸び、細長く先がとがります。スミレの仲間には葉の形の異なるものもあるので、紫の花だけで候補を決めず、同じ株の葉と花を写しましょう。'],
+        paragraphs: ['花から視線を下げると、株元から先の細い葉が出ています。似た紫の花を見比べるなら、同じ株の葉も一緒に。スミレの仲間には違う形の葉もあります。'],
       },
       {
         title: '一株とその周りを残す',

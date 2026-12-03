@@ -1,14 +1,24 @@
 import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
+import {
+  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  READER_REFERENCES, READER_START, READER_TIP, type ReaderSection,
+} from './fieldBookSections';
+import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
+import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
+import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
+import { FIELD_GUIDE_FEATURES } from './fieldGuideFeatures';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
+import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
 import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
 import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
+import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
 import type { ObservationEnvironment } from './observationPlaces';
 
 export type GuideSource = { label: string; url: `https://${string}` };
@@ -18,6 +28,14 @@ export type GuidePhoto = {
   description: string;
   resizeMode?: 'contain';
   credit: { author: string; original: GuideSource; license: GuideSource };
+};
+
+type GuideComparisonPhoto = { label: string; detail: string; photo: GuidePhoto };
+
+export type GuidePhotoComparison = {
+  title: string;
+  introduction: string;
+  photos: readonly [GuideComparisonPhoto, GuideComparisonPhoto];
 };
 
 type GuideSection = { title: string; paragraphs: string[]; photo?: GuidePhoto };
@@ -34,15 +52,17 @@ type ReadingBase = {
   id: string;
   title: string;
   summary: string;
+  opening?: readonly string[];
   searchTerms?: string[];
   relatedIds?: string[];
   photo: GuidePhoto;
+  comparison?: GuidePhotoComparison;
   note?: string;
   sources: GuideSource[];
 };
 
 export type FieldReading = ReadingBase & (
-  | { kind: 'plant'; scientificName: string; observation: PlantObservation; sections: GuideSection[] }
+  | { kind: 'plant'; scientificName: string; observation?: PlantObservation; sections: GuideSection[] }
   | { kind: 'recipe'; note: string; yield: string; ingredients: string[]; steps: string[]; tip?: string }
   | { kind: 'culture'; sections: GuideSection[] }
   | { kind: 'tip'; sections: GuideSection[]; next?: 'camera' | 'map' }
@@ -57,6 +77,125 @@ export const READING_CATEGORY_LABELS = {
   tip: '観察の知恵',
 } as const;
 
+type ReadingChapterSection = {
+  title: string;
+  readingIds: readonly [string, ...string[]];
+};
+
+type ReadingChapter = {
+  title: string;
+  summary: string;
+  opening: readonly string[];
+  comparisonReadingId: string;
+  sections: readonly [ReadingChapterSection, ...ReadingChapterSection[]];
+};
+
+function readingChapter(chapter: ReadingChapter) {
+  return { ...chapter, readingIds: chapter.sections.flatMap(({ readingIds }) => readingIds) };
+}
+
+export const FIELD_READING_TOPICS = {
+  seasonal: readingChapter({
+    title: '季節の草木',
+    comparisonReadingId: 'ume',
+    summary: '葉のない枝から、草地に揺れる秋の穂まで。',
+    opening: [
+      '冬の園路で、葉のない枝に花がひとつ。足元の草が目立つ春とは、歩くときの目線も変わります。',
+      '冬から早春へ、春から夏へ。季節を追いながら、同じ草木の花と実もたどります。',
+    ],
+    sections: [
+      { title: '冬から早春の枝と花', readingIds: ['winter-shade', 'camellia', 'wintersweet', 'ume', 'sasanqua', 'yatsude', 'nandina', 'winter-rosettes', 'japanese-daffodil', 'butterbur'] },
+      { title: '春の足元', readingIds: ['japanese-violet', 'shepherds-purse', 'dandelion', 'wood-sorrel', 'white-clover', 'horsetail', 'milk-vetch', 'ground-ivy', 'rice-field-vetch', 'yamabuki', 'mizubasho', 'saxifrage'] },
+      { title: '夏の花と水辺', readingIds: ['lotus', 'lotus-on-a-second-visit', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
+      { title: '秋の色と穂', readingIds: ['susuki', 'green-foxtail', 'bristly-knotweed', 'spider-lily', 'farfugium', 'nishikigi'] },
+      { title: '暮らしに残る草木', readingIds: ['aobana-paper', 'clover-name', 'nandina-ornaments'] },
+    ],
+  }),
+  kitchen: readingChapter({
+    title: '台所と食文化',
+    comparisonReadingId: 'ginger',
+    summary: '売り場の食材から、季節の献立と行事へ。',
+    opening: [
+      'せりの束には、季節によって根がついています。青じそやユズも、普段手に取る姿を入口にすると、育つ場所や使われてきた料理が見えてきます。',
+      '食材の話を読んだあとで、ひと皿。行事の食卓にも足を延ばします。',
+    ],
+    sections: [
+      { title: '食材の姿を知る', readingIds: ['seri-winter-table', 'seri', 'ginger', 'ginger-and-turmeric', 'shiso', 'myoga', 'mitsuba', 'yuzu', 'sansho', 'lotus-root-holes'] },
+      { title: '香りと旬の献立', readingIds: ['ginger-tea', 'ginger-yudofu', 'seri-nabe', 'seri-yogoshi', 'yuzu-daikon', 'yuzu-miso-daikon', 'myoga-tofu', 'mitsuba-egg-soup', 'shiso-onigiri', 'lotus-root-kinpira', 'kuri-gohan', 'yomogi-shiratama', 'kuzu-mochi'] },
+      { title: '行事と地域の食卓', readingIds: ['winter-solstice-yuzu', 'nanakusa-porridge', 'sakura-mochi-leaves', 'tono-kurikinton', 'kuzu-food-culture'] },
+    ],
+  }),
+  observation: readingChapter({
+    title: '写真で観察',
+    comparisonReadingId: 'bloom-on-bare-branches',
+    summary: '一枚目は全体、二枚目は特徴。写真を見返すところまで。',
+    opening: [
+      '花に近づく前に、木や株の全体を一枚。あとで写真を開くと、その一枚が花の位置や周りの環境を思い出させてくれます。',
+      '撮る順番と、見返すときの手がかりを集めた章です。散歩に持ち出せるところから読んでみてください。',
+    ],
+    sections: [
+      { title: '全景から小さな形へ', readingIds: ['bloom-on-bare-branches', 'winter-branch-photos', 'observation-photos', 'flower-details', 'three-leaflets', 'after-the-flower', 'look-at-spikes'] },
+      { title: '場所と日付を残す', readingIds: ['read-the-habitat', 'field-journal'] },
+      { title: 'まちがえやすい姿', readingIds: ['fallen-flowers', 'wild-lookalikes', 'chives-and-daffodils'] },
+    ],
+  }),
+  herbs: readingChapter({
+    title: '薬草と生薬',
+    comparisonReadingId: 'chenpi',
+    summary: '名札の植物名と、資料に載る生薬名を読み比べる。',
+    opening: [
+      'みかんの皮から「陳皮」へ。ドクダミの名札から「十薬」へ。名前をたどると、同じ植物でも、資料が注目する部分は違います。',
+      '花、葉、実を写真で見ながら、元の植物と生薬の呼び名を、一つずつ結び直していきます。',
+    ],
+    sections: [
+      { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium', 'gardenia', 'kudzu'] },
+      { title: '似た名前、違う実', readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
+      { title: '根茎、根、花、葉', readingIds: ['turmeric', 'licorice-root', 'reading-licorice-labels', 'chamomile', 'japanese-mint'] },
+    ],
+  }),
+  ayurveda: readingChapter({
+    title: 'アーユルヴェーダと健康',
+    comparisonReadingId: 'spices-and-extracts',
+    summary: 'インドの伝統医学、薬用植物、健康情報の読み方。',
+    opening: [
+      'インドで育まれたアーユルヴェーダの資料を開くと、植物の名前と並んで、食事や日々の習慣を表す言葉が出てきます。まずは、その言葉と植物の姿をたどります。',
+      'トゥルシーの花を見たあとで、今の健康食品の表示や研究にも目を移します。同じ植物でも、葉一枚と、瓶の中の抽出物では、確かめたいことが変わります。',
+    ],
+    sections: [
+      { title: 'インドの伝統医学を読む', readingIds: ['ayurveda-overview', 'ayurveda-dosha'] },
+      { title: '三つの薬用植物', readingIds: ['tulsi', 'amla', 'ashwagandha'] },
+      { title: '健康食品と研究の読み方', readingIds: ['spices-and-extracts', 'supplement-label', 'health-claims'] },
+    ],
+  }),
+  spices: readingChapter({
+    title: 'スパイスと台所',
+    comparisonReadingId: 'coriander',
+    summary: '粒、木の皮、花のつぼみ。形から香りをたどる。',
+    opening: [
+      '瓶に入った細い粒、巻いた木の皮、緑のさや。香りの出どころを知ると、見慣れたスパイスの形が少し違って見えてきます。',
+      '一袋ずつ、もとの植物の姿をたどってみます。章の最後に、カルダモンとショウガでチャイを一杯。',
+    ],
+    sections: [
+      { title: 'ひとつまみの香りをたどる', readingIds: ['spice-pantry', 'cumin', 'coriander', 'green-cardamom', 'fenugreek'] },
+      { title: '木の皮とつぼみから、チャイへ', readingIds: ['cinnamon', 'clove', 'masala-chai'] },
+    ],
+  }),
+};
+
+export type ReadingTopic = keyof typeof FIELD_READING_TOPICS;
+export const FIELD_READING_TOPIC_IDS = Object.keys(FIELD_READING_TOPICS) as ReadingTopic[];
+
+export function isReadingTopic(value: unknown): value is ReadingTopic {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FIELD_READING_TOPICS, value);
+}
+
+export function getReadingChapter(id: string) {
+  const topic = FIELD_READING_TOPIC_IDS.find((value) => FIELD_READING_TOPICS[value].readingIds.includes(id));
+  if (!topic) return undefined;
+  const chapter = FIELD_READING_TOPICS[topic];
+  return { topic, chapter, position: chapter.readingIds.indexOf(id) };
+}
+
 const herbsInCooking: GuideSource = {
   label: '農林水産省 ｜ 香辛野菜とつまもの',
   url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_03.html',
@@ -66,6 +205,12 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_FEATURES,
+  ...FIELD_GUIDE_AYURVEDA_READINGS,
+  ...FIELD_GUIDE_SPICE_READINGS,
+  ...FIELD_GUIDE_HERB_READINGS,
+  ...FIELD_GUIDE_BOOK_READINGS,
+  ...FIELD_GUIDE_DEEP_READINGS,
   ...FIELD_GUIDE_MORE_READINGS,
   ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
@@ -370,27 +515,105 @@ export function getFieldReading(id: string | undefined): FieldReading | undefine
   return FIELD_READINGS.find((article) => article.id === id);
 }
 
+function readingWords(query: string) {
+  return normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+}
+
+function normalizeReadingText(values: readonly string[]) {
+  return normalizeForSearch(values.join(' ').normalize('NFKC'));
+}
+
+function readingKeywords(article: FieldReading) {
+  const observation = article.kind === 'plant' ? article.observation : undefined;
+  return normalizeReadingText([
+    article.title,
+    article.summary,
+    ...(article.kind === 'plant' ? [article.scientificName] : []),
+    ...(observation ? [observation.timing, observation.habitat, observation.feature] : []),
+    READING_CATEGORY_LABELS[article.kind],
+    ...(article.searchTerms ?? []),
+  ]);
+}
+
 export function filterFieldReadings(
   query: string,
   category: ReadingCategory,
   bookmarkedIds?: readonly string[],
   season?: Season,
+  topic?: ReadingTopic,
 ): FieldReading[] {
-  const words = normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+  const words = readingWords(query);
+  const topicIds = topic ? FIELD_READING_TOPICS[topic].readingIds : undefined;
 
-  return FIELD_READINGS.filter((article) => {
+  const matches = FIELD_READINGS.filter((article) => {
+    const observation = article.kind === 'plant' ? article.observation : undefined;
+    if (topicIds && !topicIds.includes(article.id)) return false;
     if (category !== 'all' && article.kind !== category) return false;
     if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
-    if (season && (article.kind !== 'plant' || !article.observation.seasons.includes(season))) return false;
+    if (season && !observation?.seasons.includes(season)) return false;
     if (words.length === 0) return true;
-    const searchable = [
-      article.title,
-      article.summary,
-      ...(article.kind === 'plant' ? [article.scientificName, article.observation.timing, article.observation.habitat, article.observation.feature] : []),
-      READING_CATEGORY_LABELS[article.kind],
-      ...(article.searchTerms ?? []),
-    ].join(' ');
-    const normalized = normalizeForSearch(searchable.normalize('NFKC'));
+    const normalized = readingKeywords(article);
     return words.every((word) => normalized.includes(word));
   });
+  return topicIds ? matches.sort((left, right) => topicIds.indexOf(left.id) - topicIds.indexOf(right.id)) : matches;
+}
+
+type ReadingSearchResult = { article: FieldReading; section?: ReaderSection };
+type IndexedSection = { id: string; text: string };
+const indexedSections = new Map<string, IndexedSection[]>();
+
+function indexReadingSections(article: FieldReading): IndexedSection[] {
+  const existing = indexedSections.get(article.id);
+  if (existing) return existing;
+
+  const body: IndexedSection[] = article.kind === 'recipe'
+    ? [
+      { id: READER_INGREDIENTS.id, text: normalizeReadingText([READER_INGREDIENTS.title, ...article.ingredients]) },
+      { id: READER_METHOD.id, text: normalizeReadingText([READER_METHOD.title, ...article.steps]) },
+      ...(article.tip ? [{ id: READER_TIP.id, text: normalizeReadingText([READER_TIP.title, article.tip]) }] : []),
+    ]
+    : article.sections.map(({ title, paragraphs, photo }) => ({
+      id: readingTextSectionId(title),
+      text: normalizeReadingText([title, ...paragraphs, ...(photo ? [photo.description] : [])]),
+    }));
+  const comparison = article.comparison;
+  const photoText = comparison
+    ? [comparison.title, comparison.introduction, ...comparison.photos.flatMap(({ label, detail, photo }) => [label, detail, photo.description])]
+    : [article.photo.description];
+  const sections = [
+    { id: READER_START.id, text: normalizeReadingText([...(article.opening ?? []), article.note ?? '']) },
+    { id: READER_PHOTO, text: normalizeReadingText(photoText) },
+    ...body,
+    { id: READER_REFERENCES, text: normalizeReadingText(article.sources.map(({ label }) => label)) },
+  ];
+  indexedSections.set(article.id, sections);
+  return sections;
+}
+
+export function searchFieldReadings(
+  query: string,
+  category: ReadingCategory,
+  bookmarkedIds?: readonly string[],
+  season?: Season,
+  topic?: ReadingTopic,
+): ReadingSearchResult[] {
+  const scoped = filterFieldReadings('', category, bookmarkedIds, season, topic);
+  const words = readingWords(query);
+  if (words.length === 0) return scoped.map((article) => ({ article }));
+
+  const keywordMatches: ReadingSearchResult[] = [];
+  const sectionMatches: ReadingSearchResult[] = [];
+  for (const article of scoped) {
+    const keywords = readingKeywords(article);
+    const unmatchedWords = words.filter((word) => !keywords.includes(word));
+    if (unmatchedWords.length === 0) {
+      keywordMatches.push({ article });
+      continue;
+    }
+
+    const match = indexReadingSections(article).find(({ text }) => unmatchedWords.every((word) => text.includes(word)));
+    const section = match && findReadingSection(article, match.id);
+    if (section) sectionMatches.push({ article, section });
+  }
+  return [...keywordMatches, ...sectionMatches];
 }

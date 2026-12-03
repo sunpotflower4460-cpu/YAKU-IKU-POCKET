@@ -1,4 +1,5 @@
-import { FIELD_READINGS, filterFieldReadings, getFieldReading } from '../fieldGuide';
+import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
+import { readingSections } from '../fieldBookSections';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -22,6 +23,17 @@ describe('field guide discovery', () => {
       .toEqual(['shepherds-purse']);
   });
 
+  it('uses the topic reading order and combines the topic with the existing filters', () => {
+    for (const [topic, entry] of Object.entries(FIELD_READING_TOPICS)) {
+      expect(filterFieldReadings('', 'all', undefined, undefined, topic as keyof typeof FIELD_READING_TOPICS)
+        .map(({ id }) => id)).toEqual(entry.readingIds);
+    }
+    expect(filterFieldReadings('せり', 'recipe', ['seri', 'seri-nabe'], undefined, 'kitchen').map(({ id }) => id))
+      .toEqual(['seri-nabe']);
+    expect(filterFieldReadings('にしきぎ', 'plant', undefined, '冬', 'seasonal').map(({ id }) => id))
+      .toEqual(['nishikigi']);
+  });
+
   it('keeps linked readings and habitat examples available as app routes', () => {
     expect(new Set(FIELD_READINGS.map(({ id }) => id)).size).toBe(FIELD_READINGS.length);
     for (const article of FIELD_READINGS) {
@@ -35,17 +47,74 @@ describe('field guide discovery', () => {
     }
   });
 
+  it('gives every reading one position in the book contents', () => {
+    const orderedIds = Object.values(FIELD_READING_TOPICS).flatMap(({ readingIds }) => readingIds);
+    expect([...orderedIds].sort()).toEqual(FIELD_READINGS.map(({ id }) => id).sort());
+    for (const id of orderedIds) {
+      const match = getReadingChapter(id);
+      expect(match?.chapter.readingIds[match.position]).toBe(id);
+    }
+    expect(getReadingChapter('missing-reading')).toBeUndefined();
+  });
+
+  it('gives each reading separate targets for its outline', () => {
+    for (const article of FIELD_READINGS) {
+      const ids = readingSections(article).map(({ id }) => id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids[0]).toBe('start');
+      expect(ids.at(-1)).toBe('references');
+    }
+  });
+
+  it('leads from each chapter comparison to a reading in that chapter', () => {
+    for (const chapter of Object.values(FIELD_READING_TOPICS)) {
+      expect(chapter.readingIds).toContain(chapter.comparisonReadingId);
+      expect(getFieldReading(chapter.comparisonReadingId)?.comparison).toBeDefined();
+    }
+  });
+
   it('finds cultural chapters and plant observation notes by their content', () => {
     expect(filterFieldReadings('ほとけのざ', 'culture').map(({ id }) => id)).toEqual(['nanakusa-porridge']);
     expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
   });
 
+  it('shows title and keyword matches first, followed by the matching section of the text', () => {
+    const headlineHits = filterFieldReadings('花托', 'all');
+    const results = searchFieldReadings('花托', 'all');
+    expect(results.slice(0, headlineHits.length)).toEqual(headlineHits.map((article) => ({ article })));
+    const hit = searchFieldReadings('成分名が読みにくい', 'culture', undefined, undefined, 'herbs');
+    expect(hit.map(({ article, section }) => [article.id, section?.title])).toEqual([
+      ['reading-licorice-labels', '二つの箱と、お薬手帳を持って'],
+    ]);
+  });
+
+  it('searches the references and recipe directions only inside the selected filters', () => {
+    const source = searchFieldReadings('医薬品医療機器総合機構', 'culture', ['reading-licorice-labels'], undefined, 'herbs');
+    expect(source.map(({ article, section }) => [article.id, section?.id])).toEqual([['reading-licorice-labels', 'references']]);
+    const recipe = searchFieldReadings('茶こしを通して', 'recipe', ['masala-chai'], undefined, 'spices');
+    expect(recipe.map(({ article, section }) => [article.id, section?.id])).toEqual([['masala-chai', 'method']]);
+    expect(searchFieldReadings('成分名が読みにくい', 'plant')).toEqual([]);
+  });
+
+  it('finds herbal and spice readings by food names and scholarly names without implying a local season', () => {
+    expect(filterFieldReadings('ホーリーバジル', 'plant', undefined, undefined, 'ayurveda').map(({ id }) => id))
+      .toEqual(['tulsi']);
+    expect(filterFieldReadings('Emblica officinalis', 'plant', undefined, undefined, 'ayurveda').map(({ id }) => id))
+      .toEqual(['amla']);
+    expect(filterFieldReadings('ホーリーバジル', 'plant', undefined, '夏', 'ayurveda')).toEqual([]);
+    expect(filterFieldReadings('かるだもん', 'recipe', undefined, undefined, 'spices').map(({ id }) => id))
+      .toEqual(['masala-chai']);
+  });
+
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);
-      expect(article.photo.credit.author.trim()).not.toBe('');
-      expect(article.photo.credit.original.url).toMatch(/^https:\/\//);
-      expect(article.photo.credit.license.url).toMatch(/^https:\/\//);
+      const comparisonPhotos = article.comparison?.photos.map(({ photo }) => photo) ?? [];
+      for (const photo of [article.photo, ...comparisonPhotos]) {
+        expect(photo.credit.author.trim()).not.toBe('');
+        expect(photo.credit.original.url).toMatch(/^https:\/\//);
+        expect(photo.credit.license.url).toMatch(/^https:\/\//);
+      }
       if (article.kind === 'recipe') {
         expect(article.note).toContain('食用として販売');
         continue;
@@ -54,7 +123,8 @@ describe('field guide discovery', () => {
         if (section.photo) expect(section.photo.credit).toBeDefined();
       }
       if (article.kind === 'plant') {
-        expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === article.observation.environment)).toBe(true);
+        const environment = article.observation?.environment;
+        if (environment) expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === environment)).toBe(true);
         expect(article.note).toContain('観察の参考');
       }
     }

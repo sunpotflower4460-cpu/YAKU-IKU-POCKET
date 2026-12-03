@@ -3,6 +3,20 @@ import { collectPlantNews } from '../plantNews';
 import { parsePlantNewsSnapshot, prioritizePlantNews, retainUnavailableNews, type PlantNewsSnapshot } from '../../src/data/plantNews';
 
 const now = new Date('2026-11-28T01:00:00Z');
+const palacePath = '/garden/kokyogaien/news/2022/06/post_486_00236.html';
+const palaceArticle = `
+  <div class="c-head-line">
+    <div class="c-head-line__date">2026年11月25日</div>
+    <h2 class="c-head-line__title">カンツバキ</h2>
+    <span class="c-head-line__info--area">北の丸公園ブログ / 季節の便り</span>
+  </div>
+  <div class="p-component__block"><div class="wysiwyg">
+    <h2>カンツバキ</h2>
+    <p><img alt="カンツバキのつぼみ" src="/garden/content/000443301.jpg"><br>（2026年11月12日　園内で撮影）<br>
+      <img alt="カンツバキの花" src="/garden/content/000443328.jpg"><br>（2026年11月19日　園内で撮影）</p>
+    <h2>別の植物</h2>
+    <p><img alt="ヒマラヤスギ" src="/garden/content/000443350.jpg"><br>（2026年11月24日　園内で撮影）</p>
+  </div></div>`;
 
 const officialPages: Record<string, string> = {
   'www.mhlw.go.jp': `
@@ -21,7 +35,7 @@ const officialPages: Record<string, string> = {
   </channel></rss>`,
   'www.env.go.jp': `
     <div class="c-head-line"><div class="c-head-line__date">2026年11月25日</div>
-      <h3 class="c-head-line__title"><a href="/garden/kokyogaien/news/flower.html">カンツバキ</a></h3>
+      <h3 class="c-head-line__title"><a href="${palacePath}">カンツバキ</a></h3>
       <span class="c-head-line__info--area">季節の便り / 秋の花</span>
     </div>
     <div class="c-head-line"><div class="c-head-line__date">2026年11月24日</div>
@@ -57,7 +71,10 @@ const officialPages: Record<string, string> = {
   </rdf:RDF>`,
 };
 
-const fetchFixture: typeof fetch = async (input) => new Response(officialPages[new URL(String(input)).hostname]);
+const fetchFixture: typeof fetch = async (input) => {
+  const url = new URL(String(input));
+  return new Response(url.pathname === palacePath ? palaceArticle : officialPages[url.hostname]);
+};
 
 describe('plant news from official sources', () => {
   it('keeps relevant headlines and real publication dates in Japan time', async () => {
@@ -82,6 +99,56 @@ describe('plant news from official sources', () => {
     ]);
     expect(prioritizePlantNews(items, 'food').map(({ source }) => source)).toEqual(['ozu']);
     expect(prioritizePlantNews(items, 'safety').map(({ source }) => source)).toEqual(['mhlw']);
+  });
+
+  it('keeps a Makino setting only when the description connects it to the featured plant', async () => {
+    const guideItems = `
+      <item><title>ナガラッパバナが見ごろです（11/28更新）</title><link>https://makinomigoro.jp/guide/800/</link>
+        <pubDate>Fri, 27 Nov 2026 17:01:00 +0000</pubDate>
+        <description><![CDATA[<p>温室のらせん階段を上ると頭上でナガラッパバナが花を咲かせています。</p>]]></description>
+      </item>
+      <item><title>ヒメヒゴタイが見ごろです（11/28更新）</title><link>https://makinomigoro.jp/guide/801/</link>
+        <pubDate>Fri, 27 Nov 2026 17:01:00 +0000</pubDate>
+        <description><![CDATA[<p>石灰岩植生園ではイワレンゲが見ごろです。別の区画ではヒメヒゴタイが見ごろです。</p>]]></description>
+      </item>`;
+    const fetchWithSettings: typeof fetch = (input, init) => new URL(String(input)).hostname === 'makinomigoro.jp'
+      ? Promise.resolve(new Response(`<rss><channel>${guideItems}</channel></rss>`))
+      : fetchFixture(input, init);
+    const snapshot = await collectPlantNews(fetchWithSettings, now);
+    const guide = parsePlantNewsSnapshot(snapshot)?.items.filter(({ source }) => source === 'makino');
+    expect(guide?.map(({ highlight }) => highlight)).toEqual(['greenhouseOverhead', undefined]);
+  });
+
+  it('takes the newest dated photo of the matching subject and keeps it in the published snapshot', async () => {
+    const snapshot = await collectPlantNews(fetchFixture, now);
+    const article = parsePlantNewsSnapshot(snapshot)?.items.find(({ source }) => source === 'palace');
+    expect(article?.thumbnail).toEqual({
+      url: 'https://www.env.go.jp/garden/content/000443328.jpg',
+      alt: 'カンツバキの花',
+      takenOn: '2026-11-19',
+    });
+    const altered = { ...article, thumbnail: { ...article?.thumbnail, url: 'https://example.org/photo.jpg' } };
+    expect(parsePlantNewsSnapshot({ ...snapshot, items: [altered] })?.items[0]).toEqual({
+      source: 'palace',
+      title: 'カンツバキ',
+      url: `https://www.env.go.jp${palacePath}`,
+      publishedOn: '2026-11-25',
+    });
+  });
+
+  it.each([
+    palaceArticle.replace('2026年11月25日', '2026年11月26日'),
+    palaceArticle.replace('<h2>カンツバキ</h2>', '<h2>別の植物</h2>'),
+    palaceArticle.replace('</p>', '<br>写真提供：外部提供者</p>'),
+    null,
+  ])('keeps the headline when a photo could not be confirmed', async (document) => {
+    const fetchArticle: typeof fetch = (input, init) => new URL(String(input)).pathname === palacePath
+      ? Promise.resolve(new Response(document, { status: document ? 200 : 503 }))
+      : fetchFixture(input, init);
+    const snapshot = await collectPlantNews(fetchArticle, now);
+    expect(snapshot.unavailable).toEqual([]);
+    expect(snapshot.items.find(({ source }) => source === 'palace')).toMatchObject({ title: 'カンツバキ' });
+    expect(snapshot.items.find(({ source }) => source === 'palace')?.thumbnail).toBeUndefined();
   });
 
   it('retains saved articles from offline or changed sources while updating the others', async () => {
