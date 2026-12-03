@@ -389,7 +389,7 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     title: '植物名と生薬名を読み解く',
     summary: 'ドクダミと十薬を例に、植物の名札と生薬の資料で使う名前を見比べます。',
     searchTerms: ['薬草', '生薬', '漢方', '十薬', 'ジュウヤク', 'ゲンノショウコ', '学名'],
-    relatedIds: ['dokudami', 'geranium', 'plantain', 'ground-ivy'],
+    relatedIds: ['goshuyu-and-sanshuyu', 'dokudami', 'geranium', 'plantain', 'ground-ivy'],
     photo: photos.geranium,
     note: '生薬の名前や薬用植物の解説は学習の資料です。野外の植物を自己判断で薬として使わないでください。',
     sections: [

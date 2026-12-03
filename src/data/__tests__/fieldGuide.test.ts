@@ -1,4 +1,4 @@
-import { FIELD_READINGS, filterFieldReadings, getFieldReading } from '../fieldGuide';
+import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading } from '../fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -20,6 +20,17 @@ describe('field guide discovery', () => {
     expect(filterFieldReadings('ユズ', 'plant', undefined, '夏')).toEqual([]);
     expect(filterFieldReadings('', 'plant', ['nanakusa-porridge', 'shepherds-purse', 'lotus'], '春').map(({ id }) => id))
       .toEqual(['shepherds-purse']);
+  });
+
+  it('uses the topic reading order and combines the topic with the existing filters', () => {
+    for (const [topic, entry] of Object.entries(FIELD_READING_TOPICS)) {
+      expect(filterFieldReadings('', 'all', undefined, undefined, topic as keyof typeof FIELD_READING_TOPICS)
+        .map(({ id }) => id)).toEqual(entry.readingIds);
+    }
+    expect(filterFieldReadings('せり', 'recipe', ['seri', 'seri-nabe'], undefined, 'kitchen').map(({ id }) => id))
+      .toEqual(['seri-nabe']);
+    expect(filterFieldReadings('にしきぎ', 'plant', undefined, '冬', 'seasonal').map(({ id }) => id))
+      .toEqual(['nishikigi']);
   });
 
   it('keeps linked readings and habitat examples available as app routes', () => {

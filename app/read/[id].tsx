@@ -198,7 +198,7 @@ function ReadingFigure({ photo, aspectRatio }: { photo: GuidePhoto; aspectRatio:
       </View>
       <View style={[styles.figureMeta, { borderColor: colors.borderSubtle }]}>
         <Text style={[styles.caption, { color: colors.textPrimary }]}>{photo.description}</Text>
-        <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author}（縮小・圧縮）</Text>
+        <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author} · 薬育ポケットで表示用に調整</Text>
         <View style={styles.credit}>
           <GuideLink href={credit.original.url} label={credit.original.label} external />
           <GuideLink href={credit.license.url} label={credit.license.label} external />

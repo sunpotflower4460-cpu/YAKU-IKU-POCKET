@@ -6,7 +6,10 @@ import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
 import { PlantNews } from '../../src/components/PlantNews';
-import { FIELD_READINGS, filterFieldReadings, getFieldReading, READING_CATEGORY_LABELS, type FieldReading, type ReadingCategory } from '../../src/data/fieldGuide';
+import {
+  FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, READING_CATEGORY_LABELS,
+  type FieldReading, type ReadingCategory, type ReadingTopic,
+} from '../../src/data/fieldGuide';
 import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
@@ -38,6 +41,7 @@ const seasonalFeatures: Record<Season, string> = {
 };
 const PAGE_SIZE = 12;
 const cover = { background: '#1B392C', title: '#FAF6E8', text: '#DFE9D9', accent: '#EEDBA2' };
+const readingTopics = Object.keys(FIELD_READING_TOPICS) as ReadingTopic[];
 
 export default function GuideScreen() {
   const router = useRouter();
@@ -49,6 +53,7 @@ export default function GuideScreen() {
   const columns = width < 360 || fontScale >= 1.35 ? 1 : width >= 920 ? 3 : 2;
   const [currentSeason, setCurrentSeason] = useState<Season>();
   const [category, setCategory] = useState<ReadingCategory>('all');
+  const [topic, setTopic] = useState<ReadingTopic>();
   const [season, setSeason] = useState<Season>();
   const [query, setQuery] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
@@ -56,13 +61,14 @@ export default function GuideScreen() {
   const bookmarkedIds = useGameStore((state) => state.bookmarkedReadingIds);
   const emptyBookmarks = bookmarkedOnly && bookmarkedIds.length === 0;
   const browsing = !bookmarkedOnly && category === 'all' && query.trim().length === 0;
-  const feature = browsing ? getFieldReading(seasonalFeatures[currentSeason ?? '秋']) : undefined;
-  const shelfLabel = bookmarkedOnly ? 'しおりの読みもの' : '読みもの一覧';
+  const feature = browsing && !topic ? getFieldReading(seasonalFeatures[currentSeason ?? '秋']) : undefined;
+  const shelfLabel = bookmarkedOnly ? 'しおりの読みもの' : topic ? FIELD_READING_TOPICS[topic].title : '読みもの一覧';
   const matches = filterFieldReadings(
     query,
     category,
     bookmarkedOnly ? bookmarkedIds : undefined,
     category === 'plant' ? season : undefined,
+    topic,
   );
   const shelf = feature ? matches.filter(({ id }) => id !== feature.id) : matches;
   const readings = shelf.slice(0, visibleCount);
@@ -87,9 +93,15 @@ export default function GuideScreen() {
     setVisibleCount(PAGE_SIZE);
   }
 
+  function changeTopic(value?: ReadingTopic) {
+    setTopic((current) => current === value ? undefined : value);
+    setVisibleCount(PAGE_SIZE);
+  }
+
   function resetSearchFilters() {
     setQuery('');
     setCategory('all');
+    setTopic(undefined);
     setSeason(undefined);
     setVisibleCount(PAGE_SIZE);
   }
@@ -177,7 +189,7 @@ export default function GuideScreen() {
                   </View>
                   <View accessibilityLabel="読みものの分野" style={styles.filters}>
                     {readingCategories.map((item) => (
-                      <GuideFilter key={item.id} label={item.label} onPress={() => changeCategory(item.id)} selected={category === item.id} />
+                      <GuideFilter key={item.id} label={item.label} compact={width < 500} onPress={() => changeCategory(item.id)} selected={category === item.id} />
                     ))}
                   </View>
                   {category === 'plant' && (
@@ -192,13 +204,16 @@ export default function GuideScreen() {
                     </View>
                   )}
                 </View>
+                {(browsing || topic) && (
+                  <ReadingTopics selected={topic} columns={fontScale >= 1.35 ? 1 : width >= 760 ? 4 : 2} onSelect={changeTopic} />
+                )}
                 {feature && (
                   <ReadingCard article={feature} featureLabel={currentSeason ? `${currentSeason}の特集` : '季節の特集'} horizontal={width >= 365 && fontScale < 1.35} />
                 )}
                 <View style={styles.shelfHeading}>
                   <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
                   <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
-                    {browsing ? `全${FIELD_READINGS.length}本` : `${matches.length}件`}
+                    {browsing && !topic ? `全${FIELD_READINGS.length}本` : `${matches.length}件`}
                   </Text>
                 </View>
                 {matches.length === 0 && (
@@ -238,6 +253,58 @@ export default function GuideScreen() {
           </ResponsiveFrame>
         </ScrollView>
       )}
+    </View>
+  );
+}
+
+function ReadingTopics({ selected, columns, onSelect }: {
+  selected?: ReadingTopic;
+  columns: 1 | 2 | 4;
+  onSelect: (topic?: ReadingTopic) => void;
+}) {
+  const { colors } = useTheme();
+  const basis = columns === 4 ? '23%' : columns === 2 ? '47%' : '100%';
+
+  return (
+    <View style={styles.topicShelf}>
+      <View style={styles.topicHeadingRow}>
+        <Text accessibilityRole="header" style={[styles.topicHeading, { color: colors.textPrimary }]}>テーマで読む</Text>
+        {selected && <GuideFilter label="テーマを解除" icon="close" compact selected={false} onPress={() => onSelect()} />}
+      </View>
+      <View style={styles.topicGrid}>
+        {readingTopics.map((id) => {
+          const { title, readingIds } = FIELD_READING_TOPICS[id];
+          const coverPhoto = getFieldReading(readingIds[0])?.photo;
+          const active = id === selected;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={active ? `${title}、選択中、${readingIds.length}本` : `${title}、${readingIds.length}本`}
+              accessibilityState={{ selected: active }}
+              onPress={() => onSelect(id)}
+              style={({ pressed }) => [
+                styles.topicCard,
+                {
+                  flexBasis: basis,
+                  borderColor: active ? colors.accentPrimary : colors.borderSubtle,
+                  backgroundColor: active ? colors.surfaceSecondary : colors.surfacePrimary,
+                },
+                pressed && styles.pressed,
+              ]}
+            >
+              {coverPhoto && (
+                <Image source={coverPhoto.source} style={styles.topicPhoto} resizeMode="cover" aria-hidden accessible={false} />
+              )}
+              <View style={styles.topicCopy}>
+                <Text style={[styles.topicTitle, { color: colors.textPrimary }]}>{title}</Text>
+                <Text style={[styles.topicCount, { color: colors.textSecondary }]}>{readingIds.length}本</Text>
+              </View>
+              {active && <Ionicons name="checkmark" size={15} color={colors.accentPrimary} aria-hidden />}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -304,6 +371,15 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 32 },
   frame: { paddingHorizontal: 16, paddingTop: 12, gap: 16 },
   catalogue: { gap: 10 },
+  topicShelf: { gap: 8 },
+  topicHeadingRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  topicHeading: { fontSize: 20, lineHeight: 28, fontWeight: '700', fontFamily: readingTitleFont },
+  topicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  topicCard: { minWidth: 0, minHeight: 60, flexGrow: 1, padding: 7, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 13 },
+  topicPhoto: { width: 44, height: 44, borderRadius: 8 },
+  topicCopy: { flex: 1, minWidth: 0, gap: 2 },
+  topicTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800' },
+  topicCount: { fontSize: 12, lineHeight: 16 },
   shelfHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12 },
   headline: { fontSize: 23, lineHeight: 33, fontWeight: '700', fontFamily: readingTitleFont },
   body: { fontSize: 15, lineHeight: 23 },

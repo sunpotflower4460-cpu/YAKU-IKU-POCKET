@@ -2,6 +2,7 @@ import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
+import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
 import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
@@ -57,6 +58,27 @@ export const READING_CATEGORY_LABELS = {
   tip: '観察の知恵',
 } as const;
 
+export const FIELD_READING_TOPICS = {
+  seasonal: {
+    title: '季節の草木',
+    readingIds: ['yatsude', 'nishikigi', 'sanshuyu', 'winter-rosettes', 'japanese-daffodil', 'japanese-violet', 'lotus', 'lacecap-hydrangea', 'susuki'],
+  },
+  kitchen: {
+    title: '台所と食文化',
+    readingIds: ['seri-nabe', 'seri', 'seri-yogoshi', 'yuzu-miso-daikon', 'winter-solstice-yuzu', 'lotus-root-holes', 'sakura-mochi-leaves', 'nanakusa-porridge'],
+  },
+  observation: {
+    title: '写真で観察',
+    readingIds: ['winter-branch-photos', 'observation-photos', 'three-leaflets', 'flower-details', 'after-the-flower', 'field-journal', 'read-the-habitat', 'wild-lookalikes'],
+  },
+  herbs: {
+    title: '薬草と生薬',
+    readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu', 'botanical-drug-names', 'dokudami', 'geranium', 'mugwort', 'gardenia'],
+  },
+} satisfies Record<string, { title: string; readingIds: readonly [string, ...string[]] }>;
+
+export type ReadingTopic = keyof typeof FIELD_READING_TOPICS;
+
 const herbsInCooking: GuideSource = {
   label: '農林水産省 ｜ 香辛野菜とつまもの',
   url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_03.html',
@@ -66,6 +88,7 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_DEEP_READINGS,
   ...FIELD_GUIDE_MORE_READINGS,
   ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
@@ -375,10 +398,13 @@ export function filterFieldReadings(
   category: ReadingCategory,
   bookmarkedIds?: readonly string[],
   season?: Season,
+  topic?: ReadingTopic,
 ): FieldReading[] {
   const words = normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+  const topicIds = topic ? FIELD_READING_TOPICS[topic].readingIds : undefined;
 
-  return FIELD_READINGS.filter((article) => {
+  const matches = FIELD_READINGS.filter((article) => {
+    if (topicIds && !topicIds.includes(article.id)) return false;
     if (category !== 'all' && article.kind !== category) return false;
     if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
     if (season && (article.kind !== 'plant' || !article.observation.seasons.includes(season))) return false;
@@ -393,4 +419,5 @@ export function filterFieldReadings(
     const normalized = normalizeForSearch(searchable.normalize('NFKC'));
     return words.every((word) => normalized.includes(word));
   });
+  return topicIds ? matches.sort((left, right) => topicIds.indexOf(left.id) - topicIds.indexOf(right.id)) : matches;
 }

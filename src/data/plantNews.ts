@@ -61,11 +61,18 @@ export const PLANT_NEWS_SOURCES = {
 export type NewsSourceId = keyof typeof PLANT_NEWS_SOURCES;
 export const NEWS_SOURCE_IDS = Object.keys(PLANT_NEWS_SOURCES) as NewsSourceId[];
 
+export type PlantNewsThumbnail = {
+  url: `https://${string}`;
+  alt: string;
+  takenOn: string;
+};
+
 export type PlantNewsItem = {
   source: NewsSourceId;
   title: string;
   publishedOn: string;
   url: `https://${string}`;
+  thumbnail?: PlantNewsThumbnail;
 };
 
 export type PlantNewsSnapshot = {
@@ -127,6 +134,17 @@ function isNewsSourceId(value: unknown): value is NewsSourceId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(PLANT_NEWS_SOURCES, value);
 }
 
+export function parsePlantNewsThumbnail(
+  value: unknown,
+  article: Pick<PlantNewsItem, 'source' | 'publishedOn'>,
+): PlantNewsThumbnail | undefined {
+  if (article.source !== 'palace' || !isRecord(value) ||
+      typeof value.url !== 'string' || !/^https:\/\/www\.env\.go\.jp\/garden\/content\/\d+\.jpg$/u.test(value.url) ||
+      typeof value.alt !== 'string' || !value.alt.trim() || value.alt.length > 120 ||
+      typeof value.takenOn !== 'string' || !isNewsDay(value.takenOn) || value.takenOn > article.publishedOn) return undefined;
+  return { url: value.url as PlantNewsThumbnail['url'], alt: value.alt.trim(), takenOn: value.takenOn };
+}
+
 export function parsePlantNewsSnapshot(value: unknown): PlantNewsSnapshot | undefined {
   if (!isRecord(value) || typeof value.checkedAt !== 'string' || !Number.isFinite(Date.parse(value.checkedAt)) ||
       !Array.isArray(value.items) || value.items.length > 40 ||
@@ -141,7 +159,9 @@ export function parsePlantNewsSnapshot(value: unknown): PlantNewsSnapshot | unde
         typeof item.title !== 'string' || !item.title.trim() || item.title.length > 240 ||
         typeof item.publishedOn !== 'string' || !isNewsDay(item.publishedOn) || item.publishedOn > checkedOn) return undefined;
     if (!isNewsArticleUrl(item.source, item.url)) return undefined;
-    items.push({ source: item.source, url: item.url, title: item.title, publishedOn: item.publishedOn });
+    const article = { source: item.source, url: item.url, title: item.title, publishedOn: item.publishedOn };
+    const thumbnail = parsePlantNewsThumbnail(item.thumbnail, article);
+    items.push(thumbnail ? { ...article, thumbnail } : article);
   }
   return { checkedAt: value.checkedAt, items: sortNews(items), unavailable: [...new Set<NewsSourceId>(value.unavailable)] };
 }

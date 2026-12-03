@@ -80,5 +80,15 @@
 | `kuri-gohan.jpg` | 農林水産省「うちの郷土料理」 | [kyoto_3_1.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/kurigohan_kyoto.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
 | `seri-yogoshi.jpg` | 農林水産省「うちの郷土料理」／画像提供 JA宮崎県女性組織協議会 | [miyazaki_24_1.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/serino_yogoshi_miyazaki.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
 | `tono-kurikinton.jpg` | 農林水産省「うちの郷土料理」 | [gifu_17_2.jpg](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/38_17_gifu.html) | [農林水産省の利用条件](https://www.maff.go.jp/j/use/link.html) |
+| `yatsude-flowers.jpg` | 環境省 | [北の丸公園「ヤツデ」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00233.html)（[元画像](https://www.env.go.jp/garden/content/000439516.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `yatsude-leaves.jpg` | 環境省 | [北の丸公園「ヤツデ」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00233.html)（[元画像](https://www.env.go.jp/garden/content/000439518.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `nishikigi-foliage.jpg` | 環境省 | [北の丸公園「モミジ通りの紅葉」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00237.html)（[元画像](https://www.env.go.jp/garden/content/000445000.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `nishikigi-wings.jpg` | AnRo0002 | [20150320Euonymus alatus2.jpg](https://commons.wikimedia.org/wiki/File:20150320Euonymus_alatus2.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `goshuyu-autumn.jpg` | 環境省 | [北の丸公園「ゴシュユの実」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00230.html)（[元画像](https://www.env.go.jp/garden/content/000437754.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `goshuyu-green.jpg` | 環境省 | [北の丸公園「ゴシュユの実」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00230.html)（[元画像](https://www.env.go.jp/garden/content/000437753.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `sanshuyu-fruit.jpg` | 環境省 | [北の丸公園「サンシュユの実」](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00228.html)（[元画像](https://www.env.go.jp/garden/content/000435068.jpg)） | [PDL 1.0](https://www.env.go.jp/mail.html) |
+| `sanshuyu-flowers.jpg` | Shuvaev | [Cornus officinalis, Morris Arboretum 03.jpg](https://commons.wikimedia.org/wiki/File:Cornus_officinalis,_Morris_Arboretum_03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `seri.jpg` | KENPEI | [Oenanthe javanica1.jpg](https://commons.wikimedia.org/wiki/File:Oenanthe_javanica1.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `seri-nabe.jpg` | Hanabishi | [Serinabe.jpg](https://commons.wikimedia.org/wiki/File:Serinabe.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 `japan.png` は Natural Earth の縮尺 1:5,000 万の国別ポリゴンから日本の輪郭を抽出して描画した画像です。地図と地域選択のボタンはアプリに同梱しています。[元データ](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) · [利用条件（パブリックドメイン）](https://www.naturalearthdata.com/about/terms-of-use/)

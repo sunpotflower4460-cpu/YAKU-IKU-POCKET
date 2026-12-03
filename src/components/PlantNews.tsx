@@ -214,9 +214,17 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
   bordered?: boolean;
 }) {
   const { colors } = useTheme();
+  const [failedThumbnail, setFailedThumbnail] = useState<string>();
   const publisher = PLANT_NEWS_SOURCES[article.source];
   const { headline, detail, photo } = presentPlantNewsHeadline(article);
-  const image = photo ? photos[photo] : undefined;
+  const localImage = photo ? photos[photo] : undefined;
+  const thumbnail = article.thumbnail?.url === failedThumbnail ? undefined : article.thumbnail;
+  const image = localImage ?? (thumbnail && {
+    source: { uri: thumbnail.url },
+    alt: thumbnail.alt,
+    takenOn: formatPlantNewsDay(thumbnail.takenOn),
+  });
+  const onImageError = !localImage && thumbnail ? () => setFailedThumbnail(thumbnail.url) : undefined;
   const date = formatPlantNewsDay(article.publishedOn);
   const pdf = /\.pdf(?:\?|$)/iu.test(article.url);
   const titleColor = featured ? cover.title : colors.textPrimary;
@@ -246,7 +254,7 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
       >
         {featured && image && (
           <View style={[styles.featurePhoto, wide && styles.featurePhotoWide]}>
-            <Image source={image.source} resizeMode="cover" accessible={false} style={styles.featureImage} />
+            <Image source={image.source} onError={onImageError} resizeMode="cover" accessible={false} style={styles.featureImage} />
           </View>
         )}
         <View style={[styles.entryCopy, featured && styles.featuredCopy, featured && wide && styles.featuredCopyWide]}>
@@ -264,18 +272,20 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
                 {headline}
               </Text>
               {detail && <Text style={[styles.detail, { color: detailColor }]}>{detail}</Text>}
+              <View style={[styles.entryFooter, featured && styles.featuredFooter]}>
+                <View style={styles.byline}>
+                  <Text style={[styles.meta, { color: detailColor }]}>{publisher.name}</Text>
+                  <Text style={[styles.meta, { color: detailColor }]}>{date}{pdf ? ' · PDF' : ''}</Text>
+                </View>
+                <View style={[styles.openArticle, featured && styles.openFeatured]}>
+                  {featured && <Text style={[styles.actionLabel, { color: cover.background }]}>原文を読む</Text>}
+                  <Ionicons name="open-outline" color={featured ? cover.background : colors.accentPrimary} size={15} aria-hidden />
+                </View>
+              </View>
             </View>
-            {!featured && image && <Image source={image.source} resizeMode="cover" accessible={false} style={styles.thumbnail} />}
-          </View>
-          <View style={[styles.entryFooter, featured && styles.featuredFooter]}>
-            <View style={styles.byline}>
-              <Text style={[styles.meta, { color: detailColor }]}>{publisher.name}</Text>
-              <Text style={[styles.meta, { color: detailColor }]}>{date}{pdf ? ' · PDF' : ''}</Text>
-            </View>
-            <View style={[styles.openArticle, featured && styles.openFeatured]}>
-              {featured && <Text style={[styles.actionLabel, { color: cover.background }]}>原文を読む</Text>}
-              <Ionicons name="open-outline" color={featured ? cover.background : colors.accentPrimary} size={15} aria-hidden />
-            </View>
+            {!featured && image && (
+              <Image source={image.source} onError={onImageError} resizeMode="cover" accessible={false} style={styles.thumbnail} />
+            )}
           </View>
           {image && (
             <View style={styles.photoCredit}>

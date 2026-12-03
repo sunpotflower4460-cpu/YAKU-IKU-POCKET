@@ -40,7 +40,7 @@ const readingNotes: Readonly<Partial<Record<string, ReadingNote>>> = {
   'https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00236.html': {
     originalTitle: 'カンツバキ',
     publishedOn: '2026-11-25',
-    headline: '北の丸公園で咲き始めたカンツバキ',
+    headline: '北の丸公園のカンツバキ',
     detail: '濃い緑の葉に映える桃色の花。園内で花が開き始めた様子を、環境省が写真で紹介しています。',
     photo: 'kantsubaki',
   },
