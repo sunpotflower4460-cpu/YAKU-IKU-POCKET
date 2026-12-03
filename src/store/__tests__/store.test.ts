@@ -51,6 +51,7 @@ beforeEach(() => {
     plantNotes: {},
     favoritePlantIds: [],
     bookmarkedReadingIds: [],
+    lastOpenedReadingId: null,
     themeOverride: 'system',
     aiConsentGiven: false,
     viewedSafetyCardPlantIds: [],
@@ -399,7 +400,7 @@ describe('resetAllData (§17 data deletion)', () => {
   it('erases collection, XP, notes, favorites, bookmarks, and settings back to defaults', () => {
     const {
       recordObservation, setPlayerName, setPlantNote, toggleFavorite, setAiConsentGiven,
-      markCandidatesCompared, recordUnidentifiedObservation, addPracticeRecord, setHasHydrated, toggleReadingBookmark,
+      markCandidatesCompared, recordUnidentifiedObservation, addPracticeRecord, setHasHydrated, toggleReadingBookmark, rememberReading,
     } = useGameStore.getState();
     const plant = PLANTS[0];
     recordObservation(plant.id);
@@ -408,6 +409,7 @@ describe('resetAllData (§17 data deletion)', () => {
     toggleFavorite(plant.id);
     setHasHydrated(true);
     toggleReadingBookmark('susuki');
+    rememberReading('susuki');
     setAiConsentGiven(true);
     markCandidatesCompared();
     recordUnidentifiedObservation('file://a.jpg');
@@ -423,6 +425,7 @@ describe('resetAllData (§17 data deletion)', () => {
     expect(s.plantNotes).toEqual({});
     expect(s.favoritePlantIds).toEqual([]);
     expect(s.bookmarkedReadingIds).toEqual([]);
+    expect(s.lastOpenedReadingId).toBeNull();
     expect(s.aiConsentGiven).toBe(false);
     expect(s.hasComparedCandidates).toBe(false);
     expect(s.unidentifiedObservations).toEqual([]);
@@ -450,5 +453,18 @@ describe('reading bookmarks', () => {
     toggleReadingBookmark('susuki');
     expect(useGameStore.getState().bookmarkedReadingIds).toEqual(['yoshi']);
     expect(useGameStore.getState().discoveredPlantIds).toEqual([]);
+  });
+
+  it('remembers the last known reading after hydration without changing bookmarks', () => {
+    const { rememberReading, setHasHydrated } = useGameStore.getState();
+    setHasHydrated(false);
+    rememberReading('ume');
+    expect(useGameStore.getState().lastOpenedReadingId).toBeNull();
+
+    setHasHydrated(true);
+    rememberReading('ume');
+    rememberReading('__ghost__');
+    expect(useGameStore.getState().lastOpenedReadingId).toBe('ume');
+    expect(useGameStore.getState().bookmarkedReadingIds).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading } from '../fieldGuide';
+import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter } from '../fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -44,6 +44,16 @@ describe('field guide discovery', () => {
     for (const habitat of OBSERVATION_ENVIRONMENTS) {
       expect(getFieldReading(habitat.exampleReadingId)?.kind).toBe('plant');
     }
+  });
+
+  it('gives every reading one position in the book contents', () => {
+    const orderedIds = Object.values(FIELD_READING_TOPICS).flatMap(({ readingIds }) => readingIds);
+    expect([...orderedIds].sort()).toEqual(FIELD_READINGS.map(({ id }) => id).sort());
+    for (const id of orderedIds) {
+      const match = getReadingChapter(id);
+      expect(match?.chapter.readingIds[match.position]).toBe(id);
+    }
+    expect(getReadingChapter('missing-reading')).toBeUndefined();
   });
 
   it('finds cultural chapters and plant observation notes by their content', () => {

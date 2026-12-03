@@ -17,6 +17,7 @@ describe('sanitizePersistedGameState', () => {
       todayScanCount: -10,
       favoritePlantIds: 42,
       bookmarkedReadingIds: { bad: true },
+      lastOpenedReadingId: '__ghost__',
       plantNotes: [],
       themeOverride: 'neon',
       aiConsentGiven: 'yes',
@@ -36,6 +37,7 @@ describe('sanitizePersistedGameState', () => {
       ],
       favoritePlantIds: ['__ghost__', plant.id],
       bookmarkedReadingIds: ['susuki', '__ghost__', 'susuki', 4, 'shiso-onigiri'],
+      lastOpenedReadingId: 'wintersweet',
       viewedSafetyCardPlantIds: [plant.id, '__ghost__'],
       plantNotes: { [plant.id]: 'memo', __ghost__: 'bad' },
       xp: 123,
@@ -49,6 +51,7 @@ describe('sanitizePersistedGameState', () => {
     ]);
     expect(safe.favoritePlantIds).toEqual([plant.id]);
     expect(safe.bookmarkedReadingIds).toEqual(['susuki', 'shiso-onigiri']);
+    expect(safe.lastOpenedReadingId).toBe('wintersweet');
     expect(safe.viewedSafetyCardPlantIds).toEqual([plant.id]);
     expect(safe.plantNotes).toEqual({ [plant.id]: 'memo' });
     expect(safe.xp).toBe(123);

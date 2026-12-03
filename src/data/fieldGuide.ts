@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
+import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
@@ -59,26 +60,91 @@ export const READING_CATEGORY_LABELS = {
   tip: '観察の知恵',
 } as const;
 
+type ReadingChapterSection = {
+  title: string;
+  readingIds: readonly [string, ...string[]];
+};
+
+type ReadingChapter = {
+  title: string;
+  summary: string;
+  opening: readonly string[];
+  sections: readonly [ReadingChapterSection, ...ReadingChapterSection[]];
+};
+
+function readingChapter(chapter: ReadingChapter) {
+  return { ...chapter, readingIds: chapter.sections.flatMap(({ readingIds }) => readingIds) };
+}
+
 export const FIELD_READING_TOPICS = {
-  seasonal: {
+  seasonal: readingChapter({
     title: '季節の草木',
-    readingIds: ['winter-shade', 'yatsude', 'nishikigi', 'sanshuyu', 'winter-rosettes', 'japanese-daffodil', 'japanese-violet', 'lotus', 'lacecap-hydrangea', 'susuki'],
-  },
-  kitchen: {
+    summary: '葉のない枝から、草地に揺れる秋の穂まで。',
+    opening: [
+      '冬の園路で、葉のない枝に花がひとつ。足元の草が目立つ春とは、歩くときの目線も変わります。',
+      '冬から早春へ、春から夏へ。季節を追いながら、同じ草木の花と実もたどります。',
+    ],
+    sections: [
+      { title: '冬から早春の枝と花', readingIds: ['winter-shade', 'camellia', 'wintersweet', 'ume', 'sasanqua', 'yatsude', 'nandina', 'winter-rosettes', 'japanese-daffodil', 'butterbur'] },
+      { title: '春の足元', readingIds: ['japanese-violet', 'shepherds-purse', 'dandelion', 'wood-sorrel', 'white-clover', 'horsetail', 'milk-vetch', 'ground-ivy', 'rice-field-vetch', 'yamabuki', 'mizubasho', 'saxifrage'] },
+      { title: '夏の花と水辺', readingIds: ['lotus', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
+      { title: '秋の色と穂', readingIds: ['susuki', 'green-foxtail', 'bristly-knotweed', 'spider-lily', 'farfugium', 'nishikigi'] },
+      { title: '暮らしに残る草木', readingIds: ['aobana-paper', 'clover-name', 'nandina-ornaments'] },
+    ],
+  }),
+  kitchen: readingChapter({
     title: '台所と食文化',
-    readingIds: ['seri-winter-table', 'seri-nabe', 'seri', 'seri-yogoshi', 'yuzu-miso-daikon', 'winter-solstice-yuzu', 'lotus-root-holes', 'sakura-mochi-leaves', 'nanakusa-porridge'],
-  },
-  observation: {
+    summary: '売り場の食材から、季節の献立と行事へ。',
+    opening: [
+      'せりの束には、季節によって根がついています。青じそやユズも、普段手に取る姿を入口にすると、育つ場所や使われてきた料理が見えてきます。',
+      '食材の話を読んだあとで、ひと皿。行事の食卓にも足を延ばします。',
+    ],
+    sections: [
+      { title: '食材の姿を知る', readingIds: ['seri-winter-table', 'seri', 'ginger', 'shiso', 'myoga', 'mitsuba', 'yuzu', 'sansho', 'lotus-root-holes'] },
+      { title: '香りと旬の献立', readingIds: ['ginger-tea', 'ginger-yudofu', 'seri-nabe', 'seri-yogoshi', 'yuzu-daikon', 'yuzu-miso-daikon', 'myoga-tofu', 'mitsuba-egg-soup', 'shiso-onigiri', 'lotus-root-kinpira', 'kuri-gohan', 'yomogi-shiratama', 'kuzu-mochi'] },
+      { title: '行事と地域の食卓', readingIds: ['winter-solstice-yuzu', 'nanakusa-porridge', 'sakura-mochi-leaves', 'tono-kurikinton', 'kuzu-food-culture'] },
+    ],
+  }),
+  observation: readingChapter({
     title: '写真で観察',
-    readingIds: ['winter-branch-photos', 'winter-shade', 'observation-photos', 'three-leaflets', 'flower-details', 'after-the-flower', 'field-journal', 'read-the-habitat', 'wild-lookalikes'],
-  },
-  herbs: {
+    summary: '一枚目は全体、二枚目は特徴。写真を見返すところまで。',
+    opening: [
+      '花に近づく前に、木や株の全体を一枚。あとで写真を開くと、その一枚が花の位置や周りの環境を思い出させてくれます。',
+      '撮る順番と、見返すときの手がかりを集めた章です。散歩に持ち出せるところから読んでみてください。',
+    ],
+    sections: [
+      { title: '全景から小さな形へ', readingIds: ['bloom-on-bare-branches', 'winter-branch-photos', 'observation-photos', 'flower-details', 'three-leaflets', 'after-the-flower', 'look-at-spikes'] },
+      { title: '場所と日付を残す', readingIds: ['read-the-habitat', 'field-journal'] },
+      { title: 'まちがえやすい姿', readingIds: ['fallen-flowers', 'wild-lookalikes', 'chives-and-daffodils'] },
+    ],
+  }),
+  herbs: readingChapter({
     title: '薬草と生薬',
-    readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu', 'botanical-drug-names', 'dokudami', 'geranium', 'mugwort', 'gardenia'],
-  },
-} satisfies Record<string, { title: string; readingIds: readonly [string, ...string[]] }>;
+    summary: '名札の植物名と、資料に載る生薬名を読み比べる。',
+    opening: [
+      'みかんの皮から「陳皮」へ。ドクダミの名札から「十薬」へ。名前をたどると、同じ植物でも、資料が注目する部分は違います。',
+      '花、葉、実を写真で見ながら、元の植物と生薬の呼び名を、一つずつ結び直していきます。',
+    ],
+    sections: [
+      { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium', 'gardenia', 'kudzu'] },
+      { title: '似た名前、違う実', readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
+    ],
+  }),
+};
 
 export type ReadingTopic = keyof typeof FIELD_READING_TOPICS;
+export const FIELD_READING_TOPIC_IDS = Object.keys(FIELD_READING_TOPICS) as ReadingTopic[];
+
+export function isReadingTopic(value: unknown): value is ReadingTopic {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FIELD_READING_TOPICS, value);
+}
+
+export function getReadingChapter(id: string) {
+  const topic = FIELD_READING_TOPIC_IDS.find((value) => FIELD_READING_TOPICS[value].readingIds.includes(id));
+  if (!topic) return undefined;
+  const chapter = FIELD_READING_TOPICS[topic];
+  return { topic, chapter, position: chapter.readingIds.indexOf(id) };
+}
 
 const herbsInCooking: GuideSource = {
   label: '農林水産省 ｜ 香辛野菜とつまもの',
@@ -89,6 +155,7 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_BOOK_READINGS,
   ...FIELD_GUIDE_DEEP_READINGS,
   ...FIELD_GUIDE_MORE_READINGS,
   ...FIELD_GUIDE_PHOTO_STORIES,

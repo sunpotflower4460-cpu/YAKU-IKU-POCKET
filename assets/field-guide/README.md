@@ -90,5 +90,14 @@
 | `sanshuyu-flowers.jpg` | Shuvaev | [Cornus officinalis, Morris Arboretum 03.jpg](https://commons.wikimedia.org/wiki/File:Cornus_officinalis,_Morris_Arboretum_03.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `seri.jpg` | KENPEI | [Oenanthe javanica1.jpg](https://commons.wikimedia.org/wiki/File:Oenanthe_javanica1.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `seri-nabe.jpg` | Hanabishi | [Serinabe.jpg](https://commons.wikimedia.org/wiki/File:Serinabe.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `wintersweet-flower.jpg` | そらみみ | [写真の原本](https://commons.wikimedia.org/wiki/File:Flowers_of_Chimonanthus_praecox_20180227.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `wintersweet-branch.jpg` | Nesnad | [写真の原本](https://commons.wikimedia.org/wiki/File:Chimonanthus_praecox_bloom_in_Kanagawa_-_2025_Feb_5.jpeg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `plum-white.jpg` | Kakidai | [写真の原本](https://commons.wikimedia.org/wiki/File:Prunus_mume.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `plum-pink.jpg` | Laitche | [写真の原本](https://commons.wikimedia.org/wiki/File:Flowers_of_Prunus_mume_(Armeniaca_mume%E2%80%98Benifude%E2%80%99)%2C_Nagai_Botanical_Garden%2C_January_2026_-0923.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ginger-rhizome.jpg` | Olli Salmela（Dacnoh） | [写真の原本](https://commons.wikimedia.org/wiki/File:Zingiber_officinale_fresh_rhizome.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `ginger-leaves.jpg` | Starheroine | [写真の原本](https://commons.wikimedia.org/wiki/File:Ginger_plant_(Zingiber_officinale).jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ginger-tea.jpg` | congerdesign | [写真の原本](https://commons.wikimedia.org/wiki/File:Ginger_tea.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `unshiu-fruit.jpg` | そらみみ | [写真の原本](https://commons.wikimedia.org/wiki/File:Leaves_and_fruit_of_Citrus_unshiu.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `chenpi-specimen.jpg` | Hanabishi | [写真の原本](https://commons.wikimedia.org/wiki/File:Chinpi.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 `japan.png` は Natural Earth の縮尺 1:5,000 万の国別ポリゴンから日本の輪郭を抽出して描画した画像です。地図と地域選択のボタンはアプリに同梱しています。[元データ](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) · [利用条件（パブリックドメイン）](https://www.naturalearthdata.com/about/terms-of-use/)

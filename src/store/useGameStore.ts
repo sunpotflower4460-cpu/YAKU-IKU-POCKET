@@ -93,6 +93,7 @@ interface GameState {
   lastCelebrated: number;
   favoritePlantIds: string[];
   bookmarkedReadingIds: string[];
+  lastOpenedReadingId: string | null;
   plantNotes: Record<string, string>;
   claimedSeasonalQuestIds: string[];
   seasonalQuestMonth: string;
@@ -115,6 +116,7 @@ interface GameState {
   setLastCelebrated: (count: number) => void;
   toggleFavorite: (plantId: string) => void;
   toggleReadingBookmark: (readingId: string) => void;
+  rememberReading: (readingId: string) => void;
   setPlantNote: (plantId: string, note: string) => void;
   setThemeOverride: (mode: 'system' | 'light' | 'dark') => void;
   setAiConsentGiven: (given: boolean) => void;
@@ -150,6 +152,7 @@ const INITIAL_USER_DATA = {
   lastCelebrated: 0,
   favoritePlantIds: [] as string[],
   bookmarkedReadingIds: [] as string[],
+  lastOpenedReadingId: null as string | null,
   plantNotes: {} as Record<string, string>,
   claimedSeasonalQuestIds: [] as string[],
   seasonalQuestMonth: '',
@@ -402,6 +405,12 @@ export const useGameStore = create<GameState>()(
             ? state.bookmarkedReadingIds.filter((id) => id !== readingId)
             : [...state.bookmarkedReadingIds, readingId],
         }));
+      },
+
+      rememberReading: (readingId: string) => {
+        const { _hasHydrated, lastOpenedReadingId } = get();
+        if (!_hasHydrated || lastOpenedReadingId === readingId || !getFieldReading(readingId)) return;
+        set({ lastOpenedReadingId: readingId });
       },
 
       setPlantNote: (plantId: string, note: string) => {

@@ -1,12 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FieldBookBar } from '../../src/components/FieldBookBar';
+import { FieldBookPager } from '../../src/components/FieldBookPager';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
-import { FIELD_READINGS, getFieldReading, READING_CATEGORY_LABELS, type GuidePhoto } from '../../src/data/fieldGuide';
+import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type GuidePhoto } from '../../src/data/fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
+import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -16,16 +20,23 @@ export function generateStaticParams() {
   return FIELD_READINGS.map(({ id }) => ({ id }));
 }
 
-const guideHref = { pathname: '/(tabs)/guide', params: { view: 'read' } } as const;
+const guideHref = { pathname: '/(tabs)/guide', params: { view: 'read', chapter: '' } } as const;
 const READER_WIDTH = 866;
 
 export default function ReadingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { colors, minTapTarget } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useLayoutDimensions();
   const article = getFieldReading(id);
+  const readingChapter = article && getReadingChapter(article.id);
+  const hydrated = useGameStore((state) => state._hasHydrated);
+  const rememberReading = useGameStore((state) => state.rememberReading);
+
+  useFocusEffect(useCallback(() => {
+    if (article && hydrated) rememberReading(article.id);
+  }, [article, hydrated, rememberReading]));
 
   function exitReading() {
     if (router.canGoBack()) router.back();
@@ -52,29 +63,23 @@ export default function ReadingScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
-      <View style={[styles.readerBar, { paddingTop: insets.top, borderColor: colors.borderSubtle }]}>
-        <ResponsiveFrame maxWidth={READER_WIDTH} style={styles.readerBarInner}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="前の画面に戻る"
-            style={({ pressed }) => [
-              styles.backButton,
-              { minHeight: minTapTarget, minWidth: minTapTarget, backgroundColor: colors.surfaceSecondary },
-              pressed && styles.pressed,
-            ]}
-            onPress={exitReading}
-          >
-            <Ionicons name="arrow-back" size={20} color={colors.accentPrimary} aria-hidden />
-          </Pressable>
-          <Text style={[styles.barLabel, { color: colors.textPrimary }]}>フィールドブック</Text>
-          <GuideBookmark id={article.id} title={article.title} showLabel={wide} />
-        </ResponsiveFrame>
-      </View>
-      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 16 }}>
+      <FieldBookBar
+        maxWidth={READER_WIDTH}
+        onBack={exitReading}
+        action={<GuideBookmark id={article.id} title={article.title} showLabel={wide} />}
+      />
+      <ScrollView key={article.id} style={styles.screen} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 16 }}>
         <ResponsiveFrame maxWidth={READER_WIDTH} style={styles.frame}>
           <View style={styles.intro}>
-            <View style={[styles.eyebrowFrame, { backgroundColor: colors.surfaceSecondary }]}>
-              <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
+            <View style={styles.readingMeta}>
+              <View style={[styles.eyebrowFrame, { backgroundColor: colors.surfaceSecondary }]}>
+                <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
+              </View>
+              {readingChapter && (
+                <Text style={[styles.caption, { color: colors.textSecondary }]}>
+                  {readingChapter.chapter.title} · {readingChapter.position + 1} / {readingChapter.chapter.readingIds.length}
+                </Text>
+              )}
             </View>
             <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
             {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
@@ -162,6 +167,12 @@ export default function ReadingScreen() {
             )}
           </View>
 
+          {readingChapter && (
+            <View style={styles.prose}>
+              <FieldBookPager topic={readingChapter.topic} position={readingChapter.position} />
+            </View>
+          )}
+
           <View style={[styles.prose, styles.sources, { borderTopColor: colors.borderSubtle }]}>
             <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
               {article.kind === 'recipe' ? '食材と衛生の参考資料' : '参考資料'}
@@ -218,12 +229,9 @@ function ReadingFigure({ photo, aspectRatio }: { photo: GuidePhoto; aspectRatio:
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  readerBar: { borderBottomWidth: StyleSheet.hairlineWidth },
-  readerBarInner: { paddingHorizontal: 18, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  barLabel: { flex: 1, minWidth: 0, fontSize: 15, lineHeight: 22, fontWeight: '800' },
-  backButton: { borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   frame: { paddingHorizontal: 18, paddingTop: 24, gap: 25 },
   intro: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 9 },
+  readingMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   eyebrowFrame: { alignSelf: 'flex-start', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 4 },
   eyebrow: { fontSize: 13, lineHeight: 19, fontWeight: '800' },
   title: { fontSize: 30, lineHeight: 42, fontWeight: '700', fontFamily: readingTitleFont },
@@ -258,5 +266,4 @@ const styles = StyleSheet.create({
   step: { flexDirection: 'row', alignItems: 'baseline', gap: 9 },
   stepText: { flex: 1 },
   sources: { paddingTop: 17, borderTopWidth: 1, gap: 3 },
-  pressed: { opacity: 0.75 },
 });
