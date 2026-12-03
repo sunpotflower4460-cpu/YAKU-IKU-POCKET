@@ -28,7 +28,7 @@ const notice: PlantNewsItem = {
 
 describe('plant news presentation', () => {
   it('shows verified copy only for the matching source article and version', () => {
-    expect(presentPlantNewsHeadline(recipe).headline).toBe('身近な食材で作る、大洲市の薬膳レシピ');
+    expect(presentPlantNewsHeadline(recipe).headline).toBe('大洲の薬膳に、よもぎクッキー');
     const later = { ...recipe, publishedOn: '2026-12-02' };
     expect(presentPlantNewsHeadline(later)).toEqual({ headline: recipe.title });
     const other = { ...recipe, url: 'https://www.city.ozu.ehime.jp/soshiki/kenkou/other.html' as const };
@@ -48,12 +48,36 @@ describe('plant news presentation', () => {
   });
 
   it('removes duplicate title dates and retains differing dates as quoted context', () => {
-    expect(presentPlantNewsHeadline(flowers)).toEqual({ headline: '野生の菊が見ごろ' });
+    expect(presentPlantNewsHeadline(flowers)).toEqual({ headline: '牧野植物園から、野生の菊の見ごろ便り' });
     expect(presentPlantNewsHeadline({ ...flowers, publishedOn: '2026-11-21' })).toEqual({
-      headline: '野生の菊が見ごろ',
+      headline: '牧野植物園から、野生の菊の見ごろ便り',
       detail: '原文の見出しでは11月20日更新',
     });
     expect(formatPlantNewsDay('2026-12-01')).toBe('2026年12月1日');
+  });
+
+  it('edits fresh headlines from an eligible photo or the factual subject of the original', () => {
+    const garden: PlantNewsItem = {
+      source: 'palace',
+      url: 'https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00234.html',
+      title: 'ツワブキ',
+      publishedOn: '2026-11-11',
+      thumbnail: {
+        url: 'https://www.env.go.jp/garden/content/000440711.jpg',
+        alt: 'ツワブキの黄色い花のアップ',
+        takenOn: '2026-11-09',
+      },
+    };
+    expect(presentPlantNewsHeadline(garden).headline).toBe('ツワブキの黄色い花、北の丸公園から');
+    const mixedPhoto = { ...garden, thumbnail: { ...garden.thumbnail!, alt: 'ツワブキの葉と黄色いキクの花' } };
+    expect(presentPlantNewsHeadline(mixedPhoto).headline).toBe('ツワブキを訪ねて、皇居外苑の季節便り');
+    expect(presentPlantNewsHeadline(oldEvent).headline).toBe('一般公開で知る、薬用植物資源研究センター');
+    expect(presentPlantNewsHeadline(notice).headline).toBe('有毒植物の誤食を防ぐには。厚生労働省の通知');
+    expect(presentPlantNewsHeadline({
+      ...flowers,
+      title: 'ナガラッパバナが見ごろです（11/20更新）',
+      highlight: 'greenhouseOverhead',
+    }).headline).toBe('温室で見上げる、ナガラッパバナの花');
   });
 
   it('groups two weeks of Japan calendar dates without promoting an old event or a safety notice', () => {

@@ -67,12 +67,16 @@ export type PlantNewsThumbnail = {
   takenOn: string;
 };
 
+const MAKINO_HIGHLIGHTS = ['greenhouseOverhead', 'limestoneGarden', 'corridor', 'kanranExhibition'] as const;
+export type MakinoHighlight = typeof MAKINO_HIGHLIGHTS[number];
+
 export type PlantNewsItem = {
   source: NewsSourceId;
   title: string;
   publishedOn: string;
   url: `https://${string}`;
   thumbnail?: PlantNewsThumbnail;
+  highlight?: MakinoHighlight;
 };
 
 export type PlantNewsSnapshot = {
@@ -107,6 +111,10 @@ export function isNewsDay(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00Z');
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function makinoPeakSubject(title: string): string | undefined {
+  return title.trim().match(/^(.{1,55}?)が(?:見ごろ|見頃)(?:です)?[。！!]?(?:\s*[（(]\d{1,2}\/\d{1,2}更新[）)])?$/u)?.[1];
 }
 
 export function sortNews(items: PlantNewsItem[]): PlantNewsItem[] {
@@ -161,7 +169,8 @@ export function parsePlantNewsSnapshot(value: unknown): PlantNewsSnapshot | unde
     if (!isNewsArticleUrl(item.source, item.url)) return undefined;
     const article = { source: item.source, url: item.url, title: item.title, publishedOn: item.publishedOn };
     const thumbnail = parsePlantNewsThumbnail(item.thumbnail, article);
-    items.push(thumbnail ? { ...article, thumbnail } : article);
+    const highlight = article.source === 'makino' ? MAKINO_HIGHLIGHTS.find((value) => item.highlight === value) : undefined;
+    items.push({ ...article, ...(thumbnail && { thumbnail }), ...(highlight && { highlight }) });
   }
   return { checkedAt: value.checkedAt, items: sortNews(items), unavailable: [...new Set<NewsSourceId>(value.unavailable)] };
 }

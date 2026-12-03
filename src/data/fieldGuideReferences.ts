@@ -19,6 +19,16 @@ export const foodHygiene: GuideSource = {
 
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';
 
+export const camelliaPhoto: GuidePhoto = {
+  source: require('../../assets/field-guide/camellia.jpg'),
+  description: 'つやのある緑の葉の間に、赤いヤブツバキの花が開いている',
+  credit: {
+    author: 'Alpsdake',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Camellia_japonica_(flower).jpg' },
+    license: ccBySa4,
+  },
+};
+
 export const fieldGuidePlantSources = {
   shepherdsPurse: {
     label: '国立科学博物館 ｜ ナズナ',

@@ -35,6 +35,7 @@ type ReadingBase = {
   id: string;
   title: string;
   summary: string;
+  opening?: readonly string[];
   searchTerms?: string[];
   relatedIds?: string[];
   photo: GuidePhoto;
@@ -61,15 +62,15 @@ export const READING_CATEGORY_LABELS = {
 export const FIELD_READING_TOPICS = {
   seasonal: {
     title: '季節の草木',
-    readingIds: ['yatsude', 'nishikigi', 'sanshuyu', 'winter-rosettes', 'japanese-daffodil', 'japanese-violet', 'lotus', 'lacecap-hydrangea', 'susuki'],
+    readingIds: ['winter-shade', 'yatsude', 'nishikigi', 'sanshuyu', 'winter-rosettes', 'japanese-daffodil', 'japanese-violet', 'lotus', 'lacecap-hydrangea', 'susuki'],
   },
   kitchen: {
     title: '台所と食文化',
-    readingIds: ['seri-nabe', 'seri', 'seri-yogoshi', 'yuzu-miso-daikon', 'winter-solstice-yuzu', 'lotus-root-holes', 'sakura-mochi-leaves', 'nanakusa-porridge'],
+    readingIds: ['seri-winter-table', 'seri-nabe', 'seri', 'seri-yogoshi', 'yuzu-miso-daikon', 'winter-solstice-yuzu', 'lotus-root-holes', 'sakura-mochi-leaves', 'nanakusa-porridge'],
   },
   observation: {
     title: '写真で観察',
-    readingIds: ['winter-branch-photos', 'observation-photos', 'three-leaflets', 'flower-details', 'after-the-flower', 'field-journal', 'read-the-habitat', 'wild-lookalikes'],
+    readingIds: ['winter-branch-photos', 'winter-shade', 'observation-photos', 'three-leaflets', 'flower-details', 'after-the-flower', 'field-journal', 'read-the-habitat', 'wild-lookalikes'],
   },
   herbs: {
     title: '薬草と生薬',

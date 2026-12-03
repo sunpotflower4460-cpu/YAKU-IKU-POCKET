@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GuideFilter } from './GuideFilter';
 import { externalAnchorProps, GuideLink } from './GuideLink';
 import {
@@ -65,6 +65,10 @@ const checkedTime = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
+const headlineTypeface = Platform.select({
+  web: { fontFamily: readingTitleFont, wordBreak: 'auto-phrase' },
+  default: { fontFamily: readingTitleFont },
+});
 
 export function PlantNews() {
   const { colors, minTapTarget } = useTheme();
@@ -75,6 +79,7 @@ export function PlantNews() {
   const partial = Boolean(snapshot?.unavailable.length);
   const checked = snapshot ? new Date(snapshot.checkedAt) : undefined;
   const wide = width >= 820 && fontScale < 1.35;
+  const columns = width >= 372 && fontScale < 1.3 ? 2 : 1;
   const compactFilters = width < 500;
   const deliveryNotice = mode === 'saved' ? '前回確認した記事を表示しています。'
     : mode === 'backup' ? '別の配信先で確認した記事を表示しています。' : undefined;
@@ -140,22 +145,23 @@ export function PlantNews() {
 
         {lead && <NewsEntry article={lead} featured wide={wide} />}
 
-        <View style={[styles.content, wide && styles.contentWide]}>
-          <View style={[styles.feed, wide && styles.feedWide]}>
-            <NewsSection title="最近の記事" articles={recent} />
-            <NewsSection
-              title={mode === 'saved' ? '記事一覧' : 'これまでの記事'}
-              articles={earlier}
-              collapsible={category === 'all' && Boolean(lead || recent.length)}
-            />
-            {!lead && recent.length === 0 && earlier.length === 0 && (
-              <View style={[styles.empty, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-                <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.textPrimary }]}>{emptyMessage}</Text>
-              </View>
-            )}
-          </View>
-          <View style={[styles.sources, wide && styles.sourcesWide, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
+        <View style={styles.feed}>
+          <NewsSection title="最近の記事" articles={recent} columns={columns} spread />
+          <NewsSection
+            title={mode === 'saved' ? '記事一覧' : 'これまでの記事'}
+            articles={earlier}
+            columns={wide && columns === 2 && earlier.length >= 6 ? 3 : columns}
+            collapsible={category === 'all' && Boolean(lead || recent.length)}
+          />
+          {!lead && recent.length === 0 && earlier.length === 0 && (
+            <View style={[styles.empty, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+              <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.textPrimary }]}>{emptyMessage}</Text>
+            </View>
+          )}
+        </View>
+        <View style={[styles.sources, { borderColor: colors.borderSubtle }]}>
+          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
+          <View style={styles.sourceLinks}>
             {NEWS_SOURCE_IDS.map((source) => {
               const publisher = PLANT_NEWS_SOURCES[source];
               return <GuideLink key={source} href={publisher.page} label={publisher.name} external />;
@@ -167,14 +173,21 @@ export function PlantNews() {
   );
 }
 
-function NewsSection({ title, articles, collapsible = false }: {
+function NewsSection({ title, articles, columns, collapsible = false, spread = false }: {
   title: string;
   articles: PlantNewsItem[];
+  columns: 1 | 2 | 3;
   collapsible?: boolean;
+  spread?: boolean;
 }) {
   const { colors, minTapTarget } = useTheme();
   const [expanded, setExpanded] = useState(false);
   if (articles.length === 0) return null;
+  const basis = columns === 3 ? '32%' : columns === 2 ? '47%' : '100%';
+  const withPhotos = spread && columns === 2
+    ? articles.filter((article) => article.thumbnail || presentPlantNewsHeadline(article).photo)
+    : [];
+  const useSpread = withPhotos.length > 0 && withPhotos.length < articles.length;
 
   return (
     <View style={styles.section}>
@@ -198,20 +211,30 @@ function NewsSection({ title, articles, collapsible = false }: {
       ) : (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{title}</Text>
       )}
-      {(!collapsible || expanded) && (
-        <View style={[styles.list, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-          {articles.map((article, index) => <NewsEntry key={article.url} article={article} bordered={index > 0} />)}
+      {(!collapsible || expanded) && (useSpread ? (
+        <View style={styles.storySpread}>
+          <View style={styles.photoColumn}>
+            {withPhotos.map((article) => <NewsEntry key={article.url} article={article} />)}
+          </View>
+          <View style={styles.briefColumn}>
+            {articles.filter((article) => !withPhotos.includes(article))
+              .map((article) => <NewsEntry key={article.url} article={article} />)}
+          </View>
         </View>
-      )}
+      ) : (
+        <View style={styles.storyGrid}>
+          {articles.map((article) => <NewsEntry key={article.url} article={article} basis={basis} />)}
+        </View>
+      ))}
     </View>
   );
 }
 
-function NewsEntry({ article, featured = false, wide = false, bordered = false }: {
+function NewsEntry({ article, featured = false, wide = false, basis }: {
   article: PlantNewsItem;
   featured?: boolean;
   wide?: boolean;
-  bordered?: boolean;
+  basis?: '32%' | '47%' | '100%';
 }) {
   const { colors } = useTheme();
   const [failedThumbnail, setFailedThumbnail] = useState<string>();
@@ -231,6 +254,8 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
   const detailColor = featured ? cover.text : colors.textSecondary;
   const accent = featured ? cover.accent
     : publisher.category === 'safety' ? colors.statusCaution : colors.accentPrimary;
+  const background = featured ? cover.background : image || publisher.category === 'safety'
+    ? colors.surfacePrimary : colors.surfaceSecondary;
 
   return (
     <Link href={article.url} asChild>
@@ -247,45 +272,43 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
         ].filter(Boolean).join('、')}
         activeOpacity={0.76}
         style={StyleSheet.flatten([
-          featured ? styles.featured : styles.entry,
+          styles.story,
+          { backgroundColor: background, borderColor: colors.borderSubtle },
+          featured && styles.featured,
+          basis && { flexBasis: basis, flexGrow: 1 },
           featured && wide && image && styles.featuredWide,
-          bordered && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
         ])}
       >
-        {featured && image && (
-          <View style={[styles.featurePhoto, wide && styles.featurePhotoWide]}>
-            <Image source={image.source} onError={onImageError} resizeMode="cover" accessible={false} style={styles.featureImage} />
+        {image && (
+          <View style={featured ? (wide ? styles.featurePhotoWide : styles.featurePhoto) : styles.storyPhoto}>
+            <Image source={image.source} onError={onImageError} resizeMode="cover" accessible={false} style={styles.photo} />
           </View>
         )}
         <View style={[styles.entryCopy, featured && styles.featuredCopy, featured && wide && styles.featuredCopyWide]}>
-          <View style={styles.entryLead}>
-            <View style={styles.entryCopy}>
-              <View style={styles.topicLabel}>
-                <Ionicons name={categoryIcons[publisher.category]} size={15} color={accent} aria-hidden />
-                <Text style={[styles.topic, { color: accent }]}>{NEWS_CATEGORY_LABELS[publisher.category]}</Text>
-              </View>
-              <Text textBreakStrategy="balanced" lineBreakStrategyIOS="standard" style={[
-                styles.entryTitle,
-                featured && styles.featuredTitle,
-                { color: titleColor },
-              ]}>
-                {headline}
-              </Text>
-              {detail && <Text style={[styles.detail, { color: detailColor }]}>{detail}</Text>}
-              <View style={[styles.entryFooter, featured && styles.featuredFooter]}>
-                <View style={styles.byline}>
-                  <Text style={[styles.meta, { color: detailColor }]}>{publisher.name}</Text>
-                  <Text style={[styles.meta, { color: detailColor }]}>{date}{pdf ? ' · PDF' : ''}</Text>
-                </View>
-                <View style={[styles.openArticle, featured && styles.openFeatured]}>
-                  {featured && <Text style={[styles.actionLabel, { color: cover.background }]}>原文を読む</Text>}
-                  <Ionicons name="open-outline" color={featured ? cover.background : colors.accentPrimary} size={15} aria-hidden />
-                </View>
-              </View>
+          <View style={styles.storyText}>
+            <View style={styles.topicLabel}>
+              <Ionicons name={categoryIcons[publisher.category]} size={15} color={accent} aria-hidden />
+              <Text style={[styles.topic, { color: accent }]}>{NEWS_CATEGORY_LABELS[publisher.category]}</Text>
             </View>
-            {!featured && image && (
-              <Image source={image.source} onError={onImageError} resizeMode="cover" accessible={false} style={styles.thumbnail} />
-            )}
+            <Text textBreakStrategy="balanced" lineBreakStrategyIOS="standard" style={[
+              styles.entryTitle,
+              featured && styles.featuredTitle,
+              headlineTypeface,
+              { color: titleColor },
+            ]}>
+              {headline}
+            </Text>
+            {detail && <Text style={[styles.detail, featured && styles.featuredDetail, { color: detailColor }]}>{detail}</Text>}
+          </View>
+          <View style={[styles.entryFooter, featured && styles.featuredFooter, { borderColor: featured ? cover.rule : colors.borderSubtle }]}>
+            <View style={styles.byline}>
+              <Text style={[styles.meta, { color: detailColor }]}>{publisher.name}</Text>
+              <Text style={[styles.meta, { color: detailColor }]}>{date}{pdf ? ' · PDF' : ''}</Text>
+            </View>
+            <View style={[styles.openArticle, featured && styles.openFeatured]}>
+              {featured && <Text style={[styles.actionLabel, { color: cover.background }]}>原文を読む</Text>}
+              <Ionicons name="open-outline" color={featured ? cover.background : colors.accentPrimary} size={15} aria-hidden />
+            </View>
           </View>
           {image && (
             <View style={styles.photoCredit}>
@@ -302,7 +325,7 @@ function NewsEntry({ article, featured = false, wide = false, bordered = false }
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 36 },
-  frame: { paddingHorizontal: 16, paddingTop: 14, gap: 14 },
+  frame: { paddingHorizontal: 16, paddingTop: 14, gap: 16 },
   masthead: { gap: 3, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   mastheadHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heading: { flex: 1, minWidth: 0, fontSize: 29, lineHeight: 40, fontWeight: '700', fontFamily: readingTitleFont },
@@ -314,40 +337,41 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   notice: { flexDirection: 'row', gap: 9, alignItems: 'flex-start', padding: 12, borderRadius: 12 },
   noticeCopy: { flex: 1, minWidth: 0, gap: 3 },
-  content: { gap: 22, paddingTop: 4 },
-  contentWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
-  feed: { gap: 19, minWidth: 0 },
-  feedWide: { flex: 1 },
-  section: { gap: 8 },
-  sectionTitle: { fontSize: 20, lineHeight: 29, fontWeight: '700', fontFamily: readingTitleFont },
-  list: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  feed: { gap: 20, minWidth: 0, paddingTop: 3 },
+  section: { gap: 11 },
+  sectionTitle: { fontSize: 22, lineHeight: 31, fontWeight: '700', fontFamily: readingTitleFont },
+  storyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 11, alignItems: 'flex-start' },
+  storySpread: { flexDirection: 'row', alignItems: 'flex-start', gap: 11 },
+  photoColumn: { flex: 1.08, minWidth: 0, gap: 11 },
+  briefColumn: { flex: 1, minWidth: 0, gap: 11 },
   archive: { paddingVertical: 12, paddingHorizontal: 15, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   archiveLabel: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 },
   archiveTitle: { fontSize: 16, lineHeight: 23, fontWeight: '700' },
-  entry: { paddingHorizontal: 15, paddingVertical: 13, minHeight: 64 },
-  entryCopy: { flex: 1, minWidth: 0, gap: 6 },
-  entryLead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  featured: { backgroundColor: cover.background, borderRadius: 19, overflow: 'hidden' },
+  story: { minWidth: 0, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  entryCopy: { flex: 1, minWidth: 0, padding: 12, gap: 8 },
+  storyText: { gap: 6 },
+  featured: { borderRadius: 19, borderWidth: 0 },
   featuredWide: { minHeight: 254, flexDirection: 'row', alignItems: 'stretch' },
   featuredCopy: { padding: 16, gap: 8 },
   featuredCopyWide: { padding: 22, justifyContent: 'center' },
-  featurePhoto: { aspectRatio: 2.12, overflow: 'hidden', backgroundColor: cover.rule },
-  featurePhotoWide: { width: '46%', aspectRatio: undefined },
-  featureImage: { width: '100%', height: '100%' },
-  thumbnail: { width: 72, height: 72, borderRadius: 10, alignSelf: 'center' },
+  storyPhoto: { aspectRatio: 1.8, maxHeight: 180, overflow: 'hidden' },
+  featurePhoto: { aspectRatio: 2.2, overflow: 'hidden', backgroundColor: cover.rule },
+  featurePhotoWide: { width: '45%', alignSelf: 'stretch', overflow: 'hidden', backgroundColor: cover.rule },
+  photo: { width: '100%', height: '100%' },
   topicLabel: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   topic: { fontSize: 13, lineHeight: 19, fontWeight: '700', flexShrink: 1 },
-  entryTitle: { fontSize: 18, lineHeight: 27, fontWeight: '700' },
-  featuredTitle: { fontSize: 27, lineHeight: 36, fontFamily: readingTitleFont },
-  detail: { fontSize: 14, lineHeight: 23 },
+  entryTitle: { fontSize: 19, lineHeight: 27, fontWeight: '700' },
+  featuredTitle: { fontSize: 28, lineHeight: 38 },
+  detail: { fontSize: 13, lineHeight: 21 },
+  featuredDetail: { fontSize: 14, lineHeight: 23 },
   photoCredit: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 3 },
-  creditText: { fontSize: 12, lineHeight: 18, flexShrink: 1 },
-  entryFooter: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  featuredFooter: { alignItems: 'center', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: cover.rule },
+  creditText: { fontSize: 11, lineHeight: 16, flexShrink: 1 },
+  entryFooter: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 'auto', gap: 6, paddingTop: 7, borderTopWidth: StyleSheet.hairlineWidth },
+  featuredFooter: { alignItems: 'center', marginTop: 2, gap: 12, paddingTop: 8 },
   byline: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', columnGap: 9, rowGap: 2 },
   openArticle: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '42%' },
   openFeatured: { paddingHorizontal: 9, paddingVertical: 7, backgroundColor: cover.accent, borderRadius: 8 },
   empty: { padding: 15, borderRadius: 14, borderWidth: 1 },
-  sources: { gap: 4, padding: 14, borderRadius: 16, borderWidth: 1 },
-  sourcesWide: { width: 228 },
+  sources: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  sourceLinks: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 20 },
 });

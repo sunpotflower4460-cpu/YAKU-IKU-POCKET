@@ -101,6 +101,24 @@ describe('plant news from official sources', () => {
     expect(prioritizePlantNews(items, 'safety').map(({ source }) => source)).toEqual(['mhlw']);
   });
 
+  it('keeps a Makino setting only when the description connects it to the featured plant', async () => {
+    const guideItems = `
+      <item><title>ナガラッパバナが見ごろです（11/28更新）</title><link>https://makinomigoro.jp/guide/800/</link>
+        <pubDate>Fri, 27 Nov 2026 17:01:00 +0000</pubDate>
+        <description><![CDATA[<p>温室のらせん階段を上ると頭上でナガラッパバナが花を咲かせています。</p>]]></description>
+      </item>
+      <item><title>ヒメヒゴタイが見ごろです（11/28更新）</title><link>https://makinomigoro.jp/guide/801/</link>
+        <pubDate>Fri, 27 Nov 2026 17:01:00 +0000</pubDate>
+        <description><![CDATA[<p>石灰岩植生園ではイワレンゲが見ごろです。別の区画ではヒメヒゴタイが見ごろです。</p>]]></description>
+      </item>`;
+    const fetchWithSettings: typeof fetch = (input, init) => new URL(String(input)).hostname === 'makinomigoro.jp'
+      ? Promise.resolve(new Response(`<rss><channel>${guideItems}</channel></rss>`))
+      : fetchFixture(input, init);
+    const snapshot = await collectPlantNews(fetchWithSettings, now);
+    const guide = parsePlantNewsSnapshot(snapshot)?.items.filter(({ source }) => source === 'makino');
+    expect(guide?.map(({ highlight }) => highlight)).toEqual(['greenhouseOverhead', undefined]);
+  });
+
   it('takes the newest dated photo of the matching subject and keeps it in the published snapshot', async () => {
     const snapshot = await collectPlantNews(fetchFixture, now);
     const article = parsePlantNewsSnapshot(snapshot)?.items.find(({ source }) => source === 'palace');

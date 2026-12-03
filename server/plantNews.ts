@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import {
   isNewsDay,
   isNewsArticleUrl,
+  makinoPeakSubject,
   newsDayInJapan,
   NEWS_SOURCE_IDS,
   parsePlantNewsThumbnail,
@@ -9,11 +10,12 @@ import {
   sortNews,
   withinNewsWindow,
   type NewsSourceId,
+  type MakinoHighlight,
   type PlantNewsItem,
   type PlantNewsSnapshot,
 } from '../src/data/plantNews';
 
-type Candidate = { title: string; href?: string; day: string };
+type Candidate = { title: string; href?: string; day: string; highlight?: MakinoHighlight };
 const MEDICINAL_PLANTS = /薬用植物|薬草|野草|ハーブ/;
 const PLANT_FOOD = /薬膳|食養生|(?:野草|山菜|薬草|ハーブ).{0,12}(?:レシピ|料理|食文化)/;
 const PROMOTION_OR_HEALTH_CLAIM = /完治|特効|万能薬|治療効果|即効|サプリメント|健康食品|割引/;
@@ -58,11 +60,29 @@ function parseMakino(xml: string): Candidate[] {
   const $ = load(xml, { xml: true });
   const channel = $('rss > channel');
   if (!channel.length) throw new Error('Missing RSS channel');
-  return channel.children('item').toArray().map((row) => ({
-    title: $(row).children('title').text(),
-    href: $(row).children('link').text().trim(),
-    day: newsDayInJapan(Date.parse($(row).children('pubDate').text())),
-  }));
+  return channel.children('item').toArray().map((row) => {
+    const item = $(row);
+    const title = item.children('title').text();
+    return {
+      title,
+      href: item.children('link').text().trim(),
+      day: newsDayInJapan(Date.parse(item.children('pubDate').text())),
+      highlight: makinoHighlight(title, item.children('description').text()),
+    };
+  });
+}
+
+function makinoHighlight(title: string, description: string): MakinoHighlight | undefined {
+  const subject = makinoPeakSubject(title);
+  if (!subject || !description) return undefined;
+  // Keep a verified setting, not the publisher's article prose, in the feed.
+  const snippet = load(description).root().text().replace(/\s+/g, ' ');
+  if (subject === 'カンランの園芸品種' && snippet.includes('寒蘭展')) return 'kanranExhibition';
+  const subjectSentences = snippet.split(/[。！？]/u).filter((sentence) => sentence.includes(subject));
+  if (subjectSentences.some((sentence) => /温室.*頭上.*花を咲かせ/u.test(sentence))) return 'greenhouseOverhead';
+  if (subjectSentences.some((sentence) => /石灰岩植生園.*(?:見ごろ|見頃)/u.test(sentence))) return 'limestoneGarden';
+  if (subjectSentences.some((sentence) => /回廊では.*(?:咲き始め|花を咲かせ)/u.test(sentence))) return 'corridor';
+  return undefined;
 }
 
 function parsePalace(html: string): Candidate[] {
@@ -181,13 +201,13 @@ async function collectSource(source: NewsSourceId, now: Date, fetcher: typeof fe
   const document = await fetchDocument(url, fetcher, 6500);
 
   const items: PlantNewsItem[] = [];
-  for (const { title, href, day } of parse(document)) {
+  for (const { title, href, day, highlight } of parse(document)) {
     const headline = title.replace(/\s+/g, ' ').trim();
     const article = href && resolveArticleLink(source, href, url);
     if (!article || !headline || headline.length > 240 || !isNewsDay(day)) continue;
     if (!withinNewsWindow(source, day, now.getTime())) continue;
     if (source !== 'mhlw' && PROMOTION_OR_HEALTH_CLAIM.test(headline)) continue;
-    items.push({ source, url: article, title: headline, publishedOn: day });
+    items.push({ source, url: article, title: headline, publishedOn: day, ...(highlight && { highlight }) });
   }
   const latest = sortNews(items).slice(0, limit);
   if (source !== 'palace') return latest;

@@ -1,6 +1,6 @@
 import type { FieldReading, GuidePhoto, GuideSource } from './fieldGuide';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
-import { ccBy2, ccBySa3, ccBySa4, foodHygiene, publicDomain, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
+import { camelliaPhoto, ccBy2, ccBySa3, ccBySa4, foodHygiene, publicDomain, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 
 const photos = {
   dandelion: {
@@ -65,15 +65,6 @@ const photos = {
     credit: {
       author: 'あおもりくま',
       original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Pueraria_montana_var_lobata_kudzu_Flower20170827_IMG_1664.jpg' },
-      license: ccBySa4,
-    },
-  },
-  camellia: {
-    source: require('../../assets/field-guide/camellia.jpg'),
-    description: 'つやのある緑の葉の間に、赤いヤブツバキの花が開いている',
-    credit: {
-      author: 'Alpsdake',
-      original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Camellia_japonica_(flower).jpg' },
       license: ccBySa4,
     },
   },
@@ -271,10 +262,14 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
     kind: 'plant',
     title: '冬の林に咲くヤブツバキ',
     scientificName: 'Camellia japonica',
-    summary: 'つやのある葉と赤い花。咲いた花だけでなく、足元に落ちた花にも目を向けます。',
+    summary: '葉のあいだの赤を見つけたら、足元へ。咲いた花と、落ちた花に残る形。',
+    opening: [
+      '冬の林で、つやのある葉のあいだに赤が見えます。ヤブツバキです。',
+      '視線を戻した足元にも、赤が一つ。枝で咲く花と、形を保ったまま落ちた花を見比べられることがあります。',
+    ],
     searchTerms: ['椿', 'ツバキ', '常緑', '冬の花', '落ち椿'],
-    relatedIds: ['sasanqua', 'fallen-flowers', 'winter-rosettes', 'field-journal'],
-    photo: photos.camellia,
+    relatedIds: ['winter-shade', 'sasanqua', 'fallen-flowers', 'field-journal'],
+    photo: camelliaPhoto,
     note: wildPlantNote,
     observation: {
       timing: '冬から春に花。暖かい地域では早く咲くことも',
@@ -284,9 +279,18 @@ export const FIELD_GUIDE_CHAPTERS: readonly FieldReading[] = [
       environment: 'woodland',
     },
     sections: [
-      { title: '葉が残る木を見つける', paragraphs: ['ヤブツバキは常緑の木です。冬に花を探すときは、明るい園路から葉のつやと花の色に目を向けましょう。木全体の写真があると、花がどの高さにつくかも分かります。'] },
-      { title: '落ちた花に残る形', paragraphs: ['花びらの基部と雄しべの一部がつながっているので、花が終わると形を保ったまま落ちることがあります。枝から落とさず、自然に落ちた花と木の花を見比べてみましょう。'] },
-      { title: '冬から春への目印', paragraphs: ['同じ木で、つぼみ、開いた花、落ちた花のうち何が見えたかを記録すると、次に訪れたときに変化を追えます。'] },
+      {
+        title: '緑が残るところを眺める',
+        paragraphs: ['葉は冬も残ります。園路から見える花に寄る前に、木全体も一枚。赤い花が葉のどのあたりに隠れていたか、写真でたどれます。'],
+      },
+      {
+        title: '落ちてからも分かる形',
+        paragraphs: [
+          '花びらの基部と雄しべの一部はつながっています。そのため、花が終わると輪郭を保ったまま落ちることがあります。',
+          '足元に自然に落ちた花があれば、枝で咲いている花と見比べます。地面にあっても、中央の形が残っていることがあります。',
+        ],
+      },
+      { title: '次に来る日のために', paragraphs: ['つぼみがあったか、花が開いていたか。日付と一緒にひと言だけ残しておくと、同じ木の春の写真につながります。'] },
     ],
     sources: [
       { label: '森林総合研究所 四国支所 ｜ ヤブツバキ', url: 'https://www.ffpri.go.jp/skk/kenkyushokai/sikokudoshokubutu/yabutubaki.html' },
