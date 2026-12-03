@@ -169,3 +169,24 @@
 | `japanese-breakfast-table.jpg` | MichaelMaggs | [写真の原本](https://commons.wikimedia.org/wiki/File:Breakfast_at_Tamahan_Ryokan,_Kyoto.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `st-johns-wort-flower.jpg` | Ivan Wiljanen | [写真の原本](https://www.inaturalist.org/photos/137549575) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `dietary-supplement-label.jpg` | Ragesoss | [写真の原本](https://commons.wikimedia.org/wiki/File:B_vitamin_supplement_tablets.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+## お茶とハーブの写真
+
+| ファイル | 作者 | 原本 | ライセンス |
+| --- | --- | --- | --- |
+| `tea-plant-bud.jpg` | Mandeep Singh | [写真の原本](https://commons.wikimedia.org/wiki/File:Tea_Bud.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `sencha-dry-leaf.jpg` | Difference engine | [写真の原本](https://commons.wikimedia.org/wiki/File:2017_Kagoshima_sencha.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `hojicha-roasted-leaf.jpg` | FCartegnie | [写真の原本](https://commons.wikimedia.org/wiki/File:Houjicha.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `genmaicha-leaves-and-cup.jpg` | Matt Gibson | [写真の原本](https://commons.wikimedia.org/wiki/File:Genmaicha_tea_brewed_and_unbrewed.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `matcha-powder-scoop.jpg` | Evanhoever | [写真の原本](https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `matcha-granite-mill.jpg` | Derjochenmeyer | [写真の原本](https://commons.wikimedia.org/wiki/File:Matcha_stone_mill_grinding_tencha_into_powder.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `matcha-whisked-bowl.jpg` | rumpleteaser | [写真の原本](https://commons.wikimedia.org/wiki/File:Matcha_(5026245674).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `oolong-rolled-leaf.jpg` | Suguri F（すぐり） | [写真の原本](https://commons.wikimedia.org/wiki/File:Oolong_tea_leaf.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `mugicha-roasted-barley.jpg` | WolfgangMichel | [写真の原本](https://commons.wikimedia.org/wiki/File:Japanese-Barley_tea-Mugicha.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `buckwheat-tea-cup.jpg` | whdtns | [写真の原本](https://commons.wikimedia.org/wiki/File:Memil-cha_(buckwheat_tea).jpg) | [CC BY 2.0 KR](https://creativecommons.org/licenses/by/2.0/kr/) |
+| `rooibos-dry-stems.jpg` | André Helbig（soultea.de） | [写真の原本](https://commons.wikimedia.org/wiki/File:Rooibos_geschnitten.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `roselle-calyces.jpg` | Salil Kumar Mukherjee | [写真の原本](https://commons.wikimedia.org/wiki/File:Roselle_(Hibiscus_sabdariffa)_fruits.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `hibiscus-infusion-cup.jpg` | Emna Mizouni | [写真の原本](https://commons.wikimedia.org/wiki/File:Hibiscus_tea.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `peppermint-flowers-leaves.jpg` | Sten Porse | [写真の原本](https://commons.wikimedia.org/wiki/File:Mentha-piperita.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `kerala-black-tea-cup.jpg` | Ranjithsiji | [写真の原本](https://commons.wikimedia.org/wiki/File:Black_Tea_from_Kerala_IMG_20200924_201237.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `sencha-kagoshima-brewed.jpg` | Difference engine | [写真の原本](https://commons.wikimedia.org/wiki/File:2017_Kagoshima_sencha_-_second_infusion.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

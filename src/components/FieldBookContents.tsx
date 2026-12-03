@@ -48,6 +48,13 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
               <Ionicons name="arrow-forward" size={18} color={cover.accent} aria-hidden />
             </TouchableOpacity>
           </Link>
+          <Link href={{ pathname: '/book/[chapter]', params: { chapter: 'tea' } }} asChild>
+            <TouchableOpacity accessibilityRole="link" activeOpacity={0.76} style={styles.teaLink}>
+              <Ionicons name="cafe-outline" size={18} color={cover.accent} aria-hidden />
+              <Text style={styles.teaLabel}>お茶とハーブの章へ</Text>
+              <Ionicons name="arrow-forward" size={16} color={cover.accent} aria-hidden />
+            </TouchableOpacity>
+          </Link>
         </View>
       </View>
 
@@ -76,6 +83,45 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
           </TouchableOpacity>
         </Link>
       )}
+
+      <View style={styles.contents}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>目次</Text>
+        <View style={styles.chapters}>
+          {FIELD_READING_TOPIC_IDS.map((topic, index) => {
+            const chapter = FIELD_READING_TOPICS[topic];
+            const article = getFieldReading(chapter.sections[0].readingIds[0]);
+            const compact = topic === 'health' || topic === 'tea';
+            return (
+              <Link key={topic} href={{ pathname: '/book/[chapter]', params: { chapter: topic } }} asChild>
+                <TouchableOpacity
+                  accessibilityRole="link"
+                  accessibilityLabel={`第${index + 1}章、${chapter.title}、${chapter.readingIds.length}本`}
+                  activeOpacity={0.76}
+                  style={StyleSheet.flatten([
+                    styles.chapter,
+                    compact && styles.compactChapter,
+                    { flexBasis: compact ? (wide ? '47%' : '100%') : basis, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
+                  ])}
+                >
+                  {article && (
+                    <View style={[styles.chapterPhoto, compact && styles.compactChapterPhoto, { backgroundColor: colors.surfaceTertiary }]}>
+                      <Image source={article.photo.source} resizeMode="cover" style={styles.photo} aria-hidden accessible={false} />
+                    </View>
+                  )}
+                  <View style={[styles.chapterCopy, compact && styles.compactChapterCopy]}>
+                    <Text style={[styles.chapterMeta, { color: colors.textSecondary }]}>第{index + 1}章 · {chapter.readingIds.length}本</Text>
+                    <View style={styles.chapterLabel}>
+                      <Text style={[styles.chapterTitle, { color: colors.textPrimary }]}>{chapter.title}</Text>
+                      <Ionicons name="chevron-forward" size={15} color={colors.accentPrimary} aria-hidden />
+                    </View>
+                    <Text style={[styles.chapterSummary, { color: colors.textSecondary }]}>{chapter.summary}</Text>
+                  </View>
+                </TouchableOpacity>
+              </Link>
+            );
+          })}
+        </View>
+      </View>
 
       <View style={styles.contents}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>特集</Text>
@@ -108,45 +154,6 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
           ))}
         </View>
       </View>
-
-      <View style={styles.contents}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>目次</Text>
-        <View style={styles.chapters}>
-          {FIELD_READING_TOPIC_IDS.map((topic, index) => {
-            const chapter = FIELD_READING_TOPICS[topic];
-            const article = getFieldReading(chapter.sections[0].readingIds[0]);
-            const health = topic === 'health';
-            return (
-              <Link key={topic} href={{ pathname: '/book/[chapter]', params: { chapter: topic } }} asChild>
-                <TouchableOpacity
-                  accessibilityRole="link"
-                  accessibilityLabel={`第${index + 1}章、${chapter.title}、${chapter.readingIds.length}本`}
-                  activeOpacity={0.76}
-                  style={StyleSheet.flatten([
-                    styles.chapter,
-                    health && styles.healthChapter,
-                    { flexBasis: health ? '100%' : basis, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
-                  ])}
-                >
-                  {article && (
-                    <View style={[styles.chapterPhoto, health && styles.healthChapterPhoto, { backgroundColor: colors.surfaceTertiary }]}>
-                      <Image source={article.photo.source} resizeMode="cover" style={styles.photo} aria-hidden accessible={false} />
-                    </View>
-                  )}
-                  <View style={[styles.chapterCopy, health && styles.healthChapterCopy]}>
-                    <Text style={[styles.chapterMeta, { color: colors.textSecondary }]}>第{index + 1}章 · {chapter.readingIds.length}本</Text>
-                    <View style={styles.chapterLabel}>
-                      <Text style={[styles.chapterTitle, { color: colors.textPrimary }]}>{chapter.title}</Text>
-                      <Ionicons name="chevron-forward" size={15} color={colors.accentPrimary} aria-hidden />
-                    </View>
-                    {(wide || health) && <Text style={[styles.chapterSummary, { color: colors.textSecondary }]}>{chapter.summary}</Text>}
-                  </View>
-                </TouchableOpacity>
-              </Link>
-            );
-          })}
-        </View>
-      </View>
     </>
   );
 }
@@ -167,6 +174,8 @@ const styles = StyleSheet.create({
   featureCopy: { flex: 1, minWidth: 0, gap: 3 },
   featureLabel: { color: cover.accent, fontSize: 12, lineHeight: 17, fontWeight: '700' },
   featureTitle: { color: cover.text, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  teaLink: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: cover.rule },
+  teaLabel: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 22, color: cover.text, fontWeight: '700' },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 66, padding: 9, borderWidth: 1, borderRadius: 14 },
   resumePhoto: { width: 49, height: 49, borderRadius: 8 },
   contents: { gap: 11 },
@@ -181,11 +190,11 @@ const styles = StyleSheet.create({
   featuredTitle: { flex: 1, minWidth: 0, fontFamily: readingTitleFont, fontSize: 17, lineHeight: 25, fontWeight: '700' },
   chapters: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, alignItems: 'stretch' },
   chapter: { flexGrow: 1, minWidth: 0, borderRadius: 15, borderWidth: 1, overflow: 'hidden' },
-  healthChapter: { flexDirection: 'row', minHeight: 108 },
+  compactChapter: { flexDirection: 'row', minHeight: 108 },
   chapterPhoto: { aspectRatio: 2.45, overflow: 'hidden' },
-  healthChapterPhoto: { width: '35%', maxWidth: 228, aspectRatio: undefined },
+  compactChapterPhoto: { width: '35%', maxWidth: 228, aspectRatio: undefined },
   chapterCopy: { flex: 1, padding: 10, gap: 4 },
-  healthChapterCopy: { justifyContent: 'center' },
+  compactChapterCopy: { justifyContent: 'center' },
   chapterLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chapterTitle: { flexShrink: 1, fontSize: 16, lineHeight: 23, fontWeight: '700', fontFamily: readingTitleFont },
   chapterMeta: { fontSize: 12, lineHeight: 17, fontWeight: '700' },

@@ -111,11 +111,14 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             </View>
             <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
             {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
-            <View style={styles.opening}>
-              {(article.opening ?? [article.summary]).map((paragraph) => (
-                <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
-              ))}
-            </View>
+            <Text style={[styles.summary, { color: colors.textPrimary, borderStartColor: colors.borderStrong }]}>{article.summary}</Text>
+            {article.opening && (
+              <View style={styles.opening}>
+                {article.opening.map((paragraph) => (
+                  <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
+                ))}
+              </View>
+            )}
           </View>
 
           {article.note && (
@@ -255,18 +258,19 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, lineHeight: 42, fontWeight: '700', fontFamily: readingTitleFont },
   titleWide: { fontSize: 39, lineHeight: 52 },
   scientificName: { fontSize: 15, lineHeight: 23, fontStyle: 'italic' },
-  opening: { marginTop: 4, gap: 9 },
-  openingText: { fontSize: 17, lineHeight: 29, fontFamily: readingTitleFont },
+  summary: { marginTop: 3, marginBottom: 3, borderStartWidth: 2, paddingStart: 11, fontSize: 16, lineHeight: 28, fontWeight: '600' },
+  opening: { marginTop: 4, gap: 11 },
+  openingText: { fontSize: 17, lineHeight: 31, fontFamily: readingTitleFont },
   caption: { fontSize: 13, lineHeight: 19 },
   note: { width: '100%', maxWidth: 610, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, borderWidth: 1, borderStartWidth: 3 },
   noteText: { flex: 1, fontSize: 14, lineHeight: 21 },
   openSpread: { gap: 26 },
   openSpreadWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
-  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 25 },
+  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 30 },
   proseAlongside: { flex: 1, width: undefined, alignSelf: 'stretch' },
   section: { gap: 12 },
   heading: { fontSize: 23, lineHeight: 32, fontWeight: '700', fontFamily: readingTitleFont },
-  body: { fontSize: 16, lineHeight: 29 },
+  body: { fontSize: 17, lineHeight: 32 },
   ingredients: { gap: 8, padding: 15, borderWidth: 1, borderRadius: 16 },
   observation: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 10, padding: 14, borderWidth: 1, borderRadius: 16 },
   observationAside: { width: 218, alignSelf: 'flex-start' },

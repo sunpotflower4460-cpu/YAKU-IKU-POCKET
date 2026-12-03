@@ -32,7 +32,7 @@ export const FIELD_GUIDE_HEALTH_READINGS: readonly FieldReading[] = [
       '棚には「ミント」「レモン」「カモミール」と香りの名前が並びます。気になる箱を裏返して、香りをつけるものだけでなく、お茶のベースも見てみます。',
     ],
     searchTerms: ['ハーブティー', 'カフェイン', '紅茶', 'ノンカフェイン', 'デカフェ', '原材料', 'お茶'],
-    relatedIds: ['chamomile', 'japanese-mint', 'children-and-supplements', 'cassia-seed'],
+    relatedIds: ['black-tea-styles', 'peppermint-infusion', 'rooibos-tea', 'chamomile', 'children-and-supplements'],
     photo: photos.herbalTea,
     comparison: {
       title: 'カモミールのお茶と紅茶',

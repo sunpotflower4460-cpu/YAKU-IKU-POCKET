@@ -118,6 +118,16 @@ describe('field guide discovery', () => {
     expect(searchFieldReadings('何当たり', 'culture', undefined, undefined, 'ayurveda')).toEqual([]);
   });
 
+  it('finds tea by its everyday name and links a recipe search to the method', () => {
+    const oolong = filterFieldReadings('うーろんちゃ', 'all', undefined, undefined, 'tea');
+    expect(oolong.map(({ id }) => id)).toEqual(['oolong-tea-rolled']);
+
+    const matcha = searchFieldReadings('茶筅で底の粉', 'recipe', undefined, undefined, 'tea');
+    expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([
+      ['matcha-chawan', 'method'],
+    ]);
+  });
+
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);

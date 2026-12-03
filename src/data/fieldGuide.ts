@@ -22,6 +22,7 @@ import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
 import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
+import { FIELD_GUIDE_TEA_READINGS } from './fieldGuideTea';
 import { FIELD_GUIDE_MORE_AYURVEDA, FIELD_GUIDE_MORE_SPICES } from './fieldGuideWorldPlants';
 import type { ObservationEnvironment } from './observationPlaces';
 
@@ -203,6 +204,20 @@ export const FIELD_READING_TOPICS = {
       { title: '薬との併用と、家族の相談', readingIds: ['herbs-and-medicines', 'supplements-in-pregnancy', 'children-and-supplements', 'keep-a-product-record'] },
     ],
   }),
+  tea: readingChapter({
+    title: 'お茶とハーブ',
+    comparisonReadingId: 'tea-leaf-processing',
+    summary: '茶葉、炒った穀物、ハーブ。香りの違いを知って、家で淹れる。',
+    opening: [
+      '煎茶の青い香りから、ほうじ茶、紅茶へ。麦やハーブを使ったお茶も、袋の中をのぞくと素材の姿が見えてきます。',
+      '茶葉から読む日と、淹れ方だけ開く日。目次から、いま知りたいところに進めます。',
+    ],
+    sections: [
+      { title: '茶葉の色と香り', readingIds: ['tea-leaf-processing', 'sencha-leaves', 'hojicha-roast', 'genmaicha-roasted-rice', 'matcha-tencha', 'black-tea-styles', 'oolong-tea-rolled'] },
+      { title: '穀物とハーブのお茶', readingIds: ['barley-tea', 'buckwheat-tea', 'rooibos-tea', 'hibiscus-infusion', 'peppermint-infusion'] },
+      { title: '家で淹れる二つの基本', readingIds: ['sencha-small-pot', 'matcha-chawan'] },
+    ],
+  }),
 };
 
 export type ReadingTopic = keyof typeof FIELD_READING_TOPICS;
@@ -240,6 +255,7 @@ export const FIELD_READINGS: readonly FieldReading[] = [
   ...FIELD_GUIDE_SEASONAL_PLANTS,
   ...FIELD_GUIDE_MEDICINAL_PLANTS,
   ...FIELD_GUIDE_HEALTH_READINGS,
+  ...FIELD_GUIDE_TEA_READINGS,
   ...FIELD_GUIDE_MORE_AYURVEDA,
   ...FIELD_GUIDE_MORE_SPICES,
   ...FIELD_GUIDE_OBSERVATION_STUDIES,

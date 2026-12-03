@@ -278,7 +278,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       'インドのマサラチャイにはいろいろな配合があります。ここでは二つの香りを使います。',
     ],
     searchTerms: ['マサラチャイ', 'チャイ', 'Chai', '紅茶', 'ミルクティー', 'カルダモン', 'しょうが', 'ショウガ', '飲みもの', 'インド', 'スパイス'],
-    relatedIds: ['green-cardamom', 'ginger-tea', 'cinnamon', 'clove'],
+    relatedIds: ['black-tea-styles', 'green-cardamom', 'ginger-tea', 'cinnamon', 'clove'],
     photo: photos.masalaChai,
     note: '食用として販売されている材料を使います。牛乳を含みます。紅茶にはカフェインが含まれます。',
     yield: '1杯分',
