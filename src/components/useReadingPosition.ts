@@ -8,6 +8,12 @@ import { useGameStore } from '../store/useGameStore';
 
 type SectionLayout = { y: number; insideBody: boolean; webElement?: HTMLElement };
 
+function getWebViewport(scrollView: ScrollView | null) {
+  if (Platform.OS !== 'web') return undefined;
+  const node: unknown = scrollView?.getScrollableNode();
+  return node instanceof HTMLElement ? node : undefined;
+}
+
 export function useReadingPosition(article: FieldReading, initialSectionId: string) {
   const sections = useMemo(() => readingSections(article), [article]);
   const scrollRef = useRef<ScrollView>(null);
@@ -24,10 +30,14 @@ export function useReadingPosition(article: FieldReading, initialSectionId: stri
   const hydrated = useGameStore((state) => state._hasHydrated);
   const rememberReading = useGameStore((state) => state.rememberReading);
 
-  const sectionTop = useCallback((id: string) => {
+  const sectionTop = useCallback((id: string, viewport?: HTMLElement) => {
     if (id === READER_START.id) return 0;
     const layout = sectionLayouts.current.get(id);
     if (!layout) return undefined;
+    // Web can switch to its wide layout before ResizeObserver reports the new section offsets.
+    if (viewport && layout.webElement?.isConnected) {
+      return viewport.scrollTop + layout.webElement.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+    }
     if (!layout.insideBody) return layout.y;
     return bodyTop.current === undefined ? undefined : bodyTop.current + layout.y;
   }, []);
@@ -46,13 +56,8 @@ export function useReadingPosition(article: FieldReading, initialSectionId: stri
       const id = pending.current;
       const target = scrollRef.current;
       if (!focused.current || id === null || !target || !viewportHeight.current || !contentHeight.current) return;
-      const scrollNode: unknown = Platform.OS === 'web' ? target.getScrollableNode() : undefined;
-      const viewport = Platform.OS === 'web' && scrollNode instanceof HTMLElement ? scrollNode : undefined;
-      const element = sectionLayouts.current.get(id)?.webElement;
-      // Web can switch to its wide layout before ResizeObserver reports the new section offsets.
-      const top = viewport && element?.isConnected
-        ? viewport.scrollTop + element.getBoundingClientRect().top - viewport.getBoundingClientRect().top
-        : sectionTop(id);
+      const viewport = getWebViewport(target);
+      const top = sectionTop(id, viewport);
       if (top === undefined) return;
 
       const scrollHeight = viewport ? viewport.scrollHeight - viewport.clientHeight : contentHeight.current - viewportHeight.current;
@@ -86,18 +91,21 @@ export function useReadingPosition(article: FieldReading, initialSectionId: stri
 
   function onScroll({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     if (!focused.current || pending.current !== null) return;
-    const y = Math.max(0, nativeEvent.contentOffset.y);
+    const viewport = getWebViewport(scrollRef.current);
+    const y = Math.max(0, viewport?.scrollTop ?? nativeEvent.contentOffset.y);
     if (jumpedToOffset.current !== undefined) {
       // A short final section may be visible without reaching the viewport's top.
       if (Math.abs(y - jumpedToOffset.current) < 2) return;
       jumpedToOffset.current = undefined;
     }
 
-    const atEnd = y > 0 && y + viewportHeight.current >= contentHeight.current - 2;
-    const readingLine = y + (atEnd ? viewportHeight.current - 40 : 38);
+    const height = viewport?.clientHeight ?? viewportHeight.current;
+    const content = viewport?.scrollHeight ?? contentHeight.current;
+    const atEnd = y > 0 && y + height >= content - 2;
+    const readingLine = y + (atEnd ? height - 40 : 38);
     let sectionId = READER_START.id;
     for (const section of sections) {
-      const top = sectionTop(section.id);
+      const top = sectionTop(section.id, viewport);
       if (top !== undefined && top <= readingLine) sectionId = section.id;
     }
     markActive(sectionId);
