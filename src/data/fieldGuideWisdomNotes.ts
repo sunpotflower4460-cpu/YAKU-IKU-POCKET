@@ -131,7 +131,7 @@ export const FIELD_GUIDE_WISDOM_NOTES: Readonly<Record<string, GuideWisdomNote |
     tryToday: '箱に産地や加工の名前があれば、香りの感想と一緒に控えます。',
     sources: [{
       label: '南アフリカ政府 ｜ ルイボスの伝統知識と利益配分',
-      url: 'https://www.dffe.gov.za/speech-minister-creecy-signing-ceremony-and-launch-rooibos-traditional-knowledge-industry-wide',
+      url: 'https://www.gov.za/news/media-advisories/government-activities/minister-barbara-creecy-launches-rooibos-access-and',
     }],
   },
   'sencha-small-pot': {
