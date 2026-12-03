@@ -11,6 +11,7 @@ import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { FIELD_GUIDE_FEATURES } from './fieldGuideFeatures';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
+import { FIELD_GUIDE_GARDEN_HERBS } from './fieldGuideGardenHerbs';
 import { FIELD_GUIDE_HEALTH_READINGS } from './fieldGuideHealth';
 import { FIELD_GUIDE_HEALTH_NOTES, type GuideHealthNote } from './fieldGuideHealthNotes';
 import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
@@ -23,9 +24,11 @@ import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
 import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
+import { FIELD_GUIDE_STUDY_READINGS } from './fieldGuideStudyReadings';
 import { FIELD_GUIDE_TEA_READINGS } from './fieldGuideTea';
 import { FIELD_GUIDE_WISDOM_NOTES, type GuideWisdomNote } from './fieldGuideWisdomNotes';
 import { FIELD_GUIDE_MORE_AYURVEDA, FIELD_GUIDE_MORE_SPICES } from './fieldGuideWorldPlants';
+import { FIELD_GUIDE_YAKUZEN_READINGS } from './fieldGuideYakuzen';
 import type { ObservationEnvironment } from './observationPlaces';
 
 export type GuideSource = { label: string; url: `https://${string}` };
@@ -95,6 +98,7 @@ type ReadingChapter = {
   title: string;
   summary: string;
   opening: readonly string[];
+  coverReadingId?: string;
   comparisonReadingId: string;
   sections: readonly [ReadingChapterSection, ...ReadingChapterSection[]];
 };
@@ -105,14 +109,16 @@ function readingChapter(chapter: ReadingChapter) {
 
 export const FIELD_READING_TOPICS = {
   seasonal: readingChapter({
-    title: '季節の草木',
-    comparisonReadingId: 'ume',
-    summary: '葉のない枝から、草地に揺れる秋の穂まで。',
+    title: '野草と季節の草木',
+    coverReadingId: 'veronica-persica',
+    comparisonReadingId: 'wildflower-first-look',
+    summary: '花・葉・茎と季節を手がかりに、足元の草木に詳しくなる。',
     opening: [
-      '冬の園路で、葉のない枝に花がひとつ。足元の草が目立つ春とは、歩くときの目線も変わります。',
-      '冬から早春へ、春から夏へ。季節を追いながら、同じ草木の花と実もたどります。',
+      '花の色がよく似ていても、葉や茎を写したもう一枚から、別の手がかりが見えることがあります。まずは、春先の小さな青い花と白い花を見比べます。',
+      'そのあとは季節ごとに。株を抜かずに見える特徴を覚えると、同じ道を次に歩く日も楽しみが増えます。',
     ],
     sections: [
+      { title: 'まずは葉・茎・花を見比べる', readingIds: ['wildflower-first-look', 'veronica-persica', 'chickweed', 'narrow-leaf-vetch'] },
       { title: '冬から早春の枝と花', readingIds: ['winter-shade', 'camellia', 'wintersweet', 'ume', 'sasanqua', 'yatsude', 'nandina', 'winter-rosettes', 'japanese-daffodil', 'butterbur'] },
       { title: '春の足元', readingIds: ['japanese-violet', 'shepherds-purse', 'dandelion', 'wood-sorrel', 'white-clover', 'horsetail', 'milk-vetch', 'ground-ivy', 'rice-field-vetch', 'yamabuki', 'mizubasho', 'saxifrage'] },
       { title: '夏の花と水辺', readingIds: ['lotus', 'lotus-on-a-second-visit', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
@@ -151,6 +157,7 @@ export const FIELD_READING_TOPICS = {
   }),
   herbs: readingChapter({
     title: '薬草と生薬',
+    coverReadingId: 'kikyo',
     comparisonReadingId: 'roots-and-ginseng',
     summary: '花のある株と、生薬の根・果実・種子を実写で読み比べる。',
     opening: [
@@ -158,9 +165,10 @@ export const FIELD_READING_TOPICS = {
       'キキョウの花から根の標本へ。クコの赤い実から乾いた枸杞子へ。植物園の名札と生薬の資料を見比べ、名前の先にある部位をたどります。',
     ],
     sections: [
-      { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium'] },
+      { title: '植物名から生薬名へ', readingIds: ['botanical-drug-names', 'chenpi', 'shiso-and-soyo', 'dokudami', 'mugwort', 'plantain', 'geranium'] },
       { title: '花を見たあと、根の標本へ', readingIds: ['kikyo', 'peony-root', 'japanese-angelica', 'mishima-saiko', 'roots-and-ginseng', 'kudzu'] },
-      { title: '根と、地下を伸びる茎', readingIds: ['coptis-rhizome', 'skullcap-root', 'okera-rhizome', 'turmeric', 'licorice-root', 'reading-licorice-labels'] },
+      { title: '根と、地下を伸びる茎', readingIds: ['medicinal-root-rhizome', 'coptis-rhizome', 'skullcap-root', 'okera-rhizome', 'turmeric', 'licorice-root', 'reading-licorice-labels'] },
+      { title: '木の皮から生まれる生薬', readingIds: ['kihada-bark', 'magnolia-bark'] },
       { title: '果実と種子の読み分け', readingIds: ['wolfberry-fruit', 'gardenia', 'adlay-grain', 'cassia-seed', 'goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
       { title: '花や葉を使う資料', readingIds: ['chamomile', 'japanese-mint', 'loquat-parts'] },
     ],
@@ -190,8 +198,8 @@ export const FIELD_READING_TOPICS = {
       '一袋ずつ、もとの植物の姿をたどってみます。章の最後に、カルダモンとショウガでチャイを一杯。',
     ],
     sections: [
-      { title: '丸い実、細い粒、小さな種', readingIds: ['spice-pantry', 'cumin', 'coriander', 'fenugreek', 'fennel-fruit', 'mustard-seed'] },
-      { title: '実の形を見比べる', readingIds: ['black-peppercorn', 'green-cardamom', 'star-anise'] },
+      { title: '丸い実、細い粒、小さな種', readingIds: ['spice-pantry', 'cumin', 'caraway-and-cumin', 'coriander', 'fenugreek', 'fennel-fruit', 'mustard-seed'] },
+      { title: '一つの実、いくつもの香り', readingIds: ['black-peppercorn', 'green-cardamom', 'star-anise', 'nutmeg-and-mace', 'allspice-single'] },
       { title: '葉、花、樹皮の香り', readingIds: ['bay-laurel', 'saffron-stigma', 'cinnamon', 'clove', 'masala-chai'] },
     ],
   }),
@@ -210,7 +218,8 @@ export const FIELD_READING_TOPICS = {
     ],
   }),
   tea: readingChapter({
-    title: 'お茶とハーブ',
+    title: '茶葉と淹れ方',
+    coverReadingId: 'sencha-small-pot',
     comparisonReadingId: 'tea-leaf-processing',
     summary: '茶葉、炒った穀物、ハーブ。香りの違いを知って、家で淹れる。',
     opening: [
@@ -218,15 +227,52 @@ export const FIELD_READING_TOPICS = {
       '茶葉から読む日と、淹れ方だけ開く日。目次から、いま知りたいところに進めます。',
     ],
     sections: [
-      { title: '茶葉の色と香り', readingIds: ['tea-leaf-processing', 'sencha-leaves', 'hojicha-roast', 'genmaicha-roasted-rice', 'matcha-tencha', 'black-tea-styles', 'oolong-tea-rolled'] },
+      { title: '茶葉の色と香り', readingIds: ['tea-leaf-processing', 'sencha-leaves', 'gyokuro', 'kamairi-tea', 'hojicha-roast', 'genmaicha-roasted-rice', 'matcha-tencha', 'black-tea-styles', 'oolong-tea-rolled', 'jasmine-tea'] },
       { title: '穀物とハーブのお茶', readingIds: ['barley-tea', 'buckwheat-tea', 'rooibos-tea', 'hibiscus-infusion', 'peppermint-infusion'] },
       { title: '家で淹れる二つの基本', readingIds: ['sencha-small-pot', 'matcha-chawan'] },
+    ],
+  }),
+  yakuzen: readingChapter({
+    title: '薬膳と季節の食卓',
+    comparisonReadingId: 'yakuzen-five-flavors',
+    summary: '薬膳の言葉を知り、季節の食材を一皿にどう組み合わせるか考える。',
+    opening: [
+      '季節が変わったら、野菜売り場をひと回り。薬膳の資料を開くと、味や香り、食材の組み合わせに目を向けてきた知恵が残っています。',
+      '五味や食養生の言葉を手がかりに、冬瓜、なつめ、干ししいたけなど、台所で手に取れる材料を見ていきます。',
+    ],
+    sections: [
+      { title: '薬膳の考え方を知る', readingIds: ['yakuzen-start', 'yakuzen-five-flavors', 'yakuzen-seasonal-table'] },
+      { title: '食材を選び、一皿を作る', readingIds: ['jujube-and-goji', 'yakuzen-dried-mushrooms', 'winter-melon-soup'] },
+    ],
+  }),
+  aromatics: readingChapter({
+    title: 'ハーブの葉と香り',
+    coverReadingId: 'sweet-basil',
+    comparisonReadingId: 'herbs-first-look',
+    summary: '葉の形と香りの立ち方を見比べ、料理に使うタイミングを知る。',
+    opening: [
+      'バジルの広くつやのある葉、ローズマリーの細い葉。ハーブ売り場では同じ棚に並びますが、姿や香りの出方は違います。',
+      '葉を写真で覚えたら、市販の食材で香りを比べてみます。仕上げに添える葉から、ゆっくり香りを移す枝までたどります。',
+    ],
+    sections: [
+      { title: '葉の形と、仕上げに添える香り', readingIds: ['herbs-first-look', 'sweet-basil', 'dill-herb', 'lemon-balm'] },
+      { title: '煮込みや焼きものの香り', readingIds: ['rosemary', 'common-thyme', 'oregano', 'common-sage'] },
     ],
   }),
 };
 
 export type ReadingTopic = keyof typeof FIELD_READING_TOPICS;
-export const FIELD_READING_TOPIC_IDS = Object.keys(FIELD_READING_TOPICS) as ReadingTopic[];
+export const FIELD_BOOK_MAIN_TOPICS = [
+  { topic: 'seasonal', label: '野草', focus: '葉・花・季節の見どころ' },
+  { topic: 'herbs', label: '薬草', focus: '植物と生薬の名前・部位' },
+  { topic: 'yakuzen', label: '薬膳', focus: '食材・五味・季節の献立' },
+  { topic: 'spices', label: 'スパイス', focus: '粒・実・樹皮の香り' },
+  { topic: 'tea', label: 'お茶', focus: '茶葉の種類と淹れ方' },
+  { topic: 'aromatics', label: 'ハーブ', focus: '葉の形と料理への使い方' },
+] as const satisfies readonly { topic: ReadingTopic; label: string; focus: string }[];
+
+export const FIELD_BOOK_MORE_TOPICS = ['kitchen', 'observation', 'ayurveda', 'health'] as const satisfies readonly ReadingTopic[];
+export const FIELD_READING_TOPIC_IDS = [...FIELD_BOOK_MAIN_TOPICS.map(({ topic }) => topic), ...FIELD_BOOK_MORE_TOPICS];
 
 export function isReadingTopic(value: unknown): value is ReadingTopic {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FIELD_READING_TOPICS, value);
@@ -261,6 +307,9 @@ const baseReadings: readonly FieldReading[] = [
   ...FIELD_GUIDE_MEDICINAL_PLANTS,
   ...FIELD_GUIDE_HEALTH_READINGS,
   ...FIELD_GUIDE_TEA_READINGS,
+  ...FIELD_GUIDE_STUDY_READINGS,
+  ...FIELD_GUIDE_YAKUZEN_READINGS,
+  ...FIELD_GUIDE_GARDEN_HERBS,
   ...FIELD_GUIDE_MORE_AYURVEDA,
   ...FIELD_GUIDE_MORE_SPICES,
   ...FIELD_GUIDE_OBSERVATION_STUDIES,
@@ -348,7 +397,7 @@ const baseReadings: readonly FieldReading[] = [
     },
     summary: '色や使われ方はさまざま。茎をはさんで向かい合う葉に注目。',
     searchTerms: ['紫蘇', 'シソ', '大葉', 'おおば'],
-    relatedIds: ['shiso-onigiri'],
+    relatedIds: ['shiso-and-soyo', 'shiso-onigiri', 'herbs-first-look'],
     photo: fieldGuideFoodPhotos.shisoLeaves,
     note: wildPlantNote,
     sections: [

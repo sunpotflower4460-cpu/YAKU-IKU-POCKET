@@ -1,4 +1,4 @@
-import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
+import { FIELD_BOOK_MAIN_TOPICS, FIELD_READINGS, FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
 import { readingSections, READER_HEALTH, READER_WISDOM } from '../fieldBookSections';
 import { FIELD_GUIDE_HEALTH_NOTES } from '../fieldGuideHealthNotes';
 import { FIELD_GUIDE_WISDOM_NOTES } from '../fieldGuideWisdomNotes';
@@ -57,6 +57,25 @@ describe('field guide discovery', () => {
       expect(match?.chapter.readingIds[match.position]).toBe(id);
     }
     expect(getReadingChapter('missing-reading')).toBeUndefined();
+  });
+
+  it('starts the contents with the six study topics and covers every chapter once', () => {
+    expect(FIELD_BOOK_MAIN_TOPICS.map(({ label }) => label)).toEqual(['野草', '薬草', '薬膳', 'スパイス', 'お茶', 'ハーブ']);
+    expect(FIELD_READING_TOPIC_IDS.slice(0, 6)).toEqual(FIELD_BOOK_MAIN_TOPICS.map(({ topic }) => topic));
+    expect([...FIELD_READING_TOPIC_IDS].sort()).toEqual(Object.keys(FIELD_READING_TOPICS).sort());
+    for (const { topic } of FIELD_BOOK_MAIN_TOPICS) {
+      const chapter = FIELD_READING_TOPICS[topic];
+      const coverId = chapter.coverReadingId ?? chapter.readingIds[0];
+      expect(getReadingChapter(coverId)?.topic).toBe(topic);
+      expect(getFieldReading(coverId)?.photo.credit.original.url).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('finds technical words and kitchen ingredients inside the new topics', () => {
+    const fiveFlavors = searchFieldReadings('鹹味', 'all', undefined, undefined, 'yakuzen');
+    expect(fiveFlavors.map(({ article }) => article.id)).toEqual(['yakuzen-five-flavors']);
+    const herbs = searchFieldReadings('レモンバーム', 'plant', undefined, undefined, 'aromatics');
+    expect(herbs.map(({ article }) => article.id)).toEqual(['lemon-balm']);
   });
 
   it('gives each reading separate targets for its outline', () => {

@@ -154,7 +154,7 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
       'ゆずを絞ったときに舌に来る酸味。煎茶を飲んだあとに口に残る渋み。何となく「強い味」とまとめていた感じも、言葉を分けると、食事の記憶が細かくなります。',
     ],
     searchTerms: ['六味', 'ろくみ', 'ラサ', 'Rasa', 'アーユルヴェーダ', '酸味', '渋味', '味覚', '食卓'],
-    relatedIds: ['ayurveda-ritucharya', 'amla', 'spice-pantry', 'sencha-leaves'],
+    relatedIds: ['yakuzen-five-flavors', 'ayurveda-ritucharya', 'amla', 'spice-pantry', 'sencha-leaves'],
     photo: photos.spiceVariety,
     sections: [
       {

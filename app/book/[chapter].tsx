@@ -163,7 +163,7 @@ function ChapterOpening({ id, wide }: { id: keyof typeof FIELD_READING_TOPICS; w
   const { colors } = useTheme();
   const chapter = FIELD_READING_TOPICS[id];
   const firstId = chapter.sections[0].readingIds[0];
-  const photo = getFieldReading(firstId)?.photo;
+  const photo = getFieldReading(chapter.coverReadingId ?? firstId)?.photo;
 
   return (
     <View style={[styles.opening, wide && styles.openingWide, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>

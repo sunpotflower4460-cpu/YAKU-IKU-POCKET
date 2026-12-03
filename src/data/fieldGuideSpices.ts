@@ -62,7 +62,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       'クミンシードの名前でおなじみのその粒を、花のつく株の写真から見直してみます。',
     ],
     searchTerms: ['クミン', 'クミンシード', 'Cumin', 'Jeera', 'ジーラ', 'スパイス', '香辛料', 'セリ科', 'テンパリング'],
-    relatedIds: ['spice-pantry', 'coriander', 'fenugreek', 'turmeric'],
+    relatedIds: ['caraway-and-cumin', 'spice-pantry', 'coriander', 'fenugreek', 'turmeric'],
     photo: photos.cuminFruit,
     note: wildPlantNote,
     sections: [

@@ -29,7 +29,7 @@ export const FIELD_GUIDE_TEA_READINGS: readonly FieldReading[] = [
       '摘む前の芽はやわらかな黄緑色。缶を開けると、細い緑の葉も、乾いた茶色の葉もあります。二種類を机に出してから、もとのチャノキに目を戻してみます。',
     ],
     searchTerms: ['お茶', 'チャノキ', '茶樹', 'Camellia sinensis', '茶葉', '緑茶', '紅茶', '烏龍茶', '発酵', '酸化'],
-    relatedIds: ['sencha-leaves', 'hojicha-roast', 'oolong-tea-rolled', 'black-tea-styles'],
+    relatedIds: ['sencha-leaves', 'kamairi-tea', 'gyokuro', 'hojicha-roast', 'oolong-tea-rolled', 'black-tea-styles'],
     photo: photos.teaPlant,
     comparison: {
       title: '煎茶とほうじ茶の茶葉',
@@ -239,7 +239,7 @@ export const FIELD_GUIDE_TEA_READINGS: readonly FieldReading[] = [
     summary: 'セイヨウハッカの葉と小さな花。ミントティーの原材料で、植物の名前と使う形を確かめます。',
     opening: ['ミントティーの袋に、ペパーミント、スペアミント、ミントブレンドと並ぶことがあります。どの香りをもう一度飲みたいか、名前を一つ覚えると選びやすくなります。'],
     searchTerms: ['ペパーミント', 'セイヨウハッカ', 'コショウハッカ', 'ミントティー', 'ハーブティー', 'Mentha piperita', 'ミント'],
-    relatedIds: ['japanese-mint', 'hibiscus-infusion', 'tea-and-caffeine', 'spices-and-extracts'],
+    relatedIds: ['lemon-balm', 'japanese-mint', 'hibiscus-infusion', 'tea-and-caffeine', 'spices-and-extracts'],
     photo: photos.peppermint,
     note: '写真と文章は観察の参考です。用途が飲用と示された葉や茶葉を使ってください。',
     sections: [
