@@ -1,18 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
 import { FieldBookComparison } from '../../src/components/FieldBookComparison';
 import { FieldBookFigure } from '../../src/components/FieldBookFigure';
 import { FieldBookPager } from '../../src/components/FieldBookPager';
+import { FieldBookReadingMenu } from '../../src/components/FieldBookReadingMenu';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
-import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS } from '../../src/data/fieldGuide';
+import { useReadingPosition } from '../../src/components/useReadingPosition';
+import {
+  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  READER_REFERENCES, READER_START, READER_TIP,
+} from '../../src/data/fieldBookSections';
+import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type FieldReading } from '../../src/data/fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
-import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
@@ -26,19 +30,11 @@ const guideHref = { pathname: '/(tabs)/guide', params: { view: 'read', chapter: 
 const READER_WIDTH = 866;
 
 export default function ReadingScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width, fontScale } = useLayoutDimensions();
   const article = getFieldReading(id);
-  const readingChapter = article && getReadingChapter(article.id);
-  const hydrated = useGameStore((state) => state._hasHydrated);
-  const rememberReading = useGameStore((state) => state.rememberReading);
-
-  useFocusEffect(useCallback(() => {
-    if (article && hydrated) rememberReading(article.id);
-  }, [article, hydrated, rememberReading]));
 
   function exitReading() {
     if (router.canGoBack()) router.back();
@@ -56,6 +52,21 @@ export default function ReadingScreen() {
     );
   }
 
+  const initialSectionId = findReadingSection(article, section)?.id ?? READER_START.id;
+  return <ReadingArticle key={`${article.id}:${initialSectionId}`} article={article} initialSectionId={initialSectionId} onBack={exitReading} />;
+}
+
+function ReadingArticle({ article, initialSectionId, onBack }: {
+  article: FieldReading;
+  initialSectionId: string;
+  onBack: () => void;
+}) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width, fontScale } = useLayoutDimensions();
+  const readingChapter = getReadingChapter(article.id);
+  const reading = useReadingPosition(article, initialSectionId);
+
   const observation = article.kind === 'plant' ? article.observation : undefined;
   const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === observation?.environment);
   const related = (article.relatedIds ?? []).map(getFieldReading).filter((reading) => reading !== undefined);
@@ -67,10 +78,23 @@ export default function ReadingScreen() {
     <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
       <FieldBookBar
         maxWidth={READER_WIDTH}
-        onBack={exitReading}
-        action={<GuideBookmark id={article.id} title={article.title} showLabel={wide} />}
+        onBack={onBack}
+        action={(
+          <View style={styles.headerActions}>
+            <FieldBookReadingMenu sections={reading.sections} activeSectionId={reading.activeSectionId} onSelect={reading.jumpToSection} />
+            <GuideBookmark id={article.id} title={article.title} showLabel={wide} />
+          </View>
+        )}
       />
-      <ScrollView key={article.id} style={styles.screen} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 16 }}>
+      <ScrollView
+        ref={reading.scrollRef}
+        style={styles.screen}
+        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 16 }}
+        onLayout={reading.onViewportLayout}
+        onContentSizeChange={reading.onContentSizeChange}
+        onScroll={reading.onScroll}
+        scrollEventThrottle={80}
+      >
         <ResponsiveFrame maxWidth={READER_WIDTH} style={styles.frame}>
           <View style={styles.intro}>
             <View style={styles.readingMeta}>
@@ -101,15 +125,20 @@ export default function ReadingScreen() {
             </View>
           )}
 
-          {article.comparison
-            ? <FieldBookComparison comparison={article.comparison} />
-            : <FieldBookFigure photo={article.photo} aspectRatio={imageAspectRatio} />}
+          <View onLayout={(event) => reading.onSectionLayout(READER_PHOTO, event)}>
+            {article.comparison
+              ? <FieldBookComparison comparison={article.comparison} />
+              : <FieldBookFigure photo={article.photo} aspectRatio={imageAspectRatio} />}
+          </View>
 
-          <View style={[styles.openSpread, spread && styles.openSpreadWide]}>
+          <View style={[styles.openSpread, spread && styles.openSpreadWide]} onLayout={reading.onBodyLayout}>
             <View style={[styles.prose, spread && styles.proseAlongside]}>
               {article.kind === 'recipe' ? (
                 <>
-                  <View style={[styles.ingredients, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
+                  <View
+                    style={[styles.ingredients, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}
+                    onLayout={(event) => reading.onSectionLayout(READER_INGREDIENTS.id, event, true)}
+                  >
                     <View style={styles.ingredientsTitle}>
                       <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>材料</Text>
                       <Text style={[styles.caption, { color: colors.textSecondary }]}>{article.yield}</Text>
@@ -118,7 +147,7 @@ export default function ReadingScreen() {
                       <Text key={ingredient} style={[styles.body, { color: colors.textPrimary }]}>{ingredient}</Text>
                     ))}
                   </View>
-                  <View style={styles.section}>
+                  <View style={styles.section} onLayout={(event) => reading.onSectionLayout(READER_METHOD.id, event, true)}>
                     <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>作り方</Text>
                     {article.steps.map((step, index) => (
                       <View key={step} style={styles.step}>
@@ -128,14 +157,21 @@ export default function ReadingScreen() {
                     ))}
                   </View>
                   {article.tip && (
-                    <View style={[styles.recipeTip, { backgroundColor: colors.surfaceSecondary }]}>
+                    <View
+                      style={[styles.recipeTip, { backgroundColor: colors.surfaceSecondary }]}
+                      onLayout={(event) => reading.onSectionLayout(READER_TIP.id, event, true)}
+                    >
                       <Text accessibilityRole="header" style={[styles.eyebrow, { color: colors.accentPrimary }]}>ひと工夫</Text>
                       <Text style={[styles.body, { color: colors.textPrimary }]}>{article.tip}</Text>
                     </View>
                   )}
                 </>
               ) : article.sections.map((section) => (
-                <View key={section.title} style={styles.section}>
+                <View
+                  key={section.title}
+                  style={styles.section}
+                  onLayout={(event) => reading.onSectionLayout(readingTextSectionId(section.title), event, true)}
+                >
                   <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{section.title}</Text>
                   {section.paragraphs.map((paragraph) => (
                     <Text key={paragraph} style={[styles.body, { color: colors.textPrimary }]}>{paragraph}</Text>
@@ -179,7 +215,10 @@ export default function ReadingScreen() {
             </View>
           )}
 
-          <View style={[styles.prose, styles.sources, { borderTopColor: colors.borderSubtle }]}>
+          <View
+            style={[styles.prose, styles.sources, { borderTopColor: colors.borderSubtle }]}
+            onLayout={(event) => reading.onSectionLayout(READER_REFERENCES, event)}
+          >
             <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
               {article.kind === 'recipe' ? '食材と衛生の参考資料' : '参考資料'}
             </Text>
@@ -207,6 +246,7 @@ export default function ReadingScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   frame: { paddingHorizontal: 18, paddingTop: 24, gap: 25 },
   intro: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 9 },
   readingMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },

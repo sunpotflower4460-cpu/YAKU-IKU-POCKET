@@ -52,6 +52,7 @@ beforeEach(() => {
     favoritePlantIds: [],
     bookmarkedReadingIds: [],
     lastOpenedReadingId: null,
+    lastOpenedSectionId: null,
     themeOverride: 'system',
     aiConsentGiven: false,
     viewedSafetyCardPlantIds: [],
@@ -409,7 +410,7 @@ describe('resetAllData (§17 data deletion)', () => {
     toggleFavorite(plant.id);
     setHasHydrated(true);
     toggleReadingBookmark('susuki');
-    rememberReading('susuki');
+    rememberReading('susuki', 'photo');
     setAiConsentGiven(true);
     markCandidatesCompared();
     recordUnidentifiedObservation('file://a.jpg');
@@ -426,6 +427,7 @@ describe('resetAllData (§17 data deletion)', () => {
     expect(s.favoritePlantIds).toEqual([]);
     expect(s.bookmarkedReadingIds).toEqual([]);
     expect(s.lastOpenedReadingId).toBeNull();
+    expect(s.lastOpenedSectionId).toBeNull();
     expect(s.aiConsentGiven).toBe(false);
     expect(s.hasComparedCandidates).toBe(false);
     expect(s.unidentifiedObservations).toEqual([]);
@@ -455,16 +457,21 @@ describe('reading bookmarks', () => {
     expect(useGameStore.getState().discoveredPlantIds).toEqual([]);
   });
 
-  it('remembers the last known reading after hydration without changing bookmarks', () => {
+  it('remembers a valid section with the last reading and clears it when a new reading starts', () => {
     const { rememberReading, setHasHydrated } = useGameStore.getState();
     setHasHydrated(false);
-    rememberReading('ume');
+    rememberReading('ume', 'photo');
     expect(useGameStore.getState().lastOpenedReadingId).toBeNull();
 
     setHasHydrated(true);
-    rememberReading('ume');
+    rememberReading('ume', 'photo');
     rememberReading('__ghost__');
+    rememberReading('ume', 'method');
     expect(useGameStore.getState().lastOpenedReadingId).toBe('ume');
+    expect(useGameStore.getState().lastOpenedSectionId).toBe('photo');
+    rememberReading('ginger');
+    expect(useGameStore.getState().lastOpenedReadingId).toBe('ginger');
+    expect(useGameStore.getState().lastOpenedSectionId).toBeNull();
     expect(useGameStore.getState().bookmarkedReadingIds).toEqual([]);
   });
 });

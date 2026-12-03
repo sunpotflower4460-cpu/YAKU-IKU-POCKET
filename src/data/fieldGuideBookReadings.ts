@@ -76,7 +76,7 @@ const gingerLeaves: GuidePhoto = {
     license: ccBySa4,
   },
 };
-const gingerRhizome: GuidePhoto = {
+export const gingerRhizome: GuidePhoto = {
   source: require('../../assets/field-guide/ginger-rhizome.jpg'),
   description: 'ショウガの根茎の節から芽が伸びた様子。下側に細い根も見えます。',
   resizeMode: 'contain',

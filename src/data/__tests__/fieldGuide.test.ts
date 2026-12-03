@@ -1,4 +1,5 @@
 import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter } from '../fieldGuide';
+import { readingSections } from '../fieldBookSections';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -54,6 +55,15 @@ describe('field guide discovery', () => {
       expect(match?.chapter.readingIds[match.position]).toBe(id);
     }
     expect(getReadingChapter('missing-reading')).toBeUndefined();
+  });
+
+  it('gives each reading separate targets for its outline', () => {
+    for (const article of FIELD_READINGS) {
+      const ids = readingSections(article).map(({ id }) => id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids[0]).toBe('start');
+      expect(ids.at(-1)).toBe('references');
+    }
   });
 
   it('leads from each chapter comparison to a reading in that chapter', () => {

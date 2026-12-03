@@ -5,6 +5,7 @@ import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
 import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
+import { FIELD_GUIDE_FEATURES } from './fieldGuideFeatures';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
@@ -101,7 +102,7 @@ export const FIELD_READING_TOPICS = {
     sections: [
       { title: '冬から早春の枝と花', readingIds: ['winter-shade', 'camellia', 'wintersweet', 'ume', 'sasanqua', 'yatsude', 'nandina', 'winter-rosettes', 'japanese-daffodil', 'butterbur'] },
       { title: '春の足元', readingIds: ['japanese-violet', 'shepherds-purse', 'dandelion', 'wood-sorrel', 'white-clover', 'horsetail', 'milk-vetch', 'ground-ivy', 'rice-field-vetch', 'yamabuki', 'mizubasho', 'saxifrage'] },
-      { title: '夏の花と水辺', readingIds: ['lotus', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
+      { title: '夏の花と水辺', readingIds: ['lotus', 'lotus-on-a-second-visit', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
       { title: '秋の色と穂', readingIds: ['susuki', 'green-foxtail', 'bristly-knotweed', 'spider-lily', 'farfugium', 'nishikigi'] },
       { title: '暮らしに残る草木', readingIds: ['aobana-paper', 'clover-name', 'nandina-ornaments'] },
     ],
@@ -115,7 +116,7 @@ export const FIELD_READING_TOPICS = {
       '食材の話を読んだあとで、ひと皿。行事の食卓にも足を延ばします。',
     ],
     sections: [
-      { title: '食材の姿を知る', readingIds: ['seri-winter-table', 'seri', 'ginger', 'shiso', 'myoga', 'mitsuba', 'yuzu', 'sansho', 'lotus-root-holes'] },
+      { title: '食材の姿を知る', readingIds: ['seri-winter-table', 'seri', 'ginger', 'ginger-and-turmeric', 'shiso', 'myoga', 'mitsuba', 'yuzu', 'sansho', 'lotus-root-holes'] },
       { title: '香りと旬の献立', readingIds: ['ginger-tea', 'ginger-yudofu', 'seri-nabe', 'seri-yogoshi', 'yuzu-daikon', 'yuzu-miso-daikon', 'myoga-tofu', 'mitsuba-egg-soup', 'shiso-onigiri', 'lotus-root-kinpira', 'kuri-gohan', 'yomogi-shiratama', 'kuzu-mochi'] },
       { title: '行事と地域の食卓', readingIds: ['winter-solstice-yuzu', 'nanakusa-porridge', 'sakura-mochi-leaves', 'tono-kurikinton', 'kuzu-food-culture'] },
     ],
@@ -145,7 +146,7 @@ export const FIELD_READING_TOPICS = {
     sections: [
       { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium', 'gardenia', 'kudzu'] },
       { title: '似た名前、違う実', readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
-      { title: '根茎、根、花、葉', readingIds: ['turmeric', 'licorice-root', 'chamomile', 'japanese-mint'] },
+      { title: '根茎、根、花、葉', readingIds: ['turmeric', 'licorice-root', 'reading-licorice-labels', 'chamomile', 'japanese-mint'] },
     ],
   }),
   ayurveda: readingChapter({
@@ -200,6 +201,7 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_FEATURES,
   ...FIELD_GUIDE_AYURVEDA_READINGS,
   ...FIELD_GUIDE_SPICE_READINGS,
   ...FIELD_GUIDE_HERB_READINGS,

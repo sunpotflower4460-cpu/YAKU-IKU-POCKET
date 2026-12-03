@@ -1,5 +1,6 @@
 import { PLANTS } from '../data/plants';
-import { FIELD_READINGS } from '../data/fieldGuide';
+import { FIELD_READINGS, getFieldReading } from '../data/fieldGuide';
+import { findReadingSection } from '../data/fieldBookSections';
 import { CHALLENGES, SEASONAL_CHALLENGES } from '../data/challenges';
 import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
@@ -47,6 +48,7 @@ export interface PersistedUserData {
   favoritePlantIds: string[];
   bookmarkedReadingIds: string[];
   lastOpenedReadingId: string | null;
+  lastOpenedSectionId: string | null;
   plantNotes: Record<string, string>;
   claimedSeasonalQuestIds: string[];
   seasonalQuestMonth: string;
@@ -322,9 +324,12 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (favoritePlantIds) out.favoritePlantIds = favoritePlantIds;
   const bookmarkedReadingIds = uniqueStrings(value.bookmarkedReadingIds, (id) => KNOWN_READING_IDS.has(id), KNOWN_READING_IDS.size);
   if (bookmarkedReadingIds) out.bookmarkedReadingIds = bookmarkedReadingIds;
-  if (value.lastOpenedReadingId === null ||
-      (typeof value.lastOpenedReadingId === 'string' && KNOWN_READING_IDS.has(value.lastOpenedReadingId))) {
-    out.lastOpenedReadingId = value.lastOpenedReadingId;
+  const lastArticle = typeof value.lastOpenedReadingId === 'string'
+    ? getFieldReading(value.lastOpenedReadingId)
+    : undefined;
+  if (lastArticle || value.lastOpenedReadingId === null) {
+    out.lastOpenedReadingId = lastArticle?.id ?? null;
+    out.lastOpenedSectionId = lastArticle ? findReadingSection(lastArticle, value.lastOpenedSectionId)?.id ?? null : null;
   }
   const viewedSafetyCardPlantIds = uniqueStrings(
     value.viewedSafetyCardPlantIds,

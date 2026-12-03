@@ -7,6 +7,7 @@ import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
 import { PlantNews } from '../../src/components/PlantNews';
+import { findReadingSection, READER_START } from '../../src/data/fieldBookSections';
 import {
   FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, isReadingTopic, READING_CATEGORY_LABELS,
   type FieldReading, type ReadingCategory, type ReadingTopic,
@@ -59,7 +60,11 @@ export default function GuideScreen() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const bookmarkedIds = useGameStore((state) => state.bookmarkedReadingIds);
   const lastOpenedReadingId = useGameStore((state) => state.lastOpenedReadingId);
+  const lastOpenedSectionId = useGameStore((state) => state.lastOpenedSectionId);
   const lastOpened = lastOpenedReadingId ? getFieldReading(lastOpenedReadingId) : undefined;
+  const resumeSection = lastOpened && lastOpenedSectionId !== READER_START.id
+    ? findReadingSection(lastOpened, lastOpenedSectionId)
+    : undefined;
   const emptyBookmarks = bookmarkedOnly && bookmarkedIds.length === 0;
   const browsing = !bookmarkedOnly && category === 'all' && query.trim().length === 0;
   const feature = browsing && !topic ? getFieldReading(seasonalFeatures[currentSeason ?? '秋']) : undefined;
@@ -186,7 +191,14 @@ export default function GuideScreen() {
                     setVisibleCount(PAGE_SIZE);
                   }} />
                 </View>
-                {feature && <FieldBookContents feature={feature} season={currentSeason ?? '秋'} lastOpened={lastOpened} />}
+                {feature && (
+                  <FieldBookContents
+                    feature={feature}
+                    season={currentSeason ?? '秋'}
+                    lastOpened={lastOpened}
+                    resumeSection={resumeSection}
+                  />
+                )}
                 <View style={styles.catalogue}>
                   <View style={styles.shelfHeading}>
                     <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>

@@ -52,11 +52,20 @@ describe('sanitizePersistedGameState', () => {
     expect(safe.favoritePlantIds).toEqual([plant.id]);
     expect(safe.bookmarkedReadingIds).toEqual(['susuki', 'shiso-onigiri']);
     expect(safe.lastOpenedReadingId).toBe('wintersweet');
+    expect(safe.lastOpenedSectionId).toBeNull();
     expect(safe.viewedSafetyCardPlantIds).toEqual([plant.id]);
     expect(safe.plantNotes).toEqual({ [plant.id]: 'memo' });
     expect(safe.xp).toBe(123);
     expect(safe.themeOverride).toBe('dark');
     expect(safe.aiConsentGiven).toBe(true);
+  });
+
+  it('keeps a saved reading section only when it belongs to the saved article', () => {
+    expect(sanitizePersistedGameState({ lastOpenedReadingId: 'masala-chai', lastOpenedSectionId: 'method' }))
+      .toEqual({ lastOpenedReadingId: 'masala-chai', lastOpenedSectionId: 'method' });
+    expect(sanitizePersistedGameState({ lastOpenedReadingId: 'wintersweet', lastOpenedSectionId: 'method' }))
+      .toEqual({ lastOpenedReadingId: 'wintersweet', lastOpenedSectionId: null });
+    expect(sanitizePersistedGameState({ lastOpenedSectionId: 'photo' })).toEqual({});
   });
 
   it('caps persisted record arrays and rejects invalid nested trait/source values', () => {
