@@ -15,17 +15,22 @@ import { FIELD_GUIDE_GARDEN_HERBS } from './fieldGuideGardenHerbs';
 import { FIELD_GUIDE_HEALTH_READINGS } from './fieldGuideHealth';
 import { FIELD_GUIDE_HEALTH_NOTES, type GuideHealthNote } from './fieldGuideHealthNotes';
 import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
+import { FIELD_GUIDE_KITCHEN_HERBS } from './fieldGuideKitchenHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
+import { FIELD_GUIDE_MATERIA_MEDICA } from './fieldGuideMateriaMedica';
 import { FIELD_GUIDE_MEDICINAL_PLANTS } from './fieldGuideMedicinalPlants';
 import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
 import { FIELD_GUIDE_OBSERVATION_STUDIES } from './fieldGuideObservationStudies';
+import { FIELD_GUIDE_PANTRY_SPICES } from './fieldGuidePantrySpices';
 import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
+import { FIELD_GUIDE_REGIONAL_TEA } from './fieldGuideRegionalTea';
 import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
 import { FIELD_GUIDE_STUDY_READINGS } from './fieldGuideStudyReadings';
 import { FIELD_GUIDE_TEA_READINGS } from './fieldGuideTea';
+import { FIELD_GUIDE_WILDFLOWER_READINGS } from './fieldGuideWildflowerReadings';
 import { FIELD_GUIDE_WISDOM_NOTES, type GuideWisdomNote } from './fieldGuideWisdomNotes';
 import { FIELD_GUIDE_MORE_AYURVEDA, FIELD_GUIDE_MORE_SPICES } from './fieldGuideWorldPlants';
 import { FIELD_GUIDE_YAKUZEN_READINGS } from './fieldGuideYakuzen';
@@ -120,9 +125,10 @@ export const FIELD_READING_TOPICS = {
     sections: [
       { title: 'まずは葉・茎・花を見比べる', readingIds: ['wildflower-first-look', 'veronica-persica', 'chickweed', 'narrow-leaf-vetch'] },
       { title: '冬から早春の枝と花', readingIds: ['winter-shade', 'camellia', 'wintersweet', 'ume', 'sasanqua', 'yatsude', 'nandina', 'winter-rosettes', 'japanese-daffodil', 'butterbur'] },
+      { title: '春の小さな花を見比べる', readingIds: ['henbit', 'purple-deadnettle', 'philadelphia-fleabane', 'annual-fleabane'] },
       { title: '春の足元', readingIds: ['japanese-violet', 'shepherds-purse', 'dandelion', 'wood-sorrel', 'white-clover', 'horsetail', 'milk-vetch', 'ground-ivy', 'rice-field-vetch', 'yamabuki', 'mizubasho', 'saxifrage'] },
-      { title: '夏の花と水辺', readingIds: ['lotus', 'lotus-on-a-second-visit', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
-      { title: '秋の色と穂', readingIds: ['susuki', 'green-foxtail', 'bristly-knotweed', 'spider-lily', 'farfugium', 'nishikigi'] },
+      { title: '夏の花と水辺', readingIds: ['lotus', 'lotus-on-a-second-visit', 'ladys-tresses', 'dayflower', 'lacecap-hydrangea', 'hamanasu', 'lilyturf', 'garlic-chives', 'yoshi'] },
+      { title: '秋の色と穂', readingIds: ['textors-touch-me-not', 'susuki', 'green-foxtail', 'bristly-knotweed', 'spider-lily', 'farfugium', 'nishikigi'] },
       { title: '暮らしに残る草木', readingIds: ['aobana-paper', 'clover-name', 'nandina-ornaments'] },
     ],
   }),
@@ -166,11 +172,11 @@ export const FIELD_READING_TOPICS = {
     ],
     sections: [
       { title: '植物名から生薬名へ', readingIds: ['botanical-drug-names', 'chenpi', 'shiso-and-soyo', 'dokudami', 'mugwort', 'plantain', 'geranium'] },
-      { title: '花を見たあと、根の標本へ', readingIds: ['kikyo', 'peony-root', 'japanese-angelica', 'mishima-saiko', 'roots-and-ginseng', 'kudzu'] },
-      { title: '根と、地下を伸びる茎', readingIds: ['medicinal-root-rhizome', 'coptis-rhizome', 'skullcap-root', 'okera-rhizome', 'turmeric', 'licorice-root', 'reading-licorice-labels'] },
+      { title: '花を見たあと、根の標本へ', readingIds: ['kikyo', 'peony-root', 'japanese-angelica', 'mishima-saiko', 'roots-and-ginseng', 'kudzu', 'lithospermum-root'] },
+      { title: '根と、地下を伸びる茎', readingIds: ['medicinal-root-rhizome', 'coptis-rhizome', 'skullcap-root', 'okera-rhizome', 'turmeric', 'rehmannia-drug', 'japanese-yam-drug', 'licorice-root', 'reading-licorice-labels'] },
       { title: '木の皮から生まれる生薬', readingIds: ['kihada-bark', 'magnolia-bark'] },
-      { title: '果実と種子の読み分け', readingIds: ['wolfberry-fruit', 'gardenia', 'adlay-grain', 'cassia-seed', 'goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
-      { title: '花や葉を使う資料', readingIds: ['chamomile', 'japanese-mint', 'loquat-parts'] },
+      { title: '果実と種子の読み分け', readingIds: ['wolfberry-fruit', 'gardenia', 'multiflora-rose-fruit', 'lotus-seed-drug', 'adlay-grain', 'cassia-seed', 'goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
+      { title: '花や葉を使う資料', readingIds: ['chamomile', 'japanese-honeysuckle-drugs', 'japanese-mint', 'loquat-parts', 'bearberry-leaf'] },
     ],
   }),
   ayurveda: readingChapter({
@@ -198,8 +204,9 @@ export const FIELD_READING_TOPICS = {
       '一袋ずつ、もとの植物の姿をたどってみます。章の最後に、カルダモンとショウガでチャイを一杯。',
     ],
     sections: [
-      { title: '丸い実、細い粒、小さな種', readingIds: ['spice-pantry', 'cumin', 'caraway-and-cumin', 'coriander', 'fenugreek', 'fennel-fruit', 'mustard-seed'] },
-      { title: '一つの実、いくつもの香り', readingIds: ['black-peppercorn', 'green-cardamom', 'star-anise', 'nutmeg-and-mace', 'allspice-single'] },
+      { title: '丸い実、細い粒、小さな種', readingIds: ['spice-pantry', 'cumin', 'caraway-and-cumin', 'ajwain-spice', 'coriander', 'fenugreek', 'fennel-fruit', 'mustard-seed', 'nigella-seeds'] },
+      { title: '一つの実、いくつもの香り', readingIds: ['black-peppercorn', 'green-cardamom', 'black-cardamom', 'star-anise', 'nutmeg-and-mace', 'allspice-single'] },
+      { title: '色の似た粉、酸味や煙の香り', readingIds: ['sumac-spice', 'paprika-powder'] },
       { title: '葉、花、樹皮の香り', readingIds: ['bay-laurel', 'saffron-stigma', 'cinnamon', 'clove', 'masala-chai'] },
     ],
   }),
@@ -227,8 +234,9 @@ export const FIELD_READING_TOPICS = {
       '茶葉から読む日と、淹れ方だけ開く日。目次から、いま知りたいところに進めます。',
     ],
     sections: [
-      { title: '茶葉の色と香り', readingIds: ['tea-leaf-processing', 'sencha-leaves', 'gyokuro', 'kamairi-tea', 'hojicha-roast', 'genmaicha-roasted-rice', 'matcha-tencha', 'black-tea-styles', 'oolong-tea-rolled', 'jasmine-tea'] },
-      { title: '穀物とハーブのお茶', readingIds: ['barley-tea', 'buckwheat-tea', 'rooibos-tea', 'hibiscus-infusion', 'peppermint-infusion'] },
+      { title: '茶葉の色と香り', readingIds: ['tea-leaf-processing', 'sencha-leaves', 'fukamushi-sencha', 'gyokuro', 'kabuse-tea', 'kamairi-tea', 'matcha-tencha', 'black-tea-styles', 'oolong-tea-rolled', 'jasmine-tea'] },
+      { title: '茶葉や茎から、各地の一杯へ', readingIds: ['hojicha-roast', 'genmaicha-roasted-rice', 'kukicha', 'bancha-local', 'goishi-and-awa-tea'] },
+      { title: '穀物とハーブのお茶', readingIds: ['barley-tea', 'buckwheat-tea', 'black-soybean-tea', 'rooibos-tea', 'hibiscus-infusion', 'peppermint-infusion', 'lemongrass-infusion'] },
       { title: '家で淹れる二つの基本', readingIds: ['sencha-small-pot', 'matcha-chawan'] },
     ],
   }),
@@ -238,11 +246,12 @@ export const FIELD_READING_TOPICS = {
     summary: '薬膳の言葉を知り、季節の食材を一皿にどう組み合わせるか考える。',
     opening: [
       '季節が変わったら、野菜売り場をひと回り。薬膳の資料を開くと、味や香り、食材の組み合わせに目を向けてきた知恵が残っています。',
-      '五味や食養生の言葉を手がかりに、冬瓜、なつめ、干ししいたけなど、台所で手に取れる材料を見ていきます。',
+      '五味や四気の言葉を読んだら、なつめ、ゆり根、緑豆などの食材へ。台所で使う形を知り、季節の一皿につなげます。',
     ],
     sections: [
-      { title: '薬膳の考え方を知る', readingIds: ['yakuzen-start', 'yakuzen-five-flavors', 'yakuzen-seasonal-table'] },
-      { title: '食材を選び、一皿を作る', readingIds: ['jujube-and-goji', 'yakuzen-dried-mushrooms', 'winter-melon-soup'] },
+      { title: '薬膳の考え方を知る', readingIds: ['yakuzen-start', 'yakuzen-five-flavors', 'yakuzen-four-natures', 'yakuzen-seasonal-table'] },
+      { title: '豆・種・乾物を見比べる', readingIds: ['jujube-and-goji', 'sesame-two-colors', 'mung-beans-pantry', 'yakuzen-dried-mushrooms', 'wood-ear-pantry'] },
+      { title: '食材を選び、一皿を作る', readingIds: ['lily-bulb-food', 'nagaimo-at-market', 'winter-melon-soup', 'bitter-melon-tofu', 'lily-bulb-rice', 'sesame-rice-porridge'] },
     ],
   }),
   aromatics: readingChapter({
@@ -255,8 +264,9 @@ export const FIELD_READING_TOPICS = {
       '葉を写真で覚えたら、市販の食材で香りを比べてみます。仕上げに添える葉から、ゆっくり香りを移す枝までたどります。',
     ],
     sections: [
-      { title: '葉の形と、仕上げに添える香り', readingIds: ['herbs-first-look', 'sweet-basil', 'dill-herb', 'lemon-balm'] },
-      { title: '煮込みや焼きものの香り', readingIds: ['rosemary', 'common-thyme', 'oregano', 'common-sage'] },
+      { title: '葉の形と、仕上げに添える香り', readingIds: ['herbs-first-look', 'sweet-basil', 'dill-herb', 'flat-leaf-parsley', 'chervil-herb', 'chives-herb', 'lemon-balm', 'spearmint-leaf'] },
+      { title: '煮込みや焼きものの香り', readingIds: ['rosemary', 'common-thyme', 'oregano', 'sweet-marjoram', 'common-sage', 'french-tarragon', 'fresh-and-dried-herbs'] },
+      { title: '東南アジアの台所の香り', readingIds: ['lemongrass-herb', 'vietnamese-coriander'] },
     ],
   }),
 };
@@ -298,21 +308,26 @@ const baseReadings: readonly FieldReading[] = [
   ...FIELD_GUIDE_AYURVEDA_READINGS,
   ...FIELD_GUIDE_SPICE_READINGS,
   ...FIELD_GUIDE_HERB_READINGS,
+  ...FIELD_GUIDE_KITCHEN_HERBS,
   ...FIELD_GUIDE_BOOK_READINGS,
   ...FIELD_GUIDE_DEEP_READINGS,
   ...FIELD_GUIDE_MORE_READINGS,
   ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
+  ...FIELD_GUIDE_MATERIA_MEDICA,
   ...FIELD_GUIDE_SEASONAL_PLANTS,
+  ...FIELD_GUIDE_REGIONAL_TEA,
   ...FIELD_GUIDE_MEDICINAL_PLANTS,
   ...FIELD_GUIDE_HEALTH_READINGS,
   ...FIELD_GUIDE_TEA_READINGS,
+  ...FIELD_GUIDE_WILDFLOWER_READINGS,
   ...FIELD_GUIDE_STUDY_READINGS,
   ...FIELD_GUIDE_YAKUZEN_READINGS,
   ...FIELD_GUIDE_GARDEN_HERBS,
   ...FIELD_GUIDE_MORE_AYURVEDA,
   ...FIELD_GUIDE_MORE_SPICES,
   ...FIELD_GUIDE_OBSERVATION_STUDIES,
+  ...FIELD_GUIDE_PANTRY_SPICES,
   ...otherPlantReadings,
   ...FIELD_GUIDE_CHAPTERS,
   {

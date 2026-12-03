@@ -62,7 +62,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       'クミンシードの名前でおなじみのその粒を、花のつく株の写真から見直してみます。',
     ],
     searchTerms: ['クミン', 'クミンシード', 'Cumin', 'Jeera', 'ジーラ', 'スパイス', '香辛料', 'セリ科', 'テンパリング'],
-    relatedIds: ['caraway-and-cumin', 'spice-pantry', 'coriander', 'fenugreek', 'turmeric'],
+    relatedIds: ['caraway-and-cumin', 'ajwain-spice', 'nigella-seeds', 'spice-pantry', 'coriander', 'fenugreek', 'turmeric'],
     photo: photos.cuminFruit,
     note: wildPlantNote,
     sections: [
@@ -135,7 +135,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       '茶葉と合わせる前に、植物についていた頃の姿も見てみます。',
     ],
     searchTerms: ['カルダモン', 'グリーンカルダモン', '小カルダモン', 'Cardamom', 'エライチ', 'Elaichi', 'ショウガ科', 'スパイス', 'チャイ'],
-    relatedIds: ['masala-chai', 'ginger', 'spice-pantry', 'cinnamon'],
+    relatedIds: ['black-cardamom', 'masala-chai', 'ginger', 'spice-pantry', 'cinnamon'],
     photo: photos.cardamomPods,
     comparison: {
       title: '株につくカルダモンと、乾いた果実',

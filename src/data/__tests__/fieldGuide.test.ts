@@ -75,7 +75,11 @@ describe('field guide discovery', () => {
     const fiveFlavors = searchFieldReadings('鹹味', 'all', undefined, undefined, 'yakuzen');
     expect(fiveFlavors.map(({ article }) => article.id)).toEqual(['yakuzen-five-flavors']);
     const herbs = searchFieldReadings('レモンバーム', 'plant', undefined, undefined, 'aromatics');
-    expect(herbs.map(({ article }) => article.id)).toEqual(['lemon-balm']);
+    expect(herbs.map(({ article }) => article.id)).toEqual(['lemon-balm', 'lemongrass-herb']);
+    const regionalTea = searchFieldReadings('あわばんちゃ', 'all', undefined, undefined, 'tea');
+    expect(regionalTea.map(({ article }) => article.id)).toEqual(['goishi-and-awa-tea']);
+    const recipe = searchFieldReadings('白いひと片', 'recipe', undefined, undefined, 'yakuzen');
+    expect(recipe.map(({ article }) => article.id)).toEqual(['lily-bulb-rice']);
   });
 
   it('gives each reading separate targets for its outline', () => {

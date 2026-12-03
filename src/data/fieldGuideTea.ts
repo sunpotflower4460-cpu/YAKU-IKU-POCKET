@@ -52,7 +52,7 @@ export const FIELD_GUIDE_TEA_READINGS: readonly FieldReading[] = [
     summary: '蒸して揉んだ葉の形と、少し冷ました湯で淹れる煎茶。深蒸しの葉も写真で眺めます。',
     opening: ['茶さじからこぼれる細い葉を、白い皿で見てみます。葉の緑と、短く砕けたかけら。鹿児島の深蒸し煎茶の写真には、両方が残っています。'],
     searchTerms: ['煎茶', 'せんちゃ', '深蒸し茶', '深蒸し煎茶', '新茶', '急須', '日本茶'],
-    relatedIds: ['tea-leaf-processing', 'sencha-small-pot', 'genmaicha-roasted-rice', 'tea-and-caffeine'],
+    relatedIds: ['fukamushi-sencha', 'kukicha', 'sencha-small-pot', 'tea-leaf-processing', 'genmaicha-roasted-rice', 'tea-and-caffeine'],
     photo: photos.sencha,
     sections: [
       { title: '蒸した葉を揉んで、細長く仕上げる', paragraphs: ['煎茶では摘んだ葉を蒸し、何度か揉みながら余分な水分を飛ばします。蒸す時間を長めにした深蒸し煎茶では、葉がやわらかくなり、仕上げた茶葉に細かなかけらも見られます。'] },
@@ -153,7 +153,7 @@ export const FIELD_GUIDE_TEA_READINGS: readonly FieldReading[] = [
     summary: '粒を焙煎した大麦から淹れる麦茶。粒とティーバッグの違い、家での扱い方を読む。',
     opening: ['麦茶の粒は、緑茶の茶葉よりずっと丸い形。香ばしい匂いが似ていても、ほうじ茶と並べると、もとの材料の違いが見えてきます。'],
     searchTerms: ['麦茶', 'むぎちゃ', '大麦', '六条大麦', '煎り麦', '麦茶パック', '焙煎'],
-    relatedIds: ['buckwheat-tea', 'hojicha-roast', 'genmaicha-roasted-rice', 'tea-and-caffeine'],
+    relatedIds: ['black-soybean-tea', 'buckwheat-tea', 'hojicha-roast', 'genmaicha-roasted-rice', 'tea-and-caffeine'],
     photo: photos.barley,
     sections: [
       { title: '「葉」でなく大麦の粒から香りが出る', paragraphs: ['麦茶は大麦を焙煎してつくります。粒のままのものや、砕いてパックに詰めたものがあり、使う量と抽出時間の目安は商品ごとに異なります。'] },
@@ -239,7 +239,7 @@ export const FIELD_GUIDE_TEA_READINGS: readonly FieldReading[] = [
     summary: 'セイヨウハッカの葉と小さな花。ミントティーの原材料で、植物の名前と使う形を確かめます。',
     opening: ['ミントティーの袋に、ペパーミント、スペアミント、ミントブレンドと並ぶことがあります。どの香りをもう一度飲みたいか、名前を一つ覚えると選びやすくなります。'],
     searchTerms: ['ペパーミント', 'セイヨウハッカ', 'コショウハッカ', 'ミントティー', 'ハーブティー', 'Mentha piperita', 'ミント'],
-    relatedIds: ['lemon-balm', 'japanese-mint', 'hibiscus-infusion', 'tea-and-caffeine', 'spices-and-extracts'],
+    relatedIds: ['spearmint-leaf', 'lemongrass-infusion', 'lemon-balm', 'japanese-mint', 'hibiscus-infusion', 'tea-and-caffeine', 'spices-and-extracts'],
     photo: photos.peppermint,
     note: '写真と文章は観察の参考です。用途が飲用と示された葉や茶葉を使ってください。',
     sections: [

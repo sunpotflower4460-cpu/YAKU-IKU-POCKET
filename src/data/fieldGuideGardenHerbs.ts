@@ -26,7 +26,7 @@ export const FIELD_GUIDE_GARDEN_HERBS: readonly FieldReading[] = [
       '店のハーブ売り場で「葉っぱ」とひとまとめに見えていたものも、よく見ると形が違います。まずは、つやのある広い葉と、細い葉が枝に並ぶものから。',
     ],
     searchTerms: ['ハーブ', '香草', '香り', 'フレッシュハーブ', '葉', '乾燥ハーブ', '入れるタイミング'],
-    relatedIds: ['sweet-basil', 'rosemary', 'dill-herb', 'spice-pantry', 'peppermint-infusion'],
+    relatedIds: ['sweet-basil', 'rosemary', 'chervil-herb', 'fresh-and-dried-herbs', 'dill-herb', 'spice-pantry', 'peppermint-infusion'],
     photo: photos.basil,
     comparison: {
       title: '広いバジルの葉、細いローズマリーの葉',
@@ -123,7 +123,7 @@ export const FIELD_GUIDE_GARDEN_HERBS: readonly FieldReading[] = [
     scientificName: 'Melissa officinalis',
     summary: '丸みのある縁と、レモンに似た葉の香り。お茶の原材料を学名からもたどります。',
     searchTerms: ['レモンバーム', 'セイヨウヤマハッカ', 'メリッサ', 'Melissa', 'ハーブティー', '柑橘の香り'],
-    relatedIds: ['peppermint-infusion', 'japanese-mint', 'tea-and-caffeine', 'sweet-basil'],
+    relatedIds: ['lemongrass-herb', 'peppermint-infusion', 'japanese-mint', 'tea-and-caffeine', 'sweet-basil'],
     photo: photos.lemonBalm,
     note: kitchenNote,
     sections: [
@@ -139,7 +139,7 @@ export const FIELD_GUIDE_GARDEN_HERBS: readonly FieldReading[] = [
     scientificName: 'Origanum vulgare',
     summary: '小さな葉が向かい合うオレガノ。生の葉と瓶の乾燥葉を、料理に合わせて見てみます。',
     searchTerms: ['オレガノ', 'ハナハッカ', 'Origanum', 'マジョラム', 'トマトソース', '乾燥ハーブ'],
-    relatedIds: ['common-thyme', 'sweet-basil', 'spice-pantry', 'bay-laurel'],
+    relatedIds: ['sweet-marjoram', 'fresh-and-dried-herbs', 'common-thyme', 'sweet-basil', 'spice-pantry', 'bay-laurel'],
     photo: photos.oregano,
     note: kitchenNote,
     sections: [
