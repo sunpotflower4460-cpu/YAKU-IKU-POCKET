@@ -17,6 +17,21 @@ export const foodHygiene: GuideSource = {
   url: 'https://www.maff.go.jp/j/syouan/seisaku/foodpoisoning/point.html',
 };
 
+export const healthFoodSafety: GuideSource = {
+  label: '消費者庁 ｜ 健康食品を利用する際に気をつけたいこと',
+  url: 'https://www.caa.go.jp/policies/policy/consumer_safety/food_safety/food_safety_portal/health_food/',
+};
+
+export const turmericResearch: GuideSource = {
+  label: '米国国立補完統合衛生センター ｜ ウコンの研究と安全性',
+  url: 'https://www.nccih.nih.gov/health/turmeric',
+};
+
+export const spicesOfIndia: GuideSource = {
+  label: 'インド香辛料局 ｜ スパイスの植物名と使う部位',
+  url: 'https://www.indianspices.com/hin/sites/default/files/spices%20list%20under%20purview%20of%20spices%20board.pdf',
+};
+
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';
 
 export const camelliaPhoto: GuidePhoto = {

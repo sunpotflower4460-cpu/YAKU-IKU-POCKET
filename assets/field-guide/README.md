@@ -99,5 +99,35 @@
 | `ginger-tea.jpg` | congerdesign | [写真の原本](https://commons.wikimedia.org/wiki/File:Ginger_tea.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `unshiu-fruit.jpg` | そらみみ | [写真の原本](https://commons.wikimedia.org/wiki/File:Leaves_and_fruit_of_Citrus_unshiu.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `chenpi-specimen.jpg` | Hanabishi | [写真の原本](https://commons.wikimedia.org/wiki/File:Chinpi.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `spice-market.jpg` | Michael Vito | [写真の原本](https://commons.wikimedia.org/wiki/File:Shop_selling_spices%2C_at_Khari_Baoli%2C_Old_Delhi.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| `spice-variety.jpg` | Qirille | [写真の原本](https://commons.wikimedia.org/wiki/File:Spices_cinnamon%2C_clove%2C_cardamon%2C_fennel%2C_black_pepper.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `cumin-fruit.jpg` | Sugeesh | [写真の原本](https://commons.wikimedia.org/wiki/File:Cumin_Seeds.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `cumin-plant.jpg` | Steffen Bauer | [写真の原本](https://commons.wikimedia.org/wiki/File:Cuminum_cyminum_(cumin)%2C_cumin_plants_with_finely_divided_leaves_and_small_white_umbels_(SaatPilot).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `coriander-leaf.jpg` | Azaadsameer3 | [写真の原本](https://commons.wikimedia.org/wiki/File:Coriander_leaves.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `coriander-fruit.jpg` | OttawaAC | [写真の原本](https://commons.wikimedia.org/wiki/File:Coriander_Seed.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `cardamom-pods.jpg` | Prathyush Thomas | [写真の原本](https://commons.wikimedia.org/wiki/File:Cardamom_pods_-_Green_BNC.jpg) | [フリーアートライセンス 1.3](https://artlibre.org/licence/lal/en/) |
+| `cardamom-plant.jpg` | J.M.Garg | [写真の原本](https://commons.wikimedia.org/wiki/File:Elettaria_cardamomum_fruit_in_Goa_W_IMG_2472.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `cinnamon-bark.jpg` | Roman Odintsov | [写真の原本](https://www.pexels.com/photo/close-up-of-cinnamon-5060282/) | [Pexels License](https://www.pexels.com/license/) |
+| `cinnamon-cassia.jpg` | Rasbak | [写真の原本](https://commons.wikimedia.org/wiki/File:Molen_De_Wachter%2C_Zuidlaren_Cassia_kaneel.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `clove-buds.jpg` | Henna | [写真の原本](https://commons.wikimedia.org/wiki/File:Cloves-spice.jpg) | [CC BY-SA 1.0](https://creativecommons.org/licenses/by-sa/1.0/) |
+| `fenugreek-leaf.jpg` | Eleftherios Katsillis | [写真の原本](https://www.inaturalist.org/photos/628571601) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `fenugreek-seed.jpg` | Formulate Health | [写真の原本](https://www.flickr.com/photos/formulatehealth/50191695161/) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `masala-chai.jpg` | Miansari66 | [写真の原本](https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG) | [パブリックドメイン](https://commons.wikimedia.org/wiki/Template:PD-self) |
+| `turmeric-rhizome.jpg` | Formulate Health | [写真の原本](https://www.flickr.com/photos/formulatehealth/50396528993/) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `turmeric-plant.jpg` | Steffen Bauer | [写真の原本](https://commons.wikimedia.org/wiki/File:Curcuma_longa_(turmeric)%2C_flower_spike_with_white_and_pink_bracts_among_broad_leaves_(SaatPilot).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `licorice-slices.jpg` | Fumikas Sagisavas | [写真の原本](https://commons.wikimedia.org/wiki/File:Inner_Mongolia_Ulanqab_Liuyepianhong_licorice_slices.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `licorice-flower.jpg` | Steffen Bauer | [写真の原本](https://commons.wikimedia.org/wiki/File:Glycyrrhiza_uralensis_(Chinese_liquorice)%2C_close-up_of_pinnate_leaves_and_pale_violet_flowers_(SaatPilot).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `chamomile-flower.jpg` | Beatrix Kammerer | [写真の原本](https://www.inaturalist.org/photos/709497574) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `japanese-mint.jpg` | elik03 | [写真の原本](https://www.inaturalist.org/photos/423150934) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `ayurvedic-materials.jpg` | Vis M | [写真の原本](https://commons.wikimedia.org/wiki/File:Ayurvedic_plant_materials.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ayurveda-manuscript.jpg` | Los Angeles County Museum of Art | [写真の原本](https://commons.wikimedia.org/wiki/File:The_Susruta-Samhita_or_Sahottara-Tantra_(A_Treatise_on_Ayurvedic_Medicine)_LACMA_M.87.271a-g_(1_of_8).jpg) | [パブリックドメイン](https://creativecommons.org/publicdomain/mark/1.0/) |
+| `tulsi-plant.jpg` | Navaneeth Sini George | [写真の原本](https://www.inaturalist.org/photos/99026319) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `tulsi-flower.jpg` | Swarochi Tathagath | [写真の原本](https://www.inaturalist.org/photos/103330983) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `ashwagandha-plant.jpg` | Andrew Hankey | [写真の原本](https://www.inaturalist.org/photos/273104609) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ashwagandha-flower.jpg` | Nicola van Berkel | [写真の原本](https://www.inaturalist.org/photos/30850733) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `amla-fruit.jpg` | Dinesh Valke | [写真の原本](https://www.flickr.com/photos/dinesh_valke/4938449876/) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| `amla-harvest.jpg` | rajesh rocky | [写真の原本](https://www.inaturalist.org/photos/718031117) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `supplement-capsules.jpg` | Formulate Health | [写真の原本](https://www.flickr.com/photos/formulatehealth/50191697691/) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
 
 `japan.png` は Natural Earth の縮尺 1:5,000 万の国別ポリゴンから日本の輪郭を抽出して描画した画像です。地図と地域選択のボタンはアプリに同梱しています。[元データ](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) · [利用条件（パブリックドメイン）](https://www.naturalearthdata.com/about/terms-of-use/)

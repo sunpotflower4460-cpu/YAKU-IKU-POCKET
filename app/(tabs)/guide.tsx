@@ -166,10 +166,10 @@ export default function GuideScreen() {
                     <TextInput
                       value={query}
                       onChangeText={changeQuery}
-                      placeholder="植物名や料理で検索"
+                      placeholder="植物名や読みもので検索"
                       placeholderTextColor={colors.textTertiary}
                       accessibilityLabel="読みものを検索"
-                      accessibilityHint="植物名、学名、料理や観察のことばで検索"
+                      accessibilityHint="植物名、学名、料理、健康のことばで検索"
                       autoCorrect={false}
                       autoCapitalize="none"
                       returnKeyType="search"
@@ -265,9 +265,8 @@ export default function GuideScreen() {
 
 function ReadingCard({ article }: { article: FieldReading }) {
   const { colors } = useTheme();
-  const category = article.kind === 'plant'
-    ? `${READING_CATEGORY_LABELS.plant} · ${article.observation.seasons.join('・')}`
-    : READING_CATEGORY_LABELS[article.kind];
+  const seasons = article.kind === 'plant' && article.observation?.seasons.join('・');
+  const category = seasons ? `${READING_CATEGORY_LABELS.plant} · ${seasons}` : READING_CATEGORY_LABELS[article.kind];
 
   return (
     <View style={styles.cardFill}>

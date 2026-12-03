@@ -19,7 +19,7 @@ export function FieldBookContents({ feature, season, lastOpened }: {
   const { colors } = useTheme();
   const { width, fontScale } = useLayoutDimensions();
   const wide = width >= 760 && fontScale < 1.3;
-  const basis = wide ? '23%' : width >= 354 && fontScale < 1.35 ? '47%' : '100%';
+  const basis = wide ? '31%' : width >= 354 && fontScale < 1.35 ? '47%' : '100%';
 
   return (
     <>
@@ -30,7 +30,7 @@ export function FieldBookContents({ feature, season, lastOpened }: {
         <View style={[styles.coverCopy, wide && styles.coverCopyWide]}>
           <Text style={styles.coverMeta}>{FIELD_READING_TOPIC_IDS.length}章 · 全{FIELD_READINGS.length}本</Text>
           <Text accessibilityRole="header" style={[styles.coverTitle, wide && styles.coverTitleWide]}>フィールドブック</Text>
-          <Text style={styles.coverSummary}>季節の草木から、台所の一皿へ。身近な植物を写真でたどる一冊です。</Text>
+          <Text style={styles.coverSummary}>散歩で見つけた草木から、台所の香り、薬草の来歴まで。写真をめくりながらたどる一冊です。</Text>
           <Link href={{ pathname: '/read/[id]', params: { id: feature.id } }} asChild>
             <TouchableOpacity
               accessibilityRole="link"

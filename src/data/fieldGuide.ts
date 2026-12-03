@@ -1,16 +1,19 @@
 import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
+import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
 import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
+import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
 import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
 import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
+import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
 import type { ObservationEnvironment } from './observationPlaces';
 
 export type GuideSource = { label: string; url: `https://${string}` };
@@ -45,7 +48,7 @@ type ReadingBase = {
 };
 
 export type FieldReading = ReadingBase & (
-  | { kind: 'plant'; scientificName: string; observation: PlantObservation; sections: GuideSection[] }
+  | { kind: 'plant'; scientificName: string; observation?: PlantObservation; sections: GuideSection[] }
   | { kind: 'recipe'; note: string; yield: string; ingredients: string[]; steps: string[]; tip?: string }
   | { kind: 'culture'; sections: GuideSection[] }
   | { kind: 'tip'; sections: GuideSection[]; next?: 'camera' | 'map' }
@@ -128,6 +131,32 @@ export const FIELD_READING_TOPICS = {
     sections: [
       { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium', 'gardenia', 'kudzu'] },
       { title: '似た名前、違う実', readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
+      { title: '根茎、根、花、葉', readingIds: ['turmeric', 'licorice-root', 'chamomile', 'japanese-mint'] },
+    ],
+  }),
+  ayurveda: readingChapter({
+    title: 'アーユルヴェーダと健康',
+    summary: 'インドの伝統医学、薬用植物、健康情報の読み方。',
+    opening: [
+      'インドで育まれたアーユルヴェーダの資料を開くと、植物の名前と並んで、食事や日々の習慣を表す言葉が出てきます。まずは、その言葉と植物の姿をたどります。',
+      'トゥルシーの花を見たあとで、今の健康食品の表示や研究にも目を移します。同じ植物でも、葉一枚と、瓶の中の抽出物では、確かめたいことが変わります。',
+    ],
+    sections: [
+      { title: 'インドの伝統医学を読む', readingIds: ['ayurveda-overview', 'ayurveda-dosha'] },
+      { title: '三つの薬用植物', readingIds: ['tulsi', 'amla', 'ashwagandha'] },
+      { title: '健康食品と研究の読み方', readingIds: ['spices-and-extracts', 'supplement-label', 'health-claims'] },
+    ],
+  }),
+  spices: readingChapter({
+    title: 'スパイスと台所',
+    summary: '粒、木の皮、花のつぼみ。形から香りをたどる。',
+    opening: [
+      '瓶に入った細い粒、巻いた木の皮、緑のさや。香りの出どころを知ると、見慣れたスパイスの形が少し違って見えてきます。',
+      '一袋ずつ、もとの植物の姿をたどってみます。章の最後に、カルダモンとショウガでチャイを一杯。',
+    ],
+    sections: [
+      { title: 'ひとつまみの香りをたどる', readingIds: ['spice-pantry', 'cumin', 'coriander', 'green-cardamom', 'fenugreek'] },
+      { title: '木の皮とつぼみから、チャイへ', readingIds: ['cinnamon', 'clove', 'masala-chai'] },
     ],
   }),
 };
@@ -155,6 +184,9 @@ const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
 export const FIELD_READINGS: readonly FieldReading[] = [
   featuredPlant,
+  ...FIELD_GUIDE_AYURVEDA_READINGS,
+  ...FIELD_GUIDE_SPICE_READINGS,
+  ...FIELD_GUIDE_HERB_READINGS,
   ...FIELD_GUIDE_BOOK_READINGS,
   ...FIELD_GUIDE_DEEP_READINGS,
   ...FIELD_GUIDE_MORE_READINGS,
@@ -472,15 +504,17 @@ export function filterFieldReadings(
   const topicIds = topic ? FIELD_READING_TOPICS[topic].readingIds : undefined;
 
   const matches = FIELD_READINGS.filter((article) => {
+    const observation = article.kind === 'plant' ? article.observation : undefined;
     if (topicIds && !topicIds.includes(article.id)) return false;
     if (category !== 'all' && article.kind !== category) return false;
     if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
-    if (season && (article.kind !== 'plant' || !article.observation.seasons.includes(season))) return false;
+    if (season && !observation?.seasons.includes(season)) return false;
     if (words.length === 0) return true;
     const searchable = [
       article.title,
       article.summary,
-      ...(article.kind === 'plant' ? [article.scientificName, article.observation.timing, article.observation.habitat, article.observation.feature] : []),
+      ...(article.kind === 'plant' ? [article.scientificName] : []),
+      ...(observation ? [observation.timing, observation.habitat, observation.feature] : []),
       READING_CATEGORY_LABELS[article.kind],
       ...(article.searchTerms ?? []),
     ].join(' ');

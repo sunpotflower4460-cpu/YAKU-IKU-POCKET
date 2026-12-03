@@ -61,6 +61,16 @@ describe('field guide discovery', () => {
     expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
   });
 
+  it('finds herbal and spice readings by food names and scholarly names without implying a local season', () => {
+    expect(filterFieldReadings('ホーリーバジル', 'plant', undefined, undefined, 'ayurveda').map(({ id }) => id))
+      .toEqual(['tulsi']);
+    expect(filterFieldReadings('Emblica officinalis', 'plant', undefined, undefined, 'ayurveda').map(({ id }) => id))
+      .toEqual(['amla']);
+    expect(filterFieldReadings('ホーリーバジル', 'plant', undefined, '夏', 'ayurveda')).toEqual([]);
+    expect(filterFieldReadings('かるだもん', 'recipe', undefined, undefined, 'spices').map(({ id }) => id))
+      .toEqual(['masala-chai']);
+  });
+
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);
@@ -75,7 +85,8 @@ describe('field guide discovery', () => {
         if (section.photo) expect(section.photo.credit).toBeDefined();
       }
       if (article.kind === 'plant') {
-        expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === article.observation.environment)).toBe(true);
+        const environment = article.observation?.environment;
+        if (environment) expect(OBSERVATION_ENVIRONMENTS.some(({ id }) => id === environment)).toBe(true);
         expect(article.note).toContain('観察の参考');
       }
     }
