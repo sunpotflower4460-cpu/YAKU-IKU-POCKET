@@ -1,6 +1,6 @@
 # フィールドブックの画像と地図
 
-フィールドブックでは、Wikimedia Commons や農林水産省「うちの郷土料理」などの実写写真を使用しています。配布画像は原本を縮小・圧縮し、撮影時のメタデータを除去しています。キャプション、作者または掲載元、原本と利用条件へのリンクは記事にも掲載しています。材料の植物や郷土料理の作例を写した写真には、キャプションで被写体を明記しています。
+フィールドブックでは、Wikimedia Commons、iNaturalist や農林水産省「うちの郷土料理」などの実写写真を使用しています。配布画像は原本を縮小・圧縮し、撮影時のメタデータを除去しています。キャプション、作者または掲載元、原本と利用条件へのリンクは記事にも掲載しています。材料の植物や郷土料理の作例を写した写真には、キャプションで被写体を明記しています。
 
 | ファイル | 作者 | 原本 | ライセンス |
 | --- | --- | --- | --- |
@@ -131,3 +131,41 @@
 
 
 `japan.png` は Natural Earth の縮尺 1:5,000 万の国別ポリゴンから日本の輪郭を抽出して描画した画像です。地図と地域選択のボタンはアプリに同梱しています。[元データ](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) · [利用条件（パブリックドメイン）](https://www.naturalearthdata.com/about/terms-of-use/)
+
+## 薬草・健康の増補で使用する写真
+
+| ファイル | 作者 | 原本 | ライセンス |
+| --- | --- | --- | --- |
+| `kikyo-flower.jpg` | Rhododendrites | [写真の原本](https://commons.wikimedia.org/wiki/File:Balloon_flowers_(71604).jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `medicinal-peony.jpg` | Ulf Eliasson | [写真の原本](https://commons.wikimedia.org/wiki/File:Lactiflora1b.UME.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `japanese-angelica.jpg` | 掬茶 | [写真の原本](https://commons.wikimedia.org/wiki/File:Flower_of_Angelica_acutiloba_photographed_at_the_vicinity_of_Soya_Ravine.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ginseng-fruit.jpg` | Steffen Bauer ( www.saatpilot.de ) | [写真の原本](https://commons.wikimedia.org/wiki/File:Panax_ginseng_(Korean_ginseng),_fruiting_plants_with_red_berry_clusters_in_a_forest_(SaatPilot).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `ginseng-root.jpg` | 국립국어원 | [写真の原本](https://commons.wikimedia.org/wiki/File:Insam_(ginseng).jpg) | [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/) |
+| `coptis-flower.jpg` | KENPEI | [写真の原本](https://commons.wikimedia.org/wiki/File:Coptis_japonica_var_dissecta1.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `baikal-skullcap.jpg` | Doronenko | [写真の原本](https://commons.wikimedia.org/wiki/File:Scutellaria_baicalensis_flowers.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `okera-flower.jpg` | Qwert1234 | [写真の原本](https://commons.wikimedia.org/wiki/File:%E3%82%AA%E3%82%B1%E3%83%A9_Atractylodes_japonica.JPG) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `wolfberry-on-branch.jpg` | Forest and Kim Starr | [写真の原本](https://commons.wikimedia.org/wiki/File:Starr-221108-1336-Lycium_chinense-potted_plant_with_fruit-Lowes_Kahului-Maui_(52506986676).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `wolfberry-dried.jpg` | Didier Descouens | [写真の原本](https://commons.wikimedia.org/wiki/File:Lycium_chinense_MHNT.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `adlay-grain.jpg` | 국립국어원 | [写真の原本](https://commons.wikimedia.org/wiki/File:Yulmu_(Coix_lacryma-jobi_var._ma-yuen).jpg) | [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/) |
+| `sicklepod-flower.jpg` | Jeevan Jose, Kerala, India | [写真の原本](https://commons.wikimedia.org/wiki/File:Senna_obtusifolia_with_flower_and_pods.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `loquat-cut-fruit.jpg` | Ivar Leidus | [写真の原本](https://commons.wikimedia.org/wiki/File:Loquat_-_whole_and_cross_section.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `loquat-on-branch.jpg` | Lindolfo Souto | [写真の原本](https://www.inaturalist.org/photos/387367829) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `mishima-saiko.jpg` | Patrick Hacker | [写真の原本](https://www.inaturalist.org/photos/606687922) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `bacopa-flower.jpg` | Douglas Goldman | [写真の原本](https://www.inaturalist.org/photos/592597313) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `gotu-kola-leaves.jpg` | Matt Berger | [写真の原本](https://www.inaturalist.org/photos/591064867) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shatavari-flowers.jpg` | Shikha Sreenivas | [写真の原本](https://www.inaturalist.org/photos/681352042) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `neem-fruit.jpg` | Gonzalo Zepeda Martínez | [写真の原本](https://www.inaturalist.org/photos/322796983) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `haritaki-dried.jpg` | Salil Kumar Mukherjee | [写真の原本](https://commons.wikimedia.org/wiki/File:Haritaki_(Terminalia_chebula)_fruits.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `black-peppercorns.jpg` | Bunchofgrapes | [写真の原本](https://commons.wikimedia.org/wiki/File:Dried_Peppercorns.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `pepper-vine.jpg` | Klaus Wehrlin | [写真の原本](https://www.inaturalist.org/photos/65746891) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `fennel-fruit.jpg` | Holly Cheng | [写真の原本](https://commons.wikimedia.org/wiki/File:Fennel_seed.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `saffron-stigmas.jpg` | Shaharbano | [写真の原本](https://commons.wikimedia.org/wiki/File:Saffron_-_premium_spice.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `saffron-bloom.jpg` | Julia Henning | [写真の原本](https://www.inaturalist.org/photos/745860044) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `star-anise-fruit.jpg` | Sanjay Acharya | [写真の原本](https://commons.wikimedia.org/wiki/File:Dried_Star_Anise_Fruit_Seeds.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `brown-mustard-flowers.jpg` | Krish Dulal | [写真の原本](https://commons.wikimedia.org/wiki/File:Brassica_juncea_flower_15_(2x3).jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `bay-laurel-leaves.jpg` | Gianni Del Bufalo bygdb | [写真の原本](https://www.inaturalist.org/photos/682731146) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `camomile-tea-cup.jpg` | Payton Walton | [写真の原本](https://commons.wikimedia.org/wiki/File:Camomile_tea,_High_Tea_at_the_Savoy_Hotel.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `black-tea-cup.jpg` | AntanO | [写真の原本](https://commons.wikimedia.org/wiki/File:Cup_of_black_tea.JPG) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `japanese-breakfast-table.jpg` | MichaelMaggs | [写真の原本](https://commons.wikimedia.org/wiki/File:Breakfast_at_Tamahan_Ryokan,_Kyoto.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `st-johns-wort-flower.jpg` | Ivan Wiljanen | [写真の原本](https://www.inaturalist.org/photos/137549575) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `dietary-supplement-label.jpg` | Ragesoss | [写真の原本](https://commons.wikimedia.org/wiki/File:B_vitamin_supplement_tablets.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |

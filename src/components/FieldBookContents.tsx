@@ -115,6 +115,7 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
           {FIELD_READING_TOPIC_IDS.map((topic, index) => {
             const chapter = FIELD_READING_TOPICS[topic];
             const article = getFieldReading(chapter.sections[0].readingIds[0]);
+            const health = topic === 'health';
             return (
               <Link key={topic} href={{ pathname: '/book/[chapter]', params: { chapter: topic } }} asChild>
                 <TouchableOpacity
@@ -123,21 +124,22 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
                   activeOpacity={0.76}
                   style={StyleSheet.flatten([
                     styles.chapter,
-                    { flexBasis: basis, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
+                    health && styles.healthChapter,
+                    { flexBasis: health ? '100%' : basis, backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
                   ])}
                 >
                   {article && (
-                    <View style={[styles.chapterPhoto, { backgroundColor: colors.surfaceTertiary }]}>
+                    <View style={[styles.chapterPhoto, health && styles.healthChapterPhoto, { backgroundColor: colors.surfaceTertiary }]}>
                       <Image source={article.photo.source} resizeMode="cover" style={styles.photo} aria-hidden accessible={false} />
                     </View>
                   )}
-                  <View style={styles.chapterCopy}>
+                  <View style={[styles.chapterCopy, health && styles.healthChapterCopy]}>
                     <Text style={[styles.chapterMeta, { color: colors.textSecondary }]}>第{index + 1}章 · {chapter.readingIds.length}本</Text>
                     <View style={styles.chapterLabel}>
                       <Text style={[styles.chapterTitle, { color: colors.textPrimary }]}>{chapter.title}</Text>
                       <Ionicons name="chevron-forward" size={15} color={colors.accentPrimary} aria-hidden />
                     </View>
-                    {wide && <Text style={[styles.chapterSummary, { color: colors.textSecondary }]}>{chapter.summary}</Text>}
+                    {(wide || health) && <Text style={[styles.chapterSummary, { color: colors.textSecondary }]}>{chapter.summary}</Text>}
                   </View>
                 </TouchableOpacity>
               </Link>
@@ -179,8 +181,11 @@ const styles = StyleSheet.create({
   featuredTitle: { flex: 1, minWidth: 0, fontFamily: readingTitleFont, fontSize: 17, lineHeight: 25, fontWeight: '700' },
   chapters: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, alignItems: 'stretch' },
   chapter: { flexGrow: 1, minWidth: 0, borderRadius: 15, borderWidth: 1, overflow: 'hidden' },
+  healthChapter: { flexDirection: 'row', minHeight: 108 },
   chapterPhoto: { aspectRatio: 2.45, overflow: 'hidden' },
+  healthChapterPhoto: { width: '35%', maxWidth: 228, aspectRatio: undefined },
   chapterCopy: { flex: 1, padding: 10, gap: 4 },
+  healthChapterCopy: { justifyContent: 'center' },
   chapterLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chapterTitle: { flexShrink: 1, fontSize: 16, lineHeight: 23, fontWeight: '700', fontFamily: readingTitleFont },
   chapterMeta: { fontSize: 12, lineHeight: 17, fontWeight: '700' },

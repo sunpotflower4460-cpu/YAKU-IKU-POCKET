@@ -106,6 +106,18 @@ describe('field guide discovery', () => {
       .toEqual(['masala-chai']);
   });
 
+  it('finds new medicinal plants by their crude drug names and opens the corresponding health reading section', () => {
+    const peony = filterFieldReadings('シャクヤク', 'plant', undefined, undefined, 'herbs');
+    expect(peony.map(({ id }) => id)).toEqual(['peony-root']);
+    expect(getReadingChapter('peony-root')?.topic).toBe('herbs');
+
+    const health = searchFieldReadings('何当たり', 'culture', undefined, undefined, 'health');
+    expect(health.map(({ article, section }) => [article.id, section?.id])).toEqual([
+      ['reading-salt-on-labels', 'start'],
+    ]);
+    expect(searchFieldReadings('何当たり', 'culture', undefined, undefined, 'ayurveda')).toEqual([]);
+  });
+
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);

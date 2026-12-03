@@ -11,14 +11,18 @@ import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
 import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { FIELD_GUIDE_FEATURES } from './fieldGuideFeatures';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
+import { FIELD_GUIDE_HEALTH_READINGS } from './fieldGuideHealth';
 import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
+import { FIELD_GUIDE_MEDICINAL_PLANTS } from './fieldGuideMedicinalPlants';
 import { FIELD_GUIDE_MORE_READINGS } from './fieldGuideMoreReadings';
+import { FIELD_GUIDE_OBSERVATION_STUDIES } from './fieldGuideObservationStudies';
 import { FIELD_GUIDE_PHOTO_STORIES } from './fieldGuidePhotoStories';
 import { FIELD_GUIDE_PLANT_READINGS } from './fieldGuidePlants';
 import { ccBySa4, foodHygiene, watersidePhoto, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
 import { FIELD_GUIDE_SEASONAL_PLANTS } from './fieldGuideSeasonalPlants';
 import { FIELD_GUIDE_SPICE_READINGS } from './fieldGuideSpices';
+import { FIELD_GUIDE_MORE_AYURVEDA, FIELD_GUIDE_MORE_SPICES } from './fieldGuideWorldPlants';
 import type { ObservationEnvironment } from './observationPlaces';
 
 export type GuideSource = { label: string; url: `https://${string}` };
@@ -134,23 +138,26 @@ export const FIELD_READING_TOPICS = {
       '撮る順番と、見返すときの手がかりを集めた章です。散歩に持ち出せるところから読んでみてください。',
     ],
     sections: [
-      { title: '全景から小さな形へ', readingIds: ['bloom-on-bare-branches', 'winter-branch-photos', 'observation-photos', 'flower-details', 'three-leaflets', 'after-the-flower', 'look-at-spikes'] },
-      { title: '場所と日付を残す', readingIds: ['read-the-habitat', 'field-journal'] },
+      { title: '全景から小さな形へ', readingIds: ['bloom-on-bare-branches', 'winter-branch-photos', 'observation-photos', 'flower-details', 'after-the-flower', 'look-at-spikes'] },
+      { title: '葉と茎のつながり', readingIds: ['plant-leaf-arrangement', 'three-leaflets', 'leaf-veins-in-light'] },
+      { title: '園路と展示で記録する', readingIds: ['read-the-habitat', 'field-journal', 'plant-labels-in-gardens', 'field-seed-displays'] },
       { title: 'まちがえやすい姿', readingIds: ['fallen-flowers', 'wild-lookalikes', 'chives-and-daffodils'] },
     ],
   }),
   herbs: readingChapter({
     title: '薬草と生薬',
-    comparisonReadingId: 'chenpi',
-    summary: '名札の植物名と、資料に載る生薬名を読み比べる。',
+    comparisonReadingId: 'roots-and-ginseng',
+    summary: '花のある株と、生薬の根・果実・種子を実写で読み比べる。',
     opening: [
       'みかんの皮から「陳皮」へ。ドクダミの名札から「十薬」へ。名前をたどると、同じ植物でも、資料が注目する部分は違います。',
-      '花、葉、実を写真で見ながら、元の植物と生薬の呼び名を、一つずつ結び直していきます。',
+      'キキョウの花から根の標本へ。クコの赤い実から乾いた枸杞子へ。植物園の名札と生薬の資料を見比べ、名前の先にある部位をたどります。',
     ],
     sections: [
-      { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium', 'gardenia', 'kudzu'] },
-      { title: '似た名前、違う実', readingIds: ['goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
-      { title: '根茎、根、花、葉', readingIds: ['turmeric', 'licorice-root', 'reading-licorice-labels', 'chamomile', 'japanese-mint'] },
+      { title: '植物名から生薬名へ', readingIds: ['chenpi', 'botanical-drug-names', 'dokudami', 'mugwort', 'plantain', 'geranium'] },
+      { title: '花を見たあと、根の標本へ', readingIds: ['kikyo', 'peony-root', 'japanese-angelica', 'mishima-saiko', 'roots-and-ginseng', 'kudzu'] },
+      { title: '根と、地下を伸びる茎', readingIds: ['coptis-rhizome', 'skullcap-root', 'okera-rhizome', 'turmeric', 'licorice-root', 'reading-licorice-labels'] },
+      { title: '果実と種子の読み分け', readingIds: ['wolfberry-fruit', 'gardenia', 'adlay-grain', 'cassia-seed', 'goshuyu-and-sanshuyu', 'goshuyu', 'sanshuyu'] },
+      { title: '花や葉を使う資料', readingIds: ['chamomile', 'japanese-mint', 'loquat-parts'] },
     ],
   }),
   ayurveda: readingChapter({
@@ -163,7 +170,8 @@ export const FIELD_READING_TOPICS = {
     ],
     sections: [
       { title: 'インドの伝統医学を読む', readingIds: ['ayurveda-overview', 'ayurveda-dosha'] },
-      { title: '三つの薬用植物', readingIds: ['tulsi', 'amla', 'ashwagandha'] },
+      { title: '葉と小さな花の薬用植物', readingIds: ['tulsi', 'brahmi-bacopa', 'gotu-kola'] },
+      { title: '根や果実が出てくる資料', readingIds: ['amla', 'ashwagandha', 'shatavari', 'neem', 'haritaki'] },
       { title: '健康食品と研究の読み方', readingIds: ['spices-and-extracts', 'supplement-label', 'health-claims'] },
     ],
   }),
@@ -176,8 +184,23 @@ export const FIELD_READING_TOPICS = {
       '一袋ずつ、もとの植物の姿をたどってみます。章の最後に、カルダモンとショウガでチャイを一杯。',
     ],
     sections: [
-      { title: 'ひとつまみの香りをたどる', readingIds: ['spice-pantry', 'cumin', 'coriander', 'green-cardamom', 'fenugreek'] },
-      { title: '木の皮とつぼみから、チャイへ', readingIds: ['cinnamon', 'clove', 'masala-chai'] },
+      { title: '丸い実、細い粒、小さな種', readingIds: ['spice-pantry', 'cumin', 'coriander', 'fenugreek', 'fennel-fruit', 'mustard-seed'] },
+      { title: '実の形を見比べる', readingIds: ['black-peppercorn', 'green-cardamom', 'star-anise'] },
+      { title: '葉、花、樹皮の香り', readingIds: ['bay-laurel', 'saffron-stigma', 'cinnamon', 'clove', 'masala-chai'] },
+    ],
+  }),
+  health: readingChapter({
+    title: '健康と暮らし',
+    comparisonReadingId: 'tea-and-caffeine',
+    summary: '食卓と飲みもの、食品の表示、薬と一緒に使う前の相談。',
+    opening: [
+      '一杯のお茶と、棚で見つけた気になる瓶。まずは原材料や、一食分の表示を手がかりに、いつもの食卓から読んでいきます。',
+      '身体のことを相談する日は、商品名や外箱の写真も持っていけます。公的な資料への入口を、買う前と使うときの場面に分けて集めました。',
+    ],
+    sections: [
+      { title: '食卓と飲みもの', readingIds: ['tea-and-caffeine', 'meal-balance', 'whole-fruit-and-juice', 'reading-salt-on-labels'] },
+      { title: 'パッケージと公的資料', readingIds: ['food-health-labels', 'functional-food-database', 'organic-labels', 'imported-supplements'] },
+      { title: '薬との併用と、家族の相談', readingIds: ['herbs-and-medicines', 'supplements-in-pregnancy', 'children-and-supplements', 'keep-a-product-record'] },
     ],
   }),
 };
@@ -215,6 +238,11 @@ export const FIELD_READINGS: readonly FieldReading[] = [
   ...FIELD_GUIDE_PHOTO_STORIES,
   ...FIELD_GUIDE_LIVING_READINGS,
   ...FIELD_GUIDE_SEASONAL_PLANTS,
+  ...FIELD_GUIDE_MEDICINAL_PLANTS,
+  ...FIELD_GUIDE_HEALTH_READINGS,
+  ...FIELD_GUIDE_MORE_AYURVEDA,
+  ...FIELD_GUIDE_MORE_SPICES,
+  ...FIELD_GUIDE_OBSERVATION_STUDIES,
   ...otherPlantReadings,
   ...FIELD_GUIDE_CHAPTERS,
   {

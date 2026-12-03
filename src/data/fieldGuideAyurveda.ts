@@ -246,7 +246,7 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
       '気になる商品があったら、まず名前と裏面を一枚ずつ。服用中の薬と一緒に相談するとき、説明がしやすくなります。',
     ],
     searchTerms: ['健康食品', 'サプリメント', '機能性表示食品', '表示', '原材料', 'お薬手帳', '飲み合わせ', '相互作用', '安全性', 'アーユルヴェーダ'],
-    relatedIds: ['spices-and-extracts', 'ashwagandha', 'health-claims', 'licorice-root'],
+    relatedIds: ['food-health-labels', 'functional-food-database', 'herbs-and-medicines', 'spices-and-extracts'],
     photo: photos.supplementCapsules,
     sections: [
       {
