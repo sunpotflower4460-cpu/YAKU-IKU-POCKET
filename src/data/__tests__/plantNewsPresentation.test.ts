@@ -35,6 +35,18 @@ describe('plant news presentation', () => {
     expect(presentPlantNewsHeadline(other)).toEqual({ headline: recipe.title });
   });
 
+  it('attaches a source photo only to the edition the photo depicts', () => {
+    const maple: PlantNewsItem = {
+      source: 'palace',
+      url: 'https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00237.html',
+      title: 'モミジ通りの紅葉',
+      publishedOn: '2026-12-02',
+    };
+    expect(presentPlantNewsHeadline(maple).photo).toBe('momiji');
+    expect(presentPlantNewsHeadline({ ...maple, publishedOn: '2026-12-05' }).photo).toBeUndefined();
+    expect(presentPlantNewsHeadline({ ...maple, title: 'モミジ通りの紅葉（追記）' }).photo).toBeUndefined();
+  });
+
   it('removes duplicate title dates and retains differing dates as quoted context', () => {
     expect(presentPlantNewsHeadline(flowers)).toEqual({ headline: '野生の菊が見ごろ' });
     expect(presentPlantNewsHeadline({ ...flowers, publishedOn: '2026-11-21' })).toEqual({

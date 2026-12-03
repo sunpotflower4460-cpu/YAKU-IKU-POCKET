@@ -11,12 +11,20 @@ import {
 const RECENT_DAYS = 14;
 const DAY_MS = 24 * NEWS_REFRESH_MS;
 
-type Headline = { headline: string; detail?: string };
+export type PlantNewsPhoto = 'momiji' | 'kantsubaki';
+type Headline = { headline: string; detail?: string; photo?: PlantNewsPhoto };
 type ReadingNote = Headline & { originalTitle: string; publishedOn: string };
 
 // Match the original item as well as its URL so a publisher can replace the page
 // or issue a new update without inheriting copy written for an earlier version.
 const readingNotes: Readonly<Partial<Record<string, ReadingNote>>> = {
+  'https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00237.html': {
+    originalTitle: 'モミジ通りの紅葉',
+    publishedOn: '2026-12-02',
+    headline: '北の丸公園の紅葉',
+    detail: 'モミジ並木と、向かいのニシキギ。環境省が11月30日の色づきを写真で紹介しています。',
+    photo: 'momiji',
+  },
   'https://www.city.ozu.ehime.jp/soshiki/kenkou/69954.html': {
     originalTitle: '「薬膳」を取り入れてみませんか',
     publishedOn: '2026-12-01',
@@ -34,13 +42,15 @@ const readingNotes: Readonly<Partial<Record<string, ReadingNote>>> = {
     publishedOn: '2026-11-25',
     headline: '北の丸公園で咲き始めたカンツバキ',
     detail: '濃い緑の葉に映える桃色の花。園内で花が開き始めた様子を、環境省が写真で紹介しています。',
+    photo: 'kantsubaki',
   },
 };
 
 export function presentPlantNewsHeadline(article: PlantNewsItem): Headline {
   const note = readingNotes[article.url];
   if (note?.publishedOn === article.publishedOn && note.originalTitle === article.title) {
-    return { headline: note.headline, detail: note.detail };
+    const { headline, detail, photo } = note;
+    return { headline, detail, photo };
   }
 
   if (article.source === 'makino') {
