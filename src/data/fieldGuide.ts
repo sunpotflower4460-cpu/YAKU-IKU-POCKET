@@ -25,6 +25,14 @@ export type GuidePhoto = {
   credit: { author: string; original: GuideSource; license: GuideSource };
 };
 
+type GuideComparisonPhoto = { label: string; detail: string; photo: GuidePhoto };
+
+export type GuidePhotoComparison = {
+  title: string;
+  introduction: string;
+  photos: readonly [GuideComparisonPhoto, GuideComparisonPhoto];
+};
+
 type GuideSection = { title: string; paragraphs: string[]; photo?: GuidePhoto };
 
 type PlantObservation = {
@@ -43,6 +51,7 @@ type ReadingBase = {
   searchTerms?: string[];
   relatedIds?: string[];
   photo: GuidePhoto;
+  comparison?: GuidePhotoComparison;
   note?: string;
   sources: GuideSource[];
 };
@@ -72,6 +81,7 @@ type ReadingChapter = {
   title: string;
   summary: string;
   opening: readonly string[];
+  comparisonReadingId: string;
   sections: readonly [ReadingChapterSection, ...ReadingChapterSection[]];
 };
 
@@ -82,6 +92,7 @@ function readingChapter(chapter: ReadingChapter) {
 export const FIELD_READING_TOPICS = {
   seasonal: readingChapter({
     title: '季節の草木',
+    comparisonReadingId: 'ume',
     summary: '葉のない枝から、草地に揺れる秋の穂まで。',
     opening: [
       '冬の園路で、葉のない枝に花がひとつ。足元の草が目立つ春とは、歩くときの目線も変わります。',
@@ -97,6 +108,7 @@ export const FIELD_READING_TOPICS = {
   }),
   kitchen: readingChapter({
     title: '台所と食文化',
+    comparisonReadingId: 'ginger',
     summary: '売り場の食材から、季節の献立と行事へ。',
     opening: [
       'せりの束には、季節によって根がついています。青じそやユズも、普段手に取る姿を入口にすると、育つ場所や使われてきた料理が見えてきます。',
@@ -110,6 +122,7 @@ export const FIELD_READING_TOPICS = {
   }),
   observation: readingChapter({
     title: '写真で観察',
+    comparisonReadingId: 'bloom-on-bare-branches',
     summary: '一枚目は全体、二枚目は特徴。写真を見返すところまで。',
     opening: [
       '花に近づく前に、木や株の全体を一枚。あとで写真を開くと、その一枚が花の位置や周りの環境を思い出させてくれます。',
@@ -123,6 +136,7 @@ export const FIELD_READING_TOPICS = {
   }),
   herbs: readingChapter({
     title: '薬草と生薬',
+    comparisonReadingId: 'chenpi',
     summary: '名札の植物名と、資料に載る生薬名を読み比べる。',
     opening: [
       'みかんの皮から「陳皮」へ。ドクダミの名札から「十薬」へ。名前をたどると、同じ植物でも、資料が注目する部分は違います。',
@@ -136,6 +150,7 @@ export const FIELD_READING_TOPICS = {
   }),
   ayurveda: readingChapter({
     title: 'アーユルヴェーダと健康',
+    comparisonReadingId: 'spices-and-extracts',
     summary: 'インドの伝統医学、薬用植物、健康情報の読み方。',
     opening: [
       'インドで育まれたアーユルヴェーダの資料を開くと、植物の名前と並んで、食事や日々の習慣を表す言葉が出てきます。まずは、その言葉と植物の姿をたどります。',
@@ -149,6 +164,7 @@ export const FIELD_READING_TOPICS = {
   }),
   spices: readingChapter({
     title: 'スパイスと台所',
+    comparisonReadingId: 'coriander',
     summary: '粒、木の皮、花のつぼみ。形から香りをたどる。',
     opening: [
       '瓶に入った細い粒、巻いた木の皮、緑のさや。香りの出どころを知ると、見慣れたスパイスの形が少し違って見えてきます。',

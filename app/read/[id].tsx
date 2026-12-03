@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
+import { FieldBookComparison } from '../../src/components/FieldBookComparison';
+import { FieldBookFigure } from '../../src/components/FieldBookFigure';
 import { FieldBookPager } from '../../src/components/FieldBookPager';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
-import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type GuidePhoto } from '../../src/data/fieldGuide';
+import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS } from '../../src/data/fieldGuide';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useGameStore } from '../../src/store/useGameStore';
 import { useTheme } from '../../src/theme/ThemeProvider';
@@ -76,9 +78,11 @@ export default function ReadingScreen() {
                 <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{READING_CATEGORY_LABELS[article.kind]}</Text>
               </View>
               {readingChapter && (
-                <Text style={[styles.caption, { color: colors.textSecondary }]}>
-                  {readingChapter.chapter.title} · {readingChapter.position + 1} / {readingChapter.chapter.readingIds.length}
-                </Text>
+                <GuideLink
+                  href={{ pathname: '/book/[chapter]', params: { chapter: readingChapter.topic } }}
+                  label={`${readingChapter.chapter.title} · ${readingChapter.position + 1} / ${readingChapter.chapter.readingIds.length}`}
+                  accessibilityLabel={`${readingChapter.chapter.title}の目次`}
+                />
               )}
             </View>
             <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
@@ -97,7 +101,9 @@ export default function ReadingScreen() {
             </View>
           )}
 
-          <ReadingFigure photo={article.photo} aspectRatio={imageAspectRatio} />
+          {article.comparison
+            ? <FieldBookComparison comparison={article.comparison} />
+            : <FieldBookFigure photo={article.photo} aspectRatio={imageAspectRatio} />}
 
           <View style={[styles.openSpread, spread && styles.openSpreadWide]}>
             <View style={[styles.prose, spread && styles.proseAlongside]}>
@@ -134,7 +140,7 @@ export default function ReadingScreen() {
                   {section.paragraphs.map((paragraph) => (
                     <Text key={paragraph} style={[styles.body, { color: colors.textPrimary }]}>{paragraph}</Text>
                   ))}
-                  {section.photo && <ReadingFigure photo={section.photo} aspectRatio={imageAspectRatio} />}
+                  {section.photo && <FieldBookFigure photo={section.photo} aspectRatio={imageAspectRatio} />}
                 </View>
               ))}
             </View>
@@ -199,34 +205,6 @@ export default function ReadingScreen() {
   );
 }
 
-function ReadingFigure({ photo, aspectRatio }: { photo: GuidePhoto; aspectRatio: number }) {
-  const { colors } = useTheme();
-  const credit = photo.credit;
-
-  return (
-    <View style={styles.figure}>
-      <View style={[styles.imageFrame, { aspectRatio, backgroundColor: colors.surfaceTertiary }]}>
-        <Image
-          source={photo.source}
-          accessibilityRole="image"
-          accessible
-          accessibilityLabel={photo.description}
-          resizeMode={photo.resizeMode ?? 'cover'}
-          style={styles.image}
-        />
-      </View>
-      <View style={[styles.figureMeta, { borderColor: colors.borderSubtle }]}>
-        <Text style={[styles.caption, { color: colors.textPrimary }]}>{photo.description}</Text>
-        <Text style={[styles.caption, { color: colors.textSecondary }]}>{credit.author} · 薬育ポケットで表示用に調整</Text>
-        <View style={styles.credit}>
-          <GuideLink href={credit.original.url} label={credit.original.label} external />
-          <GuideLink href={credit.license.url} label={credit.license.label} external />
-        </View>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   frame: { paddingHorizontal: 18, paddingTop: 24, gap: 25 },
@@ -239,12 +217,7 @@ const styles = StyleSheet.create({
   scientificName: { fontSize: 15, lineHeight: 23, fontStyle: 'italic' },
   opening: { marginTop: 4, gap: 9 },
   openingText: { fontSize: 17, lineHeight: 29, fontFamily: readingTitleFont },
-  figure: { gap: 8 },
-  imageFrame: { borderRadius: 17, overflow: 'hidden' },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   caption: { fontSize: 13, lineHeight: 19 },
-  figureMeta: { borderStartWidth: 2, paddingStart: 9, gap: 3 },
-  credit: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14 },
   note: { width: '100%', maxWidth: 610, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, borderWidth: 1, borderStartWidth: 3 },
   noteText: { flex: 1, fontSize: 14, lineHeight: 21 },
   openSpread: { gap: 26 },

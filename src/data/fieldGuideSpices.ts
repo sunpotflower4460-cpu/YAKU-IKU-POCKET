@@ -97,6 +97,14 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
     searchTerms: ['パクチー', 'コリアンダー', 'コリアンダーシード', 'Coriander', 'Cilantro', '香菜', 'シャンツァイ', 'スパイス', 'セリ科'],
     relatedIds: ['spice-pantry', 'cumin', 'mitsuba', 'green-cardamom'],
     photo: photos.corianderLeaf,
+    comparison: {
+      title: 'コリアンダーの葉と実',
+      introduction: '青果売り場のパクチーと、香辛料のコリアンダーシード。同じ植物の二つの部位です。',
+      photos: [
+        { label: 'パクチーの葉', detail: '葉の縁に、深い切れ込みがあります。', photo: photos.corianderLeaf },
+        { label: '乾燥させた果実', detail: '丸い粒の表面に縦の筋が見えます。', photo: photos.corianderFruit },
+      ],
+    },
     note: wildPlantNote,
     sections: [
       {
@@ -105,7 +113,6 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
           '葉として食卓にのぼる部分には切れ込みがあり、育つと株の上の葉は細く分かれます。乾いた実は丸く、縦に細い筋が見えます。',
           'パクチーやシラントロは主に葉を指す呼び名です。料理の材料欄でコリアンダーとだけ書かれていたら、葉か、ホールの実か、粉かを読むと姿がはっきりします。',
         ],
-        photo: photos.corianderFruit,
       },
       {
         title: '葉はひとつまみ、実はつぶして',
@@ -130,6 +137,14 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
     searchTerms: ['カルダモン', 'グリーンカルダモン', '小カルダモン', 'Cardamom', 'エライチ', 'Elaichi', 'ショウガ科', 'スパイス', 'チャイ'],
     relatedIds: ['masala-chai', 'ginger', 'spice-pantry', 'cinnamon'],
     photo: photos.cardamomPods,
+    comparison: {
+      title: '株につくカルダモンと、乾いた果実',
+      introduction: 'インド・ゴアで撮られた実を、店頭で見かける緑のさやと並べます。',
+      photos: [
+        { label: '株の低いところに実る果実', detail: '茎から伸びた先に実がつきます。', photo: photos.cardamomPlant },
+        { label: 'グリーンカルダモン', detail: '乾燥した果実にも、細長い形と筋が残ります。', photo: photos.cardamomPods },
+      ],
+    },
     note: wildPlantNote,
     sections: [
       {
@@ -138,7 +153,6 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
           'グリーンカルダモンはショウガと同じ科の植物です。葉が茂る株の下のほうで花が咲き、写真のような細長い果実をつけます。',
           'インド香辛料局の資料では、乾かした果実を小カルダモンとして扱っています。商品の「グリーン」「小」という表示と、資料の名前がつながります。',
         ],
-        photo: photos.cardamomPlant,
       },
       {
         title: 'ひと粒を割って、香りを移す',

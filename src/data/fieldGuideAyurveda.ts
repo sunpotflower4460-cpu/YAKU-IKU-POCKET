@@ -96,6 +96,14 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
     searchTerms: ['トゥルシー', 'トゥラシー', 'トゥルシ', 'Tulsi', 'Tulasi', 'ホーリーバジル', 'カミメボウキ', 'Ocimum sanctum', 'アーユルヴェーダ', '薬草', 'ハーブ'],
     relatedIds: ['ayurveda-overview', 'amla', 'shiso', 'supplement-label'],
     photo: photos.tulsiPlant,
+    comparison: {
+      title: 'トゥルシーの穂を、近くから',
+      introduction: '株の上に伸びた穂を見つけたら、小さな花が茎のどこにつくかをたどります。',
+      photos: [
+        { label: '葉と穂の位置', detail: '向かい合う葉の先に、細い穂が立ちます。', photo: photos.tulsiPlant },
+        { label: '花の近景', detail: '小さな花が茎の周りに段を作ります。', photo: photos.tulsiFlower },
+      ],
+    },
     note: wildPlantNote,
     sections: [
       {
@@ -103,7 +111,6 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
         paragraphs: [
           '葉は茎をはさんで向かい合い、縁には細かいぎざぎざがあります。茎の先へ目を移すと、小さな花の集まりが間隔をあけて並びます。葉だけの写真と花まで入れた写真を並べると、この姿を思い出しやすくなります。',
         ],
-        photo: photos.tulsiFlower,
       },
       {
         title: '学名の違いを手がかりに',
@@ -203,6 +210,14 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
     searchTerms: ['ウコン', '鬱金', 'ターメリック', 'クルクミン', 'サプリメント', '抽出物', '精油', 'アーユルヴェーダ', '安全性', '健康'],
     relatedIds: ['turmeric', 'supplement-label', 'health-claims', 'spice-pantry'],
     photo: photos.supplementCapsules,
+    comparison: {
+      title: 'ウコンの根茎、粉末、カプセル',
+      introduction: '健康情報を読むときは、写真の形に加えて、原材料や製品の表示で何を指すかを確かめます。',
+      photos: [
+        { label: 'ウコンの根茎', detail: 'ターメリックの原料になる地下の茎です。', photo: photos.turmericRhizome },
+        { label: '粉末とカプセルの例', detail: '抽出物を使っているか、濃さはどのくらいか。表示に手がかりがあります。', photo: photos.supplementCapsules },
+      ],
+    },
     sections: [
       {
         title: '粉と抽出物を、成分表示から見る',

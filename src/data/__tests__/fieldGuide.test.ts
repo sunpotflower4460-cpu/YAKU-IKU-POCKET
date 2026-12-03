@@ -56,6 +56,13 @@ describe('field guide discovery', () => {
     expect(getReadingChapter('missing-reading')).toBeUndefined();
   });
 
+  it('leads from each chapter comparison to a reading in that chapter', () => {
+    for (const chapter of Object.values(FIELD_READING_TOPICS)) {
+      expect(chapter.readingIds).toContain(chapter.comparisonReadingId);
+      expect(getFieldReading(chapter.comparisonReadingId)?.comparison).toBeDefined();
+    }
+  });
+
   it('finds cultural chapters and plant observation notes by their content', () => {
     expect(filterFieldReadings('ほとけのざ', 'culture').map(({ id }) => id)).toEqual(['nanakusa-porridge']);
     expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
@@ -74,9 +81,12 @@ describe('field guide discovery', () => {
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {
     for (const article of FIELD_READINGS) {
       expect(article.sources.length).toBeGreaterThan(0);
-      expect(article.photo.credit.author.trim()).not.toBe('');
-      expect(article.photo.credit.original.url).toMatch(/^https:\/\//);
-      expect(article.photo.credit.license.url).toMatch(/^https:\/\//);
+      const comparisonPhotos = article.comparison?.photos.map(({ photo }) => photo) ?? [];
+      for (const photo of [article.photo, ...comparisonPhotos]) {
+        expect(photo.credit.author.trim()).not.toBe('');
+        expect(photo.credit.original.url).toMatch(/^https:\/\//);
+        expect(photo.credit.license.url).toMatch(/^https:\/\//);
+      }
       if (article.kind === 'recipe') {
         expect(article.note).toContain('食用として販売');
         continue;

@@ -3,6 +3,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
+import { FieldBookComparison } from '../../src/components/FieldBookComparison';
 import { GuideLink } from '../../src/components/GuideLink';
 import { FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, getFieldReading, isReadingTopic } from '../../src/data/fieldGuide';
 import { readingTitleFont } from '../../src/theme/reading';
@@ -26,6 +27,7 @@ export default function BookChapterScreen() {
   const wide = width >= 720 && fontScale < 1.3;
   const topicId = isReadingTopic(chapter) ? chapter : undefined;
   const topic = topicId ? FIELD_READING_TOPICS[topicId] : undefined;
+  const comparisonReading = topic && getFieldReading(topic.comparisonReadingId);
 
   function exitChapter() {
     if (router.canGoBack()) router.back();
@@ -39,11 +41,23 @@ export default function BookChapterScreen() {
         onBack={exitChapter}
         action={<GuideLink href={contentsHref} label="目次" accessibilityLabel="フィールドブックの目次" />}
       />
-      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) + 16 }}>
+      <ScrollView key={topicId} style={styles.screen} contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) + 16 }}>
         <ResponsiveFrame maxWidth={BOOK_WIDTH} style={styles.frame}>
           {topicId && topic ? (
             <>
               <ChapterOpening id={topicId} wide={wide} />
+              {comparisonReading?.comparison && (
+                <FieldBookComparison
+                  comparison={comparisonReading.comparison}
+                  action={(
+                    <GuideLink
+                      href={{ pathname: '/read/[id]', params: { id: comparisonReading.id } }}
+                      label="本文を読む"
+                      accessibilityLabel={`図版から読む、${comparisonReading.title}`}
+                    />
+                  )}
+                />
+              )}
               <View style={[styles.sections, wide && styles.sectionsWide]}>
                 {topic.sections.map(({ title, readingIds }) => (
                   <View key={title} style={[styles.section, wide && styles.column]}>

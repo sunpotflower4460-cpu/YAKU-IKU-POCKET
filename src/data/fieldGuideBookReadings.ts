@@ -67,6 +67,45 @@ const whiteUme: GuidePhoto = {
     license: ccBySa3,
   },
 };
+const gingerLeaves: GuidePhoto = {
+  source: require('../../assets/field-guide/ginger-leaves.jpg'),
+  description: '栽培中のショウガ。畑のうねに、細長い葉を伸ばす株が並びます。',
+  credit: {
+    author: 'Starheroine',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Ginger_plant_(Zingiber_officinale).jpg' },
+    license: ccBySa4,
+  },
+};
+const gingerRhizome: GuidePhoto = {
+  source: require('../../assets/field-guide/ginger-rhizome.jpg'),
+  description: 'ショウガの根茎の節から芽が伸びた様子。下側に細い根も見えます。',
+  resizeMode: 'contain',
+  credit: {
+    author: 'Olli Salmela（Dacnoh）',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Zingiber_officinale_fresh_rhizome.JPG' },
+    license: ccBySa3,
+  },
+};
+const unshiuFruit: GuidePhoto = {
+  source: require('../../assets/field-guide/unshiu-fruit.jpg'),
+  description: '濃い緑の葉がついたウンシュウミカンの実。橙色の外皮が見えます。',
+  resizeMode: 'contain',
+  credit: {
+    author: 'そらみみ',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Leaves_and_fruit_of_Citrus_unshiu.jpg' },
+    license: ccBySa4,
+  },
+};
+const chenpiSpecimen: GuidePhoto = {
+  source: require('../../assets/field-guide/chenpi-specimen.jpg'),
+  description: '北里大学東洋医学総合研究所所蔵の陳皮の標本。瓶に漢字のラベルが付いています。',
+  resizeMode: 'contain',
+  credit: {
+    author: 'Hanabishi',
+    original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Chinpi.jpg' },
+    license: ccBySa3,
+  },
+};
 
 export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
   {
@@ -123,6 +162,14 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
     searchTerms: ['梅', 'うめ', '白梅', '紅梅', '紅筆', '早春', 'つぼみ'],
     relatedIds: ['wintersweet', 'bloom-on-bare-branches', 'field-journal'],
     photo: pinkUme,
+    comparison: {
+      title: 'ウメの枝先と、一輪の正面',
+      introduction: '枝の上では花の間隔を、一輪の正面ではおしべの集まりを見ます。',
+      photos: [
+        { label: '紅筆の枝', detail: '赤いつぼみと開いた花が並びます。', photo: pinkUme },
+        { label: '白梅の正面', detail: '丸い花びらの内側に、細いおしべ。', photo: whiteUme },
+      ],
+    },
     note: wildPlantNote,
     observation: {
       timing: '冬から早春に、葉より先に花',
@@ -144,7 +191,6 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
         paragraphs: [
           '白梅を正面から見ると、丸い花びらの内側に細い雄しべが集まっています。ウメには八重や紅色の品種もあるので、花の色だけで名前を決めず、表示があれば品種名も控えておきます。',
         ],
-        photo: whiteUme,
       },
       { title: '花の記録は写真に、食材は表示から', paragraphs: ['公園で見つけた実は観察の記録に。食品安全委員会は、生の青梅や種について注意を案内しています。料理の材料には食用として販売されているものを選び、表示に沿って扱います。'] },
     ],
@@ -166,6 +212,14 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
     searchTerms: ['ロウバイ', 'ウメ', '梅', '花の向き', '葉のない枝', '冬の観察', '写真'],
     relatedIds: ['wintersweet', 'ume', 'winter-branch-photos', 'field-journal'],
     photo: wintersweetGroup,
+    comparison: {
+      title: '葉のない枝、花はどちら向き？',
+      introduction: '花の色と一緒に、枝のどこから、どの向きに開いているかを見ます。',
+      photos: [
+        { label: 'ロウバイの枝', detail: '黄色い花が、枝に沿って下を向いています。', photo: wintersweetGroup },
+        { label: 'ウメの枝', detail: '花と丸いつぼみが、同じ枝の上に見えます。', photo: pinkUme },
+      ],
+    },
     note: wildPlantNote,
     next: 'camera',
     sections: [
@@ -182,7 +236,6 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
           'ロウバイなら横から、花が向いている方向。ウメなら正面から、花びらと中央の重なり。目的を一つに絞って撮ると、帰ってから写真を比べやすくなります。',
           '二種を見比べるなら、同じ木から撮った一組ごとに日付と名札を添えます。',
         ],
-        photo: pinkUme,
       },
       { title: '次は、葉が出るころ', paragraphs: ['花のあった枝に、次に何が見えるか。撮った日と同じ向きを目安に、葉の出たころにもう一度眺めてみます。'] },
     ],
@@ -199,15 +252,15 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
       '地上の姿を見たあとで、もう一度、売り場のショウガを眺めてみます。節がどこにあるかを見ると、二つの姿がつながります。',
     ],
     searchTerms: ['生姜', 'しょうが', '根茎', '新しょうが', 'ひねしょうが', '葉しょうが'],
-    relatedIds: ['ginger-tea', 'ginger-yudofu', 'myoga'],
-    photo: {
-      source: require('../../assets/field-guide/ginger-leaves.jpg'),
-      description: '栽培中のショウガ。畑のうねに、細長い葉を伸ばす株が並びます。',
-      credit: {
-        author: 'Starheroine',
-        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Ginger_plant_(Zingiber_officinale).jpg' },
-        license: ccBySa4,
-      },
+    relatedIds: ['ginger-tea', 'ginger-yudofu', 'turmeric', 'masala-chai', 'myoga'],
+    photo: gingerLeaves,
+    comparison: {
+      title: 'ショウガの葉と、地下の茎',
+      introduction: '畑で葉を伸ばす株と、節から芽が出た根茎。台所で手に取る部分は、地下を伸びる茎です。',
+      photos: [
+        { label: '畑のショウガ', detail: '細長い葉が、畑のうねに沿って並びます。', photo: gingerLeaves },
+        { label: '芽が出た根茎', detail: '節に芽があり、下には細い根も見えます。', photo: gingerRhizome },
+      ],
     },
     note: wildPlantNote,
     observation: {
@@ -222,16 +275,6 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
       {
         title: '節から芽が見える',
         paragraphs: ['写真では、薄茶色の根茎から緑色の芽が伸びています。地下の茎から葉のある部分へ。小さな写真の中に、畑で見る姿の始まりがあります。'],
-        photo: {
-          source: require('../../assets/field-guide/ginger-rhizome.jpg'),
-          description: 'ショウガの根茎の節から芽が伸びた様子。下側に細い根も見えます。',
-          resizeMode: 'contain',
-          credit: {
-            author: 'Olli Salmela（Dacnoh）',
-            original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Zingiber_officinale_fresh_rhizome.JPG' },
-            license: ccBySa3,
-          },
-        },
       },
       { title: '新しょうがと、ひねしょうが', paragraphs: ['収穫後ほどなく出回る新しょうがは、甘酢づけなどに。貯蔵して出荷するひねしょうがは、すりおろして薬味にしたり、薄切りにして煮ものに加えたり。使いたい香りや食感から選べます。'] },
     ],
@@ -282,16 +325,15 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
       '実の写真と、標本のラベルを並べてみます。果物の名前と、資料が指す部位が見えてきます。',
     ],
     searchTerms: ['陳皮', 'チンピ', 'ちんぴ', '温州みかん', 'ウンシュウミカン', '薄皮', '果皮', '生薬', 'Citrus unshiu'],
-    relatedIds: ['botanical-drug-names', 'yuzu', 'goshuyu-and-sanshuyu'],
-    photo: {
-      source: require('../../assets/field-guide/unshiu-fruit.jpg'),
-      description: '濃い緑の葉がついたウンシュウミカンの実。橙色の外皮が見えます。',
-      resizeMode: 'contain',
-      credit: {
-        author: 'そらみみ',
-        original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Leaves_and_fruit_of_Citrus_unshiu.jpg' },
-        license: ccBySa4,
-      },
+    relatedIds: ['botanical-drug-names', 'licorice-root', 'yuzu', 'goshuyu-and-sanshuyu'],
+    photo: unshiuFruit,
+    comparison: {
+      title: 'みかんの実と、陳皮の標本',
+      introduction: '実を包む皮に目を向けると、薬用植物の資料でいう「果皮」がどこか分かります。',
+      photos: [
+        { label: 'ウンシュウミカン', detail: '濃い緑の葉の下に、橙色の果皮。', photo: unshiuFruit },
+        { label: '陳皮の標本', detail: '瓶には乾いた果皮と、生薬名のラベル。', photo: chenpiSpecimen },
+      ],
     },
     note: '植物と生薬の名前を学ぶ読みものです。家庭の果皮を自己判断で薬に用いないでください。',
     sections: [
@@ -308,16 +350,6 @@ export const FIELD_GUIDE_BOOK_READINGS: readonly FieldReading[] = [
           '日本薬局方のチンピの欄は、ウンシュウミカンまたは Citrus reticulata の成熟した果皮を原料として挙げています。',
           '瓶に入った標本では、果物の写真で見た皮が、形を変えて残っています。薬用植物園や生薬の展示を訪ねたら、原料名と部位の欄まで読んでみてください。',
         ],
-        photo: {
-          source: require('../../assets/field-guide/chenpi-specimen.jpg'),
-          description: '北里大学東洋医学総合研究所所蔵の陳皮の標本。瓶に漢字のラベルが付いています。',
-          resizeMode: 'contain',
-          credit: {
-            author: 'Hanabishi',
-            original: { label: '写真の原本', url: 'https://commons.wikimedia.org/wiki/File:Chinpi.jpg' },
-            license: ccBySa3,
-          },
-        },
       },
       { title: '次は、別の名札で', paragraphs: ['名前が出てきたら、植物の名、部位、生薬名の三つを分けて控えます。呉茱萸や山茱萸のような字の似た名前でも、資料を読み返す手がかりになります。'] },
     ],

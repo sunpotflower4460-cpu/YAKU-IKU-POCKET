@@ -16,6 +16,14 @@ export const FIELD_GUIDE_HERB_READINGS: readonly FieldReading[] = [
     searchTerms: ['ウコン', '鬱金', '秋ウコン', 'アキウコン', 'ターメリック', 'Turmeric', 'クルクミン', '根茎', 'ショウガ科', '薬草', 'スパイス', 'アーユルヴェーダ'],
     relatedIds: ['spices-and-extracts', 'ginger', 'spice-pantry', 'ayurveda-overview'],
     photo: photos.turmericRhizome,
+    comparison: {
+      title: '幅の広い葉、色の濃い根茎',
+      introduction: '葉の下にある根茎が、香辛料のターメリックや生薬のウコンに使われます。',
+      photos: [
+        { label: '育ったウコンの株', detail: '幅のある葉の間に、白と淡い紅色の苞。', photo: photos.turmericPlant },
+        { label: 'ウコンの根茎', detail: '土の中を伸びる茎。橙色が見えます。', photo: photos.turmericRhizome },
+      ],
+    },
     note: wildPlantNote,
     sections: [
       {
@@ -24,7 +32,6 @@ export const FIELD_GUIDE_HERB_READINGS: readonly FieldReading[] = [
           'ウコンはショウガ科。伸びた葉には広い葉身があり、地中では根茎が育ちます。根茎は地下に伸びる茎のことで、ショウガにも見られます。',
           '根茎の黄色にはクルクミンなどの色素が関わります。根茎の写真を調味料の粉と並べると、色が植物のどこから来るか分かります。',
         ],
-        photo: photos.turmericPlant,
       },
       {
         title: '台所と生薬の資料に出る名前',
@@ -53,6 +60,14 @@ export const FIELD_GUIDE_HERB_READINGS: readonly FieldReading[] = [
     searchTerms: ['カンゾウ', '甘草', 'ウラルカンゾウ', 'リコリス', 'Licorice', '生薬', '薬草', '漢方', 'グリチルリチン', '飲み合わせ'],
     relatedIds: ['botanical-drug-names', 'chenpi', 'supplement-label', 'ashwagandha'],
     photo: photos.licoriceFlower,
+    comparison: {
+      title: 'ウラルカンゾウの花と、甘草の切片',
+      introduction: '花が見える地上部と、根などを使う生薬の姿を見比べます。',
+      photos: [
+        { label: 'ウラルカンゾウの地上部', detail: '小葉が並び、そのそばに淡紫色の花。', photo: photos.licoriceFlower },
+        { label: '甘草の切片', detail: '切り口には、淡い内側と細い外皮が見えます。', photo: photos.licoriceSlices },
+      ],
+    },
     note: wildPlantNote,
     sections: [
       {
@@ -61,7 +76,6 @@ export const FIELD_GUIDE_HERB_READINGS: readonly FieldReading[] = [
           'マメ科のウラルカンゾウは、一枚の葉がいくつもの小葉に分かれます。花は淡紫色から赤紫色を帯び、穂のようにまとまってつきます。',
           '生薬の甘草には、ウラルカンゾウやスペインカンゾウの根と、地中を伸びるストロンが使われます。資料で断面を見ると、外側の暗い色と、内側の淡い色が分かれています。',
         ],
-        photo: photos.licoriceSlices,
       },
       {
         title: '重なりは、名前の違う箱にも',
