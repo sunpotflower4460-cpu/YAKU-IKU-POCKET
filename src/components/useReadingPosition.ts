@@ -1,11 +1,12 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 import { readingSections, READER_START } from '../data/fieldBookSections';
 import type { FieldReading } from '../data/fieldGuide';
 import { useGameStore } from '../store/useGameStore';
 
-type SectionLayout = { y: number; insideBody: boolean };
+type SectionLayout = { y: number; insideBody: boolean; webElement?: HTMLElement };
 
 export function useReadingPosition(article: FieldReading, initialSectionId: string) {
   const sections = useMemo(() => readingSections(article), [article]);
@@ -45,10 +46,17 @@ export function useReadingPosition(article: FieldReading, initialSectionId: stri
       const id = pending.current;
       const target = scrollRef.current;
       if (!focused.current || id === null || !target || !viewportHeight.current || !contentHeight.current) return;
-      const top = sectionTop(id);
+      const scrollNode: unknown = Platform.OS === 'web' ? target.getScrollableNode() : undefined;
+      const viewport = Platform.OS === 'web' && scrollNode instanceof HTMLElement ? scrollNode : undefined;
+      const element = sectionLayouts.current.get(id)?.webElement;
+      // Web can switch to its wide layout before ResizeObserver reports the new section offsets.
+      const top = viewport && element?.isConnected
+        ? viewport.scrollTop + element.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+        : sectionTop(id);
       if (top === undefined) return;
 
-      const maxOffset = Math.max(0, contentHeight.current - viewportHeight.current);
+      const scrollHeight = viewport ? viewport.scrollHeight - viewport.clientHeight : contentHeight.current - viewportHeight.current;
+      const maxOffset = Math.max(0, scrollHeight);
       const y = Math.max(0, Math.min(top - 10, maxOffset));
       pending.current = null;
       jumpedToOffset.current = y;
@@ -111,7 +119,9 @@ export function useReadingPosition(article: FieldReading, initialSectionId: stri
   }
 
   function onSectionLayout(id: string, event: LayoutChangeEvent, insideBody = false) {
-    sectionLayouts.current.set(id, { y: event.nativeEvent.layout.y, insideBody });
+    const target = 'target' in event.nativeEvent ? event.nativeEvent.target : undefined;
+    const webElement = Platform.OS === 'web' && target instanceof HTMLElement ? target : undefined;
+    sectionLayouts.current.set(id, { y: event.nativeEvent.layout.y, insideBody, webElement });
     scheduleJump();
   }
 

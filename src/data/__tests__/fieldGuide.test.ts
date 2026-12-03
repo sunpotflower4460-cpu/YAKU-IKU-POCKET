@@ -1,5 +1,6 @@
 import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
-import { readingSections } from '../fieldBookSections';
+import { readingSections, READER_HEALTH } from '../fieldBookSections';
+import { FIELD_GUIDE_HEALTH_NOTES } from '../fieldGuideHealthNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -126,6 +127,27 @@ describe('field guide discovery', () => {
     expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([
       ['matcha-chawan', 'method'],
     ]);
+  });
+
+  it('links sourced health notes to their readings and gives them an outline target', () => {
+    for (const [id, note] of Object.entries(FIELD_GUIDE_HEALTH_NOTES)) {
+      const article = getFieldReading(id);
+      expect(article?.health).toBe(note);
+      if (!article || !note) throw new Error(`Health note without a reading: ${id}`);
+      expect(readingSections(article)).toContainEqual(READER_HEALTH);
+      const links = note.sources.map(({ url }) => url);
+      expect(links.length).toBeGreaterThan(0);
+      expect(links.every((url) => url.startsWith('https://'))).toBe(true);
+      expect(new Set(links).size).toBe(links.length);
+    }
+    expect(readingSections(getFieldReading('yoshi')!)).not.toContainEqual(READER_HEALTH);
+  });
+
+  it('opens the health section when a search matches a finding or recipe health note', () => {
+    const roselle = searchFieldReadings('収縮期血圧', 'all', undefined, undefined, 'tea');
+    expect(roselle.map(({ article, section }) => [article.id, section?.id])).toEqual([['hibiscus-infusion', 'health']]);
+    const matcha = searchFieldReadings('カフェインを見積もる', 'recipe', undefined, undefined, 'tea');
+    expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([['matcha-chawan', 'health']]);
   });
 
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {

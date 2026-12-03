@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
 import { FieldBookComparison } from '../../src/components/FieldBookComparison';
@@ -12,10 +12,11 @@ import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
 import { useReadingPosition } from '../../src/components/useReadingPosition';
 import {
-  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  findReadingSection, readingTextSectionId, READER_HEALTH, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
   READER_REFERENCES, READER_START, READER_TIP,
 } from '../../src/data/fieldBookSections';
 import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type FieldReading } from '../../src/data/fieldGuide';
+import { HEALTH_BASIS_LABELS } from '../../src/data/fieldGuideHealthNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
@@ -61,11 +62,12 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
   initialSectionId: string;
   onBack: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, minTapTarget } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useLayoutDimensions();
   const readingChapter = getReadingChapter(article.id);
   const reading = useReadingPosition(article, initialSectionId);
+  const health = article.health;
 
   const observation = article.kind === 'plant' ? article.observation : undefined;
   const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === observation?.environment);
@@ -118,6 +120,20 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                   <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
                 ))}
               </View>
+            )}
+            {health && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="健康との関わりへ移動"
+                onPress={() => reading.jumpToSection(READER_HEALTH.id)}
+                style={({ pressed }) => [styles.healthJump, {
+                  minHeight: minTapTarget,
+                  backgroundColor: pressed ? colors.surfaceTertiary : colors.surfaceSecondary,
+                }]}
+              >
+                <Text style={[styles.factLabel, { color: colors.accentPrimary }]}>{READER_HEALTH.title}</Text>
+                <Ionicons name="arrow-down" size={15} color={colors.accentPrimary} aria-hidden />
+              </Pressable>
             )}
           </View>
 
@@ -212,6 +228,31 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             )}
           </View>
 
+          {health && (
+            <View
+              onLayout={(event) => reading.onSectionLayout(READER_HEALTH.id, event)}
+              style={[styles.healthPanel, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}
+            >
+              <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{READER_HEALTH.title}</Text>
+              <Text style={[styles.factLabel, { color: colors.accentPrimary }]}>{HEALTH_BASIS_LABELS[health.basis]}</Text>
+              <Text style={[styles.healthHeading, { color: colors.textPrimary }]}>{health.heading}</Text>
+              {health.paragraphs.map((paragraph) => (
+                <Text key={paragraph} style={[styles.healthCopy, { color: colors.textPrimary }]}>{paragraph}</Text>
+              ))}
+              {health.caution && (
+                <View style={[styles.healthCaution, { borderStartColor: colors.statusCaution, backgroundColor: colors.surfaceSecondary }]}>
+                  <Text style={[styles.healthCautionLabel, { color: colors.textPrimary }]}>気をつけたいこと</Text>
+                  <Text style={[styles.healthCopy, { color: colors.textPrimary }]}>{health.caution}</Text>
+                </View>
+              )}
+              <View style={[styles.healthSources, { borderTopColor: colors.borderSubtle }]}>
+                {health.sources.map((source) => (
+                  <GuideLink key={source.url} href={source.url} label={source.label} external />
+                ))}
+              </View>
+            </View>
+          )}
+
           {readingChapter && (
             <View style={styles.prose}>
               <FieldBookPager topic={readingChapter.topic} position={readingChapter.position} />
@@ -261,6 +302,7 @@ const styles = StyleSheet.create({
   summary: { marginTop: 3, marginBottom: 3, borderStartWidth: 2, paddingStart: 11, fontSize: 16, lineHeight: 28, fontWeight: '600' },
   opening: { marginTop: 4, gap: 11 },
   openingText: { fontSize: 17, lineHeight: 31, fontFamily: readingTitleFont },
+  healthJump: { alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   caption: { fontSize: 13, lineHeight: 19 },
   note: { width: '100%', maxWidth: 610, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, borderWidth: 1, borderStartWidth: 3 },
   noteText: { flex: 1, fontSize: 14, lineHeight: 21 },
@@ -271,6 +313,12 @@ const styles = StyleSheet.create({
   section: { gap: 12 },
   heading: { fontSize: 23, lineHeight: 32, fontWeight: '700', fontFamily: readingTitleFont },
   body: { fontSize: 17, lineHeight: 32 },
+  healthPanel: { alignSelf: 'center', width: '100%', maxWidth: 610, gap: 9, padding: 16, borderRadius: 16, borderWidth: 1 },
+  healthHeading: { fontSize: 18, lineHeight: 27, fontWeight: '700' },
+  healthCopy: { fontSize: 16, lineHeight: 28 },
+  healthCaution: { gap: 4, padding: 10, borderRadius: 7, borderStartWidth: 2 },
+  healthCautionLabel: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  healthSources: { marginTop: 3, paddingTop: 4, borderTopWidth: 1 },
   ingredients: { gap: 8, padding: 15, borderWidth: 1, borderRadius: 16 },
   observation: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 10, padding: 14, borderWidth: 1, borderRadius: 16 },
   observationAside: { width: 218, alignSelf: 'flex-start' },

@@ -2,7 +2,7 @@ import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
 import {
-  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  findReadingSection, readingTextSectionId, READER_HEALTH, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
   READER_REFERENCES, READER_START, READER_TIP, type ReaderSection,
 } from './fieldBookSections';
 import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
@@ -12,6 +12,7 @@ import { FIELD_GUIDE_DEEP_READINGS } from './fieldGuideDeepReadings';
 import { FIELD_GUIDE_FEATURES } from './fieldGuideFeatures';
 import { fieldGuideFoodPhotos } from './fieldGuideFoodPhotos';
 import { FIELD_GUIDE_HEALTH_READINGS } from './fieldGuideHealth';
+import { FIELD_GUIDE_HEALTH_NOTES, type GuideHealthNote } from './fieldGuideHealthNotes';
 import { FIELD_GUIDE_HERB_READINGS } from './fieldGuideHerbs';
 import { FIELD_GUIDE_LIVING_READINGS } from './fieldGuideLiving';
 import { FIELD_GUIDE_MEDICINAL_PLANTS } from './fieldGuideMedicinalPlants';
@@ -63,6 +64,7 @@ type ReadingBase = {
   photo: GuidePhoto;
   comparison?: GuidePhotoComparison;
   note?: string;
+  health?: GuideHealthNote;
   sources: GuideSource[];
 };
 
@@ -241,7 +243,7 @@ const herbsInCooking: GuideSource = {
 
 const [featuredPlant, ...otherPlantReadings] = FIELD_GUIDE_PLANT_READINGS;
 
-export const FIELD_READINGS: readonly FieldReading[] = [
+const baseReadings: readonly FieldReading[] = [
   featuredPlant,
   ...FIELD_GUIDE_FEATURES,
   ...FIELD_GUIDE_AYURVEDA_READINGS,
@@ -555,6 +557,11 @@ export const FIELD_READINGS: readonly FieldReading[] = [
   },
 ];
 
+export const FIELD_READINGS: readonly FieldReading[] = baseReadings.map((article) => {
+  const health = FIELD_GUIDE_HEALTH_NOTES[article.id];
+  return health ? { ...article, health } : article;
+});
+
 export function getFieldReading(id: string | undefined): FieldReading | undefined {
   return FIELD_READINGS.find((article) => article.id === id);
 }
@@ -624,10 +631,15 @@ function indexReadingSections(article: FieldReading): IndexedSection[] {
   const photoText = comparison
     ? [comparison.title, comparison.introduction, ...comparison.photos.flatMap(({ label, detail, photo }) => [label, detail, photo.description])]
     : [article.photo.description];
+  const health = article.health;
   const sections = [
     { id: READER_START.id, text: normalizeReadingText([...(article.opening ?? []), article.note ?? '']) },
     { id: READER_PHOTO, text: normalizeReadingText(photoText) },
     ...body,
+    ...(health ? [{
+      id: READER_HEALTH.id,
+      text: normalizeReadingText([READER_HEALTH.title, health.heading, ...health.paragraphs, health.caution ?? '']),
+    }] : []),
     { id: READER_REFERENCES, text: normalizeReadingText(article.sources.map(({ label }) => label)) },
   ];
   indexedSections.set(article.id, sections);
