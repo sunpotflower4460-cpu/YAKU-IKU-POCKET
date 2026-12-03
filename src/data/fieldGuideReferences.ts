@@ -27,9 +27,9 @@ export const turmericResearch: GuideSource = {
   url: 'https://www.nccih.nih.gov/health/turmeric',
 };
 
-export const spicesOfIndia: GuideSource = {
-  label: 'インド香辛料局 ｜ スパイスの植物名と使う部位',
-  url: 'https://www.indianspices.com/hin/sites/default/files/spices%20list%20under%20purview%20of%20spices%20board.pdf',
+export const spiceParts: GuideSource = {
+  label: '農林水産省 ｜ 香辛料に使う植物の部位',
+  url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_01.html',
 };
 
 export const wildPlantNote = '写真と文章は観察の参考です。野外の植物の採取・飲食・薬用の判断には使わないでください。';

@@ -1,4 +1,4 @@
-import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter } from '../fieldGuide';
+import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
 import { readingSections } from '../fieldBookSections';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
@@ -76,6 +76,24 @@ describe('field guide discovery', () => {
   it('finds cultural chapters and plant observation notes by their content', () => {
     expect(filterFieldReadings('ほとけのざ', 'culture').map(({ id }) => id)).toEqual(['nanakusa-porridge']);
     expect(filterFieldReadings('草地 胞子茎', 'plant').map(({ id }) => id)).toEqual(['horsetail']);
+  });
+
+  it('shows title and keyword matches first, followed by the matching section of the text', () => {
+    const headlineHits = filterFieldReadings('花托', 'all');
+    const results = searchFieldReadings('花托', 'all');
+    expect(results.slice(0, headlineHits.length)).toEqual(headlineHits.map((article) => ({ article })));
+    const hit = searchFieldReadings('成分名が読みにくい', 'culture', undefined, undefined, 'herbs');
+    expect(hit.map(({ article, section }) => [article.id, section?.title])).toEqual([
+      ['reading-licorice-labels', '二つの箱と、お薬手帳を持って'],
+    ]);
+  });
+
+  it('searches the references and recipe directions only inside the selected filters', () => {
+    const source = searchFieldReadings('医薬品医療機器総合機構', 'culture', ['reading-licorice-labels'], undefined, 'herbs');
+    expect(source.map(({ article, section }) => [article.id, section?.id])).toEqual([['reading-licorice-labels', 'references']]);
+    const recipe = searchFieldReadings('茶こしを通して', 'recipe', ['masala-chai'], undefined, 'spices');
+    expect(recipe.map(({ article, section }) => [article.id, section?.id])).toEqual([['masala-chai', 'method']]);
+    expect(searchFieldReadings('成分名が読みにくい', 'plant')).toEqual([]);
   });
 
   it('finds herbal and spice readings by food names and scholarly names without implying a local season', () => {

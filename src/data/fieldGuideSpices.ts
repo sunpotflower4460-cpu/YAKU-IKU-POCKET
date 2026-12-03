@@ -1,18 +1,18 @@
 import type { FieldReading, GuideSource } from './fieldGuide';
 import { fieldGuideHerbPhotos as photos } from './fieldGuideHerbPhotos';
-import { foodHygiene, spicesOfIndia, wildPlantNote } from './fieldGuideReferences';
+import { foodHygiene, spiceParts, wildPlantNote } from './fieldGuideReferences';
 
 const cuminSource: GuideSource = {
-  label: 'インド香辛料局 ｜ クミンの植物と利用',
-  url: 'https://www.indianspices.com/indianspices/spice-catalog/cumin.html',
+  label: 'キュー王立植物園 ｜ クミンの形態と利用',
+  url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A840882-1/general-information',
 };
 const corianderSource: GuideSource = {
-  label: 'インド香辛料局 ｜ コリアンダーの葉と実',
-  url: 'https://www.indianspices.com/indianspices/spice-catalog/coriander.html',
+  label: '熊本大学薬学部薬用植物園 ｜ コリアンダーの葉と実',
+  url: 'https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003490.php',
 };
 const cardamomSource: GuideSource = {
-  label: 'インド香辛料局 ｜ グリーンカルダモンの植物と利用',
-  url: 'https://www.indianspices.com/node/788.html',
+  label: 'キュー王立植物園 ｜ グリーンカルダモンの果実と種子',
+  url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A796556-1/general-information',
 };
 const chaiSource: GuideSource = {
   label: 'インド紅茶局 ｜ マサラチャイとスパイス',
@@ -49,7 +49,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
         ],
       },
     ],
-    sources: [spicesOfIndia, cuminSource, cardamomSource],
+    sources: [spiceParts, cuminSource, cardamomSource],
   },
   {
     id: 'cumin',
@@ -82,7 +82,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
         ],
       },
     ],
-    sources: [cuminSource, spicesOfIndia],
+    sources: [cuminSource, spiceParts],
   },
   {
     id: 'coriander',
@@ -122,7 +122,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
         ],
       },
     ],
-    sources: [corianderSource, spicesOfIndia],
+    sources: [corianderSource, spiceParts],
   },
   {
     id: 'green-cardamom',
@@ -195,7 +195,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       },
     ],
     sources: [
-      { label: 'インド香辛料局 ｜ フェヌグリークの葉と種子', url: 'https://www.indianspices.com/indianspices/spice-catalog/fenugreek.html' },
+      { label: 'ノースカロライナ州立大学 ｜ フェヌグリークの葉と種子', url: 'https://plants.ces.ncsu.edu/plants/trigonella-foenum-graecum/' },
       { label: '米国国立補完統合衛生センター ｜ フェヌグリークの研究と安全性', url: 'https://www.nccih.nih.gov/health/fenugreek' },
     ],
   },
@@ -229,7 +229,7 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       },
     ],
     sources: [
-      { label: 'インド香辛料局 ｜ シナモンの樹皮と利用', url: 'https://www.indianspices.com/indianspices/spice-catalog/cinnamon.html' },
+      spiceParts,
       { label: 'ドイツ連邦リスク評価研究所 ｜ 樹皮の見分け方とクマリン', url: 'https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/faq-on-coumarin-in-cinnamon-and-other-foods' },
       { label: '米国国立補完統合衛生センター ｜ シナモンの種類、研究と安全性', url: 'https://www.nccih.nih.gov/health/cinnamon' },
     ],
@@ -264,8 +264,8 @@ export const FIELD_GUIDE_SPICE_READINGS: readonly FieldReading[] = [
       },
     ],
     sources: [
-      { label: 'インド香辛料局 ｜ クローブのつぼみと利用', url: 'https://www.indianspices.com/indianspices/spice-catalog/clove.html' },
-      spicesOfIndia,
+      { label: '日本大学薬学部薬用植物園 ｜ チョウジのつぼみ', url: 'https://mpgarden.pha.nihon-u.ac.jp/archives/556/' },
+      spiceParts,
     ],
   },
   {

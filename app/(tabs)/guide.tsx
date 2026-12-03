@@ -1,15 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { FieldBookContents } from '../../src/components/FieldBookContents';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
 import { HabitatMap } from '../../src/components/HabitatMap';
 import { PlantNews } from '../../src/components/PlantNews';
-import { findReadingSection, READER_START } from '../../src/data/fieldBookSections';
+import { findReadingSection, READER_START, type ReaderSection } from '../../src/data/fieldBookSections';
 import {
-  FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, isReadingTopic, READING_CATEGORY_LABELS,
+  FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, getFieldReading, isReadingTopic, READING_CATEGORY_LABELS, searchFieldReadings,
   type FieldReading, type ReadingCategory, type ReadingTopic,
 } from '../../src/data/fieldGuide';
 import { useGameStore } from '../../src/store/useGameStore';
@@ -66,18 +66,21 @@ export default function GuideScreen() {
     ? findReadingSection(lastOpened, lastOpenedSectionId)
     : undefined;
   const emptyBookmarks = bookmarkedOnly && bookmarkedIds.length === 0;
-  const browsing = !bookmarkedOnly && category === 'all' && query.trim().length === 0;
+  const searching = query.trim().length > 0;
+  const resultColumns = searching && width < 500 ? 1 : columns;
+  const compactResults = searching && resultColumns === 1 && width >= 360 && fontScale < 1.35;
+  const browsing = !bookmarkedOnly && category === 'all' && !searching;
   const feature = browsing && !topic ? getFieldReading(seasonalFeatures[currentSeason ?? '秋']) : undefined;
   const shelfLabel = bookmarkedOnly ? 'しおりの読みもの' : topic ? `${FIELD_READING_TOPICS[topic].title}の索引` : '読みもの索引';
-  const matches = filterFieldReadings(
+  const matches = useMemo(() => searchFieldReadings(
     query,
     category,
     bookmarkedOnly ? bookmarkedIds : undefined,
     category === 'plant' ? season : undefined,
     topic,
-  );
+  ), [query, category, bookmarkedOnly, bookmarkedIds, season, topic]);
   const readings = matches.slice(0, visibleCount);
-  const columnBasis = columns === 3 ? '32%' : columns === 2 ? '47%' : '100%';
+  const columnBasis = resultColumns === 3 ? '32%' : resultColumns === 2 ? '47%' : '100%';
 
   useFocusEffect(useCallback(() => {
     setCurrentSeason(getCurrentSeason());
@@ -171,10 +174,10 @@ export default function GuideScreen() {
                     <TextInput
                       value={query}
                       onChangeText={changeQuery}
-                      placeholder="植物名や読みもので検索"
+                      placeholder="植物名・本文から探す"
                       placeholderTextColor={colors.textTertiary}
                       accessibilityLabel="読みものを検索"
-                      accessibilityHint="植物名、学名、料理、健康のことばで検索"
+                      accessibilityHint="植物名や学名のほか、本文、材料、参考資料の名前から検索できます"
                       autoCorrect={false}
                       autoCapitalize="none"
                       returnKeyType="search"
@@ -203,7 +206,7 @@ export default function GuideScreen() {
                   <View style={styles.shelfHeading}>
                     <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
                     <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
-                      {matches.length > readings.length ? `${readings.length} / ${matches.length}本` : `${matches.length}本`}
+                      {matches.length > readings.length && !searching ? `${readings.length} / ${matches.length}本` : `${matches.length}本`}
                     </Text>
                   </View>
                   <View accessibilityLabel="読みものの分野" style={styles.filters}>
@@ -247,12 +250,12 @@ export default function GuideScreen() {
                   </View>
                 )}
                 <View style={styles.readings}>
-                  {readings.map((article) => (
+                  {readings.map(({ article, section }) => (
                     <View key={article.id} style={{ flexBasis: columnBasis, flexGrow: 1 }}>
-                      <ReadingCard article={article} />
+                      <ReadingCard article={article} matchingSection={section} compact={compactResults} />
                     </View>
                   ))}
-                  {Array.from({ length: (columns - readings.length % columns) % columns }, (_, index) => (
+                  {Array.from({ length: (resultColumns - readings.length % resultColumns) % resultColumns }, (_, index) => (
                     <View key={index} style={{ flexBasis: columnBasis, flexGrow: 1 }} />
                   ))}
                 </View>
@@ -275,39 +278,59 @@ export default function GuideScreen() {
   );
 }
 
-function ReadingCard({ article }: { article: FieldReading }) {
+function ReadingCard({ article, matchingSection, compact }: {
+  article: FieldReading;
+  matchingSection?: ReaderSection;
+  compact: boolean;
+}) {
   const { colors } = useTheme();
   const seasons = article.kind === 'plant' && article.observation?.seasons.join('・');
   const category = seasons ? `${READING_CATEGORY_LABELS.plant} · ${seasons}` : READING_CATEGORY_LABELS[article.kind];
 
   return (
     <View style={styles.cardFill}>
-      <Link href={{ pathname: '/read/[id]', params: { id: article.id } }} asChild>
+      <Link
+        href={{
+          pathname: '/read/[id]',
+          params: matchingSection ? { id: article.id, section: matchingSection.id } : { id: article.id },
+        }}
+        asChild
+      >
         <TouchableOpacity
           accessibilityRole="link"
-          accessibilityLabel={article.title}
+          accessibilityLabel={matchingSection ? `${article.title}、該当箇所、${matchingSection.title}` : article.title}
           activeOpacity={0.76}
           style={StyleSheet.flatten([
             styles.card,
             { borderColor: colors.borderSubtle, backgroundColor: colors.surfacePrimary },
+            compact && styles.compactCard,
           ])}
         >
           <View
-            style={[styles.photoFrame, { backgroundColor: colors.surfaceTertiary }]}
+            style={[styles.photoFrame, compact && styles.compactPhoto, { backgroundColor: colors.surfaceTertiary }]}
             aria-hidden
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
             <Image source={article.photo.source} resizeMode={article.photo.resizeMode ?? 'cover'} style={styles.photo} />
           </View>
-          <View style={styles.cardBody}>
+          <View style={[styles.cardBody, compact && styles.compactBody]}>
             <Text style={[styles.category, { color: colors.accentPrimary }]}>{category}</Text>
             <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{article.title}</Text>
             <Text style={[styles.cardSummary, { color: colors.textSecondary }]}>{article.summary}</Text>
+            {matchingSection && (
+              <View style={[styles.searchMatch, { borderColor: colors.borderSubtle }]}>
+                <Text style={[styles.category, { color: colors.accentPrimary }]}>該当箇所</Text>
+                <View style={styles.matchLink}>
+                  <Text style={[styles.matchTitle, { color: colors.textPrimary }]}>{matchingSection.title}</Text>
+                  <Ionicons name="arrow-forward" size={14} color={colors.accentPrimary} aria-hidden />
+                </View>
+              </View>
+            )}
           </View>
         </TouchableOpacity>
       </Link>
-      <GuideBookmark id={article.id} title={article.title} style={styles.cardBookmark} />
+      <GuideBookmark id={article.id} title={article.title} style={compact ? styles.compactBookmark : styles.cardBookmark} />
     </View>
   );
 }
@@ -339,12 +362,19 @@ const styles = StyleSheet.create({
   card: { flex: 1, borderWidth: 1, borderRadius: 17, overflow: 'hidden' },
   cardFill: { flex: 1 },
   cardBookmark: { position: 'absolute', top: 9, right: 9, borderRadius: 22 },
+  compactCard: { flexDirection: 'row' },
+  compactBookmark: { position: 'absolute', top: 9, left: 9, borderRadius: 22 },
   photoFrame: { width: '100%', aspectRatio: 1.48 },
+  compactPhoto: { width: '31%', aspectRatio: undefined },
   photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   cardBody: { padding: 12, gap: 5 },
+  compactBody: { flex: 1, minWidth: 0 },
   category: { fontSize: 13, lineHeight: 18, fontWeight: '800' },
   cardTitle: { fontSize: 16, lineHeight: 23, fontWeight: '800' },
   cardSummary: { fontSize: 13, lineHeight: 20 },
+  searchMatch: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 4, paddingTop: 7, gap: 3 },
+  matchLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  matchTitle: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 20, fontWeight: '700' },
   more: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 8 },
   pressed: { opacity: 0.76 },
 });

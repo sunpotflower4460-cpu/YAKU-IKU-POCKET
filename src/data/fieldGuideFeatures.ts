@@ -72,7 +72,7 @@ export const FIELD_GUIDE_FEATURES: readonly FieldReading[] = [
       introduction: '花の中央を見てから、実のついた写真を開きます。それぞれの時期に見える形の例です。',
       photos: [
         { label: 'ハスの花', detail: '水面の葉の上に、淡い桃色の花が開きます。', photo: fieldGuidePlantPhotos.lotus },
-        { label: '花のあとに残る形', detail: '花托の穴の一つ一つに、実が入っています。', photo: fieldGuidePlantPhotos.lotusFruit },
+        { label: '花のあとに残る形', detail: '花托の穴に、丸い実が収まっています。', photo: fieldGuidePlantPhotos.lotusFruit },
       ],
     },
     sections: [
@@ -86,7 +86,7 @@ export const FIELD_GUIDE_FEATURES: readonly FieldReading[] = [
       {
         title: '二枚目では、花の中央の形を探す',
         paragraphs: [
-          'ハスの花の中央にある台のような部分を花托と呼びます。花びらが落ちたあとには、その花托が大きくなり、穴の中に実が育ちます。花の写真に戻り、実のある写真と中心の形を見比べてみます。',
+          'ハスの花の中央にある台のような部分を花托と呼びます。花びらが落ちると、あとに残った形がよく見えます。受粉した花では、花托が大きくなるにつれて穴の中で実が育ちます。花の写真に戻り、実のある写真と中心の形を見比べてみます。',
           '株に手を伸ばさず、園路から見える向きで撮ります。一つの池に花と実が同じ日に見えることもあります。撮った日の写真を並べ、写った姿ごとに日付を添えておきます。',
         ],
       },
@@ -100,7 +100,7 @@ export const FIELD_GUIDE_FEATURES: readonly FieldReading[] = [
     sources: [
       fieldGuidePlantSources.lotusFruit,
       fieldGuidePlantSources.lotusLeaf,
-      { label: '茨城県農業総合センター ｜ ハスの地下茎とレンコン（PDF）', url: 'https://www.pref.ibaraki.jp/nourinsuisan/nosose/cont/img/seikouken_kennkyu_15.pdf#page=43' },
+      { label: '香川大学農学部 ｜ 食用ハスの根茎と栽培（PDF）', url: 'https://www.kagawa-u.ac.jp/files/6617/4236/6570/TOMIYOSHI_KEITA_AG-24-003.pdf' },
     ],
   },
   {
@@ -135,7 +135,7 @@ export const FIELD_GUIDE_FEATURES: readonly FieldReading[] = [
       {
         title: '二つの箱と、お薬手帳を持って',
         paragraphs: [
-          '甘草を含む医薬品の注意事項には、ほかの甘草やグリチルリチン酸を含む製剤との組み合わせについて書かれています。気になった成分名に加えて、使っている製品、いつから使ったかが分かると、薬剤師や医師にも状況が伝わります。',
+          '例えば、甘草を含む漢方薬の添付文書には、甘草やグリチルリチン酸を含むほかの薬と一緒に使う場合の注意が載っています。気になった成分名に加えて、使っている製品、いつから使ったかが分かると、薬剤師や医師にも状況が伝わります。',
           '薬の名前だけ覚えているなら、お薬手帳を持っていきます。健康食品の表示は、箱の表と裏が一枚ずつあれば見せやすくなります。成分名が読みにくいときは、箱ごと持っていくと話が早く進みます。',
         ],
       },
@@ -148,7 +148,8 @@ export const FIELD_GUIDE_FEATURES: readonly FieldReading[] = [
     ],
     sources: [
       { label: '医薬基盤・健康・栄養研究所 ｜ 甘草の基原植物と部位', url: 'https://mpdb.nibn.go.jp/mpdb-bin/view_crude_drug.cgi?id=14&lang=ja' },
-      { label: '医薬品医療機器総合機構 ｜ 甘草を含む医薬品の安全性情報', url: 'https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/safety-info/0089.html' },
+      { label: '医薬品医療機器総合機構 ｜ 甘草を含む医薬品の併用注意の例（添付文書PDF）', url: 'https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/252468_5200067C1060_2_01#page=1' },
+      { label: '厚生労働省 ｜ 偽アルドステロン症の患者向け解説（PDF）', url: 'https://www.info.pmda.go.jp/juutoku/file/jfm0611003.pdf#page=6' },
       healthFoodSafety,
     ],
   },

@@ -1,6 +1,10 @@
 import type { ImageSourcePropType } from 'react-native';
 import { normalizeForSearch } from '../utils/kana';
 import type { Season } from '../utils/season';
+import {
+  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  READER_REFERENCES, READER_START, READER_TIP, type ReaderSection,
+} from './fieldBookSections';
 import { FIELD_GUIDE_AYURVEDA_READINGS } from './fieldGuideAyurveda';
 import { FIELD_GUIDE_BOOK_READINGS } from './fieldGuideBookReadings';
 import { FIELD_GUIDE_CHAPTERS } from './fieldGuideChapters';
@@ -511,6 +515,26 @@ export function getFieldReading(id: string | undefined): FieldReading | undefine
   return FIELD_READINGS.find((article) => article.id === id);
 }
 
+function readingWords(query: string) {
+  return normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+}
+
+function normalizeReadingText(values: readonly string[]) {
+  return normalizeForSearch(values.join(' ').normalize('NFKC'));
+}
+
+function readingKeywords(article: FieldReading) {
+  const observation = article.kind === 'plant' ? article.observation : undefined;
+  return normalizeReadingText([
+    article.title,
+    article.summary,
+    ...(article.kind === 'plant' ? [article.scientificName] : []),
+    ...(observation ? [observation.timing, observation.habitat, observation.feature] : []),
+    READING_CATEGORY_LABELS[article.kind],
+    ...(article.searchTerms ?? []),
+  ]);
+}
+
 export function filterFieldReadings(
   query: string,
   category: ReadingCategory,
@@ -518,7 +542,7 @@ export function filterFieldReadings(
   season?: Season,
   topic?: ReadingTopic,
 ): FieldReading[] {
-  const words = normalizeForSearch(query.normalize('NFKC')).trim().split(/\s+/).filter(Boolean);
+  const words = readingWords(query);
   const topicIds = topic ? FIELD_READING_TOPICS[topic].readingIds : undefined;
 
   const matches = FIELD_READINGS.filter((article) => {
@@ -528,16 +552,68 @@ export function filterFieldReadings(
     if (bookmarkedIds && !bookmarkedIds.includes(article.id)) return false;
     if (season && !observation?.seasons.includes(season)) return false;
     if (words.length === 0) return true;
-    const searchable = [
-      article.title,
-      article.summary,
-      ...(article.kind === 'plant' ? [article.scientificName] : []),
-      ...(observation ? [observation.timing, observation.habitat, observation.feature] : []),
-      READING_CATEGORY_LABELS[article.kind],
-      ...(article.searchTerms ?? []),
-    ].join(' ');
-    const normalized = normalizeForSearch(searchable.normalize('NFKC'));
+    const normalized = readingKeywords(article);
     return words.every((word) => normalized.includes(word));
   });
   return topicIds ? matches.sort((left, right) => topicIds.indexOf(left.id) - topicIds.indexOf(right.id)) : matches;
+}
+
+type ReadingSearchResult = { article: FieldReading; section?: ReaderSection };
+type IndexedSection = { id: string; text: string };
+const indexedSections = new Map<string, IndexedSection[]>();
+
+function indexReadingSections(article: FieldReading): IndexedSection[] {
+  const existing = indexedSections.get(article.id);
+  if (existing) return existing;
+
+  const body: IndexedSection[] = article.kind === 'recipe'
+    ? [
+      { id: READER_INGREDIENTS.id, text: normalizeReadingText([READER_INGREDIENTS.title, ...article.ingredients]) },
+      { id: READER_METHOD.id, text: normalizeReadingText([READER_METHOD.title, ...article.steps]) },
+      ...(article.tip ? [{ id: READER_TIP.id, text: normalizeReadingText([READER_TIP.title, article.tip]) }] : []),
+    ]
+    : article.sections.map(({ title, paragraphs, photo }) => ({
+      id: readingTextSectionId(title),
+      text: normalizeReadingText([title, ...paragraphs, ...(photo ? [photo.description] : [])]),
+    }));
+  const comparison = article.comparison;
+  const photoText = comparison
+    ? [comparison.title, comparison.introduction, ...comparison.photos.flatMap(({ label, detail, photo }) => [label, detail, photo.description])]
+    : [article.photo.description];
+  const sections = [
+    { id: READER_START.id, text: normalizeReadingText([...(article.opening ?? []), article.note ?? '']) },
+    { id: READER_PHOTO, text: normalizeReadingText(photoText) },
+    ...body,
+    { id: READER_REFERENCES, text: normalizeReadingText(article.sources.map(({ label }) => label)) },
+  ];
+  indexedSections.set(article.id, sections);
+  return sections;
+}
+
+export function searchFieldReadings(
+  query: string,
+  category: ReadingCategory,
+  bookmarkedIds?: readonly string[],
+  season?: Season,
+  topic?: ReadingTopic,
+): ReadingSearchResult[] {
+  const scoped = filterFieldReadings('', category, bookmarkedIds, season, topic);
+  const words = readingWords(query);
+  if (words.length === 0) return scoped.map((article) => ({ article }));
+
+  const keywordMatches: ReadingSearchResult[] = [];
+  const sectionMatches: ReadingSearchResult[] = [];
+  for (const article of scoped) {
+    const keywords = readingKeywords(article);
+    const unmatchedWords = words.filter((word) => !keywords.includes(word));
+    if (unmatchedWords.length === 0) {
+      keywordMatches.push({ article });
+      continue;
+    }
+
+    const match = indexReadingSections(article).find(({ text }) => unmatchedWords.every((word) => text.includes(word)));
+    const section = match && findReadingSection(article, match.id);
+    if (section) sectionMatches.push({ article, section });
+  }
+  return [...keywordMatches, ...sectionMatches];
 }
