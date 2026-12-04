@@ -44,6 +44,19 @@ export function FieldBookContents({ feature, season, lastOpened, resumeSection }
         )}
       </View>
 
+      <Link href="/book/plants" asChild>
+        <TouchableOpacity
+          accessibilityRole="link"
+          accessibilityLabel="植物を名前から探す"
+          activeOpacity={0.76}
+          style={StyleSheet.flatten([styles.indexLink, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }])}
+        >
+          <Ionicons name="search-outline" size={19} color={colors.accentPrimary} aria-hidden />
+          <Text style={[styles.indexLabel, { color: colors.textPrimary }]}>植物を名前から探す</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.accentPrimary} aria-hidden />
+        </TouchableOpacity>
+      </Link>
+
       <View style={styles.contents}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>テーマから読む</Text>
         <View style={styles.chapters}>
@@ -186,6 +199,8 @@ const styles = StyleSheet.create({
   coverTitle: { color: cover.text, fontSize: 25, lineHeight: 35, fontWeight: '700', fontFamily: readingTitleFont },
   coverTitleWide: { fontSize: 38, lineHeight: 48 },
   coverSummary: { color: cover.muted, fontSize: 13, lineHeight: 21 },
+  indexLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 12 },
+  indexLabel: { flex: 1, minWidth: 0, fontSize: 15, lineHeight: 21, fontWeight: '800' },
   contents: { gap: 10 },
   heading: { fontSize: 24, lineHeight: 34, fontWeight: '700', fontFamily: readingTitleFont },
   chapters: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, alignItems: 'stretch' },

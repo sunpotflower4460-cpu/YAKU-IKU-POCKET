@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpa
 import { FieldBookContents } from '../../src/components/FieldBookContents';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
+import { GuideLink } from '../../src/components/GuideLink';
 import { HabitatMap } from '../../src/components/HabitatMap';
 import { PlantNews } from '../../src/components/PlantNews';
 import { findReadingSection, READER_START, type ReaderSection } from '../../src/data/fieldBookSections';
@@ -194,6 +195,9 @@ export default function GuideScreen() {
                     setVisibleCount(PAGE_SIZE);
                   }} />
                 </View>
+                {searching && !topic && !bookmarkedOnly && (
+                  <GuideLink href={{ pathname: '/book/plants', params: { q: query.trim() } }} label="植物の索引でも探す" />
+                )}
                 {feature && (
                   <FieldBookContents
                     feature={feature}
