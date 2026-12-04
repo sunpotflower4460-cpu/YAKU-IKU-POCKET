@@ -20,14 +20,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { scanPlant } from '../../src/utils/aiRecognition';
+import { scanPlant, type ScanOutcome } from '../../src/utils/aiRecognition';
 import { useGameStore } from '../../src/store/useGameStore';
 import { ScanResultModal } from '../../src/components/ScanResultModal';
 import { PhotoReviewModal } from '../../src/components/PhotoReviewModal';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { GuideLink } from '../../src/components/GuideLink';
-import { Plant } from '../../src/types';
-import { IdentificationCandidate } from '../../src/types/observation';
+import {
+  NEXT_PHOTO_GUIDANCE, PHOTO_ISSUE_LABEL, RETAKE_PHOTO_GUIDANCE, TAXON_RANK_LABEL, scanCandidateId,
+  type NextPhotoHint, type PhotoIssue, type PlantScanCandidate,
+} from '../../src/types/plantIdentification';
 import { TraitCheck } from '../../src/types/traitCheck';
 import { SUBJECT_CATEGORY_LABEL } from '../../src/types/subject';
 import { isDemoMode } from '../../src/utils/appMode';
@@ -37,6 +39,8 @@ import { PageMasthead } from '../../src/ui/PageMasthead';
 import { FOCUSED_MAX_WIDTH } from '../../src/theme/layout';
 import { persistObservationPhoto } from '../../src/utils/observationPhotoStorage';
 import { useTheme } from '../../src/theme/ThemeProvider';
+import { assessCandidateSafety } from '../../src/utils/candidateSafety';
+import { generateId } from '../../src/utils/id';
 import {
   CapturedPhoto,
   ORGAN_LABEL,
@@ -45,8 +49,19 @@ import {
 } from '../../src/types/capture';
 
 type ScanState = 'idle' | 'scanning' | 'done';
-type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
+type ScanNotice = {
+  title: string;
+  message: string;
+  canSaveUnidentified: boolean;
+  returnToPhotosLabel?: string;
+  excludedPhotos?: PhotoIssue[];
+};
+type ScanResult = Extract<ScanOutcome, { status: 'identified' }>;
 const DUPLICATE_PHOTO_MESSAGE = 'この写真はすでに観察ノートにあります。別の写真で記録してください。';
+
+function photoIssuesText(issues: readonly PhotoIssue[]) {
+  return issues.map(({ photoIndex, kind }) => `写真 ${photoIndex + 1}　${PHOTO_ISSUE_LABEL[kind]}`).join('\n');
+}
 
 // Stages we actually perform, shown honestly — never a step we don't run
 // (§7.4 "実際に行っていない処理を表示しない").
@@ -97,26 +112,39 @@ export default function ScanScreen() {
   // by organ (whole/leaf/flower/...), sent together for identification.
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
   const [reviewPhotoId, setReviewPhotoId] = useState<string>();
+  const [replacingPhotoId, setReplacingPhotoId] = useState<string>();
+  const [photoFeedback, setPhotoFeedback] = useState<Partial<Record<string, PhotoIssue['kind']>>>({});
   const [scanNotice, setScanNotice] = useState<ScanNotice | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const captureInFlight = useRef(false);
   const [savingObservation, setSavingObservation] = useState(false);
   const [saveError, setSaveError] = useState<string>();
   const [savingUnidentified, setSavingUnidentified] = useState(false);
   const saveInFlight = useRef(false);
-  const [result, setResult] = useState<{
-    plant: Plant;
-    isNewDiscovery: boolean;
-    usedRealAI: boolean;
-    reason?: string;
-    candidates?: IdentificationCandidate[];
-  } | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>();
+  const [suggestedPhoto, setSuggestedPhoto] = useState<NextPhotoHint>();
   const [modalVisible, setModalVisible] = useState(false);
+  const prioritizeRetake = !!scanNotice?.returnToPhotosLabel || !scanNotice?.canSaveUnidentified;
+
+  const candidates = result?.usedRealAI ? result.candidates : undefined;
+  const selectedCandidate = candidates?.find((entry) => scanCandidateId(entry) === selectedCandidateId) ?? candidates?.[0];
+  const selectedPlant = result?.usedRealAI ? selectedCandidate?.plant : result?.plant;
+  const selectedTaxon = selectedCandidate && !selectedCandidate.plant ? selectedCandidate.taxon : undefined;
+  const photoIssues = result?.usedRealAI ? result.excludedPhotos : undefined;
+  const analyzedPhotos = photos.flatMap((photo, index) => photoIssues?.some(({ photoIndex }) => index === photoIndex)
+    ? [] : [{ ...photo, photoNumber: index + 1 }]);
 
   const reviewPhotoIndex = photos.findIndex((photo) => photo.id === reviewPhotoId);
-  const photoUri = photos[0]?.uri ?? null;
+  const replacingPhotoIndex = photos.findIndex((photo) => photo.id === replacingPhotoId);
+  const replacing = replacingPhotoIndex >= 0;
+  const replacementIssue = replacingPhotoId ? photoFeedback[replacingPhotoId] : undefined;
+  const photoUri = scanNotice
+    ? photos.find((_, index) => !scanNotice.excludedPhotos?.some(({ photoIndex, kind }) => photoIndex === index && kind === 'unreadable'))?.uri ?? null
+    : analyzedPhotos[0]?.uri ?? null;
   const cameraControlsLocked = scanState !== 'idle' || capturing || savingUnidentified;
   const hasPhotos = photos.length > 0;
-  const captureDisabled = cameraControlsLocked || photos.length >= MAX_CAPTURE_PHOTOS;
+  const captureDisabled = cameraControlsLocked || (!replacing && photos.length >= MAX_CAPTURE_PHOTOS);
 
   // Animations
   const reduceMotion = useReduceMotion();
@@ -194,44 +222,62 @@ export default function ScanScreen() {
     : capturing
       ? '写真を撮影中...'
       : scanState === 'idle'
-        ? (photos.length === 0
+        ? (replacing ? `写真 ${replacingPhotoIndex + 1} を撮り直します` : photos.length === 0
             ? '植物にカメラをかざしてください'
             : '同じ植物の別の部位も撮影できます')
         : scanState === 'scanning'
           ? processingLabel
           : '候補を確認できます';
 
-  // ── Capture one photo and add it to the set (§7.4 複数写真) ──
+  // Keep the original photo until a replacement is captured successfully.
   async function handleCapturePhoto() {
-    if (capturing || savingUnidentified || photos.length >= MAX_CAPTURE_PHOTOS || !cameraRef.current) return;
+    if (captureDisabled || captureInFlight.current || !cameraRef.current) return;
+    captureInFlight.current = true;
     setCapturing(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       const photo = await cameraRef.current.takePictureAsync({
-        base64: true,
-        quality: 0.8,
+        base64: false,
+        quality: 0.9,
         exif: false,
       });
-      const { uri, base64 } = photo ?? {};
-      if (!uri || !base64) throw new Error('Camera returned an empty photo');
-      setPhotos((prev) => [
-        ...prev,
-        { id: `photo_${Date.now()}_${prev.length}`, uri, base64, organ: 'auto' },
-      ]);
+      const { uri, width, height } = photo ?? {};
+      if (!uri || !width || !height) throw new Error('Camera returned an empty photo');
+      const captured: CapturedPhoto = { id: generateId('photo'), uri, width, height, organ: 'auto' };
+      if (replacing && replacingPhotoId) {
+        setPhotos((prev) => prev.map((item) => item.id === replacingPhotoId ? captured : item));
+        clearPhotoFeedback(replacingPhotoId);
+        setReplacingPhotoId(undefined);
+      } else {
+        setPhotos((prev) => [...prev, captured]);
+      }
+      setSuggestedPhoto(undefined);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       console.error('[Capture] Error:', err);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setScanNotice({ title: '撮影に失敗しました', message: 'カメラの状態を確認して、もう一度お試しください。', canSaveUnidentified: false });
     } finally {
+      captureInFlight.current = false;
       setCapturing(false);
     }
+  }
+
+  function clearPhotoFeedback(id: string) {
+    setPhotoFeedback((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   }
 
   function handleRemovePhoto(id: string) {
     if (savingUnidentified) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setPhotos((prev) => prev.filter((p) => p.id !== id));
+    clearPhotoFeedback(id);
+    if (replacingPhotoId === id) setReplacingPhotoId(undefined);
   }
 
   function handleSelectOrgan(organ: PhotoOrgan) {
@@ -241,7 +287,7 @@ export default function ScanScreen() {
 
   // ── Identify from the captured photo set ──
   async function handleIdentify() {
-    if (cameraControlsLocked || photos.length === 0) return;
+    if (cameraControlsLocked || replacing || photos.length === 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setScanState('scanning');
 
@@ -253,41 +299,94 @@ export default function ScanScreen() {
 
       setProcessingStage('identifying');
       const outcome = await scanPlant(discoveredPlantIds, photos, aiConsentGiven);
+      if (outcome.usedRealAI && outcome.status !== 'error') {
+        const issues = outcome.status === 'invalid_photo'
+          ? [...(outcome.excludedPhotos ?? []), { photoIndex: outcome.photoIndex, kind: 'unreadable' as const }]
+          : outcome.excludedPhotos ?? [];
+        const feedback: Partial<Record<string, PhotoIssue['kind']>> = {};
+        for (const { photoIndex, kind } of issues) {
+          const photo = photos[photoIndex];
+          if (photo) feedback[photo.id] = kind;
+        }
+        setPhotoFeedback(feedback);
+      }
 
       if (outcome.status === 'invalid_photo') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setScanNotice({
           title: '写真を読み取れませんでした',
-          message: `写真 ${outcome.photoIndex + 1} を削除して撮り直してください。ほかの写真はそのまま使えます。`,
+          message: `写真 ${outcome.photoIndex + 1} を開くと、同じ位置で撮り直せます。`,
           canSaveUnidentified: false,
         });
         return;
       }
 
-      // Real AI could not confidently match a database plant. Never invent a
-      // random result — tell the user it could not be identified.
-      if (outcome.status === 'unidentified') {
+      if (outcome.status === 'photo_quality') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
+        setSuggestedPhoto(undefined);
+        const allUnreadable = outcome.excludedPhotos?.length === photos.length &&
+          outcome.excludedPhotos.every(({ kind }) => kind === 'unreadable');
         setScanNotice({
-          title: '植物を特定できませんでした',
-          message: '葉や花がよく見える写真を追加して、もう一度お試しください。写真だけでも観察ノートに残せます。',
-          canSaveUnidentified: true,
+          title: '写真を撮り直す',
+          message: allUnreadable ? '写真を入れ替えて、候補をもう一度確認してください。' : '明るい場所で、葉や花の輪郭にピントを合わせてください。',
+          canSaveUnidentified: !allUnreadable,
+          returnToPhotosLabel: '写真を入れ替える',
+          excludedPhotos: outcome.excludedPhotos,
         });
         return;
       }
 
-      // Subject Router (v3 §12): the photo isn't a vascular plant. Never
-      // force it through species identification — give an honest,
-      // category-specific answer instead of a dead end.
+      if (outcome.status === 'unidentified') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        setScanState('idle');
+        setSuggestedPhoto(outcome.nextPhoto);
+        const caution = assessCandidateSafety([], outcome.cautionPlantIds);
+        const prompt = {
+          unspecified: '候補を絞る手がかりが足りません。',
+          different_candidates: '画像判定の候補が分かれました。',
+          name_unverified: '候補の学名を分類資料で確認できませんでした。',
+          ambiguous_name: 'この学名は複数の植物に使われます。',
+          lookalike: '有毒な植物との見分けに、もう少し特徴が必要です。',
+        }[outcome.reason ?? 'unspecified'];
+        setScanNotice({
+          title: 'もう一枚、違う角度から',
+          message: `${prompt}${NEXT_PHOTO_GUIDANCE[outcome.nextPhoto]}${
+            outcome.reason !== 'lookalike' && (caution.hasDangerousCandidate || caution.hasLookalikeRisk)
+              ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
+          }`,
+          canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
+          returnToPhotosLabel: photos.length < MAX_CAPTURE_PHOTOS ? '写真を撮り足す' : '写真を入れ替える',
+        });
+        return;
+      }
+
+      if (outcome.status === 'catalogue_unavailable') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        setScanState('idle');
+        setSuggestedPhoto(outcome.nextPhoto);
+        const caution = assessCandidateSafety([], outcome.cautionPlantIds);
+        setScanNotice({
+          title: '分類資料につながりませんでした',
+          message: `写真は残っています。時間をおいて、もう一度候補を確認してください。${
+            caution.hasDangerousCandidate || caution.hasLookalikeRisk ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
+          }`,
+          canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
+        });
+        return;
+      }
+
       if (outcome.status === 'out_of_scope') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setScanNotice({
-          title: `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
+          title: outcome.category === 'unclear' ? '写真の特徴が見えにくいようです' : `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
           message: outcome.guidance,
           canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
         });
         return;
       }
@@ -296,26 +395,32 @@ export default function ScanScreen() {
       if (outcome.status === 'error') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setScanState('idle');
+        const errorCopy = {
+          invalid_request: '写真を確認して、もう一度お試しください。',
+          consent_required: '記録タブの設定で、画像解析への同意を確認してください。',
+          too_large: '写真を少ない枚数に絞って、もう一度お試しください。',
+          rate_limited: '現在の解析回数の上限に達しました。時間をおいて試すか、観察ノートに写真を残せます。',
+          not_configured: '画像解析サービスを現在利用できません。観察ノートに写真を残せます。',
+          provider_error: '写真は残っています。通信状況を確認してから、もう一度お試しください。',
+        }[outcome.code];
         setScanNotice({
-          title: 'AIに接続できませんでした',
-          message: '写真を残しています。通信状況を確認してから、もう一度候補を確認してください。',
-          canSaveUnidentified: false,
+          title: '画像解析を完了できませんでした',
+          message: errorCopy,
+          canSaveUnidentified: true,
         });
         return;
       }
 
-      setProcessingStage('safety');
-      await new Promise((r) => setTimeout(r, 300)); // safety lookup is near-instant; keep the stage legible
+      const topPlant = outcome.usedRealAI ? outcome.candidates[0].plant : outcome.plant;
+      if (!outcome.usedRealAI || outcome.candidates.some(({ plant }) => !!plant)) {
+        setProcessingStage('safety');
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      setResult(outcome);
+      setSelectedCandidateId(outcome.usedRealAI ? scanCandidateId(outcome.candidates[0]) : undefined);
+      setSuggestedPhoto(outcome.usedRealAI ? outcome.nextPhoto : undefined);
 
-      setResult({
-        plant: outcome.plant,
-        isNewDiscovery: outcome.isNewDiscovery,
-        usedRealAI: outcome.usedRealAI,
-        reason: outcome.reason,
-        candidates: outcome.candidates,
-      });
-
-      if (outcome.isNewDiscovery) {
+      if (topPlant && !discoveredPlantIds.includes(topPlant.id)) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -333,39 +438,33 @@ export default function ScanScreen() {
 
   // User picked a different candidate in the compare view (§7.5) — switch
   // the result to reflect their choice so it (not the top rank) gets saved.
-  function handleSelectCandidate(candidate: IdentificationCandidate) {
+  function handleSelectCandidate(candidate: PlantScanCandidate) {
     Haptics.selectionAsync();
-    if (result && candidate.plant.id !== result.plant.id) {
+    const id = scanCandidateId(candidate);
+    if (selectedCandidateId !== id) {
       markCandidatesCompared();
+      setSelectedCandidateId(id);
     }
-    setResult((prev) =>
-      prev
-        ? {
-            ...prev,
-            plant: candidate.plant,
-            isNewDiscovery: !discoveredPlantIds.includes(candidate.plant.id),
-            reason: candidate.reason,
-          }
-        : prev
-    );
   }
 
   async function saveObservation(kind: 'candidate' | 'unidentified', traitChecks?: TraitCheck[]) {
-    const candidate = result?.usedRealAI ? result.plant : null;
+    const candidate = result?.usedRealAI ? selectedPlant : undefined;
+    const realResult = result?.usedRealAI === true;
     if (saveInFlight.current || !photoUri) return;
-    if (kind === 'candidate' ? !candidate : !(candidate || scanNotice?.canSaveUnidentified)) return;
+    if (kind === 'candidate' ? !candidate : !(realResult || scanNotice?.canSaveUnidentified)) return;
 
-    const fromCandidateResult = modalVisible && !!candidate;
+    const fromCandidateResult = modalVisible && realResult;
     const setSaving = kind === 'candidate' ? setSavingObservation : setSavingUnidentified;
     function showSaveError(message: string) {
       if (fromCandidateResult) {
         setSaveError(message);
       } else {
-        setScanNotice({
+        setScanNotice((previous) => ({
           title: '観察記録を保存できませんでした',
           message,
           canSaveUnidentified: true,
-        });
+          excludedPhotos: previous?.excludedPhotos,
+        }));
       }
     }
 
@@ -375,9 +474,12 @@ export default function ScanScreen() {
     try {
       const durableUri = await persistObservationPhoto(photoUri);
       const savedPlant = kind === 'candidate' ? candidate : null;
+      const note = selectedTaxon
+        ? `未確認の${TAXON_RANK_LABEL[selectedTaxon.rank]}候補　${selectedTaxon.japaneseName ?? selectedTaxon.scientificName}`
+        : undefined;
       const outcome = savedPlant
         ? recordObservation(savedPlant.id, durableUri, traitChecks)
-        : recordUnidentifiedObservation(durableUri);
+        : recordUnidentifiedObservation(durableUri, note);
       if (outcome !== 'saved') {
         showSaveError(outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE : '候補の植物が図鑑に見つかりませんでした。');
         return;
@@ -386,9 +488,12 @@ export default function ScanScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setScanState('idle');
       setPhotos([]);
+      setPhotoFeedback({});
+      setReplacingPhotoId(undefined);
       setScanNotice(null);
       setModalVisible(false);
       setResult(null);
+      setSuggestedPhoto(undefined);
       if (savedPlant) router.push(`/plant/${savedPlant.id}`);
       else router.navigate('/(tabs)/profile');
     } catch (err) {
@@ -653,23 +758,32 @@ export default function ScanScreen() {
                   <Text style={[styles.photoCount, { color: theme.colors.textSecondary }]}>{photos.length} / {MAX_CAPTURE_PHOTOS} 枚</Text>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStripContent}>
-                  {photos.map((photo, index) => (
-                    <Pressable
-                      key={photo.id}
-                      onPress={() => setReviewPhotoId(photo.id)}
-                      disabled={cameraControlsLocked}
-                      accessibilityRole="button"
-                      accessibilityLabel={`写真 ${index + 1} · ${ORGAN_LABEL[photo.organ]}`}
-                      accessibilityHint="写真の確認、部位の変更、削除"
-                      style={({ pressed }) => [styles.photoTile, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
-                    >
-                      <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityIgnoresInvertColors />
-                      <View style={styles.photoTileLabel}>
-                        <Text style={[styles.photoOrganText, { color: theme.colors.textPrimary }]}>{ORGAN_LABEL[photo.organ]}</Text>
-                        <Ionicons name="create-outline" size={13} color={theme.colors.accentPrimary} />
-                      </View>
-                    </Pressable>
-                  ))}
+                  {photos.map((photo, index) => {
+                    const issue = photoFeedback[photo.id];
+                    const selected = photo.id === replacingPhotoId;
+                    const color = issue ? theme.colors.statusCaution : theme.colors.accentPrimary;
+                    return (
+                      <Pressable
+                        key={photo.id}
+                        onPress={() => setReviewPhotoId(photo.id)}
+                        disabled={cameraControlsLocked}
+                        accessibilityRole="button"
+                        accessibilityLabel={`写真 ${index + 1} · ${ORGAN_LABEL[photo.organ]}${issue ? ` · ${PHOTO_ISSUE_LABEL[issue]}` : ''}`}
+                        accessibilityHint={issue ? '撮り直し方を確認' : '写真の確認、部位の変更、削除'}
+                        style={({ pressed }) => [
+                          styles.photoTile,
+                          { backgroundColor: theme.colors.surfaceSecondary, borderColor: selected ? theme.colors.accentPrimary : issue ? color : 'transparent' },
+                          pressed && styles.buttonPressed,
+                        ]}
+                      >
+                        <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityIgnoresInvertColors />
+                        <View style={styles.photoTileLabel}>
+                          <Text style={[styles.photoOrganText, { color: issue ? color : theme.colors.textPrimary }]}>{index + 1} · {issue ? '要確認' : ORGAN_LABEL[photo.organ]}</Text>
+                          <Ionicons name={issue ? 'alert-circle-outline' : 'create-outline'} size={13} color={color} />
+                        </View>
+                      </Pressable>
+                    );
+                  })}
                 </ScrollView>
               </View>
             )}
@@ -686,14 +800,14 @@ export default function ScanScreen() {
                   ]}
                   onPress={handleCapturePhoto}
                   disabled={captureDisabled}
-                  accessibilityLabel={hasPhotos ? '写真を追加撮影' : '写真を撮影'}
+                  accessibilityLabel={replacing ? `写真 ${replacingPhotoIndex + 1} を撮り直す` : hasPhotos ? '写真を追加撮影' : '写真を撮影'}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: captureDisabled, busy: capturing || savingUnidentified }}
                 >
                   {hasPhotos ? (
                     <>
-                      <Ionicons name="add" size={20} color={theme.colors.accentPrimary} />
-                      <Text style={[styles.addPhotoText, { color: theme.colors.accentPrimary }]}>撮り足す</Text>
+                      <Ionicons name={replacing ? 'camera-outline' : 'add'} size={20} color={theme.colors.accentPrimary} />
+                      <Text style={[styles.addPhotoText, { color: theme.colors.accentPrimary }]}>{replacing ? `写真 ${replacingPhotoIndex + 1} を撮り直す` : '撮り足す'}</Text>
                     </>
                   ) : (
                     <View style={styles.scanBtnInner}>
@@ -703,7 +817,7 @@ export default function ScanScreen() {
                 </Pressable>
               </Animated.View>
 
-              {photos.length > 0 && (
+              {hasPhotos && !replacing && (
                 <Pressable
                   style={({ pressed }) => [
                     styles.identifyBtn,
@@ -721,15 +835,24 @@ export default function ScanScreen() {
                   <Text style={[styles.identifyBtnText, { color: theme.colors.textOnAccent }]} numberOfLines={2}>候補を確認（{photos.length}枚）</Text>
                 </Pressable>
               )}
+              {replacing && (
+                <Pressable onPress={() => setReplacingPhotoId(undefined)} disabled={cameraControlsLocked} accessibilityRole="button" style={styles.cancelRetake}>
+                  <Text style={[styles.addPhotoText, { color: theme.colors.textSecondary }]}>入れ替えをやめる</Text>
+                </Pressable>
+              )}
             </View>
             <Text style={[styles.scanLabel, { color: theme.colors.textSecondary }]}>
               {savingUnidentified
                 ? '未特定の観察記録を保存中…'
                 : capturing
                   ? '写真を保存中…'
-                  : photos.length >= MAX_CAPTURE_PHOTOS
-                    ? `最大${MAX_CAPTURE_PHOTOS}枚まで撮影できます`
-                    : photos.length ? '写真をタップすると部位を変更できます' : 'まずは植物全体を撮影しましょう'}
+                  : replacing && replacementIssue
+                    ? RETAKE_PHOTO_GUIDANCE[replacementIssue]
+                    : suggestedPhoto && hasPhotos
+                    ? NEXT_PHOTO_GUIDANCE[suggestedPhoto]
+                    : photos.length >= MAX_CAPTURE_PHOTOS
+                      ? `最大${MAX_CAPTURE_PHOTOS}枚まで撮影できます`
+                      : photos.length ? '写真をタップすると部位を変更できます' : 'まずは植物全体を撮影しましょう'}
             </Text>
           </>
         )}
@@ -784,8 +907,13 @@ export default function ScanScreen() {
       <PhotoReviewModal
         photo={isFocused ? photos[reviewPhotoIndex] : undefined}
         position={reviewPhotoIndex + 1}
+        issue={reviewPhotoId ? photoFeedback[reviewPhotoId] : undefined}
         onClose={() => setReviewPhotoId(undefined)}
         onSelectOrgan={handleSelectOrgan}
+        onRetake={() => {
+          setReplacingPhotoId(reviewPhotoId);
+          setReviewPhotoId(undefined);
+        }}
         onRemove={() => {
           if (reviewPhotoId) handleRemovePhoto(reviewPhotoId);
           setReviewPhotoId(undefined);
@@ -803,14 +931,17 @@ export default function ScanScreen() {
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
               <Text style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{scanNotice?.title}</Text>
               <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{scanNotice?.message}</Text>
+              {scanNotice?.excludedPhotos?.length ? (
+                <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{photoIssuesText(scanNotice.excludedPhotos)}</Text>
+              ) : null}
             </ScrollView>
             <View style={styles.noticeActions}>
-              <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
-                <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
+              <Pressable style={[styles.noticeButton, { backgroundColor: prioritizeRetake ? theme.colors.accentPrimary : theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
+                <Text style={[styles.noticeButtonText, { color: prioritizeRetake ? theme.colors.textOnAccent : theme.colors.textPrimary }]}>{scanNotice?.returnToPhotosLabel ?? '写真に戻る'}</Text>
               </Pressable>
               {scanNotice?.canSaveUnidentified && (
-                <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
-                  <Text style={[styles.noticeButtonText, { color: theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
+                <Pressable style={[styles.noticeButton, { backgroundColor: prioritizeRetake ? theme.colors.surfaceSecondary : theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
+                  <Text style={[styles.noticeButtonText, { color: prioritizeRetake ? theme.colors.textPrimary : theme.colors.textOnAccent }]}>{savingUnidentified ? '保存中…' : '未特定として保存'}</Text>
                 </Pressable>
               )}
             </View>
@@ -820,16 +951,21 @@ export default function ScanScreen() {
 
       <ScanResultModal
         visible={isFocused && modalVisible}
-        plant={result?.plant ?? null}
-        isNewDiscovery={result?.isNewDiscovery ?? false}
+        plant={selectedPlant ?? null}
+        taxon={selectedTaxon}
+        isNewDiscovery={!!selectedPlant && !discoveredPlantIds.includes(selectedPlant.id)}
         usedRealAI={result?.usedRealAI ?? false}
         isDemo={!result?.usedRealAI}
         savingAs={savingObservation ? 'candidate' : savingUnidentified ? 'unidentified' : undefined}
-        reason={result?.reason}
-        candidates={result?.candidates}
-        selectedPlantId={result?.plant.id}
+        reason={result?.usedRealAI ? selectedCandidate?.reason : undefined}
+        candidates={candidates}
+        selectedCandidateId={selectedCandidateId}
         onSelectCandidate={handleSelectCandidate}
-        photos={photos}
+        nextPhoto={suggestedPhoto}
+        photos={analyzedPhotos}
+        capturedPhotoCount={photos.length}
+        review={result?.usedRealAI ? result.review : undefined}
+        excludedPhotoText={photoIssues?.length ? photoIssuesText(photoIssues) : undefined}
         saveError={saveError}
         onAddToZukan={(traitChecks) => saveObservation('candidate', traitChecks)}
         onSaveUnidentified={() => saveObservation('unidentified')}
@@ -1037,12 +1173,13 @@ const styles = StyleSheet.create({
   photoTrayTitle: { fontSize: 13, lineHeight: 18, fontWeight: '800' },
   photoCount: { fontSize: 12, lineHeight: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
   photoStripContent: { gap: 7 },
-  photoTile: { width: 76, borderRadius: 10, padding: 3, gap: 2 },
+  photoTile: { width: 84, borderRadius: 10, padding: 3, gap: 2, borderWidth: 1 },
   photoThumb: { width: '100%', height: 42, borderRadius: 7 },
   photoTileLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 3, gap: 2 },
   photoOrganText: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
   addPhotoBtn: { width: 'auto', height: 'auto', minHeight: 52, flexDirection: 'row', gap: 4, borderRadius: 15, paddingHorizontal: 10, paddingVertical: 8, marginBottom: 0, shadowOpacity: 0, elevation: 0 },
   addPhotoText: { flexShrink: 1, fontSize: 13, lineHeight: 19, fontWeight: '800' },
+  cancelRetake: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   noticeOverlay: { flex: 1, padding: 16, justifyContent: 'center' },
   noticeCard: { width: '100%', maxWidth: 440, maxHeight: '100%', alignSelf: 'center', borderRadius: 22, overflow: 'hidden' },
   noticeScroll: { flexShrink: 1 },
