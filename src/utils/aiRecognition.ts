@@ -3,7 +3,10 @@ import type { CapturedPhoto } from '../types/capture';
 import {
   AI_CONSENT_VERSION, MAX_IDENTIFY_BODY_BYTES, type IdentifyErrorCode, type IdentifyPhoto,
 } from '../types/identifyProtocol';
-import { NEXT_PHOTO_GUIDANCE, PHOTO_ISSUE_LABEL, TAXON_RANK_LABEL, type PlantIdentificationOutcome, type PlantScanCandidate } from '../types/plantIdentification';
+import {
+  NEXT_PHOTO_GUIDANCE, PHOTO_ISSUE_LABEL, TAXON_RANK_LABEL,
+  type PhotoIssue, type PlantIdentificationOutcome, type PlantScanCandidate,
+} from '../types/plantIdentification';
 import { IDENTIFY_URL, isDemoMode } from './appMode';
 import { encodeScanPhoto } from './encodeScanPhoto';
 import { ScanResult, recognizePlant } from './mockAI';
@@ -32,11 +35,11 @@ async function preparePhoto(photo: CapturedPhoto, maxEncodedLength: number): Pro
 
 const LOCAL_PLANTS = new Map(PLANTS.map((plant) => [plant.id, plant]));
 
-function readOutcome(value: unknown): PlantIdentificationOutcome {
+function readOutcome(value: unknown, photoCount: number): PlantIdentificationOutcome {
   if (!value || typeof value !== 'object') throw new Error('Invalid identification response');
   const outcome = value as PlantIdentificationOutcome;
   if (outcome.excludedPhotos && (!Array.isArray(outcome.excludedPhotos) || outcome.excludedPhotos.some((issue) =>
-    !issue || !Number.isInteger(issue.photoIndex) || issue.photoIndex < 0 ||
+    !issue || !Number.isInteger(issue.photoIndex) || issue.photoIndex < 0 || issue.photoIndex >= photoCount ||
       !Object.prototype.hasOwnProperty.call(PHOTO_ISSUE_LABEL, issue.kind)))) {
     throw new Error('Invalid image assessment');
   }
@@ -63,6 +66,8 @@ function readOutcome(value: unknown): PlantIdentificationOutcome {
       if (Object.prototype.hasOwnProperty.call(NEXT_PHOTO_GUIDANCE, outcome.nextPhoto)) return outcome;
       break;
     case 'invalid_photo':
+      if (Number.isInteger(outcome.photoIndex) && outcome.photoIndex >= 0 && outcome.photoIndex < photoCount) return outcome;
+      break;
     case 'photo_quality':
     case 'out_of_scope':
       return outcome;
@@ -82,10 +87,20 @@ export async function scanPlant(
 
   const maxEncodedLength = Math.min(1_950_000, Math.floor((MAX_IDENTIFY_BODY_BYTES - 4096) / photos.length));
   const upload: IdentifyPhoto[] = [];
+  const uploadedIndices: number[] = [];
+  const localIssues: PhotoIssue[] = [];
   for (const [photoIndex, photo] of photos.entries()) {
     const prepared = await preparePhoto(photo, maxEncodedLength);
-    if (!prepared) return { status: 'invalid_photo', photoIndex, usedRealAI: true };
+    if (!prepared) {
+      localIssues.push({ photoIndex, kind: 'unreadable' });
+      continue;
+    }
     upload.push(prepared);
+    uploadedIndices.push(photoIndex);
+  }
+  if (!upload.length) {
+    return photos.length === 1 ? { status: 'invalid_photo', photoIndex: 0, usedRealAI: true }
+      : { status: 'photo_quality', excludedPhotos: localIssues, usedRealAI: true };
   }
 
   const controller = new AbortController();
@@ -105,7 +120,14 @@ export async function scanPlant(
         code === 'consent_required' || code === 'too_large';
       return { status: 'error', usedRealAI: true, code: supported ? code : 'provider_error' };
     }
-    return { ...readOutcome(value), usedRealAI: true };
+    const outcome = readOutcome(value, upload.length);
+    const excludedPhotos = [...localIssues, ...(outcome.excludedPhotos ?? []).map((issue) => ({
+      ...issue, photoIndex: uploadedIndices[issue.photoIndex],
+    }))].sort((a, b) => a.photoIndex - b.photoIndex);
+    if (outcome.status === 'invalid_photo') {
+      return { ...outcome, photoIndex: uploadedIndices[outcome.photoIndex], excludedPhotos, usedRealAI: true };
+    }
+    return { ...outcome, excludedPhotos, usedRealAI: true };
   } catch {
     return { status: 'error', usedRealAI: true, code: 'provider_error' };
   } finally {

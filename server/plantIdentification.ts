@@ -45,7 +45,7 @@ type Frontier = {
 type Scope = { name: string; taxon?: ReferencedPlantTaxon };
 
 function isFineRank(rank: string): rank is FineRank {
-  return rank === 'species' || rank === 'subspecies' || rank === 'variety';
+  return rank === 'species' || rank === 'subspecies' || rank === 'variety' || rank === 'form';
 }
 
 function isPlantSubject(subject: SubjectCategory): subject is PlantSubject {
@@ -74,6 +74,10 @@ function catalogMatch(entries?: TaxonConceptSeed[]) {
   return entries?.length === 1 ? entries[0] : undefined;
 }
 
+function catalogEntryFor(taxon: ReferencedPlantTaxon) {
+  return catalogMatch(catalogByCol.get(taxon.id)) ?? catalogMatch(catalogByName.get(normalizeScientificName(taxon.scientificName)));
+}
+
 function choosePlant(entry?: TaxonConceptSeed, stage?: string): Plant | undefined {
   if (!entry) return undefined;
   if (entry.productPlantIds.length === 1) return getPlantById(entry.productPlantIds[0]);
@@ -92,7 +96,7 @@ function scopeFor(candidate: Candidate, rank: PlantTaxonScope): Scope | undefine
   if (parent) return { name: parent.scientificName, taxon: parent };
   if (!candidate.plant || !isFineRank(candidate.rank)) return undefined;
   if (rank === 'species') {
-    return { name: candidate.name.split(/ (?:subsp\.|var\.) /)[0] };
+    return { name: candidate.name.split(/ (?:subsp\.|var\.|f\.) /)[0] };
   }
 
   const taxonomy = getPlantDefinitionById(candidate.plant.id)?.taxonomy;
@@ -131,10 +135,11 @@ function needsLookalikeEvidence(entry?: TaxonConceptSeed): boolean {
   return (entry?.productPlantIds ?? []).some((id) => getPlantById(id)?.danger === 'RED' || hasDangerousLookalike(id));
 }
 
-/** Reproductive parts must be reported by both image services, independently of the app's photo labels. */
-function hasSharedReproductivePart(sources: readonly VisionObservation[]): boolean {
-  return new Set(sources.map(({ provider }) => provider)).size >= 2 &&
-    (['flower', 'fruit'] as const).some((part) => sources.every((source) => source.reproductiveParts?.includes(part)));
+/** Check the same photo independently of the labels applied in the camera. */
+function sharedReproductivePart(sources: readonly VisionObservation[]) {
+  if (new Set(sources.map(({ provider }) => provider)).size < 2) return undefined;
+  return sources[0].reproductiveParts?.find(({ photoIndex, organ }) => sources.every((source) =>
+    source.reproductiveParts?.some((part) => part.photoIndex === photoIndex && part.organ === organ)));
 }
 
 /** Taxonomy confirms the names proposed by the image services. It does not read or validate photographs. */
@@ -191,18 +196,13 @@ export async function resolveIdentification(
 
     const taxon = await lookup(proposal.scientificName, proposal.rank);
     if (!taxon) return null;
-    const linked = canUseCatalog && isFineRank(taxon.rank)
-      ? catalogMatch(catalogByCol.get(taxon.id)) ?? catalogMatch(catalogByName.get(normalizeScientificName(taxon.scientificName)))
-      : undefined;
+    const linked = canUseCatalog && isFineRank(taxon.rank) ? catalogEntryFor(taxon) : undefined;
     const parent = taxon.parents.species;
-    const related = parent
-      ? catalogMatch(catalogByCol.get(parent.id)) ?? catalogMatch(catalogByName.get(normalizeScientificName(parent.scientificName)))
-      : undefined;
-    noteRisk(linked);
-    noteRisk(related);
+    const related = [linked, parent && catalogEntryFor(parent), ...(taxon.ambiguousTaxa ?? []).map(catalogEntryFor)];
+    related.forEach(noteRisk);
     return {
       name: taxon.scientificName, rank: taxon.rank, plant: choosePlant(linked, proposal.plantName), catalogueId: taxon.id, taxon, proposal,
-      requiresLookalikeEvidence: needsLookalikeEvidence(linked) || needsLookalikeEvidence(related),
+      requiresLookalikeEvidence: related.some(needsLookalikeEvidence),
     };
   }
 
@@ -239,15 +239,17 @@ export async function resolveIdentification(
   const first = fine[0]?.candidates[0];
   const candidates = fine.flatMap((part) => part.candidates);
   const incomplete = fine.some((part) => !part.complete);
-  const preciseAgreement = !!first && fine.every((part) => part.strongLeader && sameCandidate(first, part.candidates[0]));
+  const preciseAgreement = !!first && isFineRank(first.rank) && fine.every((part) => part.strongLeader && sameCandidate(first, part.candidates[0]));
   const requiresEvidence = candidates.some((candidate) => candidate.requiresLookalikeEvidence);
-  const holdForLookalike = requiresEvidence && (!preciseAgreement || !hasSharedReproductivePart(sources));
+  const sharedPart = sharedReproductivePart(sources);
+  const holdForLookalike = requiresEvidence && (!preciseAgreement || !sharedPart);
   const nextPhoto = holdForLookalike
-    ? (sources.some((source) => source.reproductiveParts?.includes('flower')) ? 'fruit' : 'flower')
+    ? (sharedPart?.organ === 'flower' ? 'fruit' : 'flower')
     : suggestedPhoto;
   const reason: IdentificationLimit | undefined = holdForLookalike
     ? 'lookalike'
-    : incomplete ? 'name_unverified' : candidates.some((candidate) => first && !sameCandidate(first, candidate))
+    : candidates.some(({ taxon }) => taxon?.ambiguousTaxa) ? 'ambiguous_name'
+      : incomplete ? 'name_unverified' : candidates.some((candidate) => first && !sameCandidate(first, candidate))
       ? 'different_candidates'
       : undefined;
   const cautionPlantIds = () => [...caution].sort();
@@ -290,7 +292,7 @@ export async function resolveIdentification(
     const seen = [representative];
     const verified = (await Promise.all(alternatives.map(validate))).flatMap((candidate) => {
       if (!candidate || candidate.rank !== first.rank || seen.some((previous) => sameCandidate(previous, candidate)) ||
-          (candidate.requiresLookalikeEvidence && !hasSharedReproductivePart(sources))) return [];
+          (candidate.requiresLookalikeEvidence && !sharedPart)) return [];
       seen.push(candidate);
       return [asDisplayCandidate(candidate)];
     });

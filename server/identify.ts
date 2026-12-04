@@ -89,15 +89,18 @@ export async function handleIdentify(request: Request, dependencies: IdentifyDep
     const excludedPhotos: PhotoIssue[] = [];
     for (const [photoIndex, candidate] of photos.entries()) {
       const result = await assessIdentificationPhoto(candidate);
-      if ('invalid' in result) return json({ status: 'invalid_photo', photoIndex });
-      if ('issue' in result) excludedPhotos.push({ photoIndex, kind: result.issue });
+      if ('invalid' in result) excludedPhotos.push({ photoIndex, kind: 'unreadable' });
+      else if ('issue' in result) excludedPhotos.push({ photoIndex, kind: result.issue });
       else if (prepared.some(({ image }) => image.equals(result.photo.image))) {
         excludedPhotos.push({ photoIndex, kind: 'duplicate' });
       } else {
         prepared.push(result.photo);
       }
     }
-    if (!prepared.length) return json({ status: 'photo_quality', excludedPhotos });
+    if (!prepared.length) {
+      if (photos.length === 1 && excludedPhotos[0]?.kind === 'unreadable') return json({ status: 'invalid_photo', photoIndex: 0 });
+      return json({ status: 'photo_quality', excludedPhotos });
+    }
 
     enforceRateLimit(await dependencies.rateLimit.providerCall());
     const results = await Promise.allSettled(dependencies.providers.map((provider) => provider(prepared)));

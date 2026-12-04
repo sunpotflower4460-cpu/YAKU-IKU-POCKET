@@ -48,7 +48,13 @@ import {
 } from '../../src/types/capture';
 
 type ScanState = 'idle' | 'scanning' | 'done';
-type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean; returnToPhotosLabel?: string };
+type ScanNotice = {
+  title: string;
+  message: string;
+  canSaveUnidentified: boolean;
+  returnToPhotosLabel?: string;
+  excludedPhotos?: PhotoIssue[];
+};
 type ScanResult = Extract<ScanOutcome, { status: 'identified' }>;
 const DUPLICATE_PHOTO_MESSAGE = 'この写真はすでに観察ノートにあります。別の写真で記録してください。';
 
@@ -127,7 +133,9 @@ export default function ScanScreen() {
     : photos;
 
   const reviewPhotoIndex = photos.findIndex((photo) => photo.id === reviewPhotoId);
-  const photoUri = analyzedPhotos[0]?.uri ?? null;
+  const photoUri = scanNotice
+    ? photos.find((_, index) => !scanNotice.excludedPhotos?.some(({ photoIndex, kind }) => photoIndex === index && kind === 'unreadable'))?.uri ?? null
+    : analyzedPhotos[0]?.uri ?? null;
   const cameraControlsLocked = scanState !== 'idle' || capturing || savingUnidentified;
   const hasPhotos = photos.length > 0;
   const captureDisabled = cameraControlsLocked || photos.length >= MAX_CAPTURE_PHOTOS;
@@ -284,11 +292,14 @@ export default function ScanScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setSuggestedPhoto(undefined);
+        const allUnreadable = outcome.excludedPhotos?.length === photos.length &&
+          outcome.excludedPhotos.every(({ kind }) => kind === 'unreadable');
         setScanNotice({
           title: '写真を撮り直す',
-          message: `明るい場所で、葉や花の輪郭にピントを合わせてください。\n\n${photoIssuesText(outcome.excludedPhotos ?? [])}`,
-          canSaveUnidentified: true,
+          message: allUnreadable ? '写真を入れ替えて、候補をもう一度確認してください。' : '明るい場所で、葉や花の輪郭にピントを合わせてください。',
+          canSaveUnidentified: !allUnreadable,
           returnToPhotosLabel: '写真を入れ替える',
+          excludedPhotos: outcome.excludedPhotos,
         });
         return;
       }
@@ -298,11 +309,13 @@ export default function ScanScreen() {
         setScanState('idle');
         setSuggestedPhoto(outcome.nextPhoto);
         const caution = assessCandidateSafety([], outcome.cautionPlantIds);
-        const prompt = outcome.reason === 'different_candidates'
-          ? '画像判定の候補が分かれました。'
-          : outcome.reason === 'name_unverified' ? '候補の学名を分類資料で確認できませんでした。'
-            : outcome.reason === 'lookalike' ? '有毒な植物との見分けに、もう少し特徴が必要です。'
-              : '候補を絞る手がかりが足りません。';
+        const prompt = {
+          unspecified: '候補を絞る手がかりが足りません。',
+          different_candidates: '画像判定の候補が分かれました。',
+          name_unverified: '候補の学名を分類資料で確認できませんでした。',
+          ambiguous_name: 'この学名は複数の植物に使われます。',
+          lookalike: '有毒な植物との見分けに、もう少し特徴が必要です。',
+        }[outcome.reason ?? 'unspecified'];
         setScanNotice({
           title: 'もう一枚、違う角度から',
           message: `${prompt}${NEXT_PHOTO_GUIDANCE[outcome.nextPhoto]}${
@@ -310,6 +323,7 @@ export default function ScanScreen() {
               ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
           }`,
           canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
           returnToPhotosLabel: photos.length < MAX_CAPTURE_PHOTOS ? '写真を撮り足す' : '写真を入れ替える',
         });
         return;
@@ -326,6 +340,7 @@ export default function ScanScreen() {
             caution.hasDangerousCandidate || caution.hasLookalikeRisk ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
           }`,
           canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
         });
         return;
       }
@@ -337,6 +352,7 @@ export default function ScanScreen() {
           title: outcome.category === 'unclear' ? '写真の特徴が見えにくいようです' : `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
           message: outcome.guidance,
           canSaveUnidentified: true,
+          excludedPhotos: outcome.excludedPhotos,
         });
         return;
       }
@@ -409,11 +425,12 @@ export default function ScanScreen() {
       if (fromCandidateResult) {
         setSaveError(message);
       } else {
-        setScanNotice({
+        setScanNotice((previous) => ({
           title: '観察記録を保存できませんでした',
           message,
           canSaveUnidentified: true,
-        });
+          excludedPhotos: previous?.excludedPhotos,
+        }));
       }
     }
 
@@ -857,6 +874,9 @@ export default function ScanScreen() {
               <Ionicons name="information-circle-outline" size={30} color={theme.colors.accentPrimary} />
               <Text style={[styles.noticeTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{scanNotice?.title}</Text>
               <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{scanNotice?.message}</Text>
+              {scanNotice?.excludedPhotos?.length ? (
+                <Text style={[styles.noticeMessage, { color: theme.colors.textSecondary }]}>{photoIssuesText(scanNotice.excludedPhotos)}</Text>
+              ) : null}
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: prioritizeRetake ? theme.colors.accentPrimary : theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">

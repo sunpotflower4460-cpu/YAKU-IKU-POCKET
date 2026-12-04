@@ -14,7 +14,11 @@ const mapleVariety: VerifiedPlantTaxon = {
 };
 const records: Record<string, VerifiedPlantTaxon> = {
   'Fatsia japonica': { id: '3DVXK', rank: 'species', scientificName: 'Fatsia japonica', parents: { genus, family } },
-  'Aralia japonica': { id: '3DVXK', rank: 'species', scientificName: 'Fatsia japonica', parents: { genus, family } },
+  'Dimorphanthus japonicus': { id: '3DVXK', rank: 'species', scientificName: 'Fatsia japonica', parents: { genus, family } },
+  'Aralia japonica': { ...family, parents: {}, ambiguousTaxa: [
+    { id: '3DVXK', rank: 'species', scientificName: 'Fatsia japonica' },
+    { id: 'G4SD', rank: 'species', scientificName: 'Aralia elata' },
+  ] },
   'Fatsia polycarpa': { id: 'SPEC2', rank: 'species', scientificName: 'Fatsia polycarpa', parents: { genus, family } },
   Fatsia: { ...genus, parents: { family } },
   Aralia: { id: '4KJX', rank: 'genus', scientificName: 'Aralia', parents: { family } },
@@ -53,7 +57,7 @@ describe('candidate reliability across image providers', () => {
   it('uses accepted names to find agreement across providers and returns each named taxon once', async () => {
     const result = await resolveIdentification([
       observation('plantnet', [proposition('Fatsia japonica', 0.91)]),
-      observation('claude', [proposition('Aralia japonica', 0.92)]),
+      observation('claude', [proposition('Dimorphanthus japonicus', 0.92)]),
     ], photos, names());
     expect(result).toMatchObject({
       status: 'identified', candidates: [{ taxon: { id: '3DVXK', scientificName: 'Fatsia japonica' } }],
@@ -81,6 +85,16 @@ describe('candidate reliability across image providers', () => {
       plant: { id: 'p006' }, acceptedScientificName: 'Pueraria montana var. lobata',
     }] });
     expect(sources.lookup).not.toHaveBeenCalled();
+  });
+
+  it('shows a broad candidate even when both image providers choose the same ambiguous name', async () => {
+    const result = await resolveIdentification([
+      observation('plantnet', [proposition('Aralia japonica', 0.91)]),
+      observation('claude', [proposition('Aralia japonica', 0.92)]),
+    ], photos, names());
+    expect(result).toMatchObject({
+      status: 'identified', candidates: [{ taxon: family }], review: { mode: 'broader', limitedBy: 'ambiguous_name' },
+    });
   });
 
   it('uses a verified variety when both providers report the same accepted variety, including synonyms', async () => {
@@ -157,17 +171,26 @@ describe('candidate reliability across image providers', () => {
   it('keeps a high-risk pair provisional when both names agree but the photos are only tagged as flower', async () => {
     const proposals = [proposition('Oenanthe javanica', 0.98)];
     const result = await resolveIdentification([
-      observation('plantnet', proposals, { reproductiveParts: ['flower'] }),
+      observation('plantnet', proposals, { reproductiveParts: [{ photoIndex: 0, organ: 'flower' }] }),
       observation('claude', proposals, { reproductiveParts: [] }),
     ], [{ ...photos[0], organ: 'flower' }], names());
     expect(result).toMatchObject({ status: 'unidentified', reason: 'lookalike', cautionPlantIds: ['p008'] });
   });
 
-  it('shows the caution alongside a high-risk species candidate when both providers see the same diagnostic part', async () => {
+  it('withholds a high-risk species when the services report flowers on different photos', async () => {
     const proposals = [proposition('Oenanthe javanica', 0.98)];
     const result = await resolveIdentification([
-      observation('plantnet', proposals, { reproductiveParts: ['fruit'] }),
-      observation('claude', proposals, { reproductiveParts: ['fruit'] }),
+      observation('plantnet', proposals, { reproductiveParts: [{ photoIndex: 0, organ: 'flower' }] }),
+      observation('claude', proposals, { reproductiveParts: [{ photoIndex: 1, organ: 'flower' }] }),
+    ], [...photos, { organ: 'flower', image: Buffer.from('another view') }], names());
+    expect(result).toMatchObject({ status: 'unidentified', reason: 'lookalike', nextPhoto: 'flower', cautionPlantIds: ['p008'] });
+  });
+
+  it('shows the caution alongside a high-risk candidate when both services see the part in the same photo', async () => {
+    const proposals = [proposition('Oenanthe javanica', 0.98)];
+    const result = await resolveIdentification([
+      observation('plantnet', proposals, { reproductiveParts: [{ photoIndex: 0, organ: 'fruit' }] }),
+      observation('claude', proposals, { reproductiveParts: [{ photoIndex: 0, organ: 'fruit' }] }),
     ], photos, names());
     expect(result).toMatchObject({ status: 'identified', candidates: [{ plant: { id: 'p008' } }], review: { cautionPlantIds: ['p008'] } });
   });
@@ -298,76 +321,140 @@ describe('candidate reliability across image providers', () => {
 });
 
 describe('strict scientific name resolution', () => {
-  const good = {
-    usage: { key: '3DVXK', name: 'Fatsia japonica (Thunb.) Decne. & Planch.', canonicalName: 'Fatsia japonica', rank: 'SPECIES', status: 'ACCEPTED' },
-    diagnostics: { matchType: 'EXACT' },
-    classification: [
-      { key: 'P', rank: 'KINGDOM', name: 'Plantae' },
-      { key: 'TP', rank: 'PHYLUM', name: 'Tracheophyta' },
-      { key: 'GEN1', rank: 'GENUS', name: 'Fatsia' },
-    ],
-  };
+  const plantLineage = [
+    { id: 'P', rank: 'kingdom', name: 'Plantae' },
+    { id: 'TP', rank: 'phylum', name: 'Tracheophyta' },
+  ];
+  const fatsia = { id: '3DVXK', rank: 'species', name: 'Fatsia japonica', status: 'accepted' };
+  const acer = { id: maple.id, rank: 'species', name: maple.scientificName, status: 'accepted' };
+  const variety = { id: '5LXZX', rank: 'variety', name: 'Acer palmatum var. amoenum', status: 'accepted' };
+  type Usage = { id: string; name: string; rank: string; status?: string };
+
+  function row(usage: Usage, parents: Usage[], accepted?: Usage) {
+    const toReference = ({ id, rank, name, status }: Usage) => ({ id, status, name: { rank, scientificName: name } });
+    return {
+      usage: { ...toReference(usage), ...(accepted ? { accepted: toReference(accepted) } : {}) },
+      classification: [...parents, ...(accepted ? [accepted] : []), usage],
+    };
+  }
+
+  function page(...usages: ReturnType<typeof row>[]) {
+    return Response.json({ total: usages.length, result: usages });
+  }
+
   afterEach(() => jest.restoreAllMocks());
 
-  it('uses strict catalogue queries and keeps the verified parent for coarser matching', async () => {
-    const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(good));
+  it('uses the pinned exact-name search and checks the verified parent', async () => {
+    const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValue(page(row(fatsia, [
+      ...plantLineage, { id: 'GEN1', rank: 'genus', name: 'Fatsia' },
+    ])));
     await expect(lookupPlantTaxon('Fatsia japonica', 'species', 'vascular_plant')).resolves.toMatchObject({
       id: '3DVXK', parents: { genus: { id: 'GEN1', scientificName: 'Fatsia' } },
     });
-    expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('strict=true'), {
-      headers: { Accept: 'application/json' }, signal: expect.anything(),
-    });
+    const request = new URL(String(fetcher.mock.calls[0][0]));
+    expect(request.pathname).toBe('/dataset/316441/nameusage/search');
+    expect(request.searchParams.get('q')).toBe('Fatsia japonica');
+    expect(request.searchParams.get('type')).toBe('EXACT');
   });
 
-  it('rejects fuzzy results, different plant groups and incorrect ranks', async () => {
+  it('rejects near matches, other plant groups, mismatched ranks and partial search pages', async () => {
+    const good = row(fatsia, plantLineage);
     const fetcher = jest.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(Response.json({ ...good, diagnostics: { matchType: 'FUZZY' } }))
-      .mockImplementation(async () => Response.json(good));
-    await expect(lookupPlantTaxon('Fatsia japonica', 'species')).resolves.toBeNull();
+      .mockResolvedValueOnce(page(good))
+      .mockResolvedValueOnce(page(good))
+      .mockResolvedValueOnce(page(good))
+      .mockResolvedValueOnce(Response.json({ total: 13, result: [good] }));
+    await expect(lookupPlantTaxon('Fatsia japonicum', 'species')).resolves.toBeNull();
     await expect(lookupPlantTaxon('Fatsia japonica', 'species', 'bryophyte')).resolves.toBeNull();
     await expect(lookupPlantTaxon('Fatsia', 'genus')).resolves.toBeNull();
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    await expect(lookupPlantTaxon('Fatsia japonica', 'species')).resolves.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
 
-  it('restores the rank marker in a verified variety and keeps its species ancestor', async () => {
-    const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({
-      ...good,
-      usage: { key: '5LXZX', name: 'Acer palmatum var. amoenum', canonicalName: 'Acer palmatum amoenum', rank: 'VARIETY', status: 'ACCEPTED' },
-      classification: [...good.classification.slice(0, 2), { key: '94G9', rank: 'SPECIES', name: 'Acer palmatum' }],
-    }));
-    await expect(lookupPlantTaxon('Acer palmatum var. amoenum', 'variety')).resolves.toMatchObject({
-      id: '5LXZX', rank: 'variety', scientificName: 'Acer palmatum var. amoenum', parents: { species: maple },
+  it('restores ranked forms and keeps their species ancestor', async () => {
+    const daucus = { id: '6CFRZ', rank: 'species', name: 'Daucus carota' };
+    const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValue(page(row(
+      { id: 'CW9MY', rank: 'form', name: 'Daucus carota f. carota', status: 'accepted' },
+      [...plantLineage, daucus],
+    )));
+    await expect(lookupPlantTaxon('Daucus carota forma carota', 'form')).resolves.toMatchObject({
+      id: 'CW9MY', rank: 'form', scientificName: 'Daucus carota f. carota',
+      parents: { species: { id: daucus.id, scientificName: daucus.name } },
     });
-    expect(new URL(String(fetcher.mock.calls[0][0])).searchParams.get('taxonRank')).toBe('VARIETY');
+    expect(new URL(String(fetcher.mock.calls[0][0])).searchParams.get('q')).toBe('Daucus carota f. carota');
   });
 
-  it('uses the accepted rank for an exact synonym when the authority includes that accepted taxon in its classification', async () => {
-    const response = {
-      ...good,
-      usage: { key: '5LQPG', name: 'Veratrum album subsp. oxysepalum', canonicalName: 'Veratrum album oxysepalum', rank: 'SUBSPECIES', status: 'SYNONYM' },
-      acceptedUsage: { key: '7FNJV', name: 'Veratrum oxysepalum', canonicalName: 'Veratrum oxysepalum', rank: 'SPECIES' },
-      classification: [...good.classification.slice(0, 2), { key: '7FNJV', rank: 'SPECIES', name: 'Veratrum oxysepalum' }],
-    };
-    const fetcher = jest.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(Response.json(response))
-      .mockResolvedValueOnce(Response.json({ ...response, classification: response.classification.slice(0, 2) }));
+  it('combines duplicate exact synonyms of one accepted plant without treating them as ambiguity', async () => {
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(page(
+      row({ id: '5LY23', rank: 'variety', name: 'Acer palmatum var. matsumurae', status: 'synonym' }, [...plantLineage, acer], variety),
+      row({ id: '5LY24', rank: 'variety', name: 'Acer palmatum var. matsumurae', status: 'synonym' }, [...plantLineage, acer], variety),
+    ));
+    await expect(lookupPlantTaxon('Acer palmatum var. matsumurae', 'variety')).resolves.toMatchObject({
+      id: variety.id, rank: 'variety', scientificName: variety.name, parents: { species: maple },
+    });
+  });
+
+  it('requires a cross-rank synonym to appear with the accepted record in the classification', async () => {
+    const usage = { id: '5LQPG', rank: 'subspecies', name: 'Veratrum album subsp. oxysepalum', status: 'synonym' };
+    const accepted = { id: '7FNJV', rank: 'species', name: 'Veratrum oxysepalum', status: 'accepted' };
+    const correctlyLinked = row(usage, plantLineage, accepted);
+    jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(page(correctlyLinked))
+      .mockResolvedValueOnce(page({ ...correctlyLinked, classification: [...plantLineage, usage] }));
     await expect(lookupPlantTaxon('Veratrum album ssp. oxysepalum', 'subspecies')).resolves.toMatchObject({
-      id: '7FNJV', rank: 'species', scientificName: 'Veratrum oxysepalum',
+      id: accepted.id, rank: 'species', scientificName: accepted.name,
     });
     await expect(lookupPlantTaxon('Veratrum album ssp. oxysepalum', 'subspecies')).resolves.toBeNull();
-    expect(new URL(String(fetcher.mock.calls[0][0])).searchParams.get('scientificName')).toBe('Veratrum album subsp. oxysepalum');
   });
 
-  it('keeps moss and plant algae lookups under their verified taxonomic groups', async () => {
+  it('uses the hybrid marker from the authority and does not invent it for an ordinary species', async () => {
+    const lemon = { id: '9XK4K', rank: 'species', name: 'Citrus × limon', status: 'accepted' };
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => new URL(String(input)).searchParams.get('q')?.startsWith('Citrus')
+      ? page(row(lemon, plantLineage)) : page(row(fatsia, plantLineage)));
+    for (const name of ['Citrus x limon', 'Citrus × limon', 'Citrus limon']) {
+      await expect(lookupPlantTaxon(name, 'species')).resolves.toMatchObject({ id: lemon.id, scientificName: lemon.name });
+    }
+    await expect(lookupPlantTaxon('Fatsia × japonica', 'species')).resolves.toBeNull();
+  });
+
+  it('keeps only the common genus when the same authorless name refers to distinct concepts', async () => {
+    const asplenium = { id: '346X', rank: 'genus', name: 'Asplenium' };
+    const name = 'Asplenium trichomanes';
+    const incisum = { id: '686W3', rank: 'species', name: 'Asplenium incisum', status: 'accepted' };
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(page(
+      row({ id: 'HLPN', rank: 'species', name, status: 'accepted' }, [...plantLineage, asplenium]),
+      row({ id: 'HLPP', rank: 'species', name, status: 'ambiguous synonym' }, [...plantLineage, asplenium], incisum),
+    ));
+    await expect(lookupPlantTaxon(name, 'species')).resolves.toMatchObject({
+      id: asplenium.id, rank: 'genus', scientificName: asplenium.name,
+      ambiguousTaxa: [{ id: 'HLPN' }, { id: incisum.id }],
+    });
+  });
+
+  it('uses the same pinned release via GBIF when the catalogue search is temporarily unavailable', async () => {
+    const usage = { key: '9XK4K', name: 'Citrus × limon (L.) Osbeck', canonicalName: 'Citrus limon', rank: 'SPECIES', status: 'ACCEPTED' };
+    const fetcher = jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('search unavailable'))
+      .mockResolvedValueOnce(Response.json({
+        usage, diagnostics: { matchType: 'EXACT' },
+        classification: plantLineage.map(({ id, rank, name }) => ({ key: id, rank: rank.toUpperCase(), name })),
+      }));
+    await expect(lookupPlantTaxon('Citrus × limon', 'species')).resolves.toMatchObject({
+      id: '9XK4K', scientificName: 'Citrus × limon',
+    });
+    const backup = new URL(String(fetcher.mock.calls[1][0]));
+    expect(backup.hostname).toBe('api.gbif.org');
+    expect(backup.searchParams.get('strict')).toBe('true');
+    expect(backup.searchParams.get('verbose')).toBe('true');
+  });
+
+  it('keeps moss and plant algae lookups within their verified groups', async () => {
     const fetcher = jest.spyOn(globalThis, 'fetch');
     for (const [name, phylum, subject] of [
       ['Marchantia polymorpha', 'Marchantiophyta', 'bryophyte'],
       ['Ulva lactuca', 'Chlorophyta', 'plant_alga'],
     ] as const) {
-      fetcher.mockResolvedValueOnce(Response.json({
-        ...good, usage: { ...good.usage, name, canonicalName: name },
-        classification: [...good.classification.slice(0, 1), { key: 'PHY1', rank: 'PHYLUM', name: phylum }],
-      }));
+      fetcher.mockResolvedValueOnce(page(row(
+        { ...fatsia, name }, [plantLineage[0], { id: 'PHY1', rank: 'phylum', name: phylum }],
+      )));
       await expect(lookupPlantTaxon(name, 'species', subject)).resolves.toMatchObject({ scientificName: name });
     }
   });

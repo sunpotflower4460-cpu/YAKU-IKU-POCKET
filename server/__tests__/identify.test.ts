@@ -90,26 +90,32 @@ describe('identification gateway and actual image assessment', () => {
     expect(dependencies.plantnet).not.toHaveBeenCalled();
   });
 
-  it('excludes a low-quality photo and a duplicate, then sends the useful image once to each configured service', async () => {
+  it('excludes unreadable, low-quality and duplicate photos while sending the useful image once to each service', async () => {
     const dependencies = deps();
     const response = await handleIdentify(request([
       picture(await uniform(8), 'flower'),
       picture(reference, 'leaf'),
       picture(reference, 'stem'),
+      { data: 'broken', organ: 'whole' },
     ]), dependencies);
     expect(await response.json()).toMatchObject({
       status: 'unidentified',
-      excludedPhotos: [{ photoIndex: 0, kind: 'too_dark' }, { photoIndex: 2, kind: 'duplicate' }],
+      excludedPhotos: [{ photoIndex: 0, kind: 'too_dark' }, { photoIndex: 2, kind: 'duplicate' }, { photoIndex: 3, kind: 'unreadable' }],
     });
     expect(dependencies.plantnet).toHaveBeenCalledWith([{ image: expect.any(Buffer), organ: 'leaf' }]);
     expect(dependencies.fallback).toHaveBeenCalledTimes(1);
     expect(dependencies.rateLimit.providerCall).toHaveBeenCalledTimes(1);
   });
 
-  it('reports the unreadable photo position without contacting an image provider', async () => {
+  it('reports the unreadable photo position without contacting an image provider if there are no usable photos', async () => {
     const dependencies = deps();
-    const response = await handleIdentify(request([picture(reference), { data: 'broken', organ: 'leaf' }]), dependencies);
-    expect(await response.json()).toEqual({ status: 'invalid_photo', photoIndex: 1 });
+    const unreadable: IdentifyPhoto = { data: 'broken', organ: 'leaf' };
+    const response = await handleIdentify(request([unreadable]), dependencies);
+    expect(await response.json()).toEqual({ status: 'invalid_photo', photoIndex: 0 });
+    const batchResponse = await handleIdentify(request([unreadable, unreadable]), dependencies);
+    expect(await batchResponse.json()).toEqual({ status: 'photo_quality', excludedPhotos: [
+      { photoIndex: 0, kind: 'unreadable' }, { photoIndex: 1, kind: 'unreadable' },
+    ] });
     expect(dependencies.plantnet).not.toHaveBeenCalled();
   });
 
@@ -139,7 +145,7 @@ describe('provider request and response contracts', () => {
     { organ: 'flower', image: Buffer.from('second') },
   ];
 
-  it('passes supported organs to Pl@ntNet in photo order and requests the global project with rejection enabled', async () => {
+  it('asks Pl@ntNet to detect each organ and requests the global project with rejection enabled', async () => {
     const fetcher = jest.fn(async (_url: URL, _init: RequestInit) => Response.json({
       results: [{ species: { scientificNameWithoutAuthor: 'Fatsia japonica' }, score: 0.91 }],
     }));
@@ -149,7 +155,7 @@ describe('provider request and response contracts', () => {
     expect(url.pathname).toBe('/v2/identify/all');
     expect(url.searchParams.get('no-reject')).toBe('false');
     expect(url.searchParams.get('detailed')).toBe('true');
-    expect(body.getAll('organs')).toEqual(['auto', 'flower']);
+    expect(body.getAll('organs')).toEqual(['auto', 'auto']);
     expect(body.getAll('images')).toHaveLength(2);
     expect(result.proposals).toEqual([{ scientificName: 'Fatsia japonica', rank: 'species', score: 0.91 }]);
   });
@@ -173,7 +179,7 @@ describe('provider request and response contracts', () => {
       { scientificName: 'Acer', rank: 'genus', score: 0.91 },
       { scientificName: 'Sapindaceae', rank: 'family', score: 0.95 },
     ]);
-    expect(result.reproductiveParts).toEqual(['flower']);
+    expect(result.reproductiveParts).toEqual([{ photoIndex: 1, organ: 'flower' }]);
   });
 
   it('handles only a documented Pl@ntNet specimen rejection as an empty proposal list', async () => {
@@ -189,14 +195,18 @@ describe('provider request and response contracts', () => {
       stop_reason: 'end_turn',
       content: [{ type: 'text', text: JSON.stringify({
         subjectCategory: 'vascular_plant', nextPhoto: 'none',
+        reproductiveParts: [
+          { photoNumber: 2, organ: 'flower' }, { photoNumber: 3, organ: 'fruit' }, { photoNumber: 0, organ: 'fruit' },
+        ],
         candidates: [candidate, { ...candidate, confidence: '98' }, { ...candidate, rank: 'invented' }],
       }) }],
     }));
     const result = await claudeVision('test-key', undefined, fetcher as unknown as typeof fetch)(photos);
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
     expect(body.output_config.format.type).toBe('json_schema');
-    expect(body.messages[0].content[0].source.media_type).toBe('image/jpeg');
-    expect(body.messages[0].content[2].text).toContain('写真2 花');
+    expect(body.messages[0].content[1].source.media_type).toBe('image/jpeg');
+    expect(body.messages[0].content[2].text).toContain('写真 2　撮影者のラベル 花');
+    expect(result.reproductiveParts).toEqual([{ photoIndex: 1, organ: 'flower' }]);
     expect(result.proposals).toHaveLength(1);
     expect(result.proposals[0].reason).toBeUndefined();
   });

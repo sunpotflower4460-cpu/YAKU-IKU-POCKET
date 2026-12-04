@@ -240,8 +240,9 @@ export function ScanResultModal({
                 <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>
                   {review.mode === 'agreement' ? '2つの画像判定が同じ植物を候補に挙げました' :
                     review.limitedBy === 'lookalike' ? '有毒な植物との区別には、花や実の特徴が必要です' :
-                      review.limitedBy === 'name_unverified' ? '照合できた分類の範囲で候補を表示しています' :
-                        review.mode === 'broader' ? 'もう一段絞るには、別の部位が手がかりになります' : '画像判定による候補'}
+                      review.limitedBy === 'ambiguous_name' ? '同じ学名が使われる複数の植物に共通する分類を表示しています' :
+                        review.limitedBy === 'name_unverified' ? '照合できた分類の範囲で候補を表示しています' :
+                          review.mode === 'broader' ? 'もう一段絞るには、別の部位が手がかりになります' : '画像判定による候補'}
                 </Text>
                 {review.providers.includes('plantnet') && <GuideLink href="https://plantnet.org/" label="Powered by Pl@ntNet" external />}
                 {excludedPhotoText && (

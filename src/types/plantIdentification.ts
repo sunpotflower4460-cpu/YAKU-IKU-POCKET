@@ -2,7 +2,7 @@ import type { CandidateScore, IdentificationCandidate } from './observation';
 import type { CapturedPhoto } from './capture';
 import type { SubjectCategory } from './subject';
 
-export const TAXON_RANK_LABEL = { subspecies: '亜種', variety: '変種', species: '種', genus: '属', family: '科' } as const;
+export const TAXON_RANK_LABEL = { subspecies: '亜種', variety: '変種', form: '品種（分類）', species: '種', genus: '属', family: '科' } as const;
 export type PlantTaxonRank = keyof typeof TAXON_RANK_LABEL;
 export type PlantTaxonScope = 'species' | 'genus' | 'family';
 
@@ -30,11 +30,12 @@ export const PHOTO_ISSUE_LABEL = {
   too_bright: '明るすぎて特徴が見えません',
   detail_missing: '輪郭や葉脈などの細部が見えません',
   duplicate: '同じ写真が含まれています',
+  unreadable: '写真を読み取れませんでした',
 } as const;
 
 export type PhotoIssue = { photoIndex: number; kind: keyof typeof PHOTO_ISSUE_LABEL };
 
-export type IdentificationLimit = 'different_candidates' | 'name_unverified' | 'lookalike';
+export type IdentificationLimit = 'different_candidates' | 'name_unverified' | 'ambiguous_name' | 'lookalike';
 
 export type IdentificationReview = {
   providers: VisionProvider[];
