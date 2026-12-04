@@ -1,6 +1,7 @@
 import type { FieldReading, GuideSource } from './fieldGuide';
 import { fieldGuideHerbPhotos as photos } from './fieldGuideHerbPhotos';
 import { healthFoodSafety, turmericResearch, wildPlantNote } from './fieldGuideReferences';
+import { ayurvedaDay, ayurvedaSeasons, ayurvedaTastes } from './fieldGuideWisdomNotes';
 
 const ayurvedaEvidence: GuideSource = {
   label: '厚生労働省 eJIM ｜ アーユルヴェーダ療法の研究と安全性',
@@ -24,27 +25,26 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
     id: 'ayurveda-overview',
     kind: 'culture',
     title: 'アーユルヴェーダ、植物の向こうにある暮らし',
-    summary: 'インドで育まれた伝統医学。植物の資料を手がかりに、食事や暮らしを含む考え方を読む。',
+    summary: '朝の支度、季節の移ろい、食卓の味。インドで育まれた伝統医学を、日々の暮らしから読みます。',
     opening: [
-      '薬用植物の資料には、葉、果実、根と、使われてきた部分が記されています。アーユルヴェーダの本を開くと、植物の隣に日々の食事や暮らしについての言葉も並びます。',
-      'インドで育まれたこの伝統医学の入口を、写真と資料からたどります。',
+      '朝は何から始めるだろう。暑さが増したら、食卓には何が並ぶだろう。アーユルヴェーダの資料には、薬用植物の名前と並んで、そうした暮らしの問いが出てきます。',
     ],
     searchTerms: ['アーユルヴェーダ', 'アーユルベーダ', 'Ayurveda', 'インド', '伝統医学', '薬草', 'ハーブ', '健康', 'アユルヴェーダ'],
-    relatedIds: ['ayurveda-dosha', 'tulsi', 'ashwagandha', 'spice-pantry'],
+    relatedIds: ['ayurveda-dinacharya', 'ayurveda-ritucharya', 'ayurveda-six-tastes', 'tulsi'],
     photo: photos.ayurvedicMaterials,
     sections: [
       {
         title: '食事や習慣を一緒に見る',
         paragraphs: [
-          'アーユルヴェーダの実践には、食事、運動、生活習慣や、植物などを用いた製剤が含まれます。どの植物が登場するかに加えて、暮らしのどんな場面が語られるかを見ていくと、伝統の輪郭が浮かびます。',
-          'ウコンのように、料理の棚と伝統医学の資料の両方で見かける植物もあります。資料を読むときは、使われる部分と、書かれた場面を一緒に控えておくと便利です。',
+          '一日の行いを見渡すのがディナチャリヤ。暑さや雨など、季節の変化に合わせて習慣を考えるのがリトゥチャリヤです。食事や休息を、いつの、どんな暮らしの中で取るかに目を向けます。',
+          '例えば台所のウコン。料理では色や香りを楽しみ、薬用の資料では使う部位や製品の形まで説明されます。同じ植物がどんな場面に登場するか、前後の言葉ごと読んでみます。',
         ],
       },
       {
         title: '文化の資料と、今の研究',
         paragraphs: [
-          '伝統についてはインドの公的機関の解説、実施に関する基準はWHOの文書、製品の安全性や研究については厚生労働省の情報サイトで確かめられます。気になった言葉によって開く資料も変わります。',
-          '健康への効果を調べた研究は対象や製剤が限られます。一部の製品では鉛などの有害な金属が問題になったと報告されています。製品を検討するときは、原材料が分かる表示を手元に、医師や薬剤師に相談しましょう。',
+          '季節の過ごし方や食事の知恵は、インドの研究機関の資料からたどれます。人での試験や製品の安全性を知りたいときは、厚生労働省の解説も開けます。',
+          '効き方を調べた研究には、対象者や使った製品が限られるものがあります。一部の製品では鉛などの有害な金属が報告されています。体のために製品を使いたいときは、原材料の表示を持って医師や薬剤師へ相談できます。',
         ],
       },
     ],
@@ -59,7 +59,7 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
       '資料を何枚かめくると、ヴァータ、ピッタ、カパという言葉が繰り返し出てきます。三つを合わせて語られる「ドーシャ」から、伝統の文章に少しずつ入っていきます。',
     ],
     searchTerms: ['アーユルヴェーダ', 'アーユルベーダ', 'ドーシャ', 'Vata', 'Pitta', 'Kapha', 'Dosha', 'プラクリティ', 'Prakriti', '体質', 'インド'],
-    relatedIds: ['ayurveda-overview', 'tulsi', 'health-claims'],
+    relatedIds: ['ayurveda-overview', 'ayurveda-dinacharya', 'tulsi', 'health-claims'],
     photo: photos.ayurvedaManuscript,
     sections: [
       {
@@ -82,6 +82,95 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
       { label: 'デリー政府 AYUSH 局 ｜ プラクリティ', url: 'https://ayush.delhi.gov.in/ayush/prakriti' },
       { label: 'インド先端計算開発センター ｜ ドーシャの用語', url: 'https://www.cdac.in/index.aspx?id=service_details&serviceId=AyurPrakritiWebAPI' },
     ],
+  },
+  {
+    id: 'ayurveda-dinacharya',
+    kind: 'culture',
+    title: '朝の支度を一つずつ。ディナチャリヤの一日',
+    summary: '朝の身支度や食事など、繰り返す習慣を、一日の流れの中で考える知恵。',
+    opening: [
+      'ある朝は先にお茶を入れ、別の朝は着替えたらすぐ出かける。同じ人の朝でも順番は違います。アーユルヴェーダには、その一日を通して習慣を眺める言葉があります。',
+    ],
+    searchTerms: ['ディナチャリヤ', 'ディナチャルヤ', 'Dinacharya', 'Dincharya', 'アーユルヴェーダ', '朝の習慣', '日課', '生活の知恵'],
+    relatedIds: ['ayurveda-overview', 'ayurveda-dosha', 'ayurveda-ritucharya', 'keep-a-product-record'],
+    photo: photos.ayurvedaManuscript,
+    comparison: {
+      title: '伝統医学の写本と、いまの食卓の一杯',
+      introduction: '古い資料の姿を眺めたら、自分が毎朝くり返していることにも目を向けてみます。',
+      photos: [
+        { label: '文字が残る写本', detail: 'インドの伝統医学に関わる貝葉写本。手で書き継いできた資料です。', photo: photos.ayurvedaManuscript },
+        { label: 'チャイとおやつ', detail: 'インドで親しまれるチャイの一例。一日のどの時間にお茶を飲むか、思い出す手がかりに。', photo: photos.masalaChai },
+      ],
+    },
+    sections: [
+      {
+        title: '身支度から、食事と体を動かす時間へ',
+        paragraphs: [
+          'ディナチャリヤは、朝や日中の習慣を指す言葉です。インドの資料では、身支度や体を動かす時間、食事のとり方などを扱います。普段していることを順番に思い出すだけでも、一日の流れが見えてきます。',
+        ],
+      },
+      {
+        title: '忘れにくい順番を探す',
+        paragraphs: [
+          '仕事の始まる時間が日によって違うなら、時刻よりも「顔を洗ったあと」「食卓を片づけたあと」のような順番を思い出してみます。続いた日に、何がやりやすかったかを短く書くと、暮らしに合う工夫を見つけやすくなります。',
+        ],
+      },
+    ],
+    sources: [ayurvedaDay, ayurvedaTradition],
+  },
+  {
+    id: 'ayurveda-ritucharya',
+    kind: 'culture',
+    title: '雨の季節も、寒さの前も。リトゥチャリヤ',
+    summary: 'インドの六つの季節と、気候に合わせて食事や過ごし方を見直す知恵。',
+    opening: [
+      '雨の多い週に、いつもより温かいものが恋しくなった。そんな変化を思い出すと、「季節に合わせて暮らす」という昔の言葉も、少し身近に感じられます。',
+    ],
+    searchTerms: ['リトゥチャリヤ', 'リトゥチャルヤ', 'Ritucharya', 'Ritu Charya', 'アーユルヴェーダ', '雨季', '季節', '食事'],
+    relatedIds: ['ayurveda-dinacharya', 'ayurveda-six-tastes', 'winter-solstice-yuzu', 'meal-balance'],
+    photo: photos.spiceMarket,
+    sections: [
+      {
+        title: '暑さと雨を手がかりにした六つの季節',
+        paragraphs: [
+          'インドの資料では、暖かさや雨の降り方などを手がかりに、春、夏、雨の時期、秋、冬の前の時期、冬の六つを挙げます。リトゥチャリヤは、こうした季節の流れに合わせて食事や暮らしを考える伝統です。',
+        ],
+      },
+      {
+        title: '自分の土地の、今日の季節から',
+        paragraphs: [
+          '雨が続く時期も、朝晩に冷える時期も、場所によって違います。買いものに出たら、その土地でいま見かける野菜と、日中に心地よかった服を一緒に覚えてみます。日本の冬至に柚子やかぼちゃを思い出すように、身近な暦から季節をたどる方法もあります。',
+        ],
+      },
+    ],
+    sources: [ayurvedaSeasons, { label: '農林水産省 ｜ 日本の冬至と行事食', url: 'https://www.maff.go.jp/j/pr/aff/1712/characterinformation.html' }],
+  },
+  {
+    id: 'ayurveda-six-tastes',
+    kind: 'culture',
+    title: '甘さのほかに何がある？ 食卓の六つの味',
+    summary: '甘い、酸っぱい、塩辛い、辛い、苦い、渋い。アーユルヴェーダの「六味」を食卓から読む。',
+    opening: [
+      'ゆずを絞ったときに舌に来る酸味。煎茶を飲んだあとに口に残る渋み。何となく「強い味」とまとめていた感じも、言葉を分けると、食事の記憶が細かくなります。',
+    ],
+    searchTerms: ['六味', 'ろくみ', 'ラサ', 'Rasa', 'アーユルヴェーダ', '酸味', '渋味', '味覚', '食卓'],
+    relatedIds: ['yakuzen-five-flavors', 'ayurveda-ritucharya', 'amla', 'spice-pantry', 'sencha-leaves'],
+    photo: photos.spiceVariety,
+    sections: [
+      {
+        title: '六味は、味を眺める言葉',
+        paragraphs: [
+          'アーユルヴェーダの食事の資料では、甘味、酸味、塩味、辛味、苦味、渋味の六つを「ラサ」という言葉とともに説明します。料理の味をどんな言葉で覚えてきたかが見えてきます。',
+        ],
+      },
+      {
+        title: 'ひと口目とあと味を言い分ける',
+        paragraphs: [
+          '身近な食べものなら、ゆずの酸味や、緑茶を飲んだあとに口に残る渋みが手がかりです。白いごはんのほのかな甘さに気づく日もあります。一皿の中にどんな味が重なるか、自分の言葉で眺めてみます。',
+        ],
+      },
+    ],
+    sources: [ayurvedaTastes],
   },
   {
     id: 'tulsi',
@@ -246,7 +335,7 @@ export const FIELD_GUIDE_AYURVEDA_READINGS: readonly FieldReading[] = [
       '気になる商品があったら、まず名前と裏面を一枚ずつ。服用中の薬と一緒に相談するとき、説明がしやすくなります。',
     ],
     searchTerms: ['健康食品', 'サプリメント', '機能性表示食品', '表示', '原材料', 'お薬手帳', '飲み合わせ', '相互作用', '安全性', 'アーユルヴェーダ'],
-    relatedIds: ['spices-and-extracts', 'ashwagandha', 'health-claims', 'licorice-root'],
+    relatedIds: ['food-health-labels', 'functional-food-database', 'herbs-and-medicines', 'spices-and-extracts'],
     photo: photos.supplementCapsules,
     sections: [
       {

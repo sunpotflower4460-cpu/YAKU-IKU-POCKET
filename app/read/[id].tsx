@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
 import { FieldBookComparison } from '../../src/components/FieldBookComparison';
 import { FieldBookFigure } from '../../src/components/FieldBookFigure';
+import { FieldBookNote } from '../../src/components/FieldBookNote';
 import { FieldBookPager } from '../../src/components/FieldBookPager';
 import { FieldBookReadingMenu } from '../../src/components/FieldBookReadingMenu';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
@@ -12,10 +13,12 @@ import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
 import { useReadingPosition } from '../../src/components/useReadingPosition';
 import {
-  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
-  READER_REFERENCES, READER_START, READER_TIP,
+  findReadingSection, readingTextSectionId, READER_HEALTH, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  READER_REFERENCES, READER_START, READER_TIP, READER_WISDOM,
 } from '../../src/data/fieldBookSections';
 import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type FieldReading } from '../../src/data/fieldGuide';
+import { HEALTH_BASIS_LABELS } from '../../src/data/fieldGuideHealthNotes';
+import { WISDOM_BASIS_LABELS } from '../../src/data/fieldGuideWisdomNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
@@ -61,11 +64,14 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
   initialSectionId: string;
   onBack: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, minTapTarget } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useLayoutDimensions();
   const readingChapter = getReadingChapter(article.id);
   const reading = useReadingPosition(article, initialSectionId);
+  const health = article.health;
+  const wisdom = article.wisdom;
+  const noteSections = [...(wisdom ? [READER_WISDOM] : []), ...(health ? [READER_HEALTH] : [])];
 
   const observation = article.kind === 'plant' ? article.observation : undefined;
   const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === observation?.environment);
@@ -111,11 +117,33 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             </View>
             <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
             {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
-            <View style={styles.opening}>
-              {(article.opening ?? [article.summary]).map((paragraph) => (
-                <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
-              ))}
-            </View>
+            <Text style={[styles.summary, { color: colors.textPrimary, borderStartColor: colors.borderStrong }]}>{article.summary}</Text>
+            {noteSections.length > 0 && (
+              <View style={styles.sectionJumps}>
+                {noteSections.map((section) => (
+                  <Pressable
+                    key={section.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${section.title}へ移動`}
+                    onPress={() => reading.jumpToSection(section.id)}
+                    style={({ pressed }) => [styles.sectionJump, {
+                      minHeight: minTapTarget,
+                      backgroundColor: pressed ? colors.surfaceTertiary : colors.surfaceSecondary,
+                    }]}
+                  >
+                    <Text style={[styles.factLabel, styles.jumpLabel, { color: colors.accentPrimary }]}>{section.title}</Text>
+                    <Ionicons name="arrow-down" size={15} color={colors.accentPrimary} aria-hidden />
+                  </Pressable>
+                ))}
+              </View>
+            )}
+            {article.opening && (
+              <View style={styles.opening}>
+                {article.opening.map((paragraph) => (
+                  <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
+                ))}
+              </View>
+            )}
           </View>
 
           {article.note && (
@@ -209,6 +237,26 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             )}
           </View>
 
+          {wisdom && (
+            <FieldBookNote
+              title={READER_WISDOM.title}
+              basis={WISDOM_BASIS_LABELS[wisdom.basis]}
+              note={wisdom}
+              aside={wisdom.tryToday ? { title: '今日のひと工夫', text: wisdom.tryToday } : undefined}
+              onLayout={(event) => reading.onSectionLayout(READER_WISDOM.id, event)}
+            />
+          )}
+
+          {health && (
+            <FieldBookNote
+              title={READER_HEALTH.title}
+              basis={HEALTH_BASIS_LABELS[health.basis]}
+              note={health}
+              aside={health.caution ? { title: '気をつけたいこと', text: health.caution, caution: true } : undefined}
+              onLayout={(event) => reading.onSectionLayout(READER_HEALTH.id, event)}
+            />
+          )}
+
           {readingChapter && (
             <View style={styles.prose}>
               <FieldBookPager topic={readingChapter.topic} position={readingChapter.position} />
@@ -255,18 +303,22 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, lineHeight: 42, fontWeight: '700', fontFamily: readingTitleFont },
   titleWide: { fontSize: 39, lineHeight: 52 },
   scientificName: { fontSize: 15, lineHeight: 23, fontStyle: 'italic' },
-  opening: { marginTop: 4, gap: 9 },
-  openingText: { fontSize: 17, lineHeight: 29, fontFamily: readingTitleFont },
+  summary: { marginTop: 3, marginBottom: 3, borderStartWidth: 2, paddingStart: 11, fontSize: 16, lineHeight: 28, fontWeight: '600' },
+  opening: { marginTop: 4, gap: 11 },
+  openingText: { fontSize: 17, lineHeight: 31, fontFamily: readingTitleFont },
+  sectionJumps: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 2 },
+  sectionJump: { alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 10 },
+  jumpLabel: { minWidth: 0, flexShrink: 1 },
   caption: { fontSize: 13, lineHeight: 19 },
   note: { width: '100%', maxWidth: 610, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, borderWidth: 1, borderStartWidth: 3 },
   noteText: { flex: 1, fontSize: 14, lineHeight: 21 },
   openSpread: { gap: 26 },
   openSpreadWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
-  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 25 },
+  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 30 },
   proseAlongside: { flex: 1, width: undefined, alignSelf: 'stretch' },
   section: { gap: 12 },
   heading: { fontSize: 23, lineHeight: 32, fontWeight: '700', fontFamily: readingTitleFont },
-  body: { fontSize: 16, lineHeight: 29 },
+  body: { fontSize: 17, lineHeight: 32 },
   ingredients: { gap: 8, padding: 15, borderWidth: 1, borderRadius: 16 },
   observation: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 10, padding: 14, borderWidth: 1, borderRadius: 16 },
   observationAside: { width: 218, alignSelf: 'flex-start' },

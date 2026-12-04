@@ -18,6 +18,10 @@ import * as Haptics from '../../src/utils/haptics';
 import { getPlantById, PLANTS } from '../../src/data/plants';
 import { RarityStars } from '../../src/components/RarityStars';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
+import { FieldBookFigure } from '../../src/components/FieldBookFigure';
+import { GuideLink } from '../../src/components/GuideLink';
+import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
+import { PlantObservationFacts } from '../../src/components/PlantObservationFacts';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
@@ -26,6 +30,7 @@ import { getCurrentSeason, isPlantInSeason } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
 import { localDateStrOffset } from '../../src/utils/date';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
+import { getPlantFieldProfile } from '../../src/data/plantFieldProfiles';
 import { getPlantUses } from '../../src/data/plantUses';
 import {
   determineMaxGate,
@@ -63,6 +68,10 @@ function sourceHostLabel(url: string): string {
   }
 }
 
+export function generateStaticParams() {
+  return PLANTS.map(({ id }) => ({ id }));
+}
+
 export default function PlantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
@@ -84,6 +93,7 @@ export default function PlantDetailScreen() {
   } = useGameStore();
 
   const plant = getPlantById(id ?? '');
+  const fieldProfile = getPlantFieldProfile(id ?? '');
   const def = plant ? getPlantDefinitionById(plant.id) : undefined;
   const lookalikes = plant ? getSafetyWarnings(plant.id) : [];
   const hasDangerousLookalike = lookalikes.some((risk) => risk.severity === 'high_risk');
@@ -393,11 +403,13 @@ export default function PlantDetailScreen() {
       <View style={styles.body}>
         <SafetyBanner warnings={lookalikes} />
 
-        <Section icon="flash-outline" title="まず知る">
-          <Text style={[styles.bodyText, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
+        <Section icon="leaf-outline" title="この植物の特徴">
+          {fieldProfile ? <PlantObservationFacts notes={fieldProfile.notes} /> : (
+            <Text style={[styles.bodyText, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
+          )}
           <View style={styles.infoBlock}>
             <InfoRow icon="location-outline" label="生息地" value={plant.habitat} />
-            <InfoRow icon="calendar-outline" label="旬の時期" value={plant.season} />
+            <InfoRow icon="calendar-outline" label="図鑑の時期" value={plant.season} />
           </View>
           {(plant.warningNote || lookalikes[0]) && (
             <View style={[styles.quickCautionRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.statusDanger }]}>
@@ -407,7 +419,20 @@ export default function PlantDetailScreen() {
               </Text>
             </View>
           )}
+          {fieldProfile?.photo && (
+            <View style={styles.referencePhoto}>
+              <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>参考写真</Text>
+              <FieldBookFigure photo={fieldProfile.photo} aspectRatio={1.8} />
+            </View>
+          )}
+          {fieldProfile?.reference && <GuideLink href={fieldProfile.reference.url} label={fieldProfile.reference.label} external />}
         </Section>
+
+        {fieldProfile?.reading && (
+          <Section icon="book-outline" title="ブックで詳しく読む">
+            <GuideReadingTeaser article={fieldProfile.reading} />
+          </Section>
+        )}
 
         <Section icon="star-outline" title="見つけやすさ">
           <View style={styles.rarityDetail}>
@@ -888,6 +913,7 @@ const styles = StyleSheet.create({
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800' },
   bodyText: { fontSize: 15, lineHeight: 24 },
+  referencePhoto: { marginTop: 14, marginBottom: 5, gap: 7 },
   infoBlock: { marginTop: 14 },
   infoRow: { minHeight: 40, flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 8 },
   infoIcon: { width: 22, marginTop: 1 },

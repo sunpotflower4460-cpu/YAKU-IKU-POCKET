@@ -3,6 +3,7 @@ import TestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { ScanResultModal } from '../ScanResultModal';
 import { PLANTS, getPlantById } from '../../data/plants';
+import { getPlantFieldProfile } from '../../data/plantFieldProfiles';
 import { IdentificationCandidate } from '../../types/observation';
 
 function allText(root: TestRenderer.ReactTestInstance): string[] {
@@ -27,6 +28,10 @@ function renderModal(element: React.ReactElement) {
   });
   return renderer!;
 }
+
+jest.mock('../GuideLink', () => ({
+  GuideLink: () => null,
+}));
 
 // ScanResultModal starts focus and state synchronization on mount;
 // unmount inside act so no state/timer work leaks beyond a test boundary.
@@ -168,6 +173,32 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
     act(() => secondCandidateButton.props.onPress());
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0][0].plant.id).toBe(b.id);
+  });
+
+  it('shows the selected plant’s notes before saving and switches them with the candidate', () => {
+    const [first, second] = PLANTS;
+    const save = jest.fn();
+    function result(plant: typeof first) {
+      return <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={false}
+        usedRealAI
+        candidates={[candidate(first.id, 1, 80), candidate(second.id, 2, 70)]}
+        selectedPlantId={plant.id}
+        onAddToZukan={save}
+        onSaveUnidentified={() => {}}
+        onScanAgain={() => {}}
+      />;
+    }
+    const modal = renderModal(result(first));
+    act(() => findButtonByText(modal.root, 'この候補の植物を知る').props.onPress());
+    expect(allText(modal.root)).toContain(getPlantFieldProfile(first.id)?.notes.appearance);
+
+    act(() => modal.update(result(second)));
+    expect(allText(modal.root)).toContain(getPlantFieldProfile(second.id)?.notes.appearance);
+    expect(allText(modal.root)).not.toContain(getPlantFieldProfile(first.id)?.notes.appearance);
+    expect(save).not.toHaveBeenCalled();
   });
 });
 

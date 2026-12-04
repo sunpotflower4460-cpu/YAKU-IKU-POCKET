@@ -1,5 +1,7 @@
-import { FIELD_READINGS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
-import { readingSections } from '../fieldBookSections';
+import { FIELD_BOOK_MAIN_TOPICS, FIELD_READINGS, FIELD_READING_TOPIC_IDS, FIELD_READING_TOPICS, filterFieldReadings, getFieldReading, getReadingChapter, searchFieldReadings } from '../fieldGuide';
+import { readingSections, READER_HEALTH, READER_WISDOM } from '../fieldBookSections';
+import { FIELD_GUIDE_HEALTH_NOTES } from '../fieldGuideHealthNotes';
+import { FIELD_GUIDE_WISDOM_NOTES } from '../fieldGuideWisdomNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../observationPlaces';
 
 describe('field guide discovery', () => {
@@ -57,6 +59,29 @@ describe('field guide discovery', () => {
     expect(getReadingChapter('missing-reading')).toBeUndefined();
   });
 
+  it('starts the contents with the six study topics and covers every chapter once', () => {
+    expect(FIELD_BOOK_MAIN_TOPICS.map(({ label }) => label)).toEqual(['野草', '薬草', '薬膳', 'スパイス', 'お茶', 'ハーブ']);
+    expect(FIELD_READING_TOPIC_IDS.slice(0, 6)).toEqual(FIELD_BOOK_MAIN_TOPICS.map(({ topic }) => topic));
+    expect([...FIELD_READING_TOPIC_IDS].sort()).toEqual(Object.keys(FIELD_READING_TOPICS).sort());
+    for (const { topic } of FIELD_BOOK_MAIN_TOPICS) {
+      const chapter = FIELD_READING_TOPICS[topic];
+      const coverId = chapter.coverReadingId ?? chapter.readingIds[0];
+      expect(getReadingChapter(coverId)?.topic).toBe(topic);
+      expect(getFieldReading(coverId)?.photo.credit.original.url).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('finds technical words and kitchen ingredients inside the new topics', () => {
+    const fiveFlavors = searchFieldReadings('鹹味', 'all', undefined, undefined, 'yakuzen');
+    expect(fiveFlavors.map(({ article }) => article.id)).toEqual(['yakuzen-five-flavors']);
+    const herbs = searchFieldReadings('レモンバーム', 'plant', undefined, undefined, 'aromatics');
+    expect(herbs.map(({ article }) => article.id)).toEqual(['lemon-balm', 'lemongrass-herb']);
+    const regionalTea = searchFieldReadings('あわばんちゃ', 'all', undefined, undefined, 'tea');
+    expect(regionalTea.map(({ article }) => article.id)).toEqual(['goishi-and-awa-tea']);
+    const recipe = searchFieldReadings('白いひと片', 'recipe', undefined, undefined, 'yakuzen');
+    expect(recipe.map(({ article }) => article.id)).toEqual(['lily-bulb-rice']);
+  });
+
   it('gives each reading separate targets for its outline', () => {
     for (const article of FIELD_READINGS) {
       const ids = readingSections(article).map(({ id }) => id);
@@ -104,6 +129,67 @@ describe('field guide discovery', () => {
     expect(filterFieldReadings('ホーリーバジル', 'plant', undefined, '夏', 'ayurveda')).toEqual([]);
     expect(filterFieldReadings('かるだもん', 'recipe', undefined, undefined, 'spices').map(({ id }) => id))
       .toEqual(['masala-chai']);
+  });
+
+  it('finds new medicinal plants by their crude drug names and opens the corresponding health reading section', () => {
+    const peony = filterFieldReadings('シャクヤク', 'plant', undefined, undefined, 'herbs');
+    expect(peony.map(({ id }) => id)).toEqual(['peony-root']);
+    expect(getReadingChapter('peony-root')?.topic).toBe('herbs');
+
+    const health = searchFieldReadings('何当たり', 'culture', undefined, undefined, 'health');
+    expect(health.map(({ article, section }) => [article.id, section?.id])).toEqual([
+      ['reading-salt-on-labels', 'start'],
+    ]);
+    expect(searchFieldReadings('何当たり', 'culture', undefined, undefined, 'ayurveda')).toEqual([]);
+  });
+
+  it('finds tea by its everyday name and links a recipe search to the method', () => {
+    const oolong = filterFieldReadings('うーろんちゃ', 'all', undefined, undefined, 'tea');
+    expect(oolong.map(({ id }) => id)).toEqual(['oolong-tea-rolled']);
+
+    const matcha = searchFieldReadings('茶筅で底の粉', 'recipe', undefined, undefined, 'tea');
+    expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([
+      ['matcha-chawan', 'method'],
+    ]);
+  });
+
+  it('links sourced health notes to their readings and gives them an outline target', () => {
+    for (const [id, note] of Object.entries(FIELD_GUIDE_HEALTH_NOTES)) {
+      const article = getFieldReading(id);
+      expect(article?.health).toBe(note);
+      if (!article || !note) throw new Error(`Health note without a reading: ${id}`);
+      expect(readingSections(article)).toContainEqual(READER_HEALTH);
+      const links = note.sources.map(({ url }) => url);
+      expect(links.length).toBeGreaterThan(0);
+      expect(links.every((url) => url.startsWith('https://'))).toBe(true);
+      expect(new Set(links).size).toBe(links.length);
+    }
+    expect(readingSections(getFieldReading('yoshi')!)).not.toContainEqual(READER_HEALTH);
+  });
+
+  it('opens the health section when a search matches a finding or recipe health note', () => {
+    const roselle = searchFieldReadings('収縮期血圧', 'all', undefined, undefined, 'tea');
+    expect(roselle.map(({ article, section }) => [article.id, section?.id])).toEqual([['hibiscus-infusion', 'health']]);
+    const matcha = searchFieldReadings('カフェインを見積もる', 'recipe', undefined, undefined, 'tea');
+    expect(matcha.map(({ article, section }) => [article.id, section?.id])).toEqual([['matcha-chawan', 'health']]);
+  });
+
+  it('gives each sourced wisdom note its own section alongside existing health notes', () => {
+    for (const [id, note] of Object.entries(FIELD_GUIDE_WISDOM_NOTES)) {
+      const article = getFieldReading(id);
+      if (!article || !note) throw new Error(`Wisdom note without a reading: ${id}`);
+      expect(article.wisdom).toBe(note);
+      expect(readingSections(article)).toContainEqual(READER_WISDOM);
+      expect(note.sources.every(({ url }) => url.startsWith('https://'))).toBe(true);
+    }
+    const sencha = getFieldReading('sencha-leaves')!;
+    const sections = readingSections(sencha);
+    expect(sections.indexOf(READER_WISDOM)).toBeLessThan(sections.indexOf(READER_HEALTH));
+  });
+
+  it('opens the practical prompt when an Ayurveda search matches it', () => {
+    const hits = searchFieldReadings('朝の気温', 'culture', undefined, undefined, 'ayurveda');
+    expect(hits.map(({ article, section }) => [article.id, section?.id])).toEqual([['ayurveda-ritucharya', 'wisdom']]);
   });
 
   it('keeps photo credits, map links, and food guidance with the expanded guide', () => {

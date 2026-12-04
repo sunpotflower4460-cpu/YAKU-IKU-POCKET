@@ -17,10 +17,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
 import { CapturedPhoto, ORGAN_LABEL } from '../types/capture';
-import { RarityStars } from './RarityStars';
 import { DangerBadge, DANGER_LABEL } from './DangerBadge';
 import { SafetyBanner } from './SafetyBanner';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { GuideLink } from './GuideLink';
+import { PlantObservationFacts } from './PlantObservationFacts';
+import { getPlantFieldProfile } from '../data/plantFieldProfiles';
 import { getSafetyWarnings } from '../data/safety';
 import { assessCandidateSafety } from '../utils/candidateSafety';
 import { useReduceMotion } from '../utils/reduceMotion';
@@ -112,6 +114,7 @@ export function ScanResultModal({
   }, [visible, reduceMotion, theme.motion.stateChange]);
 
   if (!plant) return null;
+  const fieldProfile = getPlantFieldProfile(plant.id);
 
   async function handleShareDiscovery() {
     if (!plant || isSaving) return;
@@ -476,42 +479,24 @@ export function ScanResultModal({
             <Pressable
               onPress={() => setShowDescription((open) => !open)}
               accessibilityRole="button"
+              accessibilityLabel="この候補の植物を知る"
               accessibilityState={{ expanded: showDescription }}
               style={({ pressed }) => [styles.descriptionToggle, { backgroundColor: theme.colors.surfaceSecondary }, pressed && styles.buttonPressed]}
             >
-              <Ionicons name="book-outline" size={17} color={theme.colors.accentPrimary} />
-              <Text style={[styles.descriptionLabel, { color: theme.colors.textPrimary }]}>図鑑の解説</Text>
-              <Ionicons name={showDescription ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textSecondary} />
+              <Ionicons name="book-outline" size={17} color={theme.colors.accentPrimary} aria-hidden />
+              <Text style={[styles.descriptionLabel, { color: theme.colors.textPrimary }]}>この候補の植物を知る</Text>
+              <Ionicons name={showDescription ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textSecondary} aria-hidden />
             </Pressable>
             {showDescription && (
               <View style={styles.descriptionBody}>
-                <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameEn}</Text>
-                <RarityStars rarity={plant.rarity} size="sm" />
-                <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
-
-                {plant.effects.length > 0 && (
-                  <View style={styles.effectsContainer}>
-                    <View style={styles.effectsTitleRow}>
-                      <Ionicons name="leaf-outline" size={16} color={theme.colors.textSecondary} />
-                      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>用途・言い伝え（根拠未確認）</Text>
-                    </View>
-                    <View style={styles.effectTags}>
-                      {plant.effects.map((effect) => (
-                        <View
-                          key={effect}
-                          style={[
-                            styles.effectTag,
-                            { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle },
-                          ]}
-                        >
-                          <Text style={[styles.effectText, { color: theme.colors.textSecondary }]}>{effect}</Text>
-                        </View>
-                      ))}
-                    </View>
-                    <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。</Text>
-                  </View>
+                {fieldProfile ? (
+                  <>
+                    <PlantObservationFacts notes={fieldProfile.notes} />
+                    {fieldProfile.reference && <GuideLink href={fieldProfile.reference.url} label={fieldProfile.reference.label} external />}
+                  </>
+                ) : (
+                  <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
                 )}
-
               </View>
             )}
 
@@ -674,13 +659,6 @@ const styles = StyleSheet.create({
   fallbackNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 7, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 11, marginBottom: 11, width: '100%' },
   fallbackText: { flexShrink: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
   description: { fontSize: 14, lineHeight: 22, textAlign: 'left', width: '100%', marginBottom: 15 },
-  effectsContainer: { width: '100%', marginBottom: 13 },
-  effectsTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  sectionTitle: { fontSize: 14, lineHeight: 19, fontWeight: '800' },
-  effectTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  effectTag: { maxWidth: '100%', borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  effectText: { flexShrink: 1, fontSize: 12, lineHeight: 16, fontWeight: '600' },
-  effectsCaveat: { marginTop: 8, fontSize: 12, lineHeight: 18 },
   warningBox: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 11, marginBottom: 11, width: '100%' },
   warningText: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
   disclaimerWrap: { width: '100%', borderRadius: 15, overflow: 'hidden' },

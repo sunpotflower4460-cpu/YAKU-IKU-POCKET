@@ -24,6 +24,7 @@ function ThemedStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="plant/[id]" options={{ title: '植物詳細' }} />
         <Stack.Screen name="read/[id]" options={{ title: 'フィールドブック', headerShown: false }} />
+        <Stack.Screen name="book/plants" options={{ title: '植物の索引', headerShown: false }} />
         <Stack.Screen name="book/[chapter]" options={{ title: 'フィールドブックの章', headerShown: false }} />
       </Stack>
     </>
