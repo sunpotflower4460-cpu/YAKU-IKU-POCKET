@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
 import { GuideLink } from '../../src/components/GuideLink';
 import { findPlantsInFieldBook } from '../../src/data/plantFieldProfiles';
@@ -71,15 +71,15 @@ export default function PlantIndexScreen() {
                 : { pathname: '/read/[id]', params: { id: entry.id } }}
               asChild
             >
-              <Pressable
+              <TouchableOpacity
                 accessibilityRole="link"
                 accessibilityLabel={entry.name}
                 accessibilityHint={entry.scientificName}
-                style={({ pressed }) => [
+                activeOpacity={0.76}
+                style={StyleSheet.flatten([
                   styles.row,
                   { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle },
-                  pressed && styles.pressed,
-                ]}
+                ])}
               >
                 {entry.photo && <Image source={entry.photo.source} style={styles.thumbnail} resizeMode="cover" aria-hidden accessible={false} />}
                 <View style={styles.rowCopy}>
@@ -87,7 +87,7 @@ export default function PlantIndexScreen() {
                   <Text style={[styles.latin, { color: colors.textSecondary }]}>{entry.scientificName}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color={colors.accentPrimary} aria-hidden />
-              </Pressable>
+              </TouchableOpacity>
             </Link>
           ))}
           {matches.length > limit && (
