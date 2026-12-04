@@ -35,6 +35,15 @@ export const PHOTO_ISSUE_LABEL = {
 
 export type PhotoIssue = { photoIndex: number; kind: keyof typeof PHOTO_ISSUE_LABEL };
 
+export const RETAKE_PHOTO_GUIDANCE: Record<PhotoIssue['kind'], string> = {
+  too_small: '植物が画面に大きく入る位置から、葉や茎にピントを合わせます。',
+  too_dark: '葉や茎の色が見える明るさで、撮影する向きを少し変えてみてください。',
+  too_bright: '光が強い場合は、反射で白くなった部分が見える角度から撮ります。',
+  detail_missing: '手を止めて、葉のふちや葉脈にピントが合ったところで撮ります。',
+  duplicate: '同じ株を少し横から撮るか、別の葉・花・実を写します。',
+  unreadable: '同じ植物をもう一度撮影して、この写真と入れ替えます。',
+};
+
 export type IdentificationLimit = 'different_candidates' | 'name_unverified' | 'ambiguous_name' | 'lookalike';
 
 export type IdentificationReview = {
