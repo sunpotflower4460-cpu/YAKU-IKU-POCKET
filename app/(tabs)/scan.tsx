@@ -300,11 +300,14 @@ export default function ScanScreen() {
         const caution = assessCandidateSafety([], outcome.cautionPlantIds);
         const prompt = outcome.reason === 'different_candidates'
           ? '画像判定の候補が分かれました。'
-          : '候補を絞る手がかりが足りません。';
+          : outcome.reason === 'name_unverified' ? '候補の学名を分類資料で確認できませんでした。'
+            : outcome.reason === 'lookalike' ? '有毒な植物との見分けに、もう少し特徴が必要です。'
+              : '候補を絞る手がかりが足りません。';
         setScanNotice({
           title: 'もう一枚、違う角度から',
           message: `${prompt}${NEXT_PHOTO_GUIDANCE[outcome.nextPhoto]}${
-            caution.hasDangerousCandidate || caution.hasLookalikeRisk ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
+            outcome.reason !== 'lookalike' && (caution.hasDangerousCandidate || caution.hasLookalikeRisk)
+              ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
           }`,
           canSaveUnidentified: true,
           returnToPhotosLabel: photos.length < MAX_CAPTURE_PHOTOS ? '写真を撮り足す' : '写真を入れ替える',
@@ -316,9 +319,12 @@ export default function ScanScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setSuggestedPhoto(outcome.nextPhoto);
+        const caution = assessCandidateSafety([], outcome.cautionPlantIds);
         setScanNotice({
           title: '分類資料につながりませんでした',
-          message: '写真は残っています。時間をおいて、もう一度候補を確認してください。',
+          message: `写真は残っています。時間をおいて、もう一度候補を確認してください。${
+            caution.hasDangerousCandidate || caution.hasLookalikeRisk ? '\n\n有毒な植物との取り違えに注意が必要です。' : ''
+          }`,
           canSaveUnidentified: true,
         });
         return;

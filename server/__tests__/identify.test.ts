@@ -148,9 +148,32 @@ describe('provider request and response contracts', () => {
     const body = init.body as FormData;
     expect(url.pathname).toBe('/v2/identify/all');
     expect(url.searchParams.get('no-reject')).toBe('false');
+    expect(url.searchParams.get('detailed')).toBe('true');
     expect(body.getAll('organs')).toEqual(['auto', 'flower']);
     expect(body.getAll('images')).toHaveLength(2);
     expect(result.proposals).toEqual([{ scientificName: 'Fatsia japonica', rank: 'species', score: 0.91 }]);
+  });
+
+  it('reads the provider’s wider results and only uses observed organs matched to uploaded files', async () => {
+    const fetcher = jest.fn(async () => Response.json({
+      results: [{ species: { scientificNameWithoutAuthor: 'Acer palmatum var. amoenum' }, score: 0.74 }],
+      otherResults: {
+        genus: [{ score: 0.91, genus: { scientificName: 'Acer' } }],
+        family: [{ score: 0.95, family: { scientificName: 'Sapindaceae' } }],
+      },
+      predictedOrgans: [
+        { filename: 'photo-2.jpg', organ: 'flower', score: 0.8 },
+        { filename: 'outside-photo.jpg', organ: 'fruit', score: 0.99 },
+        { filename: 'photo-1.jpg', organ: 'fruit', score: 0.4 },
+      ],
+    }));
+    const result = await plantNetVision('test-key', fetcher as unknown as typeof fetch)(photos);
+    expect(result.proposals).toEqual([
+      { scientificName: 'Acer palmatum var. amoenum', rank: 'variety', score: 0.74 },
+      { scientificName: 'Acer', rank: 'genus', score: 0.91 },
+      { scientificName: 'Sapindaceae', rank: 'family', score: 0.95 },
+    ]);
+    expect(result.reproductiveParts).toEqual(['flower']);
   });
 
   it('handles only a documented Pl@ntNet specimen rejection as an empty proposal list', async () => {

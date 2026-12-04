@@ -130,8 +130,9 @@ export function ScanResultModal({
 
   if (!plant && !taxon) return null;
   const fieldProfile = plant ? getPlantFieldProfile(plant.id) : undefined;
+  const acceptedName = plant ? catalogCandidates?.find((candidate) => candidate.plant.id === plant.id)?.acceptedScientificName : undefined;
   const selectedName = plant?.name ?? taxon?.japaneseName ?? taxon?.scientificName;
-  const matchingReading = taxon?.rank === 'species' ? FIELD_READINGS.find((reading) => reading.kind === 'plant' &&
+  const matchingReading = taxon && taxon.rank !== 'genus' && taxon.rank !== 'family' ? FIELD_READINGS.find((reading) => reading.kind === 'plant' &&
     normalizeScientificName(reading.scientificName) === normalizeScientificName(taxon.scientificName)) : undefined;
   const unnamedSaveLabel = taxon ? '候補をメモして保存' : '未特定として保存';
   const showRetakeAction = !!taxon && !!nextPhoto;
@@ -237,8 +238,10 @@ export function ScanResultModal({
             {review && (
               <View style={[styles.reasonBox, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
                 <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>
-                  {review.mode === 'agreement' ? '2つの画像判定が同じ種を候補に挙げました' :
-                    review.mode === 'broader' ? '種を絞るには別の部位が手がかりになります' : '画像判定による候補'}
+                  {review.mode === 'agreement' ? '2つの画像判定が同じ植物を候補に挙げました' :
+                    review.limitedBy === 'lookalike' ? '有毒な植物との区別には、花や実の特徴が必要です' :
+                      review.limitedBy === 'name_unverified' ? '照合できた分類の範囲で候補を表示しています' :
+                        review.mode === 'broader' ? 'もう一段絞るには、別の部位が手がかりになります' : '画像判定による候補'}
                 </Text>
                 {review.providers.includes('plantnet') && <GuideLink href="https://plantnet.org/" label="Powered by Pl@ntNet" external />}
                 {excludedPhotoText && (
@@ -381,6 +384,9 @@ export function ScanResultModal({
               <View style={styles.identityCopy}>
                 <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{plant.name}</Text>
                 <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
+                {acceptedName && (
+                  <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{`分類資料での学名　${acceptedName}`}</Text>
+                )}
                 {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" />}
               </View>
             </View>}

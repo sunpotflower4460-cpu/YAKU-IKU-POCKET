@@ -77,4 +77,5 @@ export interface IdentificationCandidate {
   plant: Plant;
   score: CandidateScore;
   reason?: string;
+  acceptedScientificName?: string;
 }

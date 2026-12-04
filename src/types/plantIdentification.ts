@@ -2,8 +2,9 @@ import type { CandidateScore, IdentificationCandidate } from './observation';
 import type { CapturedPhoto } from './capture';
 import type { SubjectCategory } from './subject';
 
-export const TAXON_RANK_LABEL = { species: '種', genus: '属', family: '科' } as const;
+export const TAXON_RANK_LABEL = { subspecies: '亜種', variety: '変種', species: '種', genus: '属', family: '科' } as const;
 export type PlantTaxonRank = keyof typeof TAXON_RANK_LABEL;
+export type PlantTaxonScope = 'species' | 'genus' | 'family';
 
 export interface ReferencedPlantTaxon {
   id: string;
@@ -33,17 +34,20 @@ export const PHOTO_ISSUE_LABEL = {
 
 export type PhotoIssue = { photoIndex: number; kind: keyof typeof PHOTO_ISSUE_LABEL };
 
+export type IdentificationLimit = 'different_candidates' | 'name_unverified' | 'lookalike';
+
 export type IdentificationReview = {
   providers: VisionProvider[];
   mode: 'agreement' | 'single' | 'broader';
+  limitedBy?: IdentificationLimit;
   /** Local catalog IDs whose risk information is relevant to the compared candidates. */
   cautionPlantIds: string[];
 };
 
 export type PlantIdentificationOutcome = (
   | { status: 'identified'; candidates: [PlantScanCandidate, ...PlantScanCandidate[]]; nextPhoto?: NextPhotoHint; review: IdentificationReview }
-  | { status: 'unidentified'; nextPhoto: NextPhotoHint; reason?: 'different_candidates'; cautionPlantIds?: string[] }
-  | { status: 'catalogue_unavailable'; nextPhoto: NextPhotoHint }
+  | { status: 'unidentified'; nextPhoto: NextPhotoHint; reason?: IdentificationLimit; cautionPlantIds?: string[] }
+  | { status: 'catalogue_unavailable'; nextPhoto: NextPhotoHint; cautionPlantIds?: string[] }
   | { status: 'photo_quality' }
   | { status: 'invalid_photo'; photoIndex: number }
   | { status: 'out_of_scope'; category: SubjectCategory; guidance: string }
