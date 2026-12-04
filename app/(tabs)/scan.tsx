@@ -128,9 +128,8 @@ export default function ScanScreen() {
   const selectedPlant = result?.usedRealAI ? selectedCandidate?.plant : result?.plant;
   const selectedTaxon = selectedCandidate && !selectedCandidate.plant ? selectedCandidate.taxon : undefined;
   const photoIssues = result?.usedRealAI ? result.excludedPhotos : undefined;
-  const analyzedPhotos = photoIssues?.length
-    ? photos.filter((_, index) => !photoIssues.some((issue) => index === issue.photoIndex))
-    : photos;
+  const analyzedPhotos = photos.flatMap((photo, index) => photoIssues?.some(({ photoIndex }) => index === photoIndex)
+    ? [] : [{ ...photo, photoNumber: index + 1 }]);
 
   const reviewPhotoIndex = photos.findIndex((photo) => photo.id === reviewPhotoId);
   const photoUri = scanNotice
@@ -906,6 +905,7 @@ export default function ScanScreen() {
         onSelectCandidate={handleSelectCandidate}
         nextPhoto={suggestedPhoto}
         photos={analyzedPhotos}
+        capturedPhotoCount={photos.length}
         review={result?.usedRealAI ? result.review : undefined}
         excludedPhotoText={photoIssues?.length ? photoIssuesText(photoIssues) : undefined}
         saveError={saveError}

@@ -229,6 +229,32 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
     expect(saveMemo).toHaveBeenCalledTimes(1);
     expect(addToZukan).not.toHaveBeenCalled();
   });
+
+  it('keeps the original photo numbers and accounts for excluded photos when offering a retake', () => {
+    renderModal(
+      <ScanResultModal
+        visible
+        plant={null}
+        taxon={{ id: '4JYX', rank: 'genus', scientificName: 'Ficus' }}
+        isNewDiscovery={false}
+        usedRealAI
+        nextPhoto="leaf"
+        capturedPhotoCount={5}
+        photos={[
+          { id: 'second', uri: '/second.jpg', organ: 'leaf', photoNumber: 2 },
+          { id: 'fifth', uri: '/fifth.jpg', organ: 'flower', photoNumber: 5 },
+        ]}
+        onAddToZukan={() => {}}
+        onSaveUnidentified={() => {}}
+        onScanAgain={() => {}}
+      />
+    );
+    expect(allText(renderer!.root)).toContain('観察ノートには写真 2 を保存します。');
+    expect(allText(renderer!.root)).toContain('写真を入れ替える');
+    const fifthPhoto = renderer!.root.findAll((node) => node.props.accessibilityLabel === '写真 5、花' && !!node.props.onPress)[0];
+    act(() => fifthPhoto.props.onPress());
+    expect(allText(renderer!.root)).toContain('写真 5 · 花');
+  });
 });
 
 describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)', () => {

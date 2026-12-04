@@ -52,7 +52,8 @@ interface Props {
   selectedCandidateId?: string;
   onSelectCandidate?: (candidate: PlantScanCandidate) => void;
   nextPhoto?: NextPhotoHint;
-  photos?: Pick<CapturedPhoto, 'id' | 'uri' | 'organ'>[];
+  photos?: (Pick<CapturedPhoto, 'id' | 'uri' | 'organ'> & { photoNumber?: number })[];
+  capturedPhotoCount?: number;
   review?: IdentificationReview;
   excludedPhotoText?: string;
   saveError?: string;
@@ -76,6 +77,7 @@ export function ScanResultModal({
   onSelectCandidate,
   nextPhoto,
   photos = [],
+  capturedPhotoCount = photos.length,
   review,
   excludedPhotoText,
   saveError,
@@ -96,7 +98,9 @@ export function ScanResultModal({
   const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
   const [showDescription, setShowDescription] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(0);
-  const preview = photos[previewIndex] ?? photos[0];
+  const currentPreviewIndex = photos[previewIndex] ? previewIndex : 0;
+  const preview = photos[currentPreviewIndex];
+  const previewNumber = preview?.photoNumber ?? currentPreviewIndex + 1;
   const traitStates = plant ? traitStatesByPlant[plant.id] : undefined;
   const traitItems = useMemo(
     () => (FEATURE_FLAGS.compareInField && plant && usedRealAI && !isDemo ? buildTraitChecklist(plant) : []),
@@ -137,7 +141,7 @@ export function ScanResultModal({
   const unnamedSaveLabel = taxon ? '候補をメモして保存' : '未特定として保存';
   const showRetakeAction = !!taxon && !!nextPhoto;
   const returnToPhotosLabel = nextPhoto
-    ? (photos.length < MAX_CAPTURE_PHOTOS ? '追加撮影へ' : '写真を入れ替える')
+    ? (capturedPhotoCount < MAX_CAPTURE_PHOTOS ? '追加撮影へ' : '写真を入れ替える')
     : '写真に戻る';
 
   async function handleShareDiscovery() {
@@ -278,29 +282,30 @@ export function ScanResultModal({
                   source={{ uri: preview.uri }}
                   resizeMode="contain"
                   style={[styles.photoPreview, { backgroundColor: theme.colors.surfaceTertiary }]}
-                  accessibilityLabel={`撮影した写真 ${previewIndex + 1}、${ORGAN_LABEL[preview.organ]}`}
+                  accessibilityLabel={`撮影した写真 ${previewNumber}、${ORGAN_LABEL[preview.organ]}`}
                   accessibilityIgnoresInvertColors
                 />
                 <View style={styles.photoCopy}>
                   <Text style={[styles.photoLabel, { color: theme.colors.textPrimary }]}>撮影した写真</Text>
-                  <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>写真 {previewIndex + 1} · {ORGAN_LABEL[preview.organ]}</Text>
+                  <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>写真 {previewNumber} · {ORGAN_LABEL[preview.organ]}</Text>
                   {!isDemo && photos.length > 1 && (
-                    <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>観察ノートには写真1を保存します。</Text>
+                    <Text style={[styles.photoHint, { color: theme.colors.textSecondary }]}>観察ノートには写真 {photos[0].photoNumber ?? 1} を保存します。</Text>
                   )}
                   {photos.length > 1 && (
                     <View style={styles.previewActions} accessibilityRole="radiogroup" accessibilityLabel="表示する写真">
                       {photos.map((photo, index) => {
-                        const selected = index === previewIndex;
+                        const selected = index === currentPreviewIndex;
+                        const photoNumber = photo.photoNumber ?? index + 1;
                         return (
                           <Pressable
                             key={photo.id}
                             onPress={() => setPreviewIndex(index)}
                             accessibilityRole="radio"
-                            accessibilityLabel={`写真 ${index + 1}、${ORGAN_LABEL[photo.organ]}`}
+                            accessibilityLabel={`写真 ${photoNumber}、${ORGAN_LABEL[photo.organ]}`}
                             aria-checked={selected}
                             style={[styles.previewButton, { backgroundColor: selected ? theme.colors.accentPrimary : theme.colors.surfacePrimary }]}
                           >
-                            <Text style={[styles.previewNumber, { color: selected ? theme.colors.textOnAccent : theme.colors.textPrimary }]}>{index + 1}</Text>
+                            <Text style={[styles.previewNumber, { color: selected ? theme.colors.textOnAccent : theme.colors.textPrimary }]}>{photoNumber}</Text>
                           </Pressable>
                         );
                       })}
