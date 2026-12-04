@@ -1,6 +1,7 @@
 import { sanitizePersistedGameState } from '../persistSanitizer';
 import { PLANTS } from '../../data/plants';
 import { CHALLENGES, SEASONAL_CHALLENGES } from '../../data/challenges';
+import { AI_CONSENT_VERSION } from '../../types/identifyProtocol';
 
 describe('sanitizePersistedGameState', () => {
   it('returns no persisted overrides for non-object payloads', () => {
@@ -43,6 +44,7 @@ describe('sanitizePersistedGameState', () => {
       xp: 123,
       themeOverride: 'dark',
       aiConsentGiven: true,
+      aiConsentVersion: AI_CONSENT_VERSION,
     });
 
     expect(safe.discoveredPlantIds).toEqual([plant.id]);
@@ -58,6 +60,12 @@ describe('sanitizePersistedGameState', () => {
     expect(safe.xp).toBe(123);
     expect(safe.themeOverride).toBe('dark');
     expect(safe.aiConsentGiven).toBe(true);
+  });
+
+  it('requires consent again when stored settings predate the current photo-sharing disclosure', () => {
+    expect(sanitizePersistedGameState({ aiConsentGiven: true, aiConsentVersion: 1, xp: 12 })).toEqual({
+      aiConsentGiven: false, aiConsentVersion: null, xp: 12,
+    });
   });
 
   it('keeps a saved reading section only when it belongs to the saved article', () => {

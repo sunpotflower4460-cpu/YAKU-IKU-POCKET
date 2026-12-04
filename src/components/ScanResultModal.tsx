@@ -18,7 +18,7 @@ import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
 import {
   NEXT_PHOTO_GUIDANCE, TAXON_RANK_LABEL, scanCandidateId,
-  type NextPhotoHint, type PlantScanCandidate, type ReferencedPlantTaxon,
+  type IdentificationReview, type NextPhotoHint, type PlantScanCandidate, type ReferencedPlantTaxon,
 } from '../types/plantIdentification';
 import { CapturedPhoto, MAX_CAPTURE_PHOTOS, ORGAN_LABEL } from '../types/capture';
 import { DangerBadge, DANGER_LABEL } from './DangerBadge';
@@ -53,6 +53,8 @@ interface Props {
   onSelectCandidate?: (candidate: PlantScanCandidate) => void;
   nextPhoto?: NextPhotoHint;
   photos?: Pick<CapturedPhoto, 'id' | 'uri' | 'organ'>[];
+  review?: IdentificationReview;
+  excludedPhotoText?: string;
   saveError?: string;
   /** Receives the user's completed 現物確認 checklist (empty if unused/skipped). */
   onAddToZukan: (traitChecks: TraitCheck[]) => void;
@@ -74,6 +76,8 @@ export function ScanResultModal({
   onSelectCandidate,
   nextPhoto,
   photos = [],
+  review,
+  excludedPhotoText,
   saveError,
   onAddToZukan,
   onSaveUnidentified,
@@ -86,7 +90,7 @@ export function ScanResultModal({
   const stackTraitActions = width < 350 || fontScale >= 1.35;
   const showCompare = !!candidates && candidates.length > 1;
   const catalogCandidates = candidates?.filter((candidate): candidate is IdentificationCandidate => !!candidate.plant);
-  const candidateSafety = catalogCandidates ? assessCandidateSafety(catalogCandidates) : null;
+  const candidateSafety = catalogCandidates || review ? assessCandidateSafety(catalogCandidates ?? [], review?.cautionPlantIds) : null;
   const reduceMotion = useReduceMotion();
   const resultHeadingRef = useRef<React.ElementRef<typeof Text>>(null);
   const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
@@ -230,6 +234,21 @@ export function ScanResultModal({
               </Text>
             </View>
 
+            {review && (
+              <View style={[styles.reasonBox, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>
+                  {review.mode === 'agreement' ? '2つの画像判定が同じ種を候補に挙げました' :
+                    review.mode === 'broader' ? '種を絞るには別の部位が手がかりになります' : '画像判定による候補'}
+                </Text>
+                {review.providers.includes('plantnet') && <GuideLink href="https://plantnet.org/" label="Powered by Pl@ntNet" external />}
+                {excludedPhotoText && (
+                  <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>
+                    {`今回の判定に使えた写真は${photos.length}枚です。\n${excludedPhotoText}`}
+                  </Text>
+                )}
+              </View>
+            )}
+
             {!isDemo && needsRiskAlert && (
               <View
                 style={[styles.compareSafetyBlock, { backgroundColor: `${theme.colors.statusDanger}10`, borderColor: `${theme.colors.statusDanger}55` }]}
@@ -238,7 +257,7 @@ export function ScanResultModal({
                 <Ionicons name="warning" size={17} color={theme.colors.statusDanger} />
                 <View style={styles.compareSafetyCopy}>
                   <Text style={[styles.compareSafetyText, { color: theme.colors.statusDanger }]}>
-                    候補の中に危険植物、または有毒な類似種があります。
+                    有毒な植物との取り違えに注意が必要です。
                   </Text>
                   {resultWarnings.length > 0 && (
                     <Text style={[styles.compareSafetyText, { color: theme.colors.statusDanger }]}>

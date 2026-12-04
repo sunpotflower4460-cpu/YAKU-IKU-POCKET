@@ -1,5 +1,6 @@
 import type { CandidateScore, IdentificationCandidate } from './observation';
 import type { CapturedPhoto } from './capture';
+import type { SubjectCategory } from './subject';
 
 export const TAXON_RANK_LABEL = { species: '種', genus: '属', family: '科' } as const;
 export type PlantTaxonRank = keyof typeof TAXON_RANK_LABEL;
@@ -20,6 +21,34 @@ export interface TaxonIdentificationCandidate {
 
 export type PlantScanCandidate = IdentificationCandidate | TaxonIdentificationCandidate;
 
+export type VisionProvider = 'plantnet' | 'claude';
+
+export const PHOTO_ISSUE_LABEL = {
+  too_small: '解像度が足りません',
+  too_dark: '暗くて特徴が見えません',
+  too_bright: '明るすぎて特徴が見えません',
+  detail_missing: '輪郭や葉脈などの細部が見えません',
+  duplicate: '同じ写真が含まれています',
+} as const;
+
+export type PhotoIssue = { photoIndex: number; kind: keyof typeof PHOTO_ISSUE_LABEL };
+
+export type IdentificationReview = {
+  providers: VisionProvider[];
+  mode: 'agreement' | 'single' | 'broader';
+  /** Local catalog IDs whose risk information is relevant to the compared candidates. */
+  cautionPlantIds: string[];
+};
+
+export type PlantIdentificationOutcome = (
+  | { status: 'identified'; candidates: [PlantScanCandidate, ...PlantScanCandidate[]]; nextPhoto?: NextPhotoHint; review: IdentificationReview }
+  | { status: 'unidentified'; nextPhoto: NextPhotoHint; reason?: 'different_candidates'; cautionPlantIds?: string[] }
+  | { status: 'catalogue_unavailable'; nextPhoto: NextPhotoHint }
+  | { status: 'photo_quality' }
+  | { status: 'invalid_photo'; photoIndex: number }
+  | { status: 'out_of_scope'; category: SubjectCategory; guidance: string }
+) & { excludedPhotos?: PhotoIssue[] };
+
 export function scanCandidateId(candidate: PlantScanCandidate): string {
   return candidate.plant ? candidate.plant.id : `col:${candidate.taxon.id}`;
 }
@@ -38,7 +67,7 @@ export const NEXT_PHOTO_GUIDANCE = {
 
 export type NextPhotoHint = keyof typeof NEXT_PHOTO_GUIDANCE;
 
-export function suggestNextPhoto(photos: readonly CapturedPhoto[]): NextPhotoHint {
+export function suggestNextPhoto(photos: readonly Pick<CapturedPhoto, 'organ'>[]): NextPhotoHint {
   const organs = new Set(photos.map(({ organ }) => organ));
   if (!organs.has('whole') && !organs.has('auto')) return 'whole';
   if (!organs.has('leaf')) return 'leaf';

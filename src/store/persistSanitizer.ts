@@ -5,6 +5,7 @@ import { CHALLENGES, SEASONAL_CHALLENGES } from '../data/challenges';
 import { ScanRecord, UnidentifiedObservation, PracticeRecord } from '../types';
 import { SourceOrigin } from '../types/plantUse';
 import { TraitCheck, TraitCheckState } from '../types/traitCheck';
+import { AI_CONSENT_VERSION } from '../types/identifyProtocol';
 
 const KNOWN_PLANT_IDS = new Set(PLANTS.map((plant) => plant.id));
 const KNOWN_READING_IDS = new Set(FIELD_READINGS.map((article) => article.id));
@@ -54,6 +55,7 @@ export interface PersistedUserData {
   seasonalQuestMonth: string;
   themeOverride: 'system' | 'light' | 'dark';
   aiConsentGiven: boolean;
+  aiConsentVersion: number | null;
   viewedSafetyCardPlantIds: string[];
   hasComparedCandidates: boolean;
   unidentifiedObservations: UnidentifiedObservation[];
@@ -317,7 +319,10 @@ export function sanitizePersistedGameState(value: unknown): SanitizedPersistedUs
   if (claimedSeasonalQuestIds) out.claimedSeasonalQuestIds = claimedSeasonalQuestIds;
 
   if (typeof value.hasOnboarded === 'boolean') out.hasOnboarded = value.hasOnboarded;
-  if (typeof value.aiConsentGiven === 'boolean') out.aiConsentGiven = value.aiConsentGiven;
+  if (typeof value.aiConsentGiven === 'boolean') {
+    out.aiConsentGiven = value.aiConsentGiven && value.aiConsentVersion === AI_CONSENT_VERSION;
+    out.aiConsentVersion = out.aiConsentGiven ? AI_CONSENT_VERSION : null;
+  }
   if (typeof value.hasComparedCandidates === 'boolean') out.hasComparedCandidates = value.hasComparedCandidates;
 
   const favoritePlantIds = uniqueStrings(value.favoritePlantIds, (id) => KNOWN_PLANT_IDS.has(id));

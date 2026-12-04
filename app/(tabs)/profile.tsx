@@ -39,6 +39,8 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL, APP_VERSION } from '../../src/constants/app';
 import { ScanRecord } from '../../src/types';
+import { IDENTIFY_URL } from '../../src/utils/appMode';
+import { useClientReady } from '../../src/utils/useClientReady';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -149,6 +151,20 @@ function formatScanDate(iso: string): string {
 }
 
 export default function ProfileScreen() {
+  const clientReady = useClientReady();
+  const hydrated = useGameStore((state) => state._hasHydrated);
+  const theme = useTheme();
+  if (Platform.OS === 'web' && (!clientReady || !hydrated)) {
+    return (
+      <View style={[styles.recordLoading, { backgroundColor: theme.colors.canvas }]}>
+        <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.textSecondary }}>観察ノートを読み込んでいます</Text>
+      </View>
+    );
+  }
+  return <ProfileContent />;
+}
+
+function ProfileContent() {
   const router = useRouter();
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
@@ -718,17 +734,20 @@ export default function ProfileScreen() {
           <View style={[styles.settingsRowHeader, compactLayout && styles.settingsRowHeaderStacked]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingsGroupLabel, { color: theme.colors.textPrimary, marginBottom: 2 }]}>AI画像解析への同意</Text>
-              <Text style={[styles.settingsMiniStatus, { color: aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>{aiConsentGiven ? 'オン' : 'オフ・デモモード'}</Text>
+              <Text style={[styles.settingsMiniStatus, { color: IDENTIFY_URL && aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>
+                {!IDENTIFY_URL ? 'デモモード' : aiConsentGiven ? 'オン' : 'オフ・デモモード'}
+              </Text>
             </View>
             <Switch
-              value={aiConsentGiven}
+              value={!!IDENTIFY_URL && aiConsentGiven}
+              disabled={!IDENTIFY_URL}
               onValueChange={setAiConsentGiven}
               trackColor={{ false: theme.colors.surfaceTertiary, true: theme.colors.accentPrimary }}
               accessibilityLabel="AI画像解析への同意"
             />
           </View>
           <Text style={[styles.settingsDesc, { color: theme.colors.textSecondary }]}>
-            オンにすると、撮影した写真を外部AIサービスに送信して植物候補を調べます。図鑑外の候補を照合するときは、学名と分類階級を分類資料のサービスに送ります。オフではデモモードになり、写真は端末内にとどまります。
+            オンにすると、撮影した写真をアプリのサーバー経由で、設定されている Pl@ntNet や Claude に送り、植物候補を調べます。分類資料への照合には候補の学名と分類階級を使います。デモ中の写真は端末内にとどまります。
           </Text>
         </View>
 
@@ -1077,6 +1096,7 @@ function StatBox({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  recordLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   scrollContent: { paddingBottom: 32 },
   heroOuter: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 16 },
   hero: { width: '100%', paddingHorizontal: 18, paddingVertical: 18, borderRadius: 24 },

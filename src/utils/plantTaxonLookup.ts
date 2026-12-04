@@ -10,8 +10,12 @@ const ALLOWED_PHYLA: Record<PlantSubject, readonly string[]> = {
   plant_alga: ['Chlorophyta', 'Charophyta', 'Rhodophyta'],
 };
 
+export type VerifiedPlantTaxon = ReferencedPlantTaxon & {
+  parents: Partial<Record<'genus' | 'family', ReferencedPlantTaxon>>;
+};
+
 export function normalizeScientificName(name: string): string {
-  return name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  return name.normalize('NFKC').replace(/\s*×\s*/g, ' × ').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 export function catalogueTaxonUrl(id: string): `https://${string}` {
@@ -41,8 +45,8 @@ async function requestCatalogue(url: string): Promise<unknown> {
 export async function lookupPlantTaxon(
   proposedName: string,
   rank: PlantTaxonRank,
-  subject: PlantSubject,
-): Promise<ReferencedPlantTaxon | null> {
+  subject?: PlantSubject,
+): Promise<VerifiedPlantTaxon | null> {
   const name = normalizeScientificName(proposedName);
   if (!scientificNameForRank(name, rank)) return null;
 
@@ -53,10 +57,11 @@ export async function lookupPlantTaxon(
     kingdom: 'Plantae',
     strict: true,
   }, requestCatalogue);
+  const phyla = subject ? ALLOWED_PHYLA[subject] : Object.values(ALLOWED_PHYLA).flat();
   if (result?.matchType !== 'exact' || result.rank !== expectedRank ||
       !result.canonicalName || normalizeScientificName(result.canonicalName) !== name ||
       !result.classification.some((node) => node.rank === 'KINGDOM' && node.name === 'Plantae') ||
-      !result.classification.some((node) => node.rank === 'PHYLUM' && ALLOWED_PHYLA[subject].includes(node.name))) {
+      !result.classification.some((node) => node.rank === 'PHYLUM' && phyla.includes(node.name))) {
     return null;
   }
 
@@ -64,7 +69,14 @@ export async function lookupPlantTaxon(
   if (accepted?.rank !== expectedRank || !/^[A-Z0-9]{1,16}$/.test(accepted.providerRecordId) ||
       !scientificNameForRank(accepted.canonicalName, rank)) return null;
 
-  return { id: accepted.providerRecordId, rank, scientificName: accepted.canonicalName };
+  const parents: VerifiedPlantTaxon['parents'] = {};
+  for (const parentRank of ['genus', 'family'] as const) {
+    const node = result.classification.find((entry) => entry.rank === parentRank.toUpperCase());
+    if (node && scientificNameForRank(node.name, parentRank) && /^[A-Z0-9]{1,16}$/.test(node.providerRecordId)) {
+      parents[parentRank] = { id: node.providerRecordId, rank: parentRank, scientificName: node.name };
+    }
+  }
+  return { id: accepted.providerRecordId, rank, scientificName: accepted.canonicalName, parents };
 }
 
 /** Japanese labels are optional. Keep the scientific name if the catalogue has none. */

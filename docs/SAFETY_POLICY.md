@@ -8,7 +8,7 @@
 本アプリは **「食べられるか判定する道具」ではない**。植物を観察し、危険や類似種を学ぶための参考情報を提供する。安全性は「食用可否の断定」ではなく「危険回避の知識」として提供する。
 
 ## 実装済みルール（PR6）
-1. **候補の表示**。写真から提案された名前を図鑑または Catalogue of Life に照合する。照合できる候補がなければ、撮影案内つきで判定を保留する。分類資料の通信障害は別の状態で表示する（`src/utils/claudeAI.ts`, `src/utils/aiRecognition.ts`）。
+1. **候補の表示**。写真から提案された名前を図鑑または Catalogue of Life に照合する。画像判定が分かれる場合は、根拠が共通する属や科まで表示する。照合できる候補がなければ、撮影案内つきで判定を保留する。分類資料の通信障害は別の状態で表示する（`server/plantIdentification.ts`）。
 2. **判定不能を正式状態化**：`IdentificationState`（`src/types/observation.ts`）。UIは断定しない。
 3. **デモ（モック）と本番の完全分離**：`IS_DEMO_MODE`（`src/utils/appMode.ts`）。デモ結果は閲覧のみで、**XP・観察履歴・図鑑に一切反映しない**（`app/(tabs)/scan.tsx`, `ScanResultModal`）。
 4. **危険類似種の警告**：LLMではなくデータ（`src/data/safety.ts`）を真実源に、`getSafetyWarnings()` が危険な類似種を返し、`SafetyBanner` が結果画面・詳細画面に色以外（アイコン+見出し+本文）で表示。

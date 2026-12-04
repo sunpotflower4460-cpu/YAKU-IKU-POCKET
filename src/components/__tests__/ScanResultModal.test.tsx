@@ -148,7 +148,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       />
     );
     const texts = allText(renderer!.root);
-    expect(texts.some((t) => t.includes('候補の中に危険植物、または有毒な類似種があります'))).toBe(true);
+    expect(texts.some((t) => t.includes('有毒な植物との取り違えに注意が必要です'))).toBe(true);
     expect(texts.some((t) => t.includes('採取・摂取の判断には使用しないでください'))).toBe(true);
   });
 
