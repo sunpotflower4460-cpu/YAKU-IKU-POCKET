@@ -728,7 +728,7 @@ export default function ProfileScreen() {
             />
           </View>
           <Text style={[styles.settingsDesc, { color: theme.colors.textSecondary }]}>
-            オンにすると、撮影した写真を外部AIサービスへ送信し植物候補の解析に使用します。オフではデモモードになり、写真は外部へ送信されません。デモ結果は図鑑・XP・履歴に反映しません。
+            オンにすると、撮影した写真を外部AIサービスに送信して植物候補を調べます。図鑑外の候補を照合するときは、学名と分類階級を分類資料のサービスに送ります。オフではデモモードになり、写真は端末内にとどまります。
           </Text>
         </View>
 

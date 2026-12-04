@@ -20,14 +20,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../src/utils/haptics';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { scanPlant } from '../../src/utils/aiRecognition';
+import { scanPlant, type ScanOutcome } from '../../src/utils/aiRecognition';
 import { useGameStore } from '../../src/store/useGameStore';
 import { ScanResultModal } from '../../src/components/ScanResultModal';
 import { PhotoReviewModal } from '../../src/components/PhotoReviewModal';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { GuideLink } from '../../src/components/GuideLink';
-import { Plant } from '../../src/types';
-import { IdentificationCandidate } from '../../src/types/observation';
+import {
+  NEXT_PHOTO_GUIDANCE, TAXON_RANK_LABEL, scanCandidateId,
+  type NextPhotoHint, type PlantScanCandidate,
+} from '../../src/types/plantIdentification';
 import { TraitCheck } from '../../src/types/traitCheck';
 import { SUBJECT_CATEGORY_LABEL } from '../../src/types/subject';
 import { isDemoMode } from '../../src/utils/appMode';
@@ -45,7 +47,8 @@ import {
 } from '../../src/types/capture';
 
 type ScanState = 'idle' | 'scanning' | 'done';
-type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean };
+type ScanNotice = { title: string; message: string; canSaveUnidentified: boolean; returnToPhotosLabel?: string };
+type ScanResult = Extract<ScanOutcome, { status: 'identified' }>;
 const DUPLICATE_PHOTO_MESSAGE = 'この写真はすでに観察ノートにあります。別の写真で記録してください。';
 
 // Stages we actually perform, shown honestly — never a step we don't run
@@ -103,14 +106,15 @@ export default function ScanScreen() {
   const [saveError, setSaveError] = useState<string>();
   const [savingUnidentified, setSavingUnidentified] = useState(false);
   const saveInFlight = useRef(false);
-  const [result, setResult] = useState<{
-    plant: Plant;
-    isNewDiscovery: boolean;
-    usedRealAI: boolean;
-    reason?: string;
-    candidates?: IdentificationCandidate[];
-  } | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>();
+  const [suggestedPhoto, setSuggestedPhoto] = useState<NextPhotoHint>();
   const [modalVisible, setModalVisible] = useState(false);
+
+  const candidates = result?.usedRealAI ? result.candidates : undefined;
+  const selectedCandidate = candidates?.find((entry) => scanCandidateId(entry) === selectedCandidateId) ?? candidates?.[0];
+  const selectedPlant = result?.usedRealAI ? selectedCandidate?.plant : result?.plant;
+  const selectedTaxon = selectedCandidate && !selectedCandidate.plant ? selectedCandidate.taxon : undefined;
 
   const reviewPhotoIndex = photos.findIndex((photo) => photo.id === reviewPhotoId);
   const photoUri = photos[0]?.uri ?? null;
@@ -218,6 +222,7 @@ export default function ScanScreen() {
         ...prev,
         { id: `photo_${Date.now()}_${prev.length}`, uri, base64, organ: 'auto' },
       ]);
+      setSuggestedPhoto(undefined);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       console.error('[Capture] Error:', err);
@@ -265,27 +270,36 @@ export default function ScanScreen() {
         return;
       }
 
-      // Real AI could not confidently match a database plant. Never invent a
-      // random result — tell the user it could not be identified.
       if (outcome.status === 'unidentified') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
+        setSuggestedPhoto(outcome.nextPhoto);
         setScanNotice({
-          title: '植物を特定できませんでした',
-          message: '葉や花がよく見える写真を追加して、もう一度お試しください。写真だけでも観察ノートに残せます。',
+          title: 'もう一枚、違う角度から',
+          message: `候補を絞る手がかりが足りません。${NEXT_PHOTO_GUIDANCE[outcome.nextPhoto]}`,
+          canSaveUnidentified: true,
+          returnToPhotosLabel: photos.length < MAX_CAPTURE_PHOTOS ? '写真を撮り足す' : '写真を入れ替える',
+        });
+        return;
+      }
+
+      if (outcome.status === 'catalogue_unavailable') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        setScanState('idle');
+        setSuggestedPhoto(outcome.nextPhoto);
+        setScanNotice({
+          title: '分類資料につながりませんでした',
+          message: '写真は残っています。時間をおいて、もう一度候補を確認してください。',
           canSaveUnidentified: true,
         });
         return;
       }
 
-      // Subject Router (v3 §12): the photo isn't a vascular plant. Never
-      // force it through species identification — give an honest,
-      // category-specific answer instead of a dead end.
       if (outcome.status === 'out_of_scope') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setScanState('idle');
         setScanNotice({
-          title: `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
+          title: outcome.category === 'unclear' ? '写真の特徴が見えにくいようです' : `${SUBJECT_CATEGORY_LABEL[outcome.category]}の可能性があります`,
           message: outcome.guidance,
           canSaveUnidentified: true,
         });
@@ -299,23 +313,21 @@ export default function ScanScreen() {
         setScanNotice({
           title: 'AIに接続できませんでした',
           message: '写真を残しています。通信状況を確認してから、もう一度候補を確認してください。',
-          canSaveUnidentified: false,
+          canSaveUnidentified: true,
         });
         return;
       }
 
-      setProcessingStage('safety');
-      await new Promise((r) => setTimeout(r, 300)); // safety lookup is near-instant; keep the stage legible
+      const topPlant = outcome.usedRealAI ? outcome.candidates[0].plant : outcome.plant;
+      if (!outcome.usedRealAI || outcome.candidates.some(({ plant }) => !!plant)) {
+        setProcessingStage('safety');
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      setResult(outcome);
+      setSelectedCandidateId(outcome.usedRealAI ? scanCandidateId(outcome.candidates[0]) : undefined);
+      setSuggestedPhoto(outcome.usedRealAI ? outcome.nextPhoto : undefined);
 
-      setResult({
-        plant: outcome.plant,
-        isNewDiscovery: outcome.isNewDiscovery,
-        usedRealAI: outcome.usedRealAI,
-        reason: outcome.reason,
-        candidates: outcome.candidates,
-      });
-
-      if (outcome.isNewDiscovery) {
+      if (topPlant && !discoveredPlantIds.includes(topPlant.id)) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -333,29 +345,22 @@ export default function ScanScreen() {
 
   // User picked a different candidate in the compare view (§7.5) — switch
   // the result to reflect their choice so it (not the top rank) gets saved.
-  function handleSelectCandidate(candidate: IdentificationCandidate) {
+  function handleSelectCandidate(candidate: PlantScanCandidate) {
     Haptics.selectionAsync();
-    if (result && candidate.plant.id !== result.plant.id) {
+    const id = scanCandidateId(candidate);
+    if (selectedCandidateId !== id) {
       markCandidatesCompared();
+      setSelectedCandidateId(id);
     }
-    setResult((prev) =>
-      prev
-        ? {
-            ...prev,
-            plant: candidate.plant,
-            isNewDiscovery: !discoveredPlantIds.includes(candidate.plant.id),
-            reason: candidate.reason,
-          }
-        : prev
-    );
   }
 
   async function saveObservation(kind: 'candidate' | 'unidentified', traitChecks?: TraitCheck[]) {
-    const candidate = result?.usedRealAI ? result.plant : null;
+    const candidate = result?.usedRealAI ? selectedPlant : undefined;
+    const realResult = result?.usedRealAI === true;
     if (saveInFlight.current || !photoUri) return;
-    if (kind === 'candidate' ? !candidate : !(candidate || scanNotice?.canSaveUnidentified)) return;
+    if (kind === 'candidate' ? !candidate : !(realResult || scanNotice?.canSaveUnidentified)) return;
 
-    const fromCandidateResult = modalVisible && !!candidate;
+    const fromCandidateResult = modalVisible && realResult;
     const setSaving = kind === 'candidate' ? setSavingObservation : setSavingUnidentified;
     function showSaveError(message: string) {
       if (fromCandidateResult) {
@@ -375,9 +380,12 @@ export default function ScanScreen() {
     try {
       const durableUri = await persistObservationPhoto(photoUri);
       const savedPlant = kind === 'candidate' ? candidate : null;
+      const note = selectedTaxon
+        ? `未確認の${TAXON_RANK_LABEL[selectedTaxon.rank]}候補　${selectedTaxon.japaneseName ?? selectedTaxon.scientificName}`
+        : undefined;
       const outcome = savedPlant
         ? recordObservation(savedPlant.id, durableUri, traitChecks)
-        : recordUnidentifiedObservation(durableUri);
+        : recordUnidentifiedObservation(durableUri, note);
       if (outcome !== 'saved') {
         showSaveError(outcome === 'duplicate' ? DUPLICATE_PHOTO_MESSAGE : '候補の植物が図鑑に見つかりませんでした。');
         return;
@@ -389,6 +397,7 @@ export default function ScanScreen() {
       setScanNotice(null);
       setModalVisible(false);
       setResult(null);
+      setSuggestedPhoto(undefined);
       if (savedPlant) router.push(`/plant/${savedPlant.id}`);
       else router.navigate('/(tabs)/profile');
     } catch (err) {
@@ -727,9 +736,11 @@ export default function ScanScreen() {
                 ? '未特定の観察記録を保存中…'
                 : capturing
                   ? '写真を保存中…'
-                  : photos.length >= MAX_CAPTURE_PHOTOS
-                    ? `最大${MAX_CAPTURE_PHOTOS}枚まで撮影できます`
-                    : photos.length ? '写真をタップすると部位を変更できます' : 'まずは植物全体を撮影しましょう'}
+                  : suggestedPhoto && hasPhotos
+                    ? NEXT_PHOTO_GUIDANCE[suggestedPhoto]
+                    : photos.length >= MAX_CAPTURE_PHOTOS
+                      ? `最大${MAX_CAPTURE_PHOTOS}枚まで撮影できます`
+                      : photos.length ? '写真をタップすると部位を変更できます' : 'まずは植物全体を撮影しましょう'}
             </Text>
           </>
         )}
@@ -806,7 +817,7 @@ export default function ScanScreen() {
             </ScrollView>
             <View style={styles.noticeActions}>
               <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.surfaceSecondary }]} disabled={savingUnidentified} onPress={() => setScanNotice(null)} accessibilityRole="button">
-                <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>写真に戻る</Text>
+                <Text style={[styles.noticeButtonText, { color: theme.colors.textPrimary }]}>{scanNotice?.returnToPhotosLabel ?? '写真に戻る'}</Text>
               </Pressable>
               {scanNotice?.canSaveUnidentified && (
                 <Pressable style={[styles.noticeButton, { backgroundColor: theme.colors.accentPrimary }]} disabled={savingUnidentified} onPress={() => saveObservation('unidentified')} accessibilityRole="button" accessibilityState={{ busy: savingUnidentified, disabled: savingUnidentified }}>
@@ -820,15 +831,17 @@ export default function ScanScreen() {
 
       <ScanResultModal
         visible={isFocused && modalVisible}
-        plant={result?.plant ?? null}
-        isNewDiscovery={result?.isNewDiscovery ?? false}
+        plant={selectedPlant ?? null}
+        taxon={selectedTaxon}
+        isNewDiscovery={!!selectedPlant && !discoveredPlantIds.includes(selectedPlant.id)}
         usedRealAI={result?.usedRealAI ?? false}
         isDemo={!result?.usedRealAI}
         savingAs={savingObservation ? 'candidate' : savingUnidentified ? 'unidentified' : undefined}
-        reason={result?.reason}
-        candidates={result?.candidates}
-        selectedPlantId={result?.plant.id}
+        reason={result?.usedRealAI ? selectedCandidate?.reason : undefined}
+        candidates={candidates}
+        selectedCandidateId={selectedCandidateId}
         onSelectCandidate={handleSelectCandidate}
+        nextPhoto={suggestedPhoto}
         photos={photos}
         saveError={saveError}
         onAddToZukan={(traitChecks) => saveObservation('candidate', traitChecks)}

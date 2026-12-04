@@ -16,7 +16,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Plant } from '../types';
 import { IdentificationCandidate } from '../types/observation';
-import { CapturedPhoto, ORGAN_LABEL } from '../types/capture';
+import {
+  NEXT_PHOTO_GUIDANCE, TAXON_RANK_LABEL, scanCandidateId,
+  type NextPhotoHint, type PlantScanCandidate, type ReferencedPlantTaxon,
+} from '../types/plantIdentification';
+import { CapturedPhoto, MAX_CAPTURE_PHOTOS, ORGAN_LABEL } from '../types/capture';
 import { DangerBadge, DANGER_LABEL } from './DangerBadge';
 import { SafetyBanner } from './SafetyBanner';
 import { DisclaimerBanner } from './DisclaimerBanner';
@@ -24,6 +28,8 @@ import { GuideLink } from './GuideLink';
 import { PlantObservationFacts } from './PlantObservationFacts';
 import { getPlantFieldProfile } from '../data/plantFieldProfiles';
 import { getSafetyWarnings } from '../data/safety';
+import { FIELD_READINGS } from '../data/fieldGuide';
+import { catalogueTaxonUrl, normalizeScientificName } from '../utils/plantTaxonLookup';
 import { assessCandidateSafety } from '../utils/candidateSafety';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
@@ -35,15 +41,17 @@ import * as Haptics from '../utils/haptics';
 interface Props {
   visible: boolean;
   plant: Plant | null;
+  taxon?: ReferencedPlantTaxon;
   isNewDiscovery: boolean;
   usedRealAI: boolean;
   /** Demo (mock) mode: result is view-only — no save, no XP, no registration. */
   isDemo?: boolean;
   savingAs?: 'candidate' | 'unidentified';
   reason?: string;
-  candidates?: IdentificationCandidate[];
-  selectedPlantId?: string;
-  onSelectCandidate?: (candidate: IdentificationCandidate) => void;
+  candidates?: readonly PlantScanCandidate[];
+  selectedCandidateId?: string;
+  onSelectCandidate?: (candidate: PlantScanCandidate) => void;
+  nextPhoto?: NextPhotoHint;
   photos?: Pick<CapturedPhoto, 'id' | 'uri' | 'organ'>[];
   saveError?: string;
   /** Receives the user's completed 現物確認 checklist (empty if unused/skipped). */
@@ -55,14 +63,16 @@ interface Props {
 export function ScanResultModal({
   visible,
   plant,
+  taxon,
   isNewDiscovery,
   usedRealAI,
   isDemo = false,
   savingAs,
   reason,
   candidates,
-  selectedPlantId,
+  selectedCandidateId,
   onSelectCandidate,
+  nextPhoto,
   photos = [],
   saveError,
   onAddToZukan,
@@ -75,7 +85,8 @@ export function ScanResultModal({
   const stackActions = width < 350 || fontScale >= 1.4;
   const stackTraitActions = width < 350 || fontScale >= 1.35;
   const showCompare = !!candidates && candidates.length > 1;
-  const candidateSafety = candidates ? assessCandidateSafety(candidates) : null;
+  const catalogCandidates = candidates?.filter((candidate): candidate is IdentificationCandidate => !!candidate.plant);
+  const candidateSafety = catalogCandidates ? assessCandidateSafety(catalogCandidates) : null;
   const reduceMotion = useReduceMotion();
   const resultHeadingRef = useRef<React.ElementRef<typeof Text>>(null);
   const [traitStatesByPlant, setTraitStatesByPlant] = useState<Record<string, Record<string, TraitCheckState>>>({});
@@ -113,8 +124,16 @@ export function ScanResultModal({
     return () => clearTimeout(timer);
   }, [visible, reduceMotion, theme.motion.stateChange]);
 
-  if (!plant) return null;
-  const fieldProfile = getPlantFieldProfile(plant.id);
+  if (!plant && !taxon) return null;
+  const fieldProfile = plant ? getPlantFieldProfile(plant.id) : undefined;
+  const selectedName = plant?.name ?? taxon?.japaneseName ?? taxon?.scientificName;
+  const matchingReading = taxon?.rank === 'species' ? FIELD_READINGS.find((reading) => reading.kind === 'plant' &&
+    normalizeScientificName(reading.scientificName) === normalizeScientificName(taxon.scientificName)) : undefined;
+  const unnamedSaveLabel = taxon ? '候補をメモして保存' : '未特定として保存';
+  const showRetakeAction = !!taxon && !!nextPhoto;
+  const returnToPhotosLabel = nextPhoto
+    ? (photos.length < MAX_CAPTURE_PHOTOS ? '追加撮影へ' : '写真を入れ替える')
+    : '写真に戻る';
 
   async function handleShareDiscovery() {
     if (!plant || isSaving) return;
@@ -133,13 +152,14 @@ export function ScanResultModal({
     } catch { /* user cancellation */ }
   }
 
-  const isDangerous = plant.danger === 'RED';
-  const isWarning = plant.danger === 'YELLOW';
-  const selectedWarnings = getSafetyWarnings(plant.id);
+  const isDangerous = plant?.danger === 'RED';
+  const isWarning = plant?.danger === 'YELLOW';
+  const selectedWarnings = plant ? getSafetyWarnings(plant.id) : [];
   const resultWarnings = candidateSafety?.warnings ?? selectedWarnings;
   const needsRiskAlert = isDangerous || candidateSafety?.hasDangerousCandidate || resultWarnings.length > 0;
-  const preferUnidentified = needsRiskAlert || isWarning || traitSummary.mismatch > 0;
-  const unidentifiedColor = preferUnidentified ? theme.colors.textOnAccent : theme.colors.textPrimary;
+  const preferUnidentified = !!taxon || candidates?.some((entry) => !entry.plant) || needsRiskAlert || isWarning || traitSummary.mismatch > 0;
+  const highlightUnidentified = preferUnidentified && !showRetakeAction;
+  const unidentifiedColor = highlightUnidentified ? theme.colors.textOnAccent : theme.colors.textPrimary;
   const candidateColor = preferUnidentified ? theme.colors.textPrimary : theme.colors.textOnAccent;
 
   function traitStateColor(state: TraitCheckState) {
@@ -171,9 +191,9 @@ export function ScanResultModal({
               <Ionicons name={isDemo ? 'flask-outline' : 'scan-outline'} size={21} color={theme.colors.accentPrimary} />
             </View>
             <Text ref={resultHeadingRef} style={[styles.sheetTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">
-              {isDemo ? 'デモ結果' : '植物候補を見比べる'}
+              {isDemo ? 'デモ結果' : taxon && taxon.rank !== 'species' ? `${TAXON_RANK_LABEL[taxon.rank]}までの候補` : showCompare ? '植物候補を見比べる' : '植物の候補'}
             </Text>
-            {!isDemo && isNewDiscovery && (
+            {!isDemo && plant && isNewDiscovery && (
               <Pressable
                 style={({ pressed }) => [styles.headerButton, pressed && styles.buttonPressed]}
                 onPress={handleShareDiscovery}
@@ -274,10 +294,17 @@ export function ScanResultModal({
 
                 <View style={styles.candidateList} accessibilityRole="radiogroup">
                   {candidates.map((candidate) => {
-                    const selected = candidate.plant.id === selectedPlantId;
+                    const selected = scanCandidateId(candidate) === selectedCandidateId;
+                    const candidatePlant = candidate.plant;
+                    const candidateTaxon = candidate.plant ? undefined : candidate.taxon;
+                    const scientificName = candidatePlant?.nameLatin ?? candidateTaxon?.scientificName;
+                    const label = candidatePlant?.name ?? candidateTaxon?.japaneseName ?? scientificName;
+                    const detail = candidateTaxon
+                      ? `${TAXON_RANK_LABEL[candidateTaxon.rank]}の候補`
+                      : candidatePlant?.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[candidatePlant?.danger ?? 'GREEN'];
                     return (
                       <Pressable
-                        key={candidate.plant.id}
+                        key={scanCandidateId(candidate)}
                         style={({ pressed }) => [
                           styles.candidateCard,
                           {
@@ -292,19 +319,21 @@ export function ScanResultModal({
                         accessibilityRole="radio"
                         aria-checked={selected}
                         accessibilityState={{ disabled: isSaving }}
-                        accessibilityLabel={`候補${candidate.score.overallRank}: ${candidate.plant.name}、${candidate.plant.danger === 'GREEN' ? '食用の可否は未判定' : DANGER_LABEL[candidate.plant.danger]}${selected ? '、選択中' : ''}`}
+                        accessibilityLabel={`候補${candidate.score.overallRank}　${label}、${detail}${selected ? '、選択中' : ''}`}
                       >
                         <View style={[styles.candidateEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                          <Text style={styles.candidateEmoji}>{candidate.plant.emoji}</Text>
+                          {candidatePlant ? <Text style={styles.candidateEmoji}>{candidatePlant.emoji}</Text> :
+                            <Ionicons name="leaf-outline" size={21} color={theme.colors.accentPrimary} />}
                         </View>
                         <View style={styles.candidateTextBlock}>
                           <View style={styles.candidateNameRow}>
                             <Text style={[styles.candidateRank, { color: theme.colors.textTertiary }]}>候補{candidate.score.overallRank}</Text>
-                            <Text style={[styles.candidateName, { color: theme.colors.textPrimary }]}>{candidate.plant.name}</Text>
+                            <Text style={[styles.candidateName, { color: theme.colors.textPrimary }]}>{label}</Text>
                           </View>
-                          <Text style={[styles.candidateLatin, { color: theme.colors.textTertiary }]}>{candidate.plant.nameLatin}</Text>
+                          {label !== scientificName && <Text style={[styles.candidateLatin, { color: theme.colors.textTertiary }]}>{scientificName}</Text>}
                           <View style={styles.candidateMetaRow}>
-                            {candidate.plant.danger !== 'GREEN' && <DangerBadge danger={candidate.plant.danger} size="sm" />}
+                            {candidatePlant && candidatePlant.danger !== 'GREEN' && <DangerBadge danger={candidatePlant.danger} size="sm" />}
+                            {candidateTaxon && <Text style={[styles.candidateRank, { color: theme.colors.textSecondary }]}>{detail}</Text>}
                             {candidate.score.seasonScore === 1 && (
                               <View style={[styles.candidateSeasonChip, { backgroundColor: theme.colors.surfaceSecondary }]}>
                                 <Ionicons name="leaf-outline" size={11} color={theme.colors.accentPrimary} />
@@ -326,7 +355,7 @@ export function ScanResultModal({
               </View>
             )}
 
-            <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+            {plant && <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
               <View style={[styles.identityIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <Text style={styles.identityEmoji}>{plant.emoji}</Text>
               </View>
@@ -335,7 +364,33 @@ export function ScanResultModal({
                 <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{plant.nameLatin}</Text>
                 {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" />}
               </View>
-            </View>
+            </View>}
+
+            {taxon && (
+              <View style={[styles.identity, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <View style={[styles.identityIcon, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Ionicons name="leaf-outline" size={23} color={theme.colors.accentPrimary} />
+                </View>
+                <View style={styles.identityCopy}>
+                  <Text style={[styles.candidateRank, { color: theme.colors.accentPrimary }]}>{TAXON_RANK_LABEL[taxon.rank]}の候補</Text>
+                  <Text style={[styles.plantName, { color: theme.colors.textPrimary }]} accessibilityRole="header">{selectedName}</Text>
+                  {taxon.japaneseName && <Text style={[styles.plantNameLatin, { color: theme.colors.textSecondary }]}>{taxon.scientificName}</Text>}
+                  <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>学名は分類資料と照合済みです。写真の同定と、扱いに関する安全性は未確認です。</Text>
+                  <GuideLink href={catalogueTaxonUrl(taxon.id)} label="分類資料を見る · Catalogue of Life" external />
+                  {matchingReading && <GuideLink href={`/read/${matchingReading.id}`} label="フィールドブックで特徴を読む" />}
+                </View>
+              </View>
+            )}
+
+            {nextPhoto && (
+              <View style={[styles.reasonBox, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <View style={styles.reasonTitleRow}>
+                  <Ionicons name="camera-outline" size={17} color={theme.colors.accentPrimary} />
+                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>次に撮るなら</Text>
+                </View>
+                <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{NEXT_PHOTO_GUIDANCE[nextPhoto]}</Text>
+              </View>
+            )}
 
             {isDangerous && (
               <View
@@ -381,7 +436,7 @@ export function ScanResultModal({
               </View>
             )}
 
-            {traitItems.length > 0 && (
+            {plant && traitItems.length > 0 && (
               <View
                 style={[
                   styles.traitCheckContainer,
@@ -462,7 +517,7 @@ export function ScanResultModal({
               </View>
             )}
 
-            {plant.warningNote && (
+            {plant?.warningNote && (
               <View
                 style={[
                   styles.warningBox,
@@ -476,7 +531,7 @@ export function ScanResultModal({
               </View>
             )}
 
-            <Pressable
+            {plant && <Pressable
               onPress={() => setShowDescription((open) => !open)}
               accessibilityRole="button"
               accessibilityLabel="この候補の植物を知る"
@@ -486,8 +541,8 @@ export function ScanResultModal({
               <Ionicons name="book-outline" size={17} color={theme.colors.accentPrimary} aria-hidden />
               <Text style={[styles.descriptionLabel, { color: theme.colors.textPrimary }]}>この候補の植物を知る</Text>
               <Ionicons name={showDescription ? 'chevron-up' : 'chevron-down'} size={16} color={theme.colors.textSecondary} aria-hidden />
-            </Pressable>
-            {showDescription && (
+            </Pressable>}
+            {plant && showDescription && (
               <View style={styles.descriptionBody}>
                 {fieldProfile ? (
                   <>
@@ -500,9 +555,9 @@ export function ScanResultModal({
               </View>
             )}
 
-            <View style={styles.disclaimerWrap}>
+            {plant && <View style={styles.disclaimerWrap}>
               <DisclaimerBanner compact />
-            </View>
+            </View>}
           </ScrollView>
 
           <View style={[styles.actions, { borderTopColor: theme.colors.borderSubtle, backgroundColor: theme.colors.surfacePrimary }]}>
@@ -520,38 +575,54 @@ export function ScanResultModal({
               <>
                 <View style={styles.actionContextRow}>
                   <Text style={[styles.actionContext, { color: theme.colors.textSecondary }]} accessibilityLiveRegion="polite">
-                    候補　{plant.name}
+                    候補　{selectedName}
                   </Text>
-                  <Pressable
+                  {!showRetakeAction && <Pressable
                     style={({ pressed }) => [styles.backAction, pressed && styles.buttonPressed]}
                     onPress={requestClose}
                     disabled={isSaving}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isSaving }}
                   >
-                    <Text style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>写真に戻る</Text>
-                  </Pressable>
+                    <Text style={[styles.btnSecondaryText, { color: theme.colors.accentPrimary }]}>{returnToPhotosLabel}</Text>
+                  </Pressable>}
                 </View>
                 <View style={[styles.actionRow, stackActions && styles.actionRowStacked]}>
                   <Pressable
                     style={({ pressed }) => [
                       styles.btn,
-                      { backgroundColor: preferUnidentified ? theme.colors.accentPrimary : theme.colors.surfaceSecondary },
+                      { backgroundColor: highlightUnidentified ? theme.colors.accentPrimary : theme.colors.surfaceSecondary },
                       isSaving && styles.controlDisabled,
                       pressed && !isSaving && styles.buttonPressed,
                     ]}
                     onPress={onSaveUnidentified}
                     disabled={isSaving}
                     accessibilityRole="button"
-                    accessibilityLabel="未特定として保存"
+                    accessibilityLabel={unnamedSaveLabel}
                     accessibilityState={{ disabled: isSaving, busy: savingAs === 'unidentified' }}
                   >
                     {savingAs === 'unidentified' && <ActivityIndicator color={unidentifiedColor} />}
                     <Text style={[styles.btnPrimaryText, { color: unidentifiedColor }]}>
-                      {savingAs === 'unidentified' ? '保存中…' : '未特定として保存'}
+                      {savingAs === 'unidentified' ? '保存中…' : unnamedSaveLabel}
                     </Text>
                   </Pressable>
-                  <Pressable
+                  {showRetakeAction && (
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.btn,
+                        { backgroundColor: theme.colors.accentPrimary },
+                        isSaving && styles.controlDisabled,
+                        pressed && !isSaving && styles.buttonPressed,
+                      ]}
+                      onPress={requestClose}
+                      disabled={isSaving}
+                      accessibilityRole="button"
+                    >
+                      <Ionicons name="camera-outline" size={17} color={theme.colors.textOnAccent} aria-hidden />
+                      <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>{returnToPhotosLabel}</Text>
+                    </Pressable>
+                  )}
+                  {plant && <Pressable
                     style={({ pressed }) => [
                       styles.btn,
                       { backgroundColor: preferUnidentified ? theme.colors.surfaceSecondary : theme.colors.accentPrimary },
@@ -568,7 +639,7 @@ export function ScanResultModal({
                     <Text style={[styles.btnPrimaryText, { color: candidateColor }]}>
                       {savingAs === 'candidate' ? '保存中…' : '候補として保存'}
                     </Text>
-                  </Pressable>
+                  </Pressable>}
                 </View>
               </>
             )}

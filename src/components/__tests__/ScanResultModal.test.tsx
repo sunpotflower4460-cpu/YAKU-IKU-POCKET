@@ -6,6 +6,8 @@ import { PLANTS, getPlantById } from '../../data/plants';
 import { getPlantFieldProfile } from '../../data/plantFieldProfiles';
 import { IdentificationCandidate } from '../../types/observation';
 
+jest.mock('../../utils/reduceMotion', () => ({ useReduceMotion: () => true }));
+
 function allText(root: TestRenderer.ReactTestInstance): string[] {
   return root.findAllByType(Text).map((n) => (Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')));
 }
@@ -52,7 +54,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(PLANTS[0].id, 1, 90)]}
-        selectedPlantId={PLANTS[0].id}
+        selectedCandidateId={PLANTS[0].id}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
@@ -73,7 +75,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(plant.id, 1, 90)]}
-        selectedPlantId={plant.id}
+        selectedCandidateId={plant.id}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
@@ -95,7 +97,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={true}
         usedRealAI
         candidates={[candidate(plant.id, 1, 98)]}
-        selectedPlantId={plant.id}
+        selectedCandidateId={plant.id}
         onSaveUnidentified={onSaveUnidentified}
         onAddToZukan={onAddToZukan}
         onScanAgain={() => {}}
@@ -117,7 +119,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
-        selectedPlantId={a.id}
+        selectedCandidateId={a.id}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
@@ -139,7 +141,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(tanpopo.id, 1, 70), candidate(trikabuto.id, 2, 55)]}
-        selectedPlantId={tanpopo.id}
+        selectedCandidateId={tanpopo.id}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
@@ -160,7 +162,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
-        selectedPlantId={a.id}
+        selectedCandidateId={a.id}
         onSelectCandidate={onSelect}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
@@ -168,7 +170,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
       />
     );
     const secondCandidateButton = renderer!.root.findAll(
-      (node) => node.props.accessibilityLabel?.startsWith(`候補2: ${b.name}`)
+      (node) => node.props.accessibilityLabel?.startsWith(`候補2　${b.name}`)
     )[0];
     act(() => secondCandidateButton.props.onPress());
     expect(onSelect).toHaveBeenCalledTimes(1);
@@ -185,7 +187,7 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         isNewDiscovery={false}
         usedRealAI
         candidates={[candidate(first.id, 1, 80), candidate(second.id, 2, 70)]}
-        selectedPlantId={plant.id}
+        selectedCandidateId={plant.id}
         onAddToZukan={save}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
@@ -199,6 +201,33 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
     expect(allText(modal.root)).toContain(getPlantFieldProfile(second.id)?.notes.appearance);
     expect(allText(modal.root)).not.toContain(getPlantFieldProfile(first.id)?.notes.appearance);
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('shows a wider taxon and a concrete next step while keeping the save provisional', () => {
+    const saveMemo = jest.fn();
+    const addToZukan = jest.fn();
+    renderModal(
+      <ScanResultModal
+        visible
+        plant={null}
+        taxon={{ id: '4JYX', rank: 'genus', japaneseName: 'イチジク属', scientificName: 'Ficus' }}
+        isNewDiscovery={false}
+        usedRealAI
+        nextPhoto="leaf_underside"
+        onAddToZukan={addToZukan}
+        onSaveUnidentified={saveMemo}
+        onScanAgain={() => {}}
+      />
+    );
+    const texts = allText(renderer!.root);
+    expect(texts).toContain('属までの候補');
+    expect(texts).toContain('イチジク属');
+    expect(texts).toContain('Ficus');
+    expect(texts.some((text) => text.includes('葉の裏側'))).toBe(true);
+    expect(texts).not.toContain('候補として保存');
+    act(() => findButtonByText(renderer!.root, '候補をメモして保存').props.onPress());
+    expect(saveMemo).toHaveBeenCalledTimes(1);
+    expect(addToZukan).not.toHaveBeenCalled();
   });
 });
 
@@ -278,7 +307,7 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         isNewDiscovery={false}
         usedRealAI
         candidates={candidates}
-        selectedPlantId={plant.id}
+        selectedCandidateId={plant.id}
         onAddToZukan={() => {}}
         onSaveUnidentified={() => {}}
         onScanAgain={() => {}}
