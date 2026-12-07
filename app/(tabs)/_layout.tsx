@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
-import { View, AppState, Platform, StyleSheet } from 'react-native';
+import { View, AppState, Platform, StyleSheet, type ColorValue } from 'react-native';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,8 @@ import { LevelUpModal } from '../../src/components/LevelUpModal';
 import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { CONTENT_MAX_WIDTH } from '../../src/theme/layout';
+
+const LEVEL_UP_DELAY_MS = 700;
 
 export default function TabLayout() {
   const theme = useTheme();
@@ -25,10 +27,9 @@ export default function TabLayout() {
   const [levelUpData, setLevelUpData] = useState({ level: 1, title: '' });
 
   const tabBottomInset = Math.max(insets.bottom, theme.space[2]);
-  // Navigation labels follow Dynamic Type. Scale the bar far enough for the
-  // largest accessibility categories instead of capping growth while the
-  // label itself keeps growing. Normal text remains at the original height.
-  const dynamicTypeExtra = Math.min(Math.max((fontScale - 1) * 24, 0), 40);
+  // Outside iOS the labels follow the text size, so the bar grows with them.
+  // iOS keeps them small and offers a large preview on long press instead.
+  const dynamicTypeExtra = Platform.OS === 'ios' ? 0 : Math.min(Math.max((fontScale - 1) * 24, 0), 40);
   const tabBarHeight = 64 + tabBottomInset + dynamicTypeExtra;
   const webGutter = Math.max(0, (width - CONTENT_MAX_WIDTH) / 2);
 
@@ -68,17 +69,25 @@ export default function TabLayout() {
   }, [hasHydrated, startSession]);
 
   useEffect(() => {
+    // Before the saved XP is restored the level reads as 1; comparing against
+    // that would celebrate a level the player already had.
+    if (!hasHydrated) return;
     if (prevLevelRef.current === null) {
       prevLevelRef.current = currentLevel;
       return;
     }
-    if (currentLevel > prevLevelRef.current) {
+    const leveledUp = currentLevel > prevLevelRef.current;
+    prevLevelRef.current = currentLevel;
+    if (!leveledUp) return;
+    // XP often arrives while the result sheet is closing. iOS drops a modal
+    // presented during that transition, so wait for it to finish.
+    const timer = setTimeout(() => {
       setLevelUpData({ level: currentLevel, title: getPlayerTitle(currentLevel) });
       setLevelUpVisible(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
-    prevLevelRef.current = currentLevel;
-  }, [currentLevel]);
+    }, LEVEL_UP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [currentLevel, hasHydrated]);
 
   return (
     <>
@@ -135,7 +144,7 @@ export default function TabLayout() {
 
 function TabIcon({ name, color, focused, featured }: {
   name: React.ComponentProps<typeof Ionicons>['name'];
-  color: string;
+  color: ColorValue;
   focused: boolean;
   featured?: boolean;
 }) {
@@ -158,7 +167,10 @@ function TabIcon({ name, color, focused, featured }: {
   );
 }
 
+// The navigator gives icons a box this tall; anything taller covers the label.
+const TAB_ICON_HEIGHT = 28;
+
 const styles = StyleSheet.create({
-  tabIcon: { width: 48, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  cameraTabIcon: { width: 49, height: 34, borderRadius: 12 },
+  tabIcon: { width: 48, height: TAB_ICON_HEIGHT, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cameraTabIcon: { width: 52, borderRadius: 10 },
 });

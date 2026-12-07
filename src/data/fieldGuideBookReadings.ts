@@ -86,7 +86,7 @@ export const gingerRhizome: GuidePhoto = {
     license: ccBySa3,
   },
 };
-const unshiuFruit: GuidePhoto = {
+export const unshiuFruit: GuidePhoto = {
   source: require('../../assets/field-guide/unshiu-fruit.jpg'),
   description: '濃い緑の葉がついたウンシュウミカンの実。橙色の外皮が見えます。',
   resizeMode: 'contain',

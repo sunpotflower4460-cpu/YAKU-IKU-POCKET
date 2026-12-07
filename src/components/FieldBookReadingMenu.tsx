@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ReaderSection } from '../data/fieldBookSections';
 import { useTheme } from '../theme/ThemeProvider';
@@ -21,16 +22,24 @@ export function FieldBookReadingMenu({ sections, activeSectionId, onSelect }: Pr
 
   return (
     <>
-      <IconButton
-        icon="list-outline"
-        variant="surface"
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel="本文の目次"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(true)}
-        style={styles.button}
-      />
+        style={({ pressed }) => [
+          styles.toggle,
+          {
+            minHeight: theme.minTapTarget,
+            backgroundColor: pressed ? theme.colors.surfaceTertiary : theme.colors.surfaceSecondary,
+          },
+        ]}
+      >
+        <Ionicons name="list-outline" size={18} color={theme.colors.accentPrimary} aria-hidden />
+        <Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>目次</Text>
+      </Pressable>
       {open && (
-        <Modal visible transparent animationType="none" onRequestClose={close} accessibilityLabel="本文の目次">
+        <AppModal visible transparent animationType="none" onRequestClose={close} accessibilityLabel="本文の目次">
           <View style={[
             styles.overlay,
             {
@@ -84,7 +93,7 @@ export function FieldBookReadingMenu({ sections, activeSectionId, onSelect }: Pr
               </ScrollView>
             </View>
           </View>
-        </Modal>
+        </AppModal>
       )}
     </>
   );
@@ -92,6 +101,8 @@ export function FieldBookReadingMenu({ sections, activeSectionId, onSelect }: Pr
 
 const styles = StyleSheet.create({
   button: { borderRadius: 11 },
+  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 11 },
+  toggleLabel: { fontSize: 13, lineHeight: 19, fontWeight: '700' },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 500, maxHeight: '100%', overflow: 'hidden', borderRadius: 20, borderWidth: 1 },
   header: { paddingVertical: 9, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: StyleSheet.hairlineWidth },

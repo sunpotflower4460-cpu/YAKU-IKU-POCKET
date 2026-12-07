@@ -1,11 +1,14 @@
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+// SDK 54 moved these calls to the legacy entry point; the new File/Directory
+// API can replace them after the first release (§6.3).
+import * as FileSystem from 'expo-file-system/legacy';
+import { encodeJpeg } from './encodeJpeg';
 
 // Camera-captured photos live in the OS cache directory (expo-camera default)
 // until they're saved as an observation, at which point the OS is free to
 // evict them at any time — a saved observation's photo could silently break.
 // This copies the photo into the app's persistent document directory only at
-// save time (never for demo/discarded scans, to avoid wasting storage).
+// save time (never for discarded scans, to avoid wasting storage).
 //
 // Web has no durable/cache distinction worth copying between (no
 // FileSystem.documentDirectory), so this is a native-only concern and is a
@@ -44,6 +47,15 @@ let storageGeneration = 0;
 // sequence makes that impossible within one app runtime; the random suffix still
 // makes cross-restart collisions vanishingly unlikely.
 let photoSequence = 0;
+
+// About 15–25 KB each, so both web limits fit in browser storage.
+const WEB_PHOTO_MAX_EDGE = 360;
+const WEB_PHOTO_QUALITY = 0.5;
+
+// Cache folders where expo-camera and expo-image-manipulator write photos.
+const PHOTO_CACHE_DIRS = FileSystem.cacheDirectory
+  ? [`${FileSystem.cacheDirectory}Camera/`, `${FileSystem.cacheDirectory}ImageManipulator/`]
+  : [];
 
 const SAFE_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp']);
 // Accept both the legacy timestamp_random filename and the newer
@@ -100,6 +112,17 @@ function isManagedObservationPhoto(uri: string): boolean {
   return MANAGED_PHOTO_NAME.test(fileName);
 }
 
+/**
+ * iOS gives the app a new container path after an update or a restore, so a
+ * stored absolute photo URI stops resolving. Point a managed photo back at the
+ * current documents directory; every other URI is returned unchanged.
+ */
+export function rebaseObservationPhotoUri(uri: string): string {
+  if (!OBSERVATIONS_DIR || !uri.startsWith('file://')) return uri;
+  const match = uri.match(/\/Documents\/observations\/([^/]+)$/);
+  return match && MANAGED_PHOTO_NAME.test(match[1]) ? `${OBSERVATIONS_DIR}${match[1]}` : uri;
+}
+
 async function copyToDurableStorage(cacheUri: string): Promise<string> {
   try {
     await ensureObservationsDir();
@@ -110,20 +133,38 @@ async function copyToDurableStorage(cacheUri: string): Promise<string> {
     await FileSystem.copyAsync({ from: cacheUri, to: destUri });
     return destUri;
   } catch (err) {
+    // A source that no longer exists cannot be saved at all.
+    const source = await FileSystem.getInfoAsync(cacheUri).catch(() => undefined);
+    if (source && !source.exists) throw new Error('The captured photo no longer exists');
     console.warn('[observationPhotoStorage] copy failed, keeping cache URI:', err);
     return cacheUri;
   }
 }
 
 /**
+ * On web the camera returns the whole photo as a data URL, and saved state
+ * lives in a store of a few megabytes. Keep a small JPEG instead.
+ */
+async function shrinkForWebStorage(uri: string): Promise<string> {
+  if (!uri.startsWith('data:')) return uri;
+  try {
+    return `data:image/jpeg;base64,${await encodeJpeg(uri, WEB_PHOTO_MAX_EDGE, WEB_PHOTO_QUALITY)}`;
+  } catch (err) {
+    console.warn('[observationPhotoStorage] resize failed, keeping the original:', err);
+    return uri;
+  }
+}
+
+/**
  * Copy a captured photo into persistent storage and return the durable URI.
- * Returns the original URI unchanged on web or on any copy failure — a
+ * Web returns a downscaled data URL. Any failure returns the original URI — a
  * missing durable copy should never block saving the observation itself.
  * Concurrent and immediately-repeated calls for the same source URI share the
  * same result so a queued second tap cannot create another durable file.
  */
 export async function persistObservationPhoto(cacheUri: string): Promise<string> {
-  if (Platform.OS === 'web' || !OBSERVATIONS_DIR) return cacheUri;
+  if (Platform.OS === 'web') return shrinkForWebStorage(cacheUri);
+  if (!OBSERVATIONS_DIR) return cacheUri;
 
   const now = Date.now();
   pruneRecentCopies(now);
@@ -177,6 +218,11 @@ export async function deleteObservationPhoto(uri?: string): Promise<void> {
     return;
   }
 
+  // A repeated save of the same capture must copy it again, not reuse this file.
+  for (const [sourceUri, cached] of recentCopies) {
+    if (cached.uri === uri) recentCopies.delete(sourceUri);
+  }
+
   try {
     await FileSystem.deleteAsync(uri, { idempotent: true });
   } catch (err) {
@@ -207,12 +253,16 @@ export async function clearObservationPhotos(): Promise<void> {
   const previousClear = clearPromise;
   const operation = (async () => {
     if (previousClear) await previousClear;
-    try {
-      await FileSystem.deleteAsync(OBSERVATIONS_DIR, { idempotent: true });
-    } catch (err) {
-      // The in-memory/user-data reset should still succeed if filesystem cleanup
-      // fails (e.g. an already-missing directory or transient OS error).
-      console.warn('[observationPhotoStorage] clear failed:', err);
+    // Captured originals stay in the cache until the OS evicts them, so a full
+    // reset removes those folders too.
+    for (const directory of [OBSERVATIONS_DIR, ...PHOTO_CACHE_DIRS]) {
+      try {
+        await FileSystem.deleteAsync(directory, { idempotent: true });
+      } catch (err) {
+        // The in-memory/user-data reset should still succeed if filesystem cleanup
+        // fails (e.g. an already-missing directory or transient OS error).
+        console.warn('[observationPhotoStorage] clear failed:', err);
+      }
     }
   })();
 

@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpa
 import { FieldBookContents } from '../../src/components/FieldBookContents';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
 import { GuideFilter } from '../../src/components/GuideFilter';
+import { GuideLink } from '../../src/components/GuideLink';
 import { HabitatMap } from '../../src/components/HabitatMap';
 import { PlantNews } from '../../src/components/PlantNews';
 import { findReadingSection, READER_START, type ReaderSection } from '../../src/data/fieldBookSections';
@@ -21,6 +22,7 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { getCurrentSeason, SEASON_ORDER, type Season } from '../../src/utils/season';
 import { useClientReady } from '../../src/utils/useClientReady';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 const readingCategories = [
   { id: 'all', label: 'すべて' },
@@ -131,7 +133,7 @@ export default function GuideScreen() {
             ]}
           >
             <Ionicons name="map-outline" size={17} color={colors.accentPrimary} aria-hidden />
-            <Text style={[styles.mapLabel, { color: colors.accentPrimary }]}>環境マップ</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.mapLabel, { color: colors.accentPrimary }]}>環境マップ</Text>
           </Pressable>
         )}
       />
@@ -156,7 +158,7 @@ export default function GuideScreen() {
                 ]}
               >
                 <Ionicons name={item.icon} size={17} color={ink} importantForAccessibility="no" />
-                <Text style={[styles.switchLabel, { color: ink }]}>{item.label}</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.switchLabel, { color: ink }]}>{item.label}</Text>
               </Pressable>
             );
           })}
@@ -194,6 +196,9 @@ export default function GuideScreen() {
                     setVisibleCount(PAGE_SIZE);
                   }} />
                 </View>
+                {searching && !topic && !bookmarkedOnly && (
+                  <GuideLink href={{ pathname: '/book/plants', params: { q: query.trim() } }} label="植物の索引でも探す" />
+                )}
                 {feature && (
                   <FieldBookContents
                     feature={feature}
@@ -204,7 +209,7 @@ export default function GuideScreen() {
                 )}
                 <View style={styles.catalogue}>
                   <View style={styles.shelfHeading}>
-                    <Text accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.headline, { color: colors.textPrimary }]}>{shelfLabel}</Text>
                     <Text accessibilityLiveRegion="polite" style={[styles.resultCount, { color: colors.textSecondary }]}>
                       {matches.length > readings.length && !searching ? `${readings.length} / ${matches.length}本` : `${matches.length}本`}
                     </Text>
@@ -227,7 +232,7 @@ export default function GuideScreen() {
                   )}
                   {category === 'plant' && (
                     <View style={[styles.seasonFilter, { borderColor: colors.borderSubtle }]}>
-                      <Text accessibilityRole="header" style={[styles.resultCount, { color: colors.textSecondary }]}>見どころの季節</Text>
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.resultCount, { color: colors.textSecondary }]}>見どころの季節</Text>
                       <View style={styles.filters}>
                         <GuideFilter label="すべての季節" onPress={() => changeSeason()} selected={season === undefined} />
                         {SEASON_ORDER.map((value) => (
@@ -239,7 +244,7 @@ export default function GuideScreen() {
                 </View>
                 {matches.length === 0 && (
                   <View style={[styles.empty, { backgroundColor: colors.surfaceSecondary }]}>
-                    <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.emptyTitle, { color: colors.textPrimary }]}>
                       {emptyBookmarks ? 'しおりはまだありません' : '条件に合う読みものがありません'}
                     </Text>
                     {emptyBookmarks ? (
@@ -316,7 +321,7 @@ function ReadingCard({ article, matchingSection, compact }: {
           </View>
           <View style={[styles.cardBody, compact && styles.compactBody]}>
             <Text style={[styles.category, { color: colors.accentPrimary }]}>{category}</Text>
-            <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{article.title}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.cardTitle, { color: colors.textPrimary }]}>{article.title}</Text>
             <Text style={[styles.cardSummary, { color: colors.textSecondary }]}>{article.summary}</Text>
             {matchingSection && (
               <View style={[styles.searchMatch, { borderColor: colors.borderSubtle }]}>
@@ -366,7 +371,7 @@ const styles = StyleSheet.create({
   compactBookmark: { position: 'absolute', top: 9, left: 9, borderRadius: 22 },
   photoFrame: { width: '100%', aspectRatio: 1.48 },
   compactPhoto: { width: '31%', aspectRatio: undefined },
-  photo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   cardBody: { padding: 12, gap: 5 },
   compactBody: { flex: 1, minWidth: 0 },
   category: { fontSize: 13, lineHeight: 18, fontWeight: '800' },

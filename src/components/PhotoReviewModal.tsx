@@ -1,35 +1,51 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { useTheme } from '../theme/ThemeProvider';
 import { CapturedPhoto, ORGAN_CYCLE, ORGAN_LABEL, PhotoOrgan } from '../types/capture';
+import { PHOTO_ISSUE_LABEL, RETAKE_PHOTO_GUIDANCE, type PhotoIssue } from '../types/plantIdentification';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   photo: CapturedPhoto | undefined;
   position: number;
+  issue?: PhotoIssue['kind'];
   onClose: () => void;
   onSelectOrgan: (organ: PhotoOrgan) => void;
   onRemove: () => void;
+  onRetake: () => void;
 }
 
-export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRemove }: Props) {
+export function PhotoReviewModal({ photo, position, issue, onClose, onSelectOrgan, onRemove, onRetake }: Props) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   if (!photo) return null;
 
   return (
-    <Modal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+    <AppModal visible transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }, modalPadding]}>
         <View style={[styles.sheet, { backgroundColor: colors.surfacePrimary }]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={[styles.header, { borderColor: colors.borderSubtle }]}>
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>写真 {position} を確認</Text>
             <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceSecondary }]} accessibilityRole="button" accessibilityLabel="写真の確認を閉じる">
               <Ionicons name="close" size={20} color={colors.textPrimary} />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
             <Image source={{ uri: photo.uri }} resizeMode="contain" style={[styles.image, { backgroundColor: colors.surfaceSecondary }]} accessibilityLabel={`撮影した写真 ${position}`} accessibilityIgnoresInvertColors />
-            <Text accessibilityRole="header" style={[styles.label, { color: colors.textPrimary }]}>写っている部位</Text>
+            {issue && (
+              <View style={[styles.issue, { backgroundColor: colors.surfaceSecondary }]}>
+                <Ionicons name="alert-circle-outline" size={20} color={colors.statusCaution} />
+                <View style={styles.issueCopy}>
+                  <Text style={[styles.label, { color: colors.statusCaution }]}>{PHOTO_ISSUE_LABEL[issue]}</Text>
+                  <Text style={[styles.issueHint, { color: colors.textSecondary }]}>{RETAKE_PHOTO_GUIDANCE[issue]}</Text>
+                </View>
+              </View>
+            )}
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.label, { color: colors.textPrimary }]}>写っている部位</Text>
             <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="写真に写っている部位">
               {ORGAN_CYCLE.map((organ) => {
                 const selected = photo.organ === organ;
@@ -45,25 +61,26 @@ export function PhotoReviewModal({ photo, position, onClose, onSelectOrgan, onRe
                       pressed && styles.pressed,
                     ]}
                   >
-                    {selected && <Ionicons name="checkmark" size={14} color={colors.textOnAccent} />}
-                    <Text style={[styles.chipLabel, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{ORGAN_LABEL[organ]}</Text>
+                    {selected && <Ionicons name="checkmark" size={14} color={colors.textOnAccent} aria-hidden />}
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{ORGAN_LABEL[organ]}</Text>
                   </Pressable>
                 );
               })}
             </View>
           </ScrollView>
           <View style={[styles.footer, { borderColor: colors.borderSubtle }]}>
-            <Pressable onPress={onRemove} style={({ pressed }) => [styles.action, pressed && styles.pressed]} accessibilityRole="button">
-              <Ionicons name="trash-outline" size={17} color={colors.statusDanger} />
-              <Text style={[styles.chipLabel, { color: colors.statusDanger }]}>写真を削除</Text>
+            <Pressable onPress={onRemove} style={({ pressed }) => [styles.action, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="写真を削除">
+              <Ionicons name="trash-outline" size={17} color={colors.statusDanger} aria-hidden />
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: colors.statusDanger }]}>写真を削除</Text>
             </Pressable>
-            <Pressable onPress={onClose} style={({ pressed }) => [styles.action, { backgroundColor: colors.accentPrimary }, pressed && styles.pressed]} accessibilityRole="button">
-              <Text style={[styles.chipLabel, { color: colors.textOnAccent }]}>完了</Text>
+            <Pressable onPress={issue ? onRetake : onClose} style={({ pressed }) => [styles.action, { backgroundColor: colors.accentPrimary }, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={issue ? 'この写真を撮り直す' : '完了'}>
+              {issue && <Ionicons name="camera-outline" size={17} color={colors.textOnAccent} aria-hidden />}
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.chipLabel, { color: colors.textOnAccent }]}>{issue ? 'この写真を撮り直す' : '完了'}</Text>
             </Pressable>
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -76,6 +93,9 @@ const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
   content: { padding: 14, gap: 10 },
   image: { width: '100%', height: 200, borderRadius: 14 },
+  issue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderRadius: 13, padding: 11 },
+  issueCopy: { flex: 1, gap: 3 },
+  issueHint: { fontSize: 14, lineHeight: 21 },
   label: { fontSize: 15, lineHeight: 21, fontWeight: '800' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 13 },

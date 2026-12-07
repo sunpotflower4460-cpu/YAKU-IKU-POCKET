@@ -30,12 +30,10 @@ function rightsId(localId: string) {
   return makeCanonicalId('rights_policy', `${localId}-rights`);
 }
 
-const SOURCE_SEEDS: Array<
-  Omit<SourceRegistryEntry, 'id' | 'rightsPolicyId' | 'lastTermsReviewAt'> & {
+const SOURCE_SEEDS: (Omit<SourceRegistryEntry, 'id' | 'rightsPolicyId' | 'lastTermsReviewAt'> & {
     localId: string;
     termsReviewedAt?: string;
-  }
-> = [
+  })[] = [
   {
     localId: 'catalogue-of-life',
     name: 'Catalogue of Life',

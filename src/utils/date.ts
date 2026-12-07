@@ -28,3 +28,9 @@ export function localDateStrOffset(offsetDays: number): string {
 export function localDayFromISO(iso: string): string {
   return toLocalDateStr(new Date(iso));
 }
+
+/** Local midnight for a `YYYY-MM-DD` day. `new Date(day)` would read it as UTC. */
+export function parseLocalDay(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date);
+}

@@ -1,25 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
-  findNodeHandle,
   View,
   Text,
   StyleSheet,
   ScrollView,
   Pressable,
   TextInput,
-  Modal,
   Image,
   Linking,
-  Share,
-  Alert,
   Switch,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { AppModal } from '../../src/ui/AppModal';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { Ionicons } from '@expo/vector-icons';
 import { PLANTS, TOTAL_PLANTS } from '../../src/data/plants';
@@ -28,6 +24,7 @@ import { useGameStore } from '../../src/store/useGameStore';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
 import { ShareCard } from '../../src/components/ShareCard';
+import { AiConsentModal } from '../../src/components/AiConsentModal';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { getPlayerTitle } from '../../src/utils/playerTitle';
 import { XP_PER_LEVEL } from '../../src/store/useGameStore';
@@ -39,6 +36,14 @@ import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
 import { PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_EMAIL, APP_VERSION } from '../../src/constants/app';
 import { ScanRecord } from '../../src/types';
+import { focusForAccessibility } from '../../src/utils/accessibilityFocus';
+import { showAlert } from '../../src/ui/dialog';
+import { shareText } from '../../src/utils/shareText';
+import { useClientReady } from '../../src/utils/useClientReady';
+import { useModalPadding } from '../../src/ui/useModalPadding';
+import { observationTimes } from '../../src/utils/observationTimes';
+import { formatRecordedAt } from '../../src/utils/relativeTime';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 interface AchievementContext {
   discoveredPlantIds: string[];
@@ -78,19 +83,19 @@ function safeSeasonForIso(iso: string): string | null {
 
 const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first_discovery', icon: 'leaf-outline', label: '初めての観察', desc: '初めて植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 1 },
-  { id: 'ten_plants', icon: 'book-outline', label: '10種類の記録', desc: '10種類の植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 10 },
-  { id: 'twenty_five', icon: 'ribbon-outline', label: '25種類の記録', desc: '25種類の植物を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 25 },
-  { id: 'all_fifty', icon: 'trophy-outline', label: '図鑑の記録達成', desc: `全${TOTAL_PLANTS}種類の植物を記録した`, check: (ctx) => ctx.discoveredPlantIds.length >= TOTAL_PLANTS },
+  { id: 'ten_plants', icon: 'book-outline', label: '10項目の記録', desc: '図鑑の10項目を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 10 },
+  { id: 'twenty_five', icon: 'ribbon-outline', label: '25項目の記録', desc: '図鑑の25項目を記録した', check: (ctx) => ctx.discoveredPlantIds.length >= 25 },
+  { id: 'all_fifty', icon: 'trophy-outline', label: '図鑑の記録達成', desc: `図鑑の全${TOTAL_PLANTS}項目を記録した`, check: (ctx) => ctx.discoveredPlantIds.length >= TOTAL_PLANTS },
   {
     id: 'danger_master', icon: 'shield-checkmark-outline', label: '危険植物を学ぶ', desc: '危険（RED）植物を記録した',
     check: (ctx) => PLANTS.filter((p) => p.danger === 'RED').some((p) => ctx.discoveredPlantIds.includes(p.id)),
   },
   {
-    id: 'herb_collector', icon: 'leaf', label: 'ハーブの観察者', desc: 'ハーブを10種類記録した',
+    id: 'herb_collector', icon: 'leaf', label: 'ハーブの観察者', desc: 'ハーブを10項目記録した',
     check: (ctx) => PLANTS.filter((p) => p.category === 'スパイス・ハーブ' && ctx.discoveredPlantIds.includes(p.id)).length >= 10,
   },
   {
-    id: 'wild_hunter', icon: 'compass-outline', label: '野草の観察者', desc: '野草を10種類記録した',
+    id: 'wild_hunter', icon: 'compass-outline', label: '野草の観察者', desc: '野草を10項目記録した',
     check: (ctx) => PLANTS.filter((p) => p.category === '野草' && ctx.discoveredPlantIds.includes(p.id)).length >= 10,
   },
   {
@@ -132,46 +137,75 @@ const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'candidate_comparer', icon: 'git-compare-outline', label: '見比べ上手', desc: '複数候補を見比べて選んだ', check: (ctx) => ctx.hasComparedCandidates },
 ];
 
-function formatScanDate(iso: string): string {
-  const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return '日時不明';
-
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  if (diffMs < 0) return `${d.getMonth() + 1}/${d.getDate()}`;
-
-  const diffH = Math.floor(diffMs / 3_600_000);
-  const diffD = Math.floor(diffMs / 86_400_000);
-  if (diffH < 1) return 'たった今';
-  if (diffH < 24) return `${diffH}時間前`;
-  if (diffD < 7) return `${diffD}日前`;
-  return `${d.getMonth() + 1}/${d.getDate()}`;
+export default function ProfileScreen() {
+  const clientReady = useClientReady();
+  const hydrated = useGameStore((state) => state._hasHydrated);
+  const theme = useTheme();
+  if (Platform.OS === 'web' && (!clientReady || !hydrated)) {
+    return (
+      <View style={[styles.recordLoading, { backgroundColor: theme.colors.canvas }]}>
+        <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.textSecondary }}>観察ノートを読み込んでいます</Text>
+      </View>
+    );
+  }
+  return <ProfileContent />;
 }
 
-export default function ProfileScreen() {
+function ProfileContent() {
+  const modalPadding = useModalPadding(20);
   const router = useRouter();
+  // The tab stays mounted, so redraw on return to keep "minutes ago" current.
+  const [, setFocusedAt] = useState(0);
+  useFocusEffect(useCallback(() => setFocusedAt(Date.now()), []));
+  // Saving a photo without a plant lands here: bring the new record into view once.
+  const { saved } = useLocalSearchParams<{ saved?: string }>();
+  const scrollRef = useRef<ScrollView>(null);
+  // The section reports its position inside the frame that starts below the hero.
+  // It is mounted afresh for each save, because the web reports a new position
+  // only for a new or resized element.
+  const [heroBottom, setHeroBottom] = useState<number>();
+  const [sectionPlace, setSectionPlace] = useState<{ save?: string; top: number }>();
+  const revealedSaveRef = useRef<string>(undefined);
   const theme = useTheme();
+  const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const compactLayout = width < 380 || fontScale >= 1.3;
+  // A seventh of the calendar card's inner width, so circles never touch in narrow windows.
+  const calendarDaySize = Math.min(34, Math.floor((Math.min(width, 720) - 62) / 7) - 2);
+  const calendarDayShape = { width: calendarDaySize, height: calendarDaySize, borderRadius: calendarDaySize / 2 };
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
     playerName, xp, discoveredPlantIds, setPlayerName, streak, getLevel, getXpForCurrentLevel,
     getXpToNextLevel, scanHistory, plantNotes, viewedSafetyCardPlantIds, hasComparedCandidates,
     themeOverride, setThemeOverride, aiConsentGiven, setAiConsentGiven, resetAllData,
-    favoritePlantIds, unidentifiedObservations, deleteUnidentifiedObservation,
+    favoritePlantIds, unidentifiedObservations, deleteUnidentifiedObservation, bookmarkedReadingIds, practiceRecords,
     setScanRevisit, setUnidentifiedRevisit,
   } = useGameStore();
   const [editNameVisible, setEditNameVisible] = useState(false);
   const [tempName, setTempName] = useState(playerName);
   const [shareCardVisible, setShareCardVisible] = useState(false);
   const [sourcesVisible, setSourcesVisible] = useState(false);
+  const [consentVisible, setConsentVisible] = useState(false);
+  const [unidentifiedLimit, setUnidentifiedLimit] = useState(20);
   const [historySearch, setHistorySearch] = useState('');
   const [showAllAchievements, setShowAllAchievements] = useState(false);
   const editNamePreviousWebFocusRef = useRef<WebFocusable | null>(null);
   const sourcesPreviousWebFocusRef = useRef<WebFocusable | null>(null);
   const sourcesTitleRef = useRef<React.ElementRef<typeof Text>>(null);
   const sourcesCloseButtonRef = useRef<React.ElementRef<typeof Pressable>>(null);
+
+  const hasUnidentified = unidentifiedObservations.length > 0;
+  useEffect(() => {
+    if (!saved || !hasUnidentified || heroBottom === undefined || sectionPlace?.save !== saved) return;
+    if (revealedSaveRef.current === saved) return;
+    // Wait for the layout to settle; a new position restarts the wait.
+    const timer = setTimeout(() => {
+      revealedSaveRef.current = saved;
+      scrollRef.current?.scrollTo({ y: heroBottom + sectionPlace.top, animated: false });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [saved, hasUnidentified, heroBottom, sectionPlace]);
 
   const season = getCurrentSeason();
   const seasonCfg = SEASON_CONFIG[season];
@@ -200,9 +234,12 @@ export default function ProfileScreen() {
   const greenCount = PLANTS.filter((p) => p.danger === 'GREEN' && discoveredPlantIds.includes(p.id)).length;
   const yellowCount = PLANTS.filter((p) => p.danger === 'YELLOW' && discoveredPlantIds.includes(p.id)).length;
   const redCount = PLANTS.filter((p) => p.danger === 'RED' && discoveredPlantIds.includes(p.id)).length;
-  const rarity5Count = PLANTS.filter((p) => p.rarity === 5 && discoveredPlantIds.includes(p.id)).length;
+  const rareCount = PLANTS.filter((p) => p.rarity >= 4 && discoveredPlantIds.includes(p.id)).length;
 
-  const trimmedSearch = historySearch.trim();
+  // Without records the search box is gone, so a query left behind must not apply.
+  // Unidentified records can only match through a note.
+  const canSearchHistory = scanHistory.length > 0 || unidentifiedObservations.some((record) => record.note);
+  const trimmedSearch = canSearchHistory ? historySearch.trim() : '';
   const normalizedHistorySearch = normalizeForSearch(trimmedSearch);
   const allScansWithPlant = useMemo(
     () => scanHistory.flatMap((record) => {
@@ -227,14 +264,18 @@ export default function ProfileScreen() {
     );
   }, [unidentifiedObservations, normalizedHistorySearch]);
 
+  const observedTimes = useMemo(
+    () => observationTimes(scanHistory, unidentifiedObservations),
+    [scanHistory, unidentifiedObservations]
+  );
   const seasonCounts = useMemo(() => {
     const counts: Record<string, number> = { 春: 0, 夏: 0, 秋: 0, 冬: 0 };
-    for (const record of scanHistory) {
-      const seasonName = safeSeasonForIso(record.scannedAt);
+    for (const time of observedTimes) {
+      const seasonName = safeSeasonForIso(time);
       if (seasonName && seasonName in counts) counts[seasonName]++;
     }
     return counts;
-  }, [scanHistory]);
+  }, [observedTimes]);
 
   const upcomingRevisits = useMemo(() => {
     const fromScans = scanHistory
@@ -252,7 +293,7 @@ export default function ProfileScreen() {
         kind: 'unidentified' as const,
         id: observation.id,
         revisitAt: observation.revisitAt!,
-        label: observation.note ? observation.note.slice(0, 20) : '未同定の観察',
+        label: observation.note ? observation.note.slice(0, 20) : '未特定の観察',
         plantId: undefined as string | undefined,
       }));
     return [...fromScans, ...fromUnidentified].sort((a, b) => a.revisitAt.localeCompare(b.revisitAt));
@@ -260,12 +301,12 @@ export default function ProfileScreen() {
 
   const dayObservationCount = useMemo(() => {
     const map: Record<string, number> = {};
-    for (const record of scanHistory) {
-      const day = localDayFromISO(record.scannedAt);
+    for (const time of observedTimes) {
+      const day = localDayFromISO(time);
       map[day] = (map[day] ?? 0) + 1;
     }
     return map;
-  }, [scanHistory]);
+  }, [observedTimes]);
 
   const calendarData = useMemo(() => {
     const now = new Date();
@@ -279,7 +320,11 @@ export default function ProfileScreen() {
       ...Array(startOffset).fill(null),
       ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
     ];
-    return { cells, year, month, mm, todayStr: todayKey };
+    // One row per week: Yoga overlaps wrapped rows whose height comes from an aspect ratio.
+    const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) =>
+      Array.from({ length: 7 }, (_, day) => cells[week * 7 + day] ?? null)
+    );
+    return { weeks, year, month, mm, todayStr: todayKey };
   }, [todayKey]);
 
   useEffect(() => {
@@ -293,8 +338,7 @@ export default function ProfileScreen() {
       }, 0);
     } else {
       timer = setTimeout(() => {
-        const node = findNodeHandle(sourcesTitleRef.current);
-        if (node) AccessibilityInfo.setAccessibilityFocus(node);
+        focusForAccessibility(sourcesTitleRef.current);
       }, reduceMotion ? 70 : 180);
     }
 
@@ -356,44 +400,66 @@ export default function ProfileScreen() {
       discoveredPlantIds,
       favoritePlantIds,
       plantNotes,
-      scanHistory: scanHistory.map(({ id, plantId, scannedAt, revisitAt }) => ({ id, plantId, scannedAt, revisitAt })),
-      unidentifiedObservations: unidentifiedObservations.map(({ id, observedAt, note, revisitAt }) => ({ id, observedAt, note, revisitAt })),
+      bookmarkedReadingIds,
+      practiceRecords,
+      // Photo files stay on the device; their local paths are left out.
+      photosIncluded: false,
+      scanHistory: scanHistory.map(({ imageUri: _imageUri, ...record }) => record),
+      unidentifiedObservations: unidentifiedObservations.map(({ imageUri: _imageUri, ...observation }) => observation),
     };
     try {
-      await Share.share({ message: JSON.stringify(payload, null, 2) });
+      await shareText(JSON.stringify(payload, null, 2), `yaku-iku-pocket-${todayLocalStr()}.json`);
     } catch {
-      Alert.alert('観察データを共有できませんでした', '通信状態や共有先を確認して、もう一度お試しください。');
+      showAlert('観察データを共有できませんでした', '通信状態や共有先を確認して、もう一度お試しください。');
     }
   }
 
   function handleDeleteAllData() {
-    Alert.alert(
+    showAlert(
       'すべてのデータを削除',
-      '図鑑・XP・履歴・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
+      '図鑑・XP・履歴・写真・メモ・しおり・設定がすべて消去されます。この操作は取り消せません。よろしいですか？',
       [
         { text: 'キャンセル', style: 'cancel' },
-        { text: '削除する', style: 'destructive', onPress: () => resetAllData() },
+        {
+          text: '削除する',
+          style: 'destructive',
+          onPress: () => {
+            if (!resetAllData()) {
+              showAlert('削除できません', '保存した記録を読み込めていません。アプリを再起動してから、もう一度お試しください。');
+            }
+          },
+        },
       ]
     );
   }
+
+  // The static web page is built on one day and read on another, so the dated
+  // content is rendered in the browser only.
+  if (!clientReady) return <View style={{ flex: 1, backgroundColor: theme.colors.canvas }} />;
 
   return (
     <>
     <PageMasthead title="観察ノート" icon="journal-outline" />
     <ScrollView
+      ref={scrollRef}
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.heroOuter}>
+      <View style={styles.heroOuter} onLayout={(event) => setHeroBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
       <LinearGradient colors={['#112D24', '#1B4030', '#315740']} style={styles.hero}>
         <View style={styles.identityRow}>
-          <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Ionicons name="person-outline" size={34} color="#FFFFFF" />
-          </View>
+          {/* With very large text the decorative avatar gives its room to the name. */}
+          {fontScale < 1.6 && (
+            <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name="person-outline" size={34} color="#FFFFFF" />
+            </View>
+          )}
           <View style={styles.identityText}>
-            <Text style={styles.playerName} numberOfLines={2}>{playerName}</Text>
-            <Text style={styles.titleText}>{title}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.playerName} numberOfLines={2}>{playerName}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.titleText}>{title}</Text>
           </View>
           <Pressable
             style={({ pressed }) => [styles.editNameBtn, pressed && styles.glassPressed]}
@@ -407,8 +473,8 @@ export default function ProfileScreen() {
 
         <View style={styles.levelBox} accessible accessibilityRole="text" accessibilityLabel={`レベル${level}。次のレベルまで${xpToNext}XP`}>
           <View style={[styles.levelTitleRow, compactLayout && styles.levelTitleRowCompact]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text style={styles.levelLabel}>Level {level}</Text>
-            <Text style={styles.xpLabel}>{xpCurrent} / {XP_PER_LEVEL} XP</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.levelLabel}>Level {level}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.xpLabel}>{xpCurrent} / {XP_PER_LEVEL} XP</Text>
           </View>
           <View style={styles.xpBarOuter} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={[styles.xpBarInner, { width: `${Math.min((xpCurrent / XP_PER_LEVEL) * 100, 100)}%` }]} />
@@ -424,7 +490,7 @@ export default function ProfileScreen() {
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.streakVisualRow}>
               <Ionicons name="calendar-outline" size={17} color="#E7F3E8" />
-              <Text style={styles.streakText}>{streak > 0 ? `${streak}日継続` : '今日から'}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.streakText}>{streak > 0 ? `${streak}日継続` : '今日から'}</Text>
             </View>
           </View>
           <Pressable
@@ -434,7 +500,7 @@ export default function ProfileScreen() {
             accessibilityLabel="観察カードを開く"
           >
             <Ionicons name="share-outline" size={17} color="#FFFFFF" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-            <Text style={styles.shareBtnText}>観察カード</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.shareBtnText}>観察カード</Text>
           </Pressable>
         </View>
       </LinearGradient>
@@ -443,17 +509,17 @@ export default function ProfileScreen() {
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH}>
       <Section title="観察の記録" icon="stats-chart-outline">
         <View style={styles.statsGrid}>
-          <StatBox label="記録した種類" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="記録した項目" value={`${discoveredCount}`} unit={`/ ${PLANTS.length}`} color={theme.colors.accentPrimary} compact={compactLayout} singleColumn={singleColumnStats} />
           <StatBox label="合計XP" value={String(xp)} unit="XP" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="一般区分" value={String(greenCount)} unit="種" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="要注意" value={String(yellowCount)} unit="種" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="危険植物" value={String(redCount)} unit="種" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
-          <StatBox label="珍しい植物" value={String(rarity5Count)} unit="種" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="一般区分" value={String(greenCount)} unit="項目" color={theme.colors.statusObserved} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="要注意" value={String(yellowCount)} unit="項目" color={theme.colors.statusCaution} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="危険植物" value={String(redCount)} unit="項目" color={theme.colors.statusDanger} compact={compactLayout} singleColumn={singleColumnStats} />
+          <StatBox label="珍しい植物" value={String(rareCount)} unit="項目" color={theme.colors.rarityLegendary} compact={compactLayout} singleColumn={singleColumnStats} />
         </View>
       </Section>
 
       <Section title="観察履歴" icon="time-outline">
-        {scanHistory.length > 0 && (
+        {canSearchHistory && (
           <View style={[styles.historySearchBox, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <Ionicons name="search-outline" size={18} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <TextInput
@@ -473,7 +539,7 @@ export default function ProfileScreen() {
           <View style={[styles.emptyHistory, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <Ionicons name="leaf-outline" size={28} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <Text style={[styles.emptyHistoryText, { color: theme.colors.textTertiary }]}>
-              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : unidentifiedObservations.length > 0 ? '未同定の観察は下に表示しています' : 'まだ観察履歴がありません'}
+              {trimmedSearch ? '一致する観察記録が見つかりませんでした' : unidentifiedObservations.length > 0 ? '未特定の観察は下に表示しています' : 'まだ観察履歴がありません'}
             </Text>
             {!trimmedSearch && unidentifiedObservations.length === 0 && (
               <Pressable
@@ -495,11 +561,11 @@ export default function ProfileScreen() {
             {matchingUnidentified.map((observation) => (
               <View key={observation.id} style={[styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }]}>
                 <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text style={styles.historyEmoji}>❔</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>❔</Text>
                 </View>
                 <View style={styles.historyInfo}>
                   <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
+                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatRecordedAt(observation.observedAt)}</Text>
                 </View>
               </View>
             ))}
@@ -508,27 +574,40 @@ export default function ProfileScreen() {
       </Section>
 
       {unidentifiedObservations.length > 0 && (
-        <Section title="未同定の観察" icon="help-circle-outline">
-          <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
-            {unidentifiedObservations.slice(0, 20).map((observation) => (
-              <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
-                <View style={styles.historyInfo}>
-                  <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未同定の植物'}</Text>
-                  <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatScanDate(observation.observedAt)}</Text>
-                </View>
-                <IconButton
-                  icon="trash-outline"
-                  label="この未同定の観察記録を削除"
-                  danger
-                  onPress={() => Alert.alert('観察記録を削除', 'この未同定の観察記録を削除してもよいですか？', [
-                    { text: 'キャンセル', style: 'cancel' },
-                    { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
-                  ])}
-                />
-              </UnidentifiedPhotoCard>
-            ))}
-          </View>
-        </Section>
+        <View key={saved ?? ''} onLayout={(event) => setSectionPlace({ save: saved, top: event.nativeEvent.layout.y })}>
+          <Section title="未特定の観察" icon="help-circle-outline">
+            <View style={[styles.historyList, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
+              {unidentifiedObservations.slice(0, unidentifiedLimit).map((observation) => (
+                <UnidentifiedPhotoCard key={observation.id} imageUri={observation.imageUri}>
+                  <View style={styles.historyInfo}>
+                    <Text style={[styles.historyName, { color: theme.colors.textPrimary }]} numberOfLines={compactLayout ? 2 : 1}>{observation.note || '未特定の植物'}</Text>
+                    <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>{formatRecordedAt(observation.observedAt)}</Text>
+                  </View>
+                  <IconButton
+                    icon="trash-outline"
+                    label="この未特定の観察記録を削除"
+                    danger
+                    onPress={() => showAlert('観察記録を削除', 'この未特定の観察記録を削除してもよいですか？', [
+                      { text: 'キャンセル', style: 'cancel' },
+                      { text: '削除', style: 'destructive', onPress: () => deleteUnidentifiedObservation(observation.id) },
+                    ])}
+                  />
+                </UnidentifiedPhotoCard>
+              ))}
+            </View>
+            {unidentifiedObservations.length > unidentifiedLimit && (
+              <Pressable
+                style={({ pressed }) => [styles.emptyHistoryBtn, { backgroundColor: theme.colors.accentPrimary, alignSelf: 'center', marginTop: 10 }, pressed && styles.buttonPressed]}
+                onPress={() => setUnidentifiedLimit((limit) => limit + 20)}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.emptyHistoryBtnText, { color: theme.colors.textOnAccent }]}>
+                  さらに表示（残り{unidentifiedObservations.length - unidentifiedLimit}件）
+                </Text>
+              </Pressable>
+            )}
+          </Section>
+        </View>
       )}
 
       <Section title="観察カレンダー" icon="calendar-outline">
@@ -539,42 +618,48 @@ export default function ProfileScreen() {
               <Text key={day} maxFontSizeMultiplier={1.6} style={[styles.calendarDow, { color: theme.colors.textTertiary }]}>{day}</Text>
             ))}
           </View>
-          <View style={styles.calendarGrid}>
-            {calendarData.cells.map((day, index) => {
-              if (day === null) return <View key={`pad-${index}`} style={styles.calendarCell} />;
-              const dd = String(day).padStart(2, '0');
-              const dateStr = `${calendarData.year}-${calendarData.mm}-${dd}`;
-              const isToday = dateStr === calendarData.todayStr;
-              const count = dayObservationCount[dateStr] ?? 0;
-              const intensityIndex = count <= 0 ? -1 : Math.min(count - 1, observationIntensity.length - 1);
-              const fillColor = intensityIndex >= 0 ? observationIntensity[intensityIndex] : undefined;
-              return (
-                <View
-                  key={dateStr}
-                  accessible
-                  accessibilityRole="text"
-                  accessibilityLabel={`${calendarData.month + 1}月${day}日${isToday ? '、今日' : ''}。観察${count}件`}
-                  style={[
-                    styles.calendarCell,
-                    styles.calendarDayCell,
-                    fillColor ? { backgroundColor: fillColor } : undefined,
-                    !fillColor && isToday ? { borderWidth: 2, borderColor: theme.colors.accentPrimary } : undefined,
-                    !fillColor && !isToday ? { backgroundColor: theme.colors.surfaceSecondary } : undefined,
-                    isToday && fillColor ? { borderWidth: 2, borderColor: theme.colors.textOnAccent } : undefined,
-                  ]}
-                >
-                  <Text
-                    maxFontSizeMultiplier={1.6}
-                    style={[styles.calendarDayNum, { color: fillColor ? theme.colors.textOnAccent : isToday ? theme.colors.accentPrimary : theme.colors.textSecondary }]}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
+          {calendarData.weeks.map((week, weekIndex) => (
+            <View key={weekIndex} style={styles.calendarWeek}>
+              {week.map((day, dayIndex) => {
+                if (day === null) return <View key={`pad-${dayIndex}`} style={styles.calendarCell} />;
+                const dd = String(day).padStart(2, '0');
+                const dateStr = `${calendarData.year}-${calendarData.mm}-${dd}`;
+                const isToday = dateStr === calendarData.todayStr;
+                const count = dayObservationCount[dateStr] ?? 0;
+                const intensityIndex = count <= 0 ? -1 : Math.min(count - 1, observationIntensity.length - 1);
+                const fillColor = intensityIndex >= 0 ? observationIntensity[intensityIndex] : undefined;
+                return (
+                  <View
+                    key={dateStr}
+                    accessible
+                    accessibilityRole="text"
+                    accessibilityLabel={`${calendarData.month + 1}月${day}日${isToday ? '、今日' : ''}。観察${count}件`}
+                    style={styles.calendarCell}
                   >
-                    {day}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+                    <View
+                      style={[
+                        styles.calendarDay,
+                        calendarDayShape,
+                        fillColor ? { backgroundColor: fillColor } : undefined,
+                        !fillColor && isToday ? { borderWidth: 2, borderColor: theme.colors.accentPrimary } : undefined,
+                        !fillColor && !isToday ? { backgroundColor: theme.colors.surfaceSecondary } : undefined,
+                        isToday && fillColor ? { borderWidth: 2, borderColor: theme.colors.textOnAccent } : undefined,
+                      ]}
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.6}
+                        style={[styles.calendarDayNum, { color: fillColor ? theme.colors.textOnAccent : isToday ? theme.colors.accentPrimary : theme.colors.textSecondary }]}
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                      >
+                        {day}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          ))}
           <View style={styles.calendarLegend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Text maxFontSizeMultiplier={1.6} style={[styles.calendarLegendLabel, { color: theme.colors.textTertiary }]}>観察数: 少</Text>
             {observationIntensity.map((color, index) => <View key={index} style={[styles.calendarLegendDot, { backgroundColor: color }]} />)}
@@ -639,13 +724,13 @@ export default function ProfileScreen() {
         </Pressable>
       </Section>
 
-      {scanHistory.length > 0 && (
+      {observedTimes.length > 0 && (
         <Section title="季節別の観察数" icon="flower-outline">
           <View style={[styles.seasonBreakdownRow, compactLayout && styles.seasonBreakdownRowCompact]}>
             {(['春', '夏', '秋', '冬'] as const).map((seasonName) => (
               <View key={seasonName} style={[styles.seasonBreakdownCell, compactLayout && styles.seasonBreakdownCellCompact, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
                 <Text style={[styles.seasonBreakdownLabel, { color: theme.colors.textSecondary }]}>{seasonName}</Text>
-                <Text style={[styles.seasonBreakdownValue, { color: theme.colors.accentPrimary }]}>{seasonCounts[seasonName]}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.seasonBreakdownValue, { color: theme.colors.accentPrimary }]}>{seasonCounts[seasonName]}</Text>
               </View>
             ))}
           </View>
@@ -705,7 +790,7 @@ export default function ProfileScreen() {
                   accessibilityState={{ selected }}
                   accessibilityLabel={mode === 'system' ? '外観、自動' : mode === 'light' ? '外観、ライト' : '外観、ダーク'}
                 >
-                  <Text style={[styles.segmentBtnText, { color: selected ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.segmentBtnText, { color: selected ? theme.colors.textOnAccent : theme.colors.textSecondary }]}>
                     {mode === 'system' ? '自動' : mode === 'light' ? 'ライト' : 'ダーク'}
                   </Text>
                 </Pressable>
@@ -718,31 +803,35 @@ export default function ProfileScreen() {
           <View style={[styles.settingsRowHeader, compactLayout && styles.settingsRowHeaderStacked]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingsGroupLabel, { color: theme.colors.textPrimary, marginBottom: 2 }]}>AI画像解析への同意</Text>
-              <Text style={[styles.settingsMiniStatus, { color: aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>{aiConsentGiven ? 'オン' : 'オフ・デモモード'}</Text>
+              <Text style={[styles.settingsMiniStatus, { color: aiConsentGiven ? theme.colors.statusVerified : theme.colors.textTertiary }]}>{aiConsentGiven ? 'オン' : 'オフ'}</Text>
             </View>
             <Switch
               value={aiConsentGiven}
-              onValueChange={setAiConsentGiven}
+              onValueChange={(next) => {
+                // Turning it on goes through the disclosure; turning it off is immediate.
+                if (next) setConsentVisible(true);
+                else setAiConsentGiven(false);
+              }}
               trackColor={{ false: theme.colors.surfaceTertiary, true: theme.colors.accentPrimary }}
               accessibilityLabel="AI画像解析への同意"
             />
           </View>
           <Text style={[styles.settingsDesc, { color: theme.colors.textSecondary }]}>
-            オンにすると、撮影した写真を外部AIサービスへ送信し植物候補の解析に使用します。オフではデモモードになり、写真は外部へ送信されません。デモ結果は図鑑・XP・履歴に反映しません。
+            オンにすると、撮影した写真をアプリのサーバー経由で、利用設定された Pl@ntNet や Anthropic 社のAI「Claude」に送り、植物候補を調べます。Catalogue of Life・GBIF には候補の学名だけを照合に使い、写真は送りません。オフでは写真を外部へ送信せず、植物の候補は表示しません。写真は未特定の観察として残せます。
           </Text>
         </View>
 
         <View style={[styles.settingsCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
           <Text style={[styles.settingsGroupLabel, { color: theme.colors.textPrimary }]}>データ管理</Text>
           <SettingsRow icon="share-outline" label="観察データをエクスポート" onPress={handleExportData} />
-          <SettingsRow icon="trash-outline" label="すべてのデータを削除" onPress={handleDeleteAllData} danger />
+          <SettingsRow icon="trash-outline" label="すべてのデータを削除" onPress={handleDeleteAllData} danger last />
         </View>
 
         <View style={[styles.settingsCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
           <SettingsRow icon="library-outline" label="データソース・出典について" onPress={openSources} />
-          <SettingsRow icon="shield-checkmark-outline" label="プライバシーポリシー" onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => Alert.alert('プライバシーポリシーを開けませんでした', 'もう一度お試しください。'))} />
-          <SettingsRow icon="document-text-outline" label="利用規約" onPress={() => Linking.openURL(TERMS_URL).catch(() => Alert.alert('利用規約を開けませんでした', 'もう一度お試しください。'))} />
-          <SettingsRow icon="mail-outline" label="お問い合わせ" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => Alert.alert('メールアプリを開けませんでした', `お問い合わせ先: ${SUPPORT_EMAIL}`))} />
+          <SettingsRow icon="shield-checkmark-outline" label="プライバシーポリシー" onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => showAlert('プライバシーポリシーを開けませんでした', 'もう一度お試しください。'))} />
+          <SettingsRow icon="document-text-outline" label="利用規約" onPress={() => Linking.openURL(TERMS_URL).catch(() => showAlert('利用規約を開けませんでした', 'もう一度お試しください。'))} />
+          <SettingsRow icon="mail-outline" label="お問い合わせ" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => showAlert('メールアプリを開けませんでした', `お問い合わせ先: ${SUPPORT_EMAIL}`))} />
           <Text style={[styles.versionText, { color: theme.colors.textTertiary }]}>バージョン {APP_VERSION}</Text>
         </View>
       </Section>
@@ -763,9 +852,9 @@ export default function ProfileScreen() {
         seasonIcon={seasonCfg.icon}
       />
 
-      <Modal visible={editNameVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeEditName}>
+      <AppModal visible={editNameVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeEditName}>
         <KeyboardAvoidingView
-          style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}
+          style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay, paddingTop: modalPadding.paddingTop }]}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <Pressable style={StyleSheet.absoluteFill} onPress={closeEditName} accessible={false} />
@@ -774,7 +863,7 @@ export default function ProfileScreen() {
             accessibilityViewIsModal
             onAccessibilityEscape={closeEditName}
           >
-            <Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">名前を変更</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.modalTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">名前を変更</Text>
             <TextInput
               style={[styles.nameInput, { borderColor: theme.colors.accentPrimary, color: theme.colors.textPrimary, backgroundColor: theme.colors.surfaceSecondary }]}
               value={tempName}
@@ -804,7 +893,7 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="名前の変更をキャンセル"
               >
-                <Text style={[styles.modalBtnText, { color: theme.colors.textSecondary }]}>キャンセル</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: theme.colors.textSecondary }]}>キャンセル</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [
@@ -819,22 +908,31 @@ export default function ProfileScreen() {
                 accessibilityState={{ disabled: !canSaveName }}
                 accessibilityLabel="名前を保存"
               >
-                <Text style={[styles.modalBtnText, { color: canSaveName ? theme.colors.textOnAccent : theme.colors.textTertiary }]}>保存</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: canSaveName ? theme.colors.textOnAccent : theme.colors.textTertiary }]}>保存</Text>
               </Pressable>
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
-      <Modal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
-        <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}>
+      <AiConsentModal
+        visible={consentVisible}
+        onAgree={() => {
+          setAiConsentGiven(true);
+          setConsentVisible(false);
+        }}
+        onDecline={() => setConsentVisible(false)}
+      />
+
+      <AppModal visible={sourcesVisible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={closeSources}>
+        <View style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeSources} accessible={false} />
           <View
             style={[styles.modalCard, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}
             accessibilityViewIsModal
             onAccessibilityEscape={closeSources}
           >
-            <Text
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
               ref={sourcesTitleRef}
               style={[styles.modalTitle, { color: theme.colors.textPrimary }]}
               accessibilityRole="header"
@@ -845,9 +943,9 @@ export default function ProfileScreen() {
               <Text style={[styles.sourcesText, { color: theme.colors.textSecondary }]}>
                 本アプリの植物データは編集部が整理しています。一部の安全情報や用途に公的資料へのリンクを掲載しています。参考資料は図鑑の詳細や類似種の注意情報から開けます。
                 {'\n\n'}
-                用途に関する記述は、医学的な効果を保証するものではなく、伝統的な言い伝え・慣習的な利用として紹介しています。
+                暮らしでの使われ方の分類は編集部がまとめたもので、個別の出典は確認していません。体への働きを示すものではありません。
                 {'\n\n'}
-                AI画像解析は、同意がオンの場合のみ外部AIサービスを利用します。将来的に専門データベースとの連携や専門家レビューを追加し、出典をより明確にしていく予定です。
+                AI画像解析は、同意がオンの場合のみ、利用設定された Pl@ntNet や Anthropic 社のAI「Claude」を利用します。学名の照合には Catalogue of Life と GBIF を使います。学名が一致しても、写っている植物の名前や安全性が確定したことにはなりません。
               </Text>
             </ScrollView>
             <Pressable
@@ -857,11 +955,11 @@ export default function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="出典情報を閉じる"
             >
-              <Text style={[styles.modalBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.modalBtnText, { color: theme.colors.textOnAccent }]}>閉じる</Text>
             </Pressable>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </ScrollView>
     </>
   );
@@ -881,7 +979,7 @@ function Section({
     <View style={styles.section}>
       <View style={styles.sectionTitleRow}>
         <Ionicons name={icon} size={18} color={theme.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
       </View>
       {children}
     </View>
@@ -925,17 +1023,20 @@ function SettingsRow({
   label,
   onPress,
   danger = false,
+  last = false,
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
   onPress: () => void;
   danger?: boolean;
+  /** The final row of a card has nothing below it to separate. */
+  last?: boolean;
 }) {
   const theme = useTheme();
   const color = danger ? theme.colors.statusDanger : theme.colors.textSecondary;
   return (
     <Pressable
-      style={({ pressed }) => [styles.legalRow, { borderBottomColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
+      style={({ pressed }) => [styles.legalRow, { borderBottomColor: theme.colors.borderSubtle }, last && styles.legalRowLast, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -961,7 +1062,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
             style={({ pressed }) => [styles.photoToggle, { backgroundColor: colors.surfaceSecondary }, pressed && styles.rowPressed]}
             onPress={() => setExpanded((shown) => !shown)}
             accessibilityRole="button"
-            accessibilityLabel={expanded ? '未同定の写真を閉じる' : '未同定の写真を拡大する'}
+            accessibilityLabel={expanded ? '未特定の写真を閉じる' : '未特定の写真を拡大する'}
             accessibilityState={{ expanded }}
           >
             <Image
@@ -974,7 +1075,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
           </Pressable>
         ) : (
           <View style={[styles.historyEmojiWrap, { backgroundColor: colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text style={styles.historyEmoji}>❔</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>❔</Text>
           </View>
         )}
         {children}
@@ -986,7 +1087,7 @@ function UnidentifiedPhotoCard({ imageUri, children }: { imageUri?: string; chil
           resizeMode="contain"
           onError={() => setImageFailed(true)}
           accessibilityRole="image"
-          accessibilityLabel="未同定の観察写真"
+          accessibilityLabel="未特定の観察写真"
           accessibilityIgnoresInvertColors
         />
       )}
@@ -1011,7 +1112,7 @@ function HistoryRow({
       style={({ pressed }) => [styles.historyItem, { borderBottomColor: theme.colors.borderSubtle }, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`観察ノートに保存した候補、${plant.name}。${plant.danger === 'GREEN' ? '種と安全性は未確認' : DANGER_LABEL[plant.danger]}。${formatScanDate(record.scannedAt)}。詳細を見る`}
+      accessibilityLabel={`観察ノートに保存した候補、${plant.name}。${plant.danger === 'GREEN' ? '種と安全性は未確認' : DANGER_LABEL[plant.danger]}。${formatRecordedAt(record.scannedAt)}。詳細を見る`}
     >
       {showThumb ? (
         <Image
@@ -1025,12 +1126,12 @@ function HistoryRow({
         />
       ) : (
         <View style={[styles.historyEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.historyEmoji}>{plant.emoji}</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.historyEmoji}>{plant.emoji}</Text>
         </View>
       )}
       <View style={styles.historyInfo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={[styles.historyName, { color: theme.colors.textPrimary }]}>{plant.name}</Text>
-        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>保存した候補 · {formatScanDate(record.scannedAt)}</Text>
+        <Text style={[styles.historyTime, { color: theme.colors.textTertiary }]}>保存した候補 · {formatRecordedAt(record.scannedAt)}</Text>
       </View>
       {plant.danger !== 'GREEN' && <DangerBadge danger={plant.danger} size="sm" accessible={false} />}
       <Ionicons name="chevron-forward" size={16} color={theme.colors.textTertiary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
@@ -1067,7 +1168,7 @@ function StatBox({
       accessibilityLabel={`${label} ${value} ${unit}`}
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.statVisual}>
-        <Text style={[styles.statValue, { color }]}>{value}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.statValue, { color }]}>{value}</Text>
         <Text style={[styles.statUnit, { color: theme.colors.textTertiary }]}>{unit}</Text>
         <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{label}</Text>
       </View>
@@ -1077,6 +1178,7 @@ function StatBox({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  recordLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   scrollContent: { paddingBottom: 32 },
   heroOuter: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 16 },
   hero: { width: '100%', paddingHorizontal: 18, paddingVertical: 18, borderRadius: 24 },
@@ -1118,9 +1220,9 @@ const styles = StyleSheet.create({
   calendarMonth: { fontSize: 14, lineHeight: 19, fontWeight: '800', textAlign: 'center', marginBottom: 10 },
   calendarDowRow: { flexDirection: 'row', marginBottom: 4 },
   calendarDow: { flex: 1, textAlign: 'center', fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calendarCell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2, alignItems: 'center', justifyContent: 'center' },
-  calendarDayCell: { borderRadius: 100 },
+  calendarWeek: { flexDirection: 'row' },
+  calendarCell: { flex: 1, alignItems: 'center', paddingVertical: 2 },
+  calendarDay: { alignItems: 'center', justifyContent: 'center' },
   calendarDayNum: { fontSize: 11, lineHeight: 14, fontWeight: '700', textAlign: 'center' },
   calendarLegend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 10, gap: 4, flexWrap: 'wrap' },
   calendarLegendLabel: { fontSize: 10, lineHeight: 13, fontWeight: '600' },
@@ -1177,6 +1279,7 @@ const styles = StyleSheet.create({
   segmentBtnStacked: { flex: 0, width: '100%' },
   segmentBtnText: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
   legalRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2, paddingVertical: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  legalRowLast: { borderBottomWidth: 0 },
   legalRowText: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 19, fontWeight: '600' },
   versionText: { marginTop: 12, fontSize: 12, lineHeight: 16, textAlign: 'center' },
   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },

@@ -36,7 +36,10 @@ export function getTodayLearnCard(dateStr: string, discoveredPlantIds: string[])
     const risk = risks[pickForDate(`${dateStr}_${plant.id}`, risks.length)];
     return {
       plant,
-      tip: `${plant.name}は${risk.name}と間違えられやすい植物です。${risk.note}`,
+      // Only a sourced pairing may be described as a known confusion.
+      tip: risk.sourceUrl
+        ? `${plant.name}は${risk.name}との取り違えに注意が必要な植物です。${risk.note}`
+        : `${plant.name}を観察するときは${risk.name}にも注意してください。${risk.note}`,
       isSafetyTip: true,
     };
   }

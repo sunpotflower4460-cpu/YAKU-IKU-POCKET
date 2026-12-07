@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppModal } from '../ui/AppModal';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GuidePhoto } from '../data/fieldGuide';
 import { readingTitleFont } from '../theme/reading';
@@ -95,7 +96,7 @@ function PhotoPreview({ photo, title, initialAspectRatio, onClose }: {
   const imageHeight = Math.min(availableWidth / aspectRatio, height * 0.64, 680);
 
   return (
-    <Modal visible transparent onRequestClose={onClose} animationType="none" accessibilityLabel={`${title}の拡大表示`}>
+    <AppModal visible transparent onRequestClose={onClose} animationType="none" accessibilityLabel={`${title}の拡大表示`}>
       <View style={[
         styles.overlay,
         {
@@ -149,14 +150,14 @@ function PhotoPreview({ photo, title, initialAspectRatio, onClose }: {
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
 const styles = StyleSheet.create({
   figure: { minWidth: 0, gap: 8 },
   frame: { borderRadius: 14, overflow: 'hidden' },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   expand: { position: 'absolute', right: 7, bottom: 7, padding: 7, borderRadius: 8 },
   pressed: { opacity: 0.78 },
   comparisonCaption: { gap: 3 },

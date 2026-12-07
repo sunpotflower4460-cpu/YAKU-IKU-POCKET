@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
+import { CONTROL_TEXT_SCALE } from '../theme/textScale';
 
 export function GuideFilter({ label, accessibilityLabel = label, compact = false, icon, selected, onPress }: {
   label: string;
@@ -31,7 +32,7 @@ export function GuideFilter({ label, accessibilityLabel = label, compact = false
       ]}
     >
       {icon && <Ionicons name={icon} size={16} color={ink} importantForAccessibility="no" />}
-      <Text style={[styles.label, { color: ink }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.label, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }

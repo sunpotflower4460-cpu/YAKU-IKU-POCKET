@@ -5,8 +5,9 @@
 // an otherwise-edible plant has a toxic look-alike, we surface a warning so a
 // misidentification can never be treated as a safe-to-eat result.
 //
-// Sources to formalise in DATA_SOURCES_AND_LICENSES.md: 厚生労働省「自然毒のリス
-// ク」・消費者庁の食中毒注意喚起。現状は編集部レベル(editorial)。
+// Pairings with a `sourceUrl` were checked against 厚生労働省 / 東京都 pages on
+// 2026-11-30. Pairings without one are editorial precautions and say so. None of
+// this has been reviewed by a botanist.
 
 export interface LookalikeRisk {
   /** Display name of the dangerous look-alike. */
@@ -16,152 +17,121 @@ export interface LookalikeRisk {
   severity: 'caution' | 'high_risk';
   /** Short, actionable note (how they are confused / how to tell apart). */
   note: string;
+  /**
+   * Public-agency page that states this pairing. Omitted when the pairing is an
+   * editorial precaution: such a note must not claim incidents or deaths.
+   */
   sourceUrl?: string;
 }
 
-const COLCHICUM_RISK: LookalikeRisk = {
-  name: 'イヌサフラン',
-  inDbId: 'p039',
-  severity: 'high_risk',
-  note: '春の葉が似ており、取り違えによる誤食が報告されています。イヌサフランの誤食には死亡例もあります。写真や香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
-  sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
-};
+const MHLW_PROFILE = 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/';
+/** 厚生労働省「有毒植物による食中毒に注意しましょう」の間違えやすい植物の表 */
+const MHLW_TABLE = 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/yuudoku/index.html';
+/** 東京都保健医療局「間違えやすい有毒植物」 */
+const TOKYO = 'https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/';
+
+const DO_NOT_EAT = '見分けがつかない植物は採取・摂取しないでください。';
+const EDITORIAL = '公的資料でこの組み合わせは確認できていませんが、念のため注意してください。';
+
+function risk(name: string, note: string, sourceUrl?: string, inDbId?: string): LookalikeRisk {
+  return {
+    name,
+    severity: 'high_risk',
+    note: `${note}${DO_NOT_EAT}`,
+    ...(inDbId ? { inDbId } : {}),
+    ...(sourceUrl ? { sourceUrl } : {}),
+  };
+}
+
+const colchicum = () => risk('イヌサフラン', '春の葉が似ており、取り違えによる食中毒と死亡例が報告されています。', `${MHLW_PROFILE}0000058791.html`, 'p039');
+const veratrum = () => risk('バイケイソウ', '春の若葉がよく似ており、取り違えによる食中毒が報告されています。', `${MHLW_PROFILE}0000079821.html`, 'p042');
+const whiteVeratrum = () => risk('コバイケイソウ', '若葉が似た有毒植物で、取り違えによる食中毒が報告されています。', MHLW_TABLE);
 
 /**
  * Keyed by the plant the user is likely looking at. Each entry lists the
  * dangerous species it is commonly confused with.
  */
 export const DANGEROUS_LOOKALIKES: Record<string, LookalikeRisk[]> = {
-  // ノビル — resembles the highly toxic スイセン and スズラン.
+  // ノビル
   p007: [
-    {
-      name: 'スイセン',
-      inDbId: 'p038', // catalogued PR24
-      severity: 'high_risk',
-      note: '葉がよく似ており、取り違えによる食中毒が報告されています。香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
-      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000075843.html',
-    },
-    {
-      name: 'スズラン',
-      inDbId: 'p025',
-      severity: 'high_risk',
-      note: '葉が似ており、強心配糖体による死亡事故例があります。',
-    },
-    {
-      name: 'イヌサフラン',
-      inDbId: 'p039', // catalogued PR24
-      severity: 'high_risk',
-      note: 'ヒガンバナ科の細長い葉と混同されることがあります。コルヒチンによる死亡事故例があります。',
-    },
+    risk('スイセン', '葉や鱗茎が似ており、取り違えによる食中毒が報告されています。', `${MHLW_PROFILE}0000075843.html`, 'p038'),
+    risk('タマスダレ', '葉や鱗茎が似ており、取り違えて食べた食中毒が報告されています。', `${MHLW_PROFILE}0000082089.html`),
+    risk('ヒガンバナ', '葉や鱗茎を取り違えるおそれがある有毒植物です。', MHLW_TABLE),
+    risk('スズラン', `全草が有毒です。${EDITORIAL}`, undefined, 'p025'),
+    risk('イヌサフラン', `全草が有毒です。${EDITORIAL}`, undefined, 'p039'),
   ],
-  // セリ — resembles the deadly ドクゼリ and the naturalised ドクニンジン.
+  // セリ
   p008: [
-    {
-      name: 'ドクゼリ',
-      inDbId: 'p037', // catalogued PR24
-      severity: 'high_risk',
-      note: '猛毒のドクゼリと外見が非常に似ています。水辺では専門家の確認なしに採取・摂取しないでください。',
-    },
-    {
-      name: 'ドクニンジン',
-      inDbId: 'p065', // catalogued PR27
-      severity: 'high_risk',
-      note: 'ニンジンやパセリに似た葉を持つ帰化植物の猛毒種です。茎の赤紫の斑点の有無を確認し、不安があれば口にしないでください。',
-    },
+    risk('ドクゼリ', '若葉がよく似て生育環境も重なり、取り違えによる食中毒が報告されています。', `${MHLW_PROFILE}0000082096.html`, 'p037'),
+    risk('タガラシ', '取り違えによる食中毒が報告されています。', MHLW_TABLE),
+    risk('ドクニンジン', `全草が有毒です。${EDITORIAL}`, undefined, 'p065'),
   ],
-  // ヨモギ — confused with the deadly トリカブト (in our dataset).
+  // ヨモギ
   p002: [
-    {
-      name: 'トリカブト',
-      inDbId: 'p024',
-      severity: 'high_risk',
-      note: 'ヨモギと有毒なトリカブトは、若葉を見間違うおそれがあります。見分けがつかない植物は採取・摂取しないでください。',
-      sourceUrl: 'https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html',
-    },
+    risk('トリカブト', '若葉を見間違うおそれがあります。', `${TOKYO}00.html`, 'p024'),
   ],
-  // ミツバ — leaves resemble the naturalised ドクニンジン.
-  p015: [
-    {
-      name: 'ドクニンジン',
-      inDbId: 'p065', // catalogued PR27
-      severity: 'high_risk',
-      note: 'パセリのような葉を持つ帰化植物の猛毒種と混同されることがあります。見慣れない場所に生えているセリ科の草を自己判断で採らないでください。',
-    },
-  ],
-  // ウド — young shoots resemble the deadly ハシリドコロ in early spring.
+  // ウド
   p010: [
-    {
-      name: 'ハシリドコロ',
-      inDbId: 'p036', // catalogued PR24
-      severity: 'high_risk',
-      note: '春先の若芽がよく似ています。トロパンアルカロイドによる中毒死亡事故が報告されています。',
-    },
+    risk('ハシリドコロ', `全草が有毒です。春の若芽では特に注意してください。${EDITORIAL}`, undefined, 'p036'),
   ],
-  // フキ — young shoots (フキノトウ以前の若芽) resemble the deadly ハシリドコロ.
+  // フキ（フキノトウ）
   p011: [
-    {
-      name: 'ハシリドコロ',
-      inDbId: 'p036', // catalogued PR24
-      severity: 'high_risk',
-      note: '春先の若芽がよく似ています。トロパンアルカロイドによる中毒死亡事故が報告されています。',
-    },
+    risk('ハシリドコロ', '新芽をフキノトウと取り違えるおそれがあります。', `${TOKYO}05.html`, 'p036'),
+  ],
+  // ミツバ
+  p015: [
+    risk('ドクニンジン', `全草が有毒です。${EDITORIAL}`, undefined, 'p065'),
+  ],
+  // パセリ — the ドクニンジン entry describes its leaves as parsley-like.
+  h020: [
+    risk('ドクニンジン', `全草が有毒です。${EDITORIAL}`, undefined, 'p065'),
+  ],
+  // ゲンノショウコ
+  p031: [
+    risk('トリカブト', '若芽や若葉が似ており、取り違えるおそれがあります。', `${TOKYO}03.html`, 'p024'),
   ],
   // ギョウジャニンニク
-  p040: [
-    {
-      name: 'バイケイソウ',
-      inDbId: 'p042', // catalogued PR26
-      severity: 'high_risk',
-      note: '春の若葉がよく似ています。香りだけで判断せず、見分けがつかない植物は採取・摂取しないでください。',
-      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079821.html',
-    },
-    COLCHICUM_RISK,
-  ],
-  // オオバギボウシ（ウルイ） — young leaves resemble the deadly バイケイソウ.
+  p040: [veratrum(), colchicum(), whiteVeratrum()],
+  // オオバギボウシ（ウルイ）
   p041: [
-    {
-      name: 'バイケイソウ',
-      inDbId: 'p042', // catalogued PR26
-      severity: 'high_risk',
-      note: '春の若葉がよく似ています。見分けがつかない植物は採取・摂取しないでください。',
-      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079821.html',
-    },
-    COLCHICUM_RISK,
+    veratrum(),
+    colchicum(),
+    whiteVeratrum(),
+    risk('ハシリドコロ', '新芽や柔らかい葉を取り違えるおそれがあります。', `${MHLW_PROFILE}0000079840.html`, 'p036'),
+    risk('ヒメザゼンソウ', '若い葉がよく似た有毒植物です。', `${MHLW_PROFILE}0000082146.html`),
   ],
-  // ミョウガ — an イヌサフラン corm was mistaken for ミョウガ.
+  // スターアニス（ダイウイキョウ）
+  h016: [
+    risk('シキミ', '実がよく似ており、取り違えるおそれがあります。', `${TOKYO}11.html`),
+  ],
+  // カラシナ
+  h036: [
+    risk('キダチタバコ', '取り違えによる食中毒が報告されています。', MHLW_TABLE),
+  ],
+  // ミョウガ
   h037: [
-    {
-      name: 'イヌサフラン',
-      inDbId: 'p039',
-      severity: 'high_risk',
-      note: '庭に生えていたイヌサフランの球根をミョウガと誤認した食中毒が報告されています。',
-      sourceUrl: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html',
-    },
+    risk('イヌサフラン', '庭のイヌサフランの球根をミョウガと間違えた食中毒が報告されています。', `${MHLW_PROFILE}0000058791.html`, 'p039'),
   ],
-  // ゴボウ — the root is confused with the deadly チョウセンアサガオ, and with a
-  // toxic look-alike weed sharing part of its Japanese name.
+  // ワサビ
+  h038: [
+    risk('ドクゼリ', '根茎を取り違えた中毒が報告されています。', `${MHLW_PROFILE}0000082096.html`, 'p037'),
+  ],
+  // アシタバ
+  h039: [
+    risk('チョウセンアサガオ', '葉を取り違えるおそれがあります。', `${MHLW_PROFILE}0000060246.html`, 'p043'),
+  ],
+  // ゴボウ
   h040: [
-    {
-      name: 'チョウセンアサガオ',
-      inDbId: 'p043', // catalogued PR26
-      severity: 'high_risk',
-      note: '根がゴボウと似ており、家庭菜園での混同誤食事故が報告されています。',
-    },
-    {
-      name: 'ヨウシュヤマゴボウ',
-      inDbId: 'p050', // catalogued PR26
-      severity: 'high_risk',
-      note: '名前が紛らわしいだけで別種ですが、市販の「山ごぼう漬け」はモリアザミ等の別植物であり、野生のヨウシュヤマゴボウの根とは無関係です。全草有毒のため誤って採取しないでください。',
-    },
+    risk('チョウセンアサガオ', '根がよく似ており、取り違えるおそれがあります。', `${MHLW_PROFILE}0000060246.html`, 'p043'),
+    risk('ヨウシュヤマゴボウ', `名前が紛らわしい別種で、根を含め全草が有毒です。市販の「山ごぼう漬け」はモリアザミなどの別の植物です。${EDITORIAL}`, undefined, 'p050'),
   ],
-  // モロヘイヤ — leaves are confused with the deadly チョウセンアサガオ.
+  // モロヘイヤ
   h041: [
-    {
-      name: 'チョウセンアサガオ',
-      inDbId: 'p043', // catalogued PR26
-      severity: 'high_risk',
-      note: '葉の形がモロヘイヤと似ており、家庭菜園での混同誤食事故が報告されています。',
-    },
+    risk('チョウセンアサガオ', '葉を取り違えるおそれがあります。', `${MHLW_PROFILE}0000060246.html`, 'p043'),
+  ],
+  // ゴマ
+  h056: [
+    risk('チョウセンアサガオ', '種子を取り違えるおそれがあります。', `${MHLW_PROFILE}0000060246.html`, 'p043'),
   ],
 };
 

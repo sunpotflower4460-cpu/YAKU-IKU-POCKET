@@ -1,0 +1,240 @@
+import type { FieldReading, GuideSource } from './fieldGuide';
+import { fieldGuideExpansionPhotos as photos } from './fieldGuideExpansionPhotos';
+import { spiceParts, wildPlantNote, wildPlantSafety } from './fieldGuideReferences';
+
+const ayushPlants: GuideSource = {
+  label: 'インドAYUSH省 ｜ 伝統医学に登場する植物と利用部位',
+  url: 'https://echarak.ayush.gov.in/knowledge_resources',
+};
+
+const spiceNote = `${wildPlantNote} 料理に使う場合は、食用として販売されている香辛料を選んでください。`;
+
+export const FIELD_GUIDE_MORE_AYURVEDA: readonly FieldReading[] = [
+  {
+    id: 'brahmi-bacopa',
+    kind: 'plant',
+    title: 'バコパ、厚みのある葉に白い花',
+    scientificName: 'Bacopa monnieri',
+    summary: '水辺を低く伸びるバコパ。インドの資料にあるブラーミーの名前を、学名と一緒に読む。',
+    opening: ['水の近くに伸びた茎の間に、小さな白い花が見えます。分厚い葉の光り方が、隣のツボクサの薄い葉とはまた違います。'],
+    searchTerms: ['バコパ', 'ブラーミー', 'ブラフミー', 'Brahmi', 'Bacopa', '薬用植物', 'アーユルヴェーダ'],
+    relatedIds: ['gotu-kola', 'ayurveda-overview', 'herbs-and-medicines'],
+    photo: photos.bacopa,
+    note: wildPlantNote,
+    sections: [
+      { title: '花のつく位置と葉の厚み', paragraphs: ['茎が地面近くを伸び、小さく肉厚な葉が向かい合います。白っぽい花は葉のつけ根近くから出ます。花の写真を開いたら、すぐ下の葉の形にも目を移してみます。'] },
+      { title: 'ブラーミーから学名をたどる', paragraphs: ['インドAYUSH省の資料では、ブラーミー（Brahmi）の名で Bacopa monnieri と、その利用部位を案内しています。製品や伝統の紹介を読むとき、名前の綴りと一緒に学名を確認すると、どの植物を指すか整理できます。'] },
+    ],
+    sources: [ayushPlants, { label: 'フロリダ大学 ｜ バコパの葉と花', url: 'https://plant-directory.ifas.ufl.edu/plant-directory/bacopa-monnieri/' }],
+  },
+  {
+    id: 'gotu-kola',
+    kind: 'plant',
+    title: 'ツボクサ、葉の縁を一周する',
+    scientificName: 'Centella asiatica',
+    summary: '長い柄の先に丸みのある葉を広げるツボクサ。ゴツコラとマンドゥーカパルニー、資料での呼び名をつなぐ。',
+    opening: ['葉の縁を目で追うと、小さな丸い歯が並び、柄の近くで輪郭が少しくぼみます。花が目立たない日の写真でも、葉の形だけで眺めるところがいくつもあります。'],
+    searchTerms: ['ツボクサ', 'ゴツコラ', 'ゴトゥコラ', 'Gotu kola', 'センテラ', 'マンドゥーカパルニー', 'Mandukaparni', 'シカ'],
+    relatedIds: ['brahmi-bacopa', 'ayurveda-overview', 'leaf-veins-in-light'],
+    photo: photos.gotuKola,
+    note: wildPlantNote,
+    sections: [
+      { title: '柄の先から葉の外へ', paragraphs: ['地面をはう茎から長めの柄が出て、その先に円形に近い葉が広がります。数枚を同じ画面に入れると、葉そのものの形と、茎から葉が出る位置の両方を追えます。'] },
+      { title: 'ゴツコラと呼ぶ資料を開く', paragraphs: ['英語圏などで gotu kola とも呼ばれる植物です。インドの資料には Mandukaparni の表記で Centella asiatica が載ります。似た用途に見える記事があっても、バコパとは学名が違います。植物名と使われた部位を控えて読み進めます。'] },
+    ],
+    sources: [ayushPlants, { label: 'キュー王立植物園 ｜ ツボクサの葉と茎', url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A1197718-2/general-information' }],
+  },
+  {
+    id: 'shatavari',
+    kind: 'plant',
+    title: 'シャターヴァリー、細い緑の奥に咲く花',
+    scientificName: 'Asparagus racemosus',
+    summary: '細い緑の枝と白い花が重なるアスパラガスの仲間。伝統医学の資料は地下の根に注目する。',
+    opening: ['細い緑が重なる向こうに、白い花が見えます。学名の先頭は Asparagus。野菜売り場でなじみのある名前から、違う種の資料へ移ってみます。'],
+    searchTerms: ['シャターヴァリー', 'シャタバリ', 'Shatavari', 'Asparagus racemosus', 'アーユルヴェーダ', '根'],
+    relatedIds: ['ashwagandha', 'brahmi-bacopa', 'spices-and-extracts'],
+    photo: photos.shatavari,
+    note: wildPlantNote,
+    sections: [
+      { title: '指先ほどの花のまとまり', paragraphs: ['白っぽい花は細い柄の先に並びます。広く写すと細い緑が重なり、近づくと花が集まる場所が見えてきます。食卓で見かけるアスパラガスとは別の種です。'] },
+      { title: '資料の見出しでは根を探す', paragraphs: ['インドAYUSH省の植物資料では、シャターヴァリーの利用部位として根が載ります。植物の写真に写る枝と、製品や文献の原料は、同じ学名でも別の部位であることがあります。'] },
+    ],
+    sources: [
+      ayushPlants,
+      { label: 'キュー王立植物園 ｜ シャターヴァリーの植物形態', url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A531271-1/general-information' },
+    ],
+  },
+  {
+    id: 'neem',
+    kind: 'plant',
+    title: 'ニーム、葉の並びと青い果実',
+    scientificName: 'Azadirachta indica',
+    summary: '小葉が並ぶ枝に、楕円形の実がつくニーム。伝統の資料と製品の表示を、利用部位で読み分ける。',
+    opening: ['枝の緑にまぎれて、卵のような形の実が見えます。葉は一枚に見えるまとまりの中に、小葉がいくつも並んでいます。'],
+    searchTerms: ['ニーム', 'インドセンダン', 'Neem', 'ニンバ', 'Nimba', 'ニーム油', 'アーユルヴェーダ'],
+    relatedIds: ['haritaki', 'spices-and-extracts', 'plant-leaf-arrangement'],
+    photo: photos.neem,
+    note: wildPlantNote,
+    sections: [
+      { title: '小葉のまとまりのそばに実', paragraphs: ['小葉の縁にぎざぎざがあり、軸に沿って並びます。実がついた枝の写真では、葉と果実が交わるところまで見てみると、木の姿を思い浮かべやすくなります。'] },
+      { title: 'ニームとあっても、部位を先に見る', paragraphs: ['インドAYUSH省の植物資料では Azadirachta indica の種子と葉が別の項目として載ります。名前の違う製品でも同じ植物を原料とすることがあり、葉、種子、油などの表記をそれぞれ確かめます。'] },
+    ],
+    sources: [ayushPlants],
+  },
+  {
+    id: 'haritaki',
+    kind: 'plant',
+    title: 'ハリタキー、乾いた果実の縦の筋',
+    scientificName: 'Terminalia chebula',
+    summary: '伝統の薬用植物資料に登場するハリタキー。乾燥した実の表面から、資料の名前と加工の違いを読む。',
+    opening: ['乾いた果実を写した写真では、色より先に縦の筋が目に入ります。全体の形を見てから原本を開くと、同じ写真でも表面の凹凸がよく見えます。'],
+    searchTerms: ['ハリタキー', 'Haritaki', '訶子', 'カシ', 'ミロバラン', '薬用果実', 'アーユルヴェーダ'],
+    relatedIds: ['amla', 'neem', 'spices-and-extracts'],
+    photo: photos.haritaki,
+    note: wildPlantNote,
+    sections: [
+      { title: '果実の名前と木の名前', paragraphs: ['インドAYUSH省の植物資料では Terminalia chebula の果実が Harda の名で載ります。乾燥品の写真だけでは葉や枝は見えません。木の名前を確かめてから画像を探すと、違う時期の姿も並べられます。'] },
+      { title: '乾いた実と抽出物の違い', paragraphs: ['資料や商品で、果実そのものの話か、抽出物の話かを見ます。アムラなど別の果実を読んだときと同じように、名前の隣で部位と形を控えておくと、どの資料だったか思い出せます。'] },
+    ],
+    sources: [ayushPlants],
+  },
+];
+
+export const FIELD_GUIDE_MORE_SPICES: readonly FieldReading[] = [
+  {
+    id: 'black-peppercorn',
+    kind: 'plant',
+    title: 'コショウ、しわのある粒をつるまでたどる',
+    scientificName: 'Piper nigrum',
+    summary: '料理の仕上げに挽く黒こしょう。つるに実がつく姿と、黒・白・緑の製品の違いを読む。',
+    opening: ['挽く前の黒こしょうを一粒、明るいところに置いてみます。表面のしわの向こうには、小さな実が穂のように並ぶつるの姿があります。'],
+    searchTerms: ['黒胡椒', 'こしょう', 'コショウ', 'ブラックペッパー', 'ホワイトペッパー', '白こしょう', 'Piper'],
+    relatedIds: ['cumin', 'star-anise', 'spice-pantry'],
+    photo: photos.blackPepper,
+    comparison: {
+      title: 'コショウのつると、乾いた粒',
+      introduction: '料理で手に取る粒から、熱帯で育つ植物の姿へ。',
+      photos: [
+        { label: '木に伸びるコショウのつる', detail: 'つる性の植物で、写真ではほかの木に沿って伸びています。', photo: photos.pepperVine },
+        { label: '乾いた粒', detail: '黒こしょうになると、表面のしわが分かりやすくなります。', photo: photos.blackPepper },
+      ],
+    },
+    note: spiceNote,
+    sections: [
+      { title: '同じ植物から色の違う粒', paragraphs: ['黒、白、緑のこしょうは、同じコショウの実から作られます。黒こしょうは果皮をつけたまま乾燥させ、白こしょうでは外側の果皮を除くなど、収穫の段階や加工の仕方が違います。'] },
+      { title: '食卓では挽く前の形を見ておく', paragraphs: ['粒の製品なら、挽く前に色や表面を見比べられます。サンショウも料理に香りを添えますが、元の植物は別です。香辛料の名をメモする日は、料理名と一緒に原材料名も控えてみます。'] },
+    ],
+    sources: [
+      { label: 'キュー王立植物園 ｜ コショウの果実と加工', url: 'https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A682369-1/general-information' },
+      spiceParts,
+    ],
+  },
+  {
+    id: 'fennel-fruit',
+    kind: 'plant',
+    title: 'フェンネル、細長い粒と黄色い花の傘',
+    scientificName: 'Foeniculum vulgare',
+    summary: '細い筋が通るフェンネルの粒。ウイキョウの花から、香りを使う果実まで。',
+    opening: ['クミンとフェンネルの粒を別々の小皿へ。どちらも細長く見えます。元の植物の資料を開くと、フェンネルでは黄色い花の小さな傘が目に入ります。'],
+    searchTerms: ['フェンネル', 'ウイキョウ', '茴香', 'フェンネルシード', 'セリ科', '果実'],
+    relatedIds: ['cumin', 'coriander', 'japanese-angelica'],
+    photo: photos.fennel,
+    note: spiceNote,
+    sections: [
+      { title: '香辛料の「シード」は植物学では果実', paragraphs: ['フェンネルシードの名前で流通する粒は、ウイキョウの乾燥した果実です。粒の表面の筋に目を向けてから、葉や花を写した植物園の図版へ移ります。'] },
+      { title: '花の傘の先にできる粒', paragraphs: ['黄色い小花が枝分かれした柄の先に集まります。トウキの白い小花を思い出すと、同じセリ科でも花の色や葉の細かさが違うことに気づきます。料理に使うときは、食用の製品表示で原料を確かめます。'] },
+    ],
+    sources: [
+      { label: '東北大学薬学部附属薬用植物園 ｜ ウイキョウの成熟果実', url: 'https://www.pharm.tohoku.ac.jp/~yakusoen/contents/observation/hyouhon-ku/uikyou-2/' },
+      spiceParts,
+    ],
+  },
+  {
+    id: 'saffron-stigma',
+    kind: 'plant',
+    title: 'サフラン、紫の花から赤いひとすじ',
+    scientificName: 'Crocus sativus',
+    summary: '料理に黄色を添える赤い糸のようなスパイス。花の中央の「柱頭」までたどる。',
+    opening: ['香辛料のサフランは赤い糸のように細く見えます。紫色の花の図版を開き、どの部分に似た色があるか中央を眺めます。'],
+    searchTerms: ['サフラン', '柱頭', '雌しべ', '蕃紅花', 'クロッカス', 'イヌサフラン', 'パエリア'],
+    relatedIds: ['clove', 'turmeric', 'spice-pantry', 'wild-lookalikes'],
+    photo: photos.saffron,
+    comparison: {
+      title: '紫の花と、乾いた赤い柱頭',
+      introduction: '赤い部分は花のどこにあるでしょう。花全体と乾燥した香辛料を並べます。',
+      photos: [
+        { label: 'サフランの花', detail: '花の中心に、花弁と色の違う雌しべの先があります。', photo: photos.saffronFlower },
+        { label: '乾いたサフラン', detail: '料理用には、柱頭を乾かした細い赤い形で流通します。', photo: photos.saffron },
+      ],
+    },
+    note: '写真と文章は観察の参考です。よく似た有毒植物もあるため、料理には食用として販売されたサフランを使ってください。',
+    sections: [
+      { title: '花の中央で赤い部分を探す', paragraphs: ['香辛料にするのは、雌しべの先端にあたる柱頭です。つぼみを香りにするクローブと比べると、同じ花に関係する香辛料でも、扱う部分が違います。'] },
+      { title: '花の名前を売り場の名前と照らす', paragraphs: ['サフランと、名前が似たイヌサフランは別の植物です。イヌサフランで食中毒が報告されています。観賞用の花には観察の楽しみを、料理には食用に流通する香辛料を、と場面を分けておきます。'] },
+    ],
+    sources: [
+      { label: '東京薬科大学 ｜ サフランの花と利用する柱頭', url: 'https://cutting-edge-research.toyaku.ac.jp/series/52/' },
+      wildPlantSafety,
+    ],
+  },
+  {
+    id: 'star-anise',
+    kind: 'plant',
+    title: '八角、星形に並ぶ果実を読む',
+    scientificName: 'Illicium verum',
+    summary: 'スターアニスの星形の香辛料。食用の八角と、よく似た有毒なシキミの情報を分けて学ぶ。',
+    opening: ['袋から一つ取り出すと、放射状の形が見えます。枝に花が咲いているときの輪郭とはずいぶん違う、トウシキミの果実の姿です。'],
+    searchTerms: ['八角', 'スターアニス', 'トウシキミ', '大茴香', 'シキミ', '有毒植物', 'Illicium'],
+    relatedIds: ['black-peppercorn', 'fennel-fruit', 'chives-and-daffodils'],
+    photo: photos.starAnise,
+    note: '写真と文章は観察の参考です。有毒なシキミと外見が似ています。野外や庭の実は口にせず、料理には食用として販売された八角を使ってください。',
+    sections: [
+      { title: '星の先は、実の部屋の集まり', paragraphs: ['八角に使うのはトウシキミの果実です。乾いた形では、袋のような部分が中心の周りに放射状に並びます。買った商品の写真を残すなら、原材料が分かる袋も一緒に写すと後から確かめられます。'] },
+      { title: 'よく似た果実の注意情報', paragraphs: ['シキミの果実は八角に似ており、実際に取り違えによる食中毒が報告されています。写真だけでの食用判断を避け、由来の分かる食用の製品を使います。'] },
+    ],
+    sources: [
+      { label: '国立保健医療科学院 ｜ シキミと八角の取り違え事例', url: 'https://h-crisis.niph.go.jp/archives/351892/' },
+      { label: '森林総合研究所 ｜ シキミの果実', url: 'https://www.ffpri.go.jp/labs/mebaezukan/sikimi.html' },
+    ],
+  },
+  {
+    id: 'mustard-seed',
+    kind: 'plant',
+    title: 'カラシナ、黄色い花から小さな種へ',
+    scientificName: 'Brassica juncea',
+    summary: '葉としても見かけるカラシナ。花のあとに伸びるさやの中と、マスタードの原料をつなぐ。',
+    opening: ['菜の花に似た黄色の花は、それだけで名前を決めようとすると迷います。展示の名札を読んだら、花の下に伸びる細長いさやを探します。'],
+    searchTerms: ['カラシナ', 'からし', '辛子', 'マスタード', 'ブラウンマスタード', 'マスタードシード', 'アブラナ科'],
+    relatedIds: ['fenugreek', 'field-seed-displays', 'wild-lookalikes'],
+    photo: photos.mustard,
+    note: spiceNote,
+    sections: [
+      { title: '葉、花、さや。時期で変わる', paragraphs: ['カラシナはアブラナ科の作物です。黄色い花が咲く姿と、花のあとにさやが伸びた姿では、同じ株の目印も変わります。粒のマスタードの原料になる種子は、そのさやの中にできます。'] },
+      { title: 'マスタードの名を、原材料からたどる', paragraphs: ['「マスタード」の原料にはカラシナなど複数の種類があります。粒の色やペーストの見た目から植物名を決めず、袋や瓶の原材料表示を読みます。製品によっては酢や塩なども加わります。'] },
+    ],
+    sources: [
+      { label: 'ノースカロライナ州立大学 ｜ カラシナの植物と種子', url: 'https://plants.ces.ncsu.edu/plants/brassica-juncea/' },
+      spiceParts,
+    ],
+  },
+  {
+    id: 'bay-laurel',
+    kind: 'plant',
+    title: 'ローリエ、乾いても残る葉の形',
+    scientificName: 'Laurus nobilis',
+    summary: '煮込みの鍋に浮く乾いた葉を、ゲッケイジュという木の姿までたどる。',
+    opening: ['瓶から葉を一枚出して光にかざすと、中央を通る筋と、脇へ分かれる細い線が見えます。乾いた葉から、木についている姿を思い浮かべてみます。'],
+    searchTerms: ['ローリエ', 'ローレル', '月桂樹', 'ゲッケイジュ', 'ベイリーフ', 'bay leaf', '香辛料'],
+    relatedIds: ['cinnamon', 'leaf-veins-in-light', 'spice-pantry'],
+    photo: photos.bayLaurel,
+    note: spiceNote,
+    sections: [
+      { title: '木に残る細長い葉', paragraphs: ['ゲッケイジュは常緑の木です。枝の写真では、葉が一枚ずつ茎につき、なめらかな縁が見えます。香辛料としてのローリエはその葉を乾かしたもの。樹皮を香りに使うシナモンと並べると、部位が違うことも見えてきます。'] },
+      { title: '似た呼び名はラベルまで読む', paragraphs: ['各地の料理で bay leaf に近い名前の香辛料が使われ、別の植物を指すこともあります。通称だけで決めず、原材料の学名や産地、商品説明に目を移してみます。'] },
+    ],
+    sources: [
+      { label: '農林水産省 ｜ ローリエなどの香辛料と利用部位', url: 'https://www.maff.go.jp/j/pr/aff/2108/spe1_01.html' },
+      { label: 'ノースカロライナ州立大学 ｜ ゲッケイジュの葉', url: 'https://plants.ces.ncsu.edu/plants/laurus-nobilis/' },
+    ],
+  },
+];

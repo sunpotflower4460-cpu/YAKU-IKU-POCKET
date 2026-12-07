@@ -1,23 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  AccessibilityInfo,
-  Alert,
-  findNodeHandle,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../utils/reduceMotion';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { showAlert } from '../ui/dialog';
+import { shareText } from '../utils/shareText';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Achievement {
   icon: string;
@@ -72,7 +73,7 @@ function buildShareText(props: Omit<ShareCardProps, 'visible' | 'onClose'>): str
     '薬育ポケット｜観察サマリー',
     '',
     `${playerName} — ${title}`,
-    `🌿 植物の記録 ${discoveredCount}/${totalCount}種（${pct}%）`,
+    `🌿 植物の記録 ${discoveredCount}/${totalCount}項目（${pct}%）`,
     `📓 Level ${level} · ${xp.toLocaleString()} XP`,
     `🍃 ${season}のフィールドノート`,
     ...(streak >= 2 ? [`🗓️ ${streak}日連続で継続中`] : []),
@@ -97,6 +98,7 @@ export function ShareCard(props: ShareCardProps) {
   } = rest;
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const { paddingTop } = useModalPadding(0);
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const compactCard = width < 360 || fontScale >= 1.3;
@@ -108,7 +110,7 @@ export function ShareCard(props: ShareCardProps) {
   const spokenSummary = [
     `${playerName}の観察サマリー`,
     `称号 ${title}`,
-    `植物の記録 ${discoveredCount}/${totalCount}種類`,
+    `植物の記録 ${discoveredCount}/${totalCount}項目`,
     `レベル${level}`,
     `${xp.toLocaleString()}XP`,
     `${season}のフィールドノート`,
@@ -130,8 +132,7 @@ export function ShareCard(props: ShareCardProps) {
         }, 0);
       } else {
         timer = setTimeout(() => {
-          const node = findNodeHandle(titleRef.current);
-          if (node) AccessibilityInfo.setAccessibilityFocus(node);
+          focusForAccessibility(titleRef.current);
         }, reduceMotion ? 70 : 260);
       }
     } else if (!visible && wasVisibleRef.current && Platform.OS === 'web') {
@@ -151,22 +152,22 @@ export function ShareCard(props: ShareCardProps) {
   async function handleShare() {
     const message = buildShareText({ ...rest, unlockedAchievements });
     try {
-      await Share.share({ message });
+      if ((await shareText(message)) === 'copied') showAlert('コピーしました', '共有する内容をクリップボードにコピーしました。');
     } catch (error) {
       console.error('Share failed:', error);
-      Alert.alert('共有できませんでした', 'もう一度お試しください。');
+      showAlert('共有できませんでした', 'もう一度お試しください。');
     }
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType={reduceMotion ? 'none' : 'slide'}
       transparent
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay, paddingTop }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -197,7 +198,7 @@ export function ShareCard(props: ShareCardProps) {
               <Ionicons name="leaf-outline" size={20} color={theme.colors.accentPrimary} />
             </View>
             <View style={styles.sheetTitleText}>
-              <Text
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                 ref={titleRef}
                 style={[styles.sheetTitle, { color: theme.colors.textPrimary }]}
                 accessibilityRole="header"
@@ -205,7 +206,7 @@ export function ShareCard(props: ShareCardProps) {
               >
                 観察サマリー
               </Text>
-              <Text style={[styles.sheetSubtitle, { color: theme.colors.textTertiary }]}>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.sheetSubtitle, { color: theme.colors.textTertiary }]}>
                 今までの記録を、ひとつのカードに
               </Text>
             </View>
@@ -242,7 +243,7 @@ export function ShareCard(props: ShareCardProps) {
               </View>
 
               <View style={styles.cardIdentity}>
-                <Text style={styles.cardPlayerName} numberOfLines={2}>{playerName}</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.cardPlayerName} numberOfLines={2}>{playerName}</Text>
                 <Text style={styles.cardTitle}>{title}</Text>
               </View>
 
@@ -317,7 +318,7 @@ export function ShareCard(props: ShareCardProps) {
               accessibilityLabel="観察サマリーを共有"
             >
               <Ionicons name="share-outline" size={20} color={theme.colors.textOnAccent} />
-              <Text style={[styles.shareBtnText, { color: theme.colors.textOnAccent }]}>観察サマリーを共有</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.shareBtnText, { color: theme.colors.textOnAccent }]}>観察サマリーを共有</Text>
             </Pressable>
 
             <Pressable
@@ -326,19 +327,19 @@ export function ShareCard(props: ShareCardProps) {
               accessibilityRole="button"
               accessibilityLabel="閉じる"
             >
-              <Text style={[styles.closeBtnText, { color: theme.colors.textSecondary }]}>閉じる</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.closeBtnText, { color: theme.colors.textSecondary }]}>閉じる</Text>
             </Pressable>
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
 function CardStat({ value, label, compact }: { value: string; label: string; compact: boolean }) {
   return (
     <View style={[styles.cardStat, compact && styles.cardStatStacked]}>
-      <Text style={styles.cardStatValue} numberOfLines={compact ? 2 : 1}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.cardStatValue} numberOfLines={compact ? 2 : 1}>{value}</Text>
       <Text style={styles.cardStatLabel}>{label}</Text>
     </View>
   );

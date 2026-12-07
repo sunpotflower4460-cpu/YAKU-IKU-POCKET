@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
-  findNodeHandle,
-  Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,12 +9,17 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AppModal } from '../ui/AppModal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../utils/haptics';
 import { TOTAL_PLANTS } from '../data/plants';
 import { useReduceMotion } from '../utils/reduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
+import { focusForAccessibility } from '../utils/accessibilityFocus';
+import { NATIVE_DRIVER } from '../utils/animation';
+import { useModalPadding } from '../ui/useModalPadding';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
 interface Props {
   visible: boolean;
@@ -40,7 +43,7 @@ const SLIDES: Slide[] = [
     icon: 'camera-outline',
     subIcon: 'leaf-outline',
     title: '野草・ハーブを観察',
-    body: `植物を撮影して候補を確認し、特徴を見比べます。${TOTAL_PLANTS}種類の野草・ハーブとの出会いを、自分のフィールドノートに残せます。`,
+    body: `植物を撮影して候補を確認し、特徴を見比べます。野草・ハーブ${TOTAL_PLANTS}項目の図鑑と、自分のフィールドノートで出会いを残せます。`,
     gradient: ['#174F2A', '#286B38', '#41824B'],
     label: '観察',
   },
@@ -64,6 +67,7 @@ const SLIDES: Slide[] = [
 export function OnboardingModal({ visible, onComplete }: Props) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const modalPadding = useModalPadding(16);
   const { width, height, fontScale } = useWindowDimensions();
   const [slideIndex, setSlideIndex] = useState(0);
   const slideIndexRef = useRef(0);
@@ -76,14 +80,19 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const cardWidth = Math.min(Math.max(width - 32, 280), 440);
   // The overlay reserves 16pt above and below. Keep the card inside that
   // available viewport even in a short browser window / split-view layout.
-  const cardMaxHeight = Math.max(1, height - 32);
+  const cardMaxHeight = Math.max(1, height - modalPadding.paddingTop - modalPadding.paddingBottom);
   const stackActions = fontScale >= 1.3 || width < 360;
-  const visualHeaderHeight = Math.min(160, Math.max(80, Math.round(height * 0.22)));
-  const safetyHeaderHeight = Math.min(132, Math.max(72, Math.round(height * 0.18)));
-  const controlsReserve = stackActions ? 188 : 132;
-  const slideContentMaxHeight = Math.max(
+  // With very large text the decorative header gives its room to the words.
+  const largeText = fontScale >= 1.6;
+  const visualHeaderHeight = largeText ? 80 : Math.min(160, Math.max(80, Math.round(height * 0.22)));
+  const safetyHeaderHeight = largeText ? 72 : Math.min(132, Math.max(72, Math.round(height * 0.18)));
+  const controlsReserve = largeText ? 240 : stackActions ? 200 : 132;
+  // Only the screen limits the words: a fixed cap hid the safety notice at the
+  // larger standard text sizes.
+  // The safety page has a shorter header, which leaves it more room for words.
+  const contentMaxHeight = (isSafety?: boolean) => Math.max(
     20,
-    Math.min(260, cardMaxHeight - visualHeaderHeight - controlsReserve)
+    cardMaxHeight - (isSafety ? safetyHeaderHeight : visualHeaderHeight) - controlsReserve
   );
   const illustrationSize = Math.min(94, Math.max(60, visualHeaderHeight - 18));
   const mainIconSize = Math.min(47, Math.max(30, Math.round(illustrationSize * 0.5)));
@@ -111,12 +120,12 @@ export function OnboardingModal({ visible, onComplete }: Props) {
             toValue: 1,
             tension: 65,
             friction: 9,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
           Animated.timing(opacityAnim, {
             toValue: 1,
             duration: theme.motion.stateChange,
-            useNativeDriver: true,
+            useNativeDriver: NATIVE_DRIVER,
           }),
         ]).start();
       }
@@ -154,8 +163,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
     if (!visible) return;
     const delay = reduceMotion ? 70 : theme.motion.expand + 90;
     const timer = setTimeout(() => {
-      const node = findNodeHandle(slideTitleRefs.current[slideIndex]);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+      focusForAccessibility(slideTitleRefs.current[slideIndex]);
     }, delay);
     return () => clearTimeout(timer);
   }, [visible, slideIndex, reduceMotion, theme.motion.expand]);
@@ -172,7 +180,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
     Animated.timing(translateAnim, {
       toValue: -index * cardWidth,
       duration: theme.motion.expand,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }
 
@@ -196,14 +204,14 @@ export function OnboardingModal({ visible, onComplete }: Props) {
   const isLastSlide = slideIndex === SLIDES.length - 1;
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType={reduceMotion ? 'none' : 'fade'}
       statusBarTranslucent
       onRequestClose={handleBack}
     >
-      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.overlay, { backgroundColor: theme.colors.overlay }, modalPadding]}>
         <Animated.View
           accessibilityViewIsModal
           onAccessibilityEscape={handleBack}
@@ -244,6 +252,9 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     ]}
                     accessibilityElementsHidden={!active}
                     importantForAccessibility={active ? 'yes' : 'no-hide-descendants'}
+                    // On web an off-screen page that can scroll would take focus
+                    // when the dialog opens and drag itself into view.
+                    {...(Platform.OS === 'web' ? ({ inert: !active } as object) : undefined)}
                   >
                     {slide.isSafety ? (
                       <View
@@ -300,12 +311,13 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                     )}
 
                     <ScrollView
-                      style={{ maxHeight: slideContentMaxHeight }}
+                      style={{ maxHeight: contentMaxHeight(slide.isSafety) }}
                       contentContainerStyle={styles.slideContent}
-                      showsVerticalScrollIndicator={false}
+                      showsVerticalScrollIndicator
+                      persistentScrollbar
                       bounces={false}
                     >
-                      <Text
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE}
                         ref={(node) => {
                           slideTitleRefs.current[index] = node;
                         }}
@@ -318,15 +330,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                       >
                         {slide.title}
                       </Text>
-                      <Text
-                        style={[
-                          styles.slideBody,
-                          { color: theme.colors.textSecondary },
-                        ]}
-                      >
-                        {slide.body}
-                      </Text>
-
+                      {/* Above the body, so short screens show it without scrolling. */}
                       {slide.isSafety && (
                         <View
                           style={[
@@ -349,6 +353,14 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                           </View>
                         </View>
                       )}
+                      <Text
+                        style={[
+                          styles.slideBody,
+                          { color: theme.colors.textSecondary },
+                        ]}
+                      >
+                        {slide.body}
+                      </Text>
                     </ScrollView>
                   </View>
                 );
@@ -375,7 +387,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
           </View>
 
           <View style={[styles.actions, { backgroundColor: theme.colors.surfacePrimary }]}>
-            <Text
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE}
               style={[styles.progressLabel, { color: theme.colors.textTertiary }]}
               accessibilityRole="text"
               accessibilityLabel={`${slideIndex + 1}/${SLIDES.length}ページ。${SLIDES[slideIndex].label}`}
@@ -396,7 +408,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="安全ガイドを見る"
                 >
-                  <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>安全ガイド</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>安全ガイド</Text>
                 </Pressable>
               ) : (
                 <Pressable
@@ -411,7 +423,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityLabel="前の説明に戻る"
                 >
                   <Ionicons name="arrow-back" size={18} color={theme.colors.textSecondary} />
-                  <Text style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>戻る</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnSecondaryText, { color: theme.colors.textSecondary }]}>戻る</Text>
                 </Pressable>
               )}
 
@@ -427,7 +439,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="安全ガイドを確認してはじめる"
                 >
-                  <Text style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>確認してはじめる</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnPrimaryText, { color: theme.colors.textOnAccent }]}>確認してはじめる</Text>
                   <Ionicons name="arrow-forward" size={18} color={theme.colors.textOnAccent} />
                 </Pressable>
               ) : (
@@ -442,7 +454,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="次へ"
                 >
-                  <Text style={[styles.btnNextText, { color: theme.colors.textOnAccent }]}>次へ</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.btnNextText, { color: theme.colors.textOnAccent }]}>次へ</Text>
                   <Ionicons name="arrow-forward" size={18} color={theme.colors.textOnAccent} />
                 </Pressable>
               )}
@@ -450,7 +462,7 @@ export function OnboardingModal({ visible, onComplete }: Props) {
           </View>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -531,7 +543,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   safetyBox: {
-    marginTop: 16,
+    marginBottom: 14,
     borderRadius: 14,
     padding: 14,
     borderWidth: StyleSheet.hairlineWidth,

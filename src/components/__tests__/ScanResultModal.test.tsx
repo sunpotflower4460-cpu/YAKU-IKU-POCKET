@@ -3,7 +3,10 @@ import TestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { ScanResultModal } from '../ScanResultModal';
 import { PLANTS, getPlantById } from '../../data/plants';
+import { getPlantFieldProfile } from '../../data/plantFieldProfiles';
 import { IdentificationCandidate } from '../../types/observation';
+
+jest.mock('../../utils/reduceMotion', () => ({ useReduceMotion: () => true }));
 
 function allText(root: TestRenderer.ReactTestInstance): string[] {
   return root.findAllByType(Text).map((n) => (Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')));
@@ -28,6 +31,10 @@ function renderModal(element: React.ReactElement) {
   return renderer!;
 }
 
+jest.mock('../GuideLink', () => ({
+  GuideLink: () => null,
+}));
+
 // ScanResultModal starts focus and state synchronization on mount;
 // unmount inside act so no state/timer work leaks beyond a test boundary.
 let renderer: TestRenderer.ReactTestRenderer | null = null;
@@ -45,11 +52,10 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={PLANTS[0]}
         isNewDiscovery={false}
-        usedRealAI
         candidates={[candidate(PLANTS[0].id, 1, 90)]}
-        selectedPlantId={PLANTS[0].id}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        selectedCandidateId={PLANTS[0].id}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
@@ -66,11 +72,10 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={plant}
         isNewDiscovery={false}
-        usedRealAI
         candidates={[candidate(plant.id, 1, 90)]}
-        selectedPlantId={plant.id}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        selectedCandidateId={plant.id}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
@@ -88,9 +93,8 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={plant}
         isNewDiscovery={true}
-        usedRealAI
         candidates={[candidate(plant.id, 1, 98)]}
-        selectedPlantId={plant.id}
+        selectedCandidateId={plant.id}
         onSaveUnidentified={onSaveUnidentified}
         onAddToZukan={onAddToZukan}
         onScanAgain={() => {}}
@@ -110,11 +114,10 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={a}
         isNewDiscovery={false}
-        usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
-        selectedPlantId={a.id}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        selectedCandidateId={a.id}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
@@ -132,16 +135,15 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={tanpopo}
         isNewDiscovery={false}
-        usedRealAI
         candidates={[candidate(tanpopo.id, 1, 70), candidate(trikabuto.id, 2, 55)]}
-        selectedPlantId={tanpopo.id}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        selectedCandidateId={tanpopo.id}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(renderer!.root);
-    expect(texts.some((t) => t.includes('候補の中に危険植物、または有毒な類似種があります'))).toBe(true);
+    expect(texts.some((t) => t.includes('有毒な植物との取り違えに注意が必要です'))).toBe(true);
     expect(texts.some((t) => t.includes('採取・摂取の判断には使用しないでください'))).toBe(true);
   });
 
@@ -153,57 +155,118 @@ describe('ScanResultModal — candidate compare (§7.5)', () => {
         visible
         plant={a}
         isNewDiscovery={false}
-        usedRealAI
         candidates={[candidate(a.id, 1, 90), candidate(b.id, 2, 60)]}
-        selectedPlantId={a.id}
+        selectedCandidateId={a.id}
         onSelectCandidate={onSelect}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
     const secondCandidateButton = renderer!.root.findAll(
-      (node) => node.props.accessibilityLabel?.startsWith(`候補2: ${b.name}`)
+      (node) => node.props.accessibilityLabel?.startsWith(`候補2　${b.name}`)
     )[0];
     act(() => secondCandidateButton.props.onPress());
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0][0].plant.id).toBe(b.id);
   });
+
+  it('shows the selected plant’s notes before saving and switches them with the candidate', () => {
+    const [first, second] = PLANTS;
+    const save = jest.fn();
+    function result(plant: typeof first) {
+      return <ScanResultModal
+        visible
+        plant={plant}
+        isNewDiscovery={false}
+
+        candidates={[candidate(first.id, 1, 80), candidate(second.id, 2, 70)]}
+        selectedCandidateId={plant.id}
+        onAddToZukan={save}
+        onSaveUnidentified={async () => true}
+        onScanAgain={() => {}}
+      />;
+    }
+    const modal = renderModal(result(first));
+    act(() => findButtonByText(modal.root, 'この候補の植物を知る').props.onPress());
+    expect(allText(modal.root)).toContain(getPlantFieldProfile(first.id)?.notes.appearance);
+
+    act(() => modal.update(result(second)));
+    expect(allText(modal.root)).toContain(getPlantFieldProfile(second.id)?.notes.appearance);
+    expect(allText(modal.root)).not.toContain(getPlantFieldProfile(first.id)?.notes.appearance);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('shows a wider taxon and a concrete next step while keeping the save provisional', () => {
+    const saveMemo = jest.fn();
+    const addToZukan = jest.fn();
+    renderModal(
+      <ScanResultModal
+        visible
+        plant={null}
+        taxon={{ id: '4JYX', rank: 'genus', japaneseName: 'イチジク属', scientificName: 'Ficus' }}
+        isNewDiscovery={false}
+
+        nextPhoto="leaf_underside"
+        onAddToZukan={addToZukan}
+        onSaveUnidentified={saveMemo}
+        onScanAgain={() => {}}
+      />
+    );
+    const texts = allText(renderer!.root);
+    expect(texts).toContain('属までの候補');
+    expect(texts).toContain('イチジク属');
+    expect(texts).toContain('Ficus');
+    expect(texts.some((text) => text.includes('葉の裏側'))).toBe(true);
+    expect(texts).not.toContain('候補として保存');
+    act(() => findButtonByText(renderer!.root, '候補をメモして保存').props.onPress());
+    expect(saveMemo).toHaveBeenCalledTimes(1);
+    expect(addToZukan).not.toHaveBeenCalled();
+  });
+
+  it('keeps the original photo numbers and accounts for excluded photos when offering a retake', () => {
+    renderModal(
+      <ScanResultModal
+        visible
+        plant={null}
+        taxon={{ id: '4JYX', rank: 'genus', scientificName: 'Ficus' }}
+        isNewDiscovery={false}
+
+        nextPhoto="leaf"
+        capturedPhotoCount={5}
+        photos={[
+          { id: 'second', uri: '/second.jpg', organ: 'leaf', photoNumber: 2 },
+          { id: 'fifth', uri: '/fifth.jpg', organ: 'flower', photoNumber: 5 },
+        ]}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
+        onScanAgain={() => {}}
+      />
+    );
+    expect(allText(renderer!.root)).toContain('観察ノートには写真 2 を保存します。');
+    expect(allText(renderer!.root)).toContain('写真を入れ替える');
+    const fifthPhoto = renderer!.root.findAll((node) => node.props.accessibilityLabel === '写真 5、花' && !!node.props.onPress)[0];
+    act(() => fifthPhoto.props.onPress());
+    expect(allText(renderer!.root)).toContain('写真 5 · 花');
+  });
 });
 
 describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)', () => {
-  it('shows the checklist for a real-AI, non-demo result and hides it for demo results', () => {
+  it('shows the checklist and both ways of saving for a result', () => {
     renderModal(
       <ScanResultModal
         visible
         plant={PLANTS[0]}
         isNewDiscovery={false}
-        usedRealAI
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
     const texts = allText(renderer!.root);
     expect(texts.some((t) => t.includes('観察の手がかりを記録'))).toBe(true);
-    act(() => renderer?.unmount());
-    renderer = null;
-
-    renderModal(
-      <ScanResultModal
-        visible
-        plant={PLANTS[0]}
-        isNewDiscovery={false}
-        usedRealAI={false}
-        isDemo
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
-        onScanAgain={() => {}}
-      />
-    );
-    const demoTexts = allText(renderer!.root);
-    expect(demoTexts.some((t) => t.includes('観察の手がかりを記録'))).toBe(false);
-    expect(demoTexts).not.toContain('未特定として保存');
+    expect(texts).toContain('未特定として保存');
+    expect(texts).toContain('候補として保存');
   });
 
   it('updates the match/mismatch/unknown summary as the user taps and passes checks through onAddToZukan', () => {
@@ -213,9 +276,8 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         visible
         plant={PLANTS[0]}
         isNewDiscovery={false}
-        usedRealAI
         onAddToZukan={onAdd}
-        onSaveUnidentified={() => {}}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
@@ -245,11 +307,10 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
         visible
         plant={plant}
         isNewDiscovery={false}
-        usedRealAI
         candidates={candidates}
-        selectedPlantId={plant.id}
-        onAddToZukan={() => {}}
-        onSaveUnidentified={() => {}}
+        selectedCandidateId={plant.id}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
         onScanAgain={() => {}}
       />
     );
