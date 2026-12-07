@@ -8,7 +8,7 @@ export type ChallengeType =
   | 'find_green'
   | 'find_red'
   | 'find_herb'
-  | 'collect_seasonal'; // 季節植物コレクション数（通算）
+  | 'collect_seasonal'; // この季節に観察した旬の植物の項目数
 
 export interface Challenge {
   id: string;
@@ -24,17 +24,17 @@ export interface Challenge {
 export const CHALLENGES: Challenge[] = [
   {
     id: 'q1', icon: 'camera-outline', title: '今日の採集家',
-    desc: '植物を2種観察する', xpReward: 30,
+    desc: '植物の観察を2回記録する', xpReward: 30,
     type: 'scan_count', target: 2,
   },
   {
     id: 'q2', icon: 'flash-outline', title: '新しい観察',
-    desc: '新しい植物を1種観察する', xpReward: 80,
+    desc: '新しい植物を1つ観察する', xpReward: 80,
     type: 'discover_new', target: 1,
   },
   {
     id: 'q3', icon: 'search-outline', title: '熱心な調査',
-    desc: '植物を5種観察する', xpReward: 80,
+    desc: '植物の観察を5回記録する', xpReward: 80,
     type: 'scan_count', target: 5,
   },
   {
@@ -64,12 +64,12 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'q9', icon: 'albums-outline', title: 'コレクター',
-    desc: '今日3種の新植物を観察する', xpReward: 200,
+    desc: '今日新しい植物を3つ観察する', xpReward: 200,
     type: 'discover_new', target: 3,
   },
   {
     id: 'q10', icon: 'medical-outline', title: '養生マスター',
-    desc: '植物を10種観察する', xpReward: 150,
+    desc: '植物の観察を10回記録する', xpReward: 150,
     type: 'scan_count', target: 10,
   },
 ];
@@ -90,27 +90,27 @@ export function getDailyChallenges(dateStr: string): Challenge[] {
   return [...pickedSet].map((i) => CHALLENGES[i]);
 }
 
-// ─── Seasonal quests (monthly, per season) ────────────────────────────────
+// ─── Seasonal quests (claimed once per season) ─────────────────────────────
 export const SEASONAL_CHALLENGES: Record<Season, Challenge[]> = {
   春: [
-    { id: 'sc_spring_1', icon: 'flower-outline', title: '春の恵み',    desc: '春の旬の植物を1種コレクションする', xpReward: 60,  type: 'collect_seasonal', target: 1 },
-    { id: 'sc_spring_3', icon: 'flower-outline', title: '春の探索者',  desc: '春の旬の植物を3種コレクションする', xpReward: 180, type: 'collect_seasonal', target: 3 },
-    { id: 'sc_spring_5', icon: 'flower-outline', title: '春の達人',    desc: '春の旬の植物を5種コレクションする', xpReward: 350, type: 'collect_seasonal', target: 5 },
+    { id: 'sc_spring_1', icon: 'flower-outline', title: '春の恵み',    desc: '今の春に、旬の植物を1つ観察する', xpReward: 60,  type: 'collect_seasonal', target: 1 },
+    { id: 'sc_spring_3', icon: 'flower-outline', title: '春の探索者',  desc: '今の春に、旬の植物を3つ観察する', xpReward: 180, type: 'collect_seasonal', target: 3 },
+    { id: 'sc_spring_5', icon: 'flower-outline', title: '春の達人',    desc: '今の春に、旬の植物を5つ観察する', xpReward: 350, type: 'collect_seasonal', target: 5 },
   ],
   夏: [
-    { id: 'sc_summer_1', icon: 'sunny-outline', title: '夏の恵み',    desc: '夏の旬の植物を1種コレクションする', xpReward: 60,  type: 'collect_seasonal', target: 1 },
-    { id: 'sc_summer_3', icon: 'sunny-outline', title: '夏の探索者',  desc: '夏の旬の植物を3種コレクションする', xpReward: 180, type: 'collect_seasonal', target: 3 },
-    { id: 'sc_summer_5', icon: 'sunny-outline', title: '夏の達人',    desc: '夏の旬の植物を5種コレクションする', xpReward: 350, type: 'collect_seasonal', target: 5 },
+    { id: 'sc_summer_1', icon: 'sunny-outline', title: '夏の恵み',    desc: '今の夏に、旬の植物を1つ観察する', xpReward: 60,  type: 'collect_seasonal', target: 1 },
+    { id: 'sc_summer_3', icon: 'sunny-outline', title: '夏の探索者',  desc: '今の夏に、旬の植物を3つ観察する', xpReward: 180, type: 'collect_seasonal', target: 3 },
+    { id: 'sc_summer_5', icon: 'sunny-outline', title: '夏の達人',    desc: '今の夏に、旬の植物を5つ観察する', xpReward: 350, type: 'collect_seasonal', target: 5 },
   ],
   秋: [
-    { id: 'sc_autumn_1', icon: 'leaf-outline', title: '秋の恵み',    desc: '秋の旬の植物を1種コレクションする', xpReward: 60,  type: 'collect_seasonal', target: 1 },
-    { id: 'sc_autumn_3', icon: 'leaf-outline', title: '秋の探索者',  desc: '秋の旬の植物を3種コレクションする', xpReward: 180, type: 'collect_seasonal', target: 3 },
-    { id: 'sc_autumn_5', icon: 'leaf-outline', title: '秋の達人',    desc: '秋の旬の植物を5種コレクションする', xpReward: 350, type: 'collect_seasonal', target: 5 },
+    { id: 'sc_autumn_1', icon: 'leaf-outline', title: '秋の恵み',    desc: '今の秋に、旬の植物を1つ観察する', xpReward: 60,  type: 'collect_seasonal', target: 1 },
+    { id: 'sc_autumn_3', icon: 'leaf-outline', title: '秋の探索者',  desc: '今の秋に、旬の植物を3つ観察する', xpReward: 180, type: 'collect_seasonal', target: 3 },
+    { id: 'sc_autumn_5', icon: 'leaf-outline', title: '秋の達人',    desc: '今の秋に、旬の植物を5つ観察する', xpReward: 350, type: 'collect_seasonal', target: 5 },
   ],
   冬: [
-    { id: 'sc_winter_1', icon: 'snow-outline', title: '冬の恵み',   desc: '冬の旬の植物を1種コレクションする', xpReward: 60,  type: 'collect_seasonal', target: 1 },
-    { id: 'sc_winter_3', icon: 'snow-outline', title: '冬の探索者', desc: '冬の旬の植物を3種コレクションする', xpReward: 180, type: 'collect_seasonal', target: 3 },
-    { id: 'sc_winter_5', icon: 'snow-outline', title: '冬の達人',   desc: '冬の旬の植物を5種コレクションする', xpReward: 350, type: 'collect_seasonal', target: 5 },
+    { id: 'sc_winter_1', icon: 'snow-outline', title: '冬の恵み',   desc: '今の冬に、旬の植物を1つ観察する', xpReward: 60,  type: 'collect_seasonal', target: 1 },
+    { id: 'sc_winter_3', icon: 'snow-outline', title: '冬の探索者', desc: '今の冬に、旬の植物を3つ観察する', xpReward: 180, type: 'collect_seasonal', target: 3 },
+    { id: 'sc_winter_5', icon: 'snow-outline', title: '冬の達人',   desc: '今の冬に、旬の植物を5つ観察する', xpReward: 350, type: 'collect_seasonal', target: 5 },
   ],
 };
 

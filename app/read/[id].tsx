@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldBookBar } from '../../src/components/FieldBookBar';
 import { FieldBookComparison } from '../../src/components/FieldBookComparison';
 import { FieldBookFigure } from '../../src/components/FieldBookFigure';
+import { FieldBookNote } from '../../src/components/FieldBookNote';
 import { FieldBookPager } from '../../src/components/FieldBookPager';
 import { FieldBookReadingMenu } from '../../src/components/FieldBookReadingMenu';
 import { GuideBookmark } from '../../src/components/GuideBookmark';
@@ -12,15 +13,18 @@ import { GuideLink } from '../../src/components/GuideLink';
 import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
 import { useReadingPosition } from '../../src/components/useReadingPosition';
 import {
-  findReadingSection, readingTextSectionId, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
-  READER_REFERENCES, READER_START, READER_TIP,
+  findReadingSection, readingTextSectionId, READER_HEALTH, READER_INGREDIENTS, READER_METHOD, READER_PHOTO,
+  READER_REFERENCES, READER_START, READER_TIP, READER_WISDOM,
 } from '../../src/data/fieldBookSections';
 import { FIELD_READINGS, getFieldReading, getReadingChapter, READING_CATEGORY_LABELS, type FieldReading } from '../../src/data/fieldGuide';
+import { HEALTH_BASIS_LABELS } from '../../src/data/fieldGuideHealthNotes';
+import { WISDOM_BASIS_LABELS } from '../../src/data/fieldGuideWisdomNotes';
 import { OBSERVATION_ENVIRONMENTS } from '../../src/data/observationPlaces';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { readingTitleFont } from '../../src/theme/reading';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../../src/ui/useLayoutDimensions';
+import { HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 export function generateStaticParams() {
   return FIELD_READINGS.map(({ id }) => ({ id }));
@@ -45,8 +49,8 @@ export default function ReadingScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
         <ResponsiveFrame maxWidth={READER_WIDTH} style={[styles.frame, { paddingTop: insets.top + 19 }]}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>読みものが見つかりません</Text>
-          <GuideLink href={guideHref} label="読みもの一覧を開く" />
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>読みものが見つかりません</Text>
+          <GuideLink dismissTo href={guideHref} label="読みもの一覧を開く" />
         </ResponsiveFrame>
       </View>
     );
@@ -61,11 +65,14 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
   initialSectionId: string;
   onBack: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, minTapTarget } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useLayoutDimensions();
   const readingChapter = getReadingChapter(article.id);
   const reading = useReadingPosition(article, initialSectionId);
+  const health = article.health;
+  const wisdom = article.wisdom;
+  const noteSections = [...(wisdom ? [READER_WISDOM] : []), ...(health ? [READER_HEALTH] : [])];
 
   const observation = article.kind === 'plant' ? article.observation : undefined;
   const environment = OBSERVATION_ENVIRONMENTS.find((item) => item.id === observation?.environment);
@@ -109,13 +116,35 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                 />
               )}
             </View>
-            <Text accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, wide && styles.titleWide, { color: colors.textPrimary }]}>{article.title}</Text>
             {article.kind === 'plant' && <Text style={[styles.scientificName, { color: colors.textSecondary }]}>{article.scientificName}</Text>}
-            <View style={styles.opening}>
-              {(article.opening ?? [article.summary]).map((paragraph) => (
-                <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
-              ))}
-            </View>
+            <Text style={[styles.summary, { color: colors.textPrimary, borderStartColor: colors.borderStrong }]}>{article.summary}</Text>
+            {noteSections.length > 0 && (
+              <View style={styles.sectionJumps}>
+                {noteSections.map((section) => (
+                  <Pressable
+                    key={section.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${section.title}へ移動`}
+                    onPress={() => reading.jumpToSection(section.id)}
+                    style={({ pressed }) => [styles.sectionJump, {
+                      minHeight: minTapTarget,
+                      backgroundColor: pressed ? colors.surfaceTertiary : colors.surfaceSecondary,
+                    }]}
+                  >
+                    <Text style={[styles.factLabel, styles.jumpLabel, { color: colors.accentPrimary }]}>{section.title}</Text>
+                    <Ionicons name="arrow-down" size={15} color={colors.accentPrimary} aria-hidden />
+                  </Pressable>
+                ))}
+              </View>
+            )}
+            {article.opening && (
+              <View style={styles.opening}>
+                {article.opening.map((paragraph) => (
+                  <Text key={paragraph} style={[styles.openingText, { color: colors.textSecondary }]}>{paragraph}</Text>
+                ))}
+              </View>
+            )}
           </View>
 
           {article.note && (
@@ -140,7 +169,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                     onLayout={(event) => reading.onSectionLayout(READER_INGREDIENTS.id, event, true)}
                   >
                     <View style={styles.ingredientsTitle}>
-                      <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>材料</Text>
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>材料</Text>
                       <Text style={[styles.caption, { color: colors.textSecondary }]}>{article.yield}</Text>
                     </View>
                     {article.ingredients.map((ingredient) => (
@@ -148,7 +177,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                     ))}
                   </View>
                   <View style={styles.section} onLayout={(event) => reading.onSectionLayout(READER_METHOD.id, event, true)}>
-                    <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>作り方</Text>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>作り方</Text>
                     {article.steps.map((step, index) => (
                       <View key={step} style={styles.step}>
                         <Text style={[styles.eyebrow, { color: colors.accentPrimary }]}>{index + 1}.</Text>
@@ -161,7 +190,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                       style={[styles.recipeTip, { backgroundColor: colors.surfaceSecondary }]}
                       onLayout={(event) => reading.onSectionLayout(READER_TIP.id, event, true)}
                     >
-                      <Text accessibilityRole="header" style={[styles.eyebrow, { color: colors.accentPrimary }]}>ひと工夫</Text>
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.eyebrow, { color: colors.accentPrimary }]}>ひと工夫</Text>
                       <Text style={[styles.body, { color: colors.textPrimary }]}>{article.tip}</Text>
                     </View>
                   )}
@@ -172,7 +201,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                   style={styles.section}
                   onLayout={(event) => reading.onSectionLayout(readingTextSectionId(section.title), event, true)}
                 >
-                  <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{section.title}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>{section.title}</Text>
                   {section.paragraphs.map((paragraph) => (
                     <Text key={paragraph} style={[styles.body, { color: colors.textPrimary }]}>{paragraph}</Text>
                   ))}
@@ -182,7 +211,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             </View>
             {observation && (
               <View style={[styles.observation, spread && styles.observationAside, { backgroundColor: colors.surfacePrimary, borderColor: colors.borderSubtle }]}>
-                <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>観察の目安</Text>
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>観察の目安</Text>
                 <View style={styles.facts}>
                   {([
                     ['calendar-outline', '見どころの時期', observation.timing],
@@ -201,6 +230,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
                 <Text style={[styles.caption, { color: colors.textSecondary }]}>時期は地域やその年の気候によって前後します。</Text>
                 {environment && (
                   <GuideLink
+                    dismissTo
                     href={{ pathname: '/(tabs)/guide', params: { view: 'map', environment: environment.id } }}
                     label={`${environment.label}の環境を見る`}
                   />
@@ -208,6 +238,26 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
               </View>
             )}
           </View>
+
+          {wisdom && (
+            <FieldBookNote
+              title={READER_WISDOM.title}
+              basis={WISDOM_BASIS_LABELS[wisdom.basis]}
+              note={wisdom}
+              aside={wisdom.tryToday ? { title: '今日のひと工夫', text: wisdom.tryToday } : undefined}
+              onLayout={(event) => reading.onSectionLayout(READER_WISDOM.id, event)}
+            />
+          )}
+
+          {health && (
+            <FieldBookNote
+              title={READER_HEALTH.title}
+              basis={HEALTH_BASIS_LABELS[health.basis]}
+              note={health}
+              aside={health.caution ? { title: '気をつけたいこと', text: health.caution, caution: true } : undefined}
+              onLayout={(event) => reading.onSectionLayout(READER_HEALTH.id, event)}
+            />
+          )}
 
           {readingChapter && (
             <View style={styles.prose}>
@@ -219,7 +269,7 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
             style={[styles.prose, styles.sources, { borderTopColor: colors.borderSubtle }]}
             onLayout={(event) => reading.onSectionLayout(READER_REFERENCES, event)}
           >
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>
               {article.kind === 'recipe' ? '食材と衛生の参考資料' : '参考資料'}
             </Text>
             {article.sources.map((source) => (
@@ -229,14 +279,14 @@ function ReadingArticle({ article, initialSectionId, onBack }: {
 
           {related.length > 0 && (
             <View style={[styles.prose, styles.section]}>
-              <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>あわせて読む</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>あわせて読む</Text>
               {related.map((reading) => <GuideReadingTeaser key={reading.id} article={reading} />)}
             </View>
           )}
 
-          {article.kind === 'tip' && article.next === 'camera' && <GuideLink href="/(tabs)/scan" label="カメラで観察する" />}
+          {article.kind === 'tip' && article.next === 'camera' && <GuideLink dismissTo href="/(tabs)/scan" label="カメラで観察する" />}
           {article.kind === 'tip' && article.next === 'map' && (
-            <GuideLink href={{ pathname: '/(tabs)/guide', params: { view: 'map' } }} label="環境マップを開く" />
+            <GuideLink dismissTo href={{ pathname: '/(tabs)/guide', params: { view: 'map' } }} label="環境マップを開く" />
           )}
         </ResponsiveFrame>
       </ScrollView>
@@ -255,18 +305,22 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, lineHeight: 42, fontWeight: '700', fontFamily: readingTitleFont },
   titleWide: { fontSize: 39, lineHeight: 52 },
   scientificName: { fontSize: 15, lineHeight: 23, fontStyle: 'italic' },
-  opening: { marginTop: 4, gap: 9 },
-  openingText: { fontSize: 17, lineHeight: 29, fontFamily: readingTitleFont },
+  summary: { marginTop: 3, marginBottom: 3, borderStartWidth: 2, paddingStart: 11, fontSize: 16, lineHeight: 28, fontWeight: '600' },
+  opening: { marginTop: 4, gap: 11 },
+  openingText: { fontSize: 17, lineHeight: 31, fontFamily: readingTitleFont },
+  sectionJumps: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 2 },
+  sectionJump: { alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 10 },
+  jumpLabel: { minWidth: 0, flexShrink: 1 },
   caption: { fontSize: 13, lineHeight: 19 },
   note: { width: '100%', maxWidth: 610, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, borderWidth: 1, borderStartWidth: 3 },
   noteText: { flex: 1, fontSize: 14, lineHeight: 21 },
   openSpread: { gap: 26 },
   openSpreadWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
-  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 25 },
+  prose: { width: '100%', maxWidth: 610, minWidth: 0, alignSelf: 'center', gap: 30 },
   proseAlongside: { flex: 1, width: undefined, alignSelf: 'stretch' },
   section: { gap: 12 },
   heading: { fontSize: 23, lineHeight: 32, fontWeight: '700', fontFamily: readingTitleFont },
-  body: { fontSize: 16, lineHeight: 29 },
+  body: { fontSize: 17, lineHeight: 32 },
   ingredients: { gap: 8, padding: 15, borderWidth: 1, borderRadius: 16 },
   observation: { width: '100%', maxWidth: 610, alignSelf: 'center', gap: 10, padding: 14, borderWidth: 1, borderRadius: 16 },
   observationAside: { width: 218, alignSelf: 'flex-start' },

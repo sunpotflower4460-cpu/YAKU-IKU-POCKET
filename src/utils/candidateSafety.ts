@@ -1,5 +1,6 @@
 import { IdentificationCandidate } from '../types/observation';
 import { getSafetyWarnings, LookalikeRisk } from '../data/safety';
+import { getPlantById } from '../data/plants';
 
 export interface CandidateSafetyResult {
   /** Any candidate itself is classified as dangerous (RED). */
@@ -15,13 +16,14 @@ export interface CandidateSafetyResult {
  * a dangerous possibility is never hidden just because it didn't rank #1
  * (§7.5 "候補1位が安全側でも警告").
  */
-export function assessCandidateSafety(candidates: IdentificationCandidate[]): CandidateSafetyResult {
-  const hasDangerousCandidate = candidates.some((c) => c.plant.danger === 'RED');
+export function assessCandidateSafety(candidates: readonly IdentificationCandidate[], relatedPlantIds: readonly string[] = []): CandidateSafetyResult {
+  const plantIds = new Set([...candidates.map(({ plant }) => plant.id), ...relatedPlantIds]);
+  const hasDangerousCandidate = [...plantIds].some((id) => getPlantById(id)?.danger === 'RED');
 
   const seen = new Set<string>();
   const warnings: LookalikeRisk[] = [];
-  for (const c of candidates) {
-    for (const w of getSafetyWarnings(c.plant.id)) {
+  for (const id of plantIds) {
+    for (const w of getSafetyWarnings(id)) {
       // Deduplicate by the dangerous species itself, not by the source candidate.
       // Multiple plausible candidates can share the same toxic look-alike (e.g.
       // ウド and フキ -> ハシリドコロ). Keeping candidate id in the key caused

@@ -5,9 +5,11 @@ import { useTheme } from '../theme/ThemeProvider';
 
 interface Props {
   compact?: boolean;
+  /** Limits text growth where the compact banner shares a fixed-height screen. */
+  maxFontSizeMultiplier?: number;
 }
 
-export function DisclaimerBanner({ compact = false }: Props) {
+export function DisclaimerBanner({ compact = false, maxFontSizeMultiplier }: Props) {
   const theme = useTheme();
 
   if (compact) {
@@ -33,6 +35,7 @@ export function DisclaimerBanner({ compact = false }: Props) {
         </View>
         <Text
           style={[styles.compactText, { color: theme.colors.textSecondary }]}
+          maxFontSizeMultiplier={maxFontSizeMultiplier}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >

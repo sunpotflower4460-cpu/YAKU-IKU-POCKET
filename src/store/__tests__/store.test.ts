@@ -3,6 +3,7 @@ import { PLANTS } from '../../data/plants';
 import { CHALLENGES, getDailyChallenges, SEASONAL_CHALLENGES } from '../../data/challenges';
 import { todayLocalStr } from '../../utils/date';
 import { getCurrentSeason, getSeasonalPlants } from '../../utils/season';
+import { seasonPeriodKey } from '../../utils/seasonalQuest';
 import * as observationPhotoStorage from '../../utils/observationPhotoStorage';
 
 jest.mock('../../utils/observationPhotoStorage', () => ({
@@ -112,11 +113,18 @@ describe('claimChallenge / claimSeasonalChallenge reward integrity', () => {
     useGameStore.setState({
       todayDate: today,
       lastLoginDate: today,
-      seasonalQuestMonth: today.slice(0, 7),
+      seasonalQuestMonth: seasonPeriodKey(today),
       discoveredPlantIds: [seasonalPlant.id],
     });
 
     const { claimSeasonalChallenge } = useGameStore.getState();
+    // An earlier discovery alone does not complete this season's quest.
+    claimSeasonalChallenge(challenge.id);
+    expect(useGameStore.getState().xp).toBe(0);
+
+    useGameStore.setState({
+      scanHistory: [{ id: 's1', plantId: seasonalPlant.id, scannedAt: new Date().toISOString() }],
+    });
     claimSeasonalChallenge(challenge.id);
     claimSeasonalChallenge(challenge.id);
 

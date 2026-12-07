@@ -176,8 +176,8 @@ export function parsePlantNewsSnapshot(value: unknown): PlantNewsSnapshot | unde
 }
 
 export function hasUsableNews(snapshot: PlantNewsSnapshot): boolean {
-  return snapshot.unavailable.length < NEWS_SOURCE_IDS.length &&
-    (snapshot.items.length > 0 || snapshot.unavailable.length === 0);
+  // Six official sources never all run dry at once: an empty result is a fault.
+  return snapshot.unavailable.length < NEWS_SOURCE_IDS.length && snapshot.items.length > 0;
 }
 
 export function retainUnavailableNews(

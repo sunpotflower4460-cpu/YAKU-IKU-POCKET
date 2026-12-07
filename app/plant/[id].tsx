@@ -1,6 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import {
-  Alert,
   Image,
   Linking,
   Platform,
@@ -18,14 +17,20 @@ import * as Haptics from '../../src/utils/haptics';
 import { getPlantById, PLANTS } from '../../src/data/plants';
 import { RarityStars } from '../../src/components/RarityStars';
 import { DangerBadge, DANGER_LABEL } from '../../src/components/DangerBadge';
+import { FieldBookFigure } from '../../src/components/FieldBookFigure';
+import { GuideLink } from '../../src/components/GuideLink';
+import { GuideReadingTeaser } from '../../src/components/GuideReadingTeaser';
+import { PlantObservationFacts } from '../../src/components/PlantObservationFacts';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
+import { IconButton } from '../../src/ui/IconButton';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
-import { RARITY_XP, useGameStore } from '../../src/store/useGameStore';
-import { getCurrentSeason, isPlantInSeason } from '../../src/utils/season';
+import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../../src/store/useGameStore';
+import { getCurrentSeason, isPlantInSeason, nextSeasonStart } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
-import { localDateStrOffset } from '../../src/utils/date';
+import { localDateStrOffset, parseLocalDay, toLocalDateStr } from '../../src/utils/date';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
+import { getPlantFieldProfile } from '../../src/data/plantFieldProfiles';
 import { getPlantUses } from '../../src/data/plantUses';
 import {
   determineMaxGate,
@@ -36,6 +41,8 @@ import {
 import { SourceOrigin, USE_GATE_LABEL, UseGate } from '../../src/types/plantUse';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { READING_MAX_WIDTH } from '../../src/theme/layout';
+import { showAlert } from '../../src/ui/dialog';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 const ORIGIN_LABEL: Record<SourceOrigin, string> = {
   wild_observed: '野生で観察した',
@@ -63,6 +70,10 @@ function sourceHostLabel(url: string): string {
   }
 }
 
+export function generateStaticParams() {
+  return PLANTS.map(({ id }) => ({ id }));
+}
+
 export default function PlantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation();
@@ -76,23 +87,27 @@ export default function PlantDetailScreen() {
     setPlantNote,
     discoveredPlantIds,
     markSafetyCardViewed,
+    _hasHydrated: hasHydrated,
     setScanRevisit,
     setScanOrigin,
+    deleteScanRecord,
     practiceRecords,
     addPracticeRecord,
     deletePracticeRecord,
   } = useGameStore();
 
   const plant = getPlantById(id ?? '');
+  const fieldProfile = getPlantFieldProfile(id ?? '');
   const def = plant ? getPlantDefinitionById(plant.id) : undefined;
   const lookalikes = plant ? getSafetyWarnings(plant.id) : [];
   const hasDangerousLookalike = lookalikes.some((risk) => risk.severity === 'high_risk');
 
   useEffect(() => {
-    if (plant?.danger === 'RED') {
+    // A write before the save is restored would be overwritten by it.
+    if (hasHydrated && plant?.danger === 'RED') {
       markSafetyCardViewed(plant.id);
     }
-  }, [plant?.id, plant?.danger, markSafetyCardViewed]);
+  }, [hasHydrated, plant?.id, plant?.danger, markSafetyCardViewed]);
 
   const isFavorite = favoritePlantIds.includes(id ?? '');
   const savedNote = plantNotes[id ?? ''] ?? '';
@@ -110,6 +125,15 @@ export default function PlantDetailScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedNote]);
 
+  // Leaving the screen keeps what was typed. Clearing a note still goes through
+  // the delete button's confirmation.
+  const draftRef = useRef({ text: noteText, saved: savedNote });
+  draftRef.current = { text: noteText, saved: savedNote };
+  useEffect(() => () => {
+    const { text, saved } = draftRef.current;
+    if (text.trim() && text !== saved) useGameStore.getState().setPlantNote(id ?? '', text);
+  }, [id]);
+
   function handleSaveNote() {
     if (noteText === savedNote) return;
     setPlantNote(id ?? '', noteText);
@@ -118,7 +142,7 @@ export default function PlantDetailScreen() {
   }
 
   function handleDeleteNote() {
-    Alert.alert('メモを削除', 'このメモを削除してもよいですか？', [
+    showAlert('メモを削除', 'このメモを削除してもよいですか？', [
       { text: 'キャンセル', style: 'cancel' },
       {
         text: '削除',
@@ -151,8 +175,10 @@ export default function PlantDetailScreen() {
     : null;
 
   const latestScan = plantScans[0] ?? null;
-  const revisitLabel = latestScan?.revisitAt
-    ? new Date(latestScan.revisitAt).toLocaleDateString('ja-JP', {
+  // A reminder set on an earlier record still applies to this plant.
+  const revisitDays = plantScans.flatMap((record) => (record.revisitAt ? [record.revisitAt] : [])).sort();
+  const revisitLabel = revisitDays[0]
+    ? parseLocalDay(revisitDays[0]).toLocaleDateString('ja-JP', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -161,19 +187,24 @@ export default function PlantDetailScreen() {
 
   function handleSetRevisit() {
     if (!latestScan) return;
-    Alert.alert('再訪の目安を設定', '花や実がつく頃に、もう一度観察するための目安です。', [
+    showAlert('再訪の目安を設定', '花や実がつく頃に、もう一度観察するための目安です。', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '2週間後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(14)) },
       { text: '1ヶ月後', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(30)) },
-      { text: '次の季節', onPress: () => setScanRevisit(latestScan.id, localDateStrOffset(90)) },
+      { text: '次の季節', onPress: () => setScanRevisit(latestScan.id, toLocalDateStr(nextSeasonStart(new Date()))) },
     ]);
   }
 
   function handleClearRevisit() {
-    if (!latestScan) return;
-    Alert.alert('再訪予定を取り消す', 'この再訪予定を取り消しますか？', [
+    showAlert('再訪予定を取り消す', 'この再訪予定を取り消しますか？', [
       { text: 'キャンセル', style: 'cancel' },
-      { text: '取り消す', style: 'destructive', onPress: () => setScanRevisit(latestScan.id, undefined) },
+      {
+        text: '取り消す',
+        style: 'destructive',
+        onPress: () => plantScans.forEach((record) => {
+          if (record.revisitAt) setScanRevisit(record.id, undefined);
+        }),
+      },
     ]);
   }
 
@@ -181,7 +212,7 @@ export default function PlantDetailScreen() {
   const achievedGate: UseGate = plant
     ? determineMaxGate({
         origin: bestOrigin ?? 'unknown',
-        identificationState: latestScan ? 'user_selected' : 'unidentified',
+        identificationState: latestScan ? latestScan.identificationState ?? 'candidates' : 'unidentified',
         hasDangerousLookalike,
         plantDanger: plant.danger,
       })
@@ -189,9 +220,16 @@ export default function PlantDetailScreen() {
   const plantUses = plant ? getPlantUses(plant) : [];
   const plantPracticeRecords = practiceRecords.filter((record) => record.plantId === (id ?? ''));
 
+  function handleDeleteScan(scanId: string) {
+    showAlert('観察記録を削除', 'この観察記録と保存した写真を削除します。記録で得たXPも取り消します。', [
+      { text: 'キャンセル', style: 'cancel' },
+      { text: '削除', style: 'destructive', onPress: () => deleteScanRecord(scanId) },
+    ]);
+  }
+
   function handleSetOrigin() {
     if (!latestScan) return;
-    Alert.alert('入手経路を選択', 'この観察のメモとして保存します。', [
+    showAlert('入手経路を選択', 'この観察のメモとして保存します。', [
       { text: 'キャンセル', style: 'cancel' },
       ...(Object.keys(ORIGIN_LABEL) as SourceOrigin[]).map((origin) => ({
         text: ORIGIN_LABEL[origin],
@@ -209,7 +247,7 @@ export default function PlantDetailScreen() {
   }
 
   function handleDeletePracticeRecord(recordId: string) {
-    Alert.alert('実践記録を削除', 'この記録を削除してもよいですか？', [
+    showAlert('実践記録を削除', 'この記録を削除してもよいですか？', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '削除', style: 'destructive', onPress: () => deletePracticeRecord(recordId) },
     ]);
@@ -265,6 +303,7 @@ export default function PlantDetailScreen() {
       style={[styles.container, { backgroundColor: theme.colors.canvas }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.heroOuter}>
@@ -300,23 +339,23 @@ export default function PlantDetailScreen() {
 
           <View style={styles.identityRow}>
             <View style={[styles.emojiCircle, plant.danger === 'RED' && styles.emojiCircleDanger]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={styles.emoji}>{plant.emoji}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.emoji}>{plant.emoji}</Text>
             </View>
             <View style={styles.identityCopy}>
-              <Text style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
-              <Text style={styles.plantNameEn}>{plant.nameEn}</Text>
-              <Text style={styles.plantNameLatin}>{plant.nameLatin}</Text>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.plantName} accessibilityRole="header">{plant.name}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.plantNameEn}>{plant.nameEn}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.plantNameLatin}>{plant.nameLatin}</Text>
             </View>
           </View>
           <View style={styles.heroMetaRow}>
             <View style={styles.categoryChip}>
-              <Text style={styles.categoryText}>{plant.category}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.categoryText}>{plant.category}</Text>
             </View>
             <RarityStars rarity={plant.rarity} size="lg" />
             {showHeroImage && (
               <View style={styles.photoIndicator}>
                 <Ionicons name="camera-outline" size={14} color="#F2F8F2" />
-                <Text style={styles.photoIndicatorText}>撮影した写真</Text>
+                <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.photoIndicatorText}>撮影した写真</Text>
               </View>
             )}
           </View>
@@ -332,7 +371,7 @@ export default function PlantDetailScreen() {
             accessibilityState={{ selected: isFavorite }}
           >
             <Ionicons name={isFavorite ? 'heart' : 'heart-outline'} size={19} color={isFavorite ? '#FFD2D2' : '#FFFFFF'} />
-            <Text style={styles.favoriteBtnText}>{isFavorite ? 'お気に入り' : 'お気に入りに追加'}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.favoriteBtnText}>{isFavorite ? 'お気に入り' : 'お気に入りに追加'}</Text>
           </Pressable>
         </LinearGradient>
       </View>
@@ -358,12 +397,12 @@ export default function PlantDetailScreen() {
           {firstScanLabel && (
             <View style={[styles.discoveryChip, { backgroundColor: theme.colors.surfaceSecondary }]} accessible accessibilityLabel={`初めて観察した日 ${firstScanLabel}`}>
               <Ionicons name="calendar-outline" size={15} color={theme.colors.textTertiary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>初観察 {firstScanLabel}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>初観察 {firstScanLabel}</Text>
             </View>
           )}
           <View style={[styles.discoveryChip, { backgroundColor: theme.colors.surfaceSecondary }]} accessible accessibilityLabel={`観察回数 ${scanCount}回`}>
             <Ionicons name="camera-outline" size={15} color={theme.colors.textTertiary} />
-            <Text style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>{scanCount}回観察</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.textSecondary }]}>{scanCount}回観察</Text>
           </View>
           {revisitLabel ? (
             <Pressable
@@ -374,7 +413,7 @@ export default function PlantDetailScreen() {
               accessibilityHint="ダブルタップで予定を取り消します"
             >
               <Ionicons name="alarm-outline" size={16} color={theme.colors.accentPrimary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪 {revisitLabel}</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪 {revisitLabel}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -384,7 +423,7 @@ export default function PlantDetailScreen() {
               accessibilityLabel="再訪の目安を設定"
             >
               <Ionicons name="alarm-outline" size={16} color={theme.colors.accentPrimary} />
-              <Text style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪を設定</Text>
+              <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.discoveryChipText, { color: theme.colors.accentPrimaryPressed }]}>再訪を設定</Text>
             </Pressable>
           )}
         </View>
@@ -392,32 +431,6 @@ export default function PlantDetailScreen() {
 
       <View style={styles.body}>
         <SafetyBanner warnings={lookalikes} />
-
-        <Section icon="flash-outline" title="まず知る">
-          <Text style={[styles.bodyText, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
-          <View style={styles.infoBlock}>
-            <InfoRow icon="location-outline" label="生息地" value={plant.habitat} />
-            <InfoRow icon="calendar-outline" label="旬の時期" value={plant.season} />
-          </View>
-          {(plant.warningNote || lookalikes[0]) && (
-            <View style={[styles.quickCautionRow, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.statusDanger }]}>
-              <Ionicons name="alert-circle-outline" size={17} color={theme.colors.statusDanger} />
-              <Text style={[styles.quickCautionText, { color: theme.colors.textPrimary }]}>
-                {plant.warningNote ?? lookalikes[0].note}
-              </Text>
-            </View>
-          )}
-        </Section>
-
-        <Section icon="star-outline" title="見つけやすさ">
-          <View style={styles.rarityDetail}>
-            <RarityStars rarity={plant.rarity} size="lg" />
-            <Text style={[styles.rarityLabel, { color: theme.colors.textPrimary }]}>{RARITY_LABEL[plant.rarity]}</Text>
-          </View>
-          <Text style={[styles.rarityXpHint, { color: theme.colors.textTertiary }]}>
-            初めて記録すると +{RARITY_XP[plant.rarity]}XP
-          </Text>
-        </Section>
 
         {plant.warningNote && (
           <Section icon={plant.danger === 'RED' ? 'shield-outline' : 'warning-outline'} title={plant.danger === 'RED' ? '安全情報' : '注意事項'}>
@@ -434,6 +447,60 @@ export default function PlantDetailScreen() {
             </View>
           </Section>
         )}
+
+        <Section icon="leaf-outline" title="この植物の特徴">
+          {fieldProfile ? <PlantObservationFacts notes={fieldProfile.notes} /> : (
+            <Text style={[styles.bodyText, { color: theme.colors.textSecondary }]}>{plant.description}</Text>
+          )}
+          <View style={styles.infoBlock}>
+            <InfoRow icon="location-outline" label="生息地" value={plant.habitat} />
+            <InfoRow icon="calendar-outline" label="図鑑の時期" value={plant.season} />
+          </View>
+          {fieldProfile?.photo && (
+            <View style={styles.referencePhoto}>
+              <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>参考写真</Text>
+              <FieldBookFigure photo={fieldProfile.photo} aspectRatio={1.8} />
+            </View>
+          )}
+          {fieldProfile?.reference && <GuideLink href={fieldProfile.reference.url} label={fieldProfile.reference.label} external />}
+        </Section>
+
+        {fieldProfile?.reading && (
+          <Section icon="book-outline" title="ブックで詳しく読む">
+            <GuideReadingTeaser article={fieldProfile.reading} />
+          </Section>
+        )}
+
+        {plantScans.length > 0 && (
+          <Section icon="journal-outline" title="あなたの観察記録">
+            {plantScans.map((record) => {
+              const date = new Date(record.scannedAt).toLocaleDateString('ja-JP');
+              const stateLabel = record.identificationState === 'user_selected' ? 'あなたが選んだ候補' : '未確定の候補';
+              return (
+                <View key={record.id} style={[styles.practiceRow, { borderBottomColor: theme.colors.borderSubtle }]}>
+                  <Text style={[styles.practiceNote, { color: theme.colors.textPrimary }]}>{date}・{stateLabel}</Text>
+                  <IconButton
+                    icon="trash-outline"
+                    accessibilityLabel={`${date}の観察記録を削除`}
+                    onPress={() => handleDeleteScan(record.id)}
+                  />
+                </View>
+              );
+            })}
+          </Section>
+        )}
+
+        <Section icon="star-outline" title="見つけやすさ">
+          <View style={styles.rarityDetail}>
+            <RarityStars rarity={plant.rarity} size="lg" />
+            <Text style={[styles.rarityLabel, { color: theme.colors.textPrimary }]}>{RARITY_LABEL[plant.rarity]}</Text>
+          </View>
+          <Text style={[styles.rarityXpHint, { color: theme.colors.textTertiary }]}>
+            {discoveredPlantIds.includes(plant.id)
+              ? `記録済み。もう一度記録すると +${XP_PER_RESCAN}XP`
+              : `初めて記録すると +${RARITY_XP[plant.rarity]}XP`}
+          </Text>
+        </Section>
 
         <ExpandableTier
           icon="git-compare-outline"
@@ -468,7 +535,7 @@ export default function PlantDetailScreen() {
             style={({ pressed }) => [styles.compareCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push('/(tabs)/scan');
+              router.dismissTo('/(tabs)/scan');
             }}
             accessibilityRole="button"
             accessibilityLabel="観察画面を開いて現物と見比べる"
@@ -481,7 +548,7 @@ export default function PlantDetailScreen() {
         <ExpandableTier
           icon="library-outline"
           title="深く学ぶ"
-          subtitle="分類・言い伝え・出典"
+          subtitle="分類・暮らし・出典"
           expanded={expandedTier === 'deep'}
           onToggle={() => setExpandedTier((tier) => (tier === 'deep' ? null : 'deep'))}
         >
@@ -491,7 +558,7 @@ export default function PlantDetailScreen() {
 
           {plant.effects.length > 0 && (
             <>
-              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>用途・言い伝え（根拠未確認）</Text>
+              <Text style={[styles.tierSubLabel, { color: theme.colors.textSecondary }]}>暮らしでの使われ方（出典未確認）</Text>
               <View style={styles.effectTags}>
                 {plant.effects.map((effect) => (
                   <Pressable
@@ -503,7 +570,7 @@ export default function PlantDetailScreen() {
                     ]}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      router.push(`/(tabs)/zukan?filterEffect=${encodeURIComponent(effect)}`);
+                      router.dismissTo({ pathname: '/(tabs)/zukan', params: { filterEffect: effect, from: String(Date.now()) } });
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={`${effect}に関連する植物を図鑑で見る`}
@@ -514,7 +581,7 @@ export default function PlantDetailScreen() {
                 ))}
               </View>
               <Text style={[styles.effectsCaveat, { color: theme.colors.textTertiary }]}>
-                個別の記述は根拠を確認できていません。効果や安全性の判断には使わないでください。
+                個別の出典は確認していません。効果や安全性の判断には使わないでください。
               </Text>
             </>
           )}
@@ -523,7 +590,7 @@ export default function PlantDetailScreen() {
           <Text style={[styles.tierEmptyText, { color: theme.colors.textSecondary }]}>
             {def?.reviewStatus === 'expert'
               ? '専門家によるレビュー済みの情報です。'
-              : '編集部が一般的な植物学の知見をもとに整理した情報です。専門データベース連携・専門家レビューは今後の対応予定です。'}
+              : '編集部が一般的な植物学の知見をもとに整理した情報です。専門家のレビューは受けていません。'}
           </Text>
           {def && def.sourceRefs.length > 0 && (
             <View style={styles.sourceRefList}>
@@ -740,7 +807,7 @@ export default function PlantDetailScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${related.name}。${DANGER_LABEL[related.danger]}。詳細を見る`}
                   >
-                    <Text style={styles.relatedEmoji}>{related.emoji}</Text>
+                    <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.relatedEmoji}>{related.emoji}</Text>
                     <Text style={[styles.relatedName, { color: theme.colors.textPrimary }]} numberOfLines={2}>{related.name}</Text>
                     <View style={[styles.relatedDangerDot, { backgroundColor: statusColor }]} />
                   </Pressable>
@@ -750,11 +817,14 @@ export default function PlantDetailScreen() {
           </View>
         )}
 
-        <DisclaimerBanner />
+        {/* The banner brings its own margins; cancel the body padding to line it up with the cards. */}
+        <View style={styles.disclaimer}>
+          <DisclaimerBanner />
+        </View>
 
         <Pressable
           style={({ pressed }) => [styles.scanCta, { backgroundColor: theme.colors.accentPrimary }, pressed && styles.pressed]}
-          onPress={() => router.push('/(tabs)/scan')}
+          onPress={() => router.dismissTo('/(tabs)/scan')}
           accessibilityRole="button"
           accessibilityLabel="観察を続ける"
         >
@@ -856,7 +926,7 @@ const styles = StyleSheet.create({
   hero: { position: 'relative', padding: 20, alignItems: 'flex-start' },
   identityRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 13 },
   identityCopy: { flex: 1, minWidth: 0 },
-  heroContrastScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.18)' },
+  heroContrastScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.18)' },
   alertBanner: { width: '100%', maxWidth: 720, minHeight: 52, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.40)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },
   alertBannerText: { flex: 1, color: '#FFF2F0', fontWeight: '800', fontSize: 13, lineHeight: 19 },
   warningBanner: { width: '100%', maxWidth: 720, minHeight: 50, flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(0,0,0,0.34)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 18 },
@@ -875,26 +945,26 @@ const styles = StyleSheet.create({
   favoriteBtn: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 999, paddingHorizontal: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.25)' },
   favoriteBtnText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: '#FFFFFF' },
   heroPressed: { opacity: 0.78 },
-  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, gap: 6 },
+  safetyStrip: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, gap: 6 },
   observationContext: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19 },
   safetyCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
   safetyLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
   discoveryBar: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  discoveryChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 11 },
-  discoveryActionChip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth },
-  discoveryChipText: { fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  discoveryChip: { maxWidth: '100%', minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 5 },
+  discoveryActionChip: { maxWidth: '100%', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 5, borderWidth: StyleSheet.hairlineWidth },
+  discoveryChipText: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  disclaimer: { marginHorizontal: -16 },
   body: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', padding: 16, gap: 0 },
   section: { borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: StyleSheet.hairlineWidth, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800' },
   bodyText: { fontSize: 15, lineHeight: 24 },
+  referencePhoto: { marginTop: 14, marginBottom: 5, gap: 7 },
   infoBlock: { marginTop: 14 },
   infoRow: { minHeight: 40, flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 8 },
   infoIcon: { width: 22, marginTop: 1 },
   infoLabel: { width: 68, fontSize: 13, lineHeight: 19, fontWeight: '700' },
   infoValue: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 21, fontWeight: '500' },
-  quickCautionRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8, padding: 12, borderRadius: 12, borderLeftWidth: 3 },
-  quickCautionText: { flex: 1, fontSize: 13, lineHeight: 20, fontWeight: '600' },
   rarityDetail: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   rarityLabel: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   rarityXpHint: { fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: 9 },

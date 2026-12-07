@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
+import { CONTROL_TEXT_SCALE } from '../theme/textScale';
 import { ResponsiveFrame } from '../ui/ResponsiveFrame';
 
 export function FieldBookBar({ maxWidth, onBack, action }: {
@@ -27,7 +28,7 @@ export function FieldBookBar({ maxWidth, onBack, action }: {
         >
           <Ionicons name="arrow-back" size={20} color={colors.accentPrimary} aria-hidden />
         </Pressable>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>フィールドブック</Text>
+        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.title, { color: colors.textPrimary }]}>フィールドブック</Text>
         {action}
       </ResponsiveFrame>
     </View>

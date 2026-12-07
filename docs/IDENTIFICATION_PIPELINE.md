@@ -1,58 +1,54 @@
-> **Global Plant Brain note (2026-10-06):** 本書は現行/近未来の識別実装仕様です。Active Evidence Identification、Next Best Observation、open-set、calibration、Safety Critical Mode、YAKU-ID Benchmarkを含む長期正本は [global-plant-brain/02_IDENTIFICATION_AND_BENCHMARK.md](./global-plant-brain/02_IDENTIFICATION_AND_BENCHMARK.md) を参照してください。
-
 # 識別パイプライン（IDENTIFICATION_PIPELINE）
 
-> 統合仕様書 §8, §9 準拠。**実装は PR9/PR10/PR14**。本書はアウトライン。
+> 統合時点: 2026-12-07。PR #62 の公開用中継・同意・保存保護と、PR #65 の画像品質・複数画像サービス・分類照合を組み合わせた構成。
+> 長期設計は [Global Plant Brain](./global-plant-brain/02_IDENTIFICATION_AND_BENCHMARK.md) を参照。以下の「現行」と「未実装・検証待ち」を区別する。
 
 ## 原則
-LLM一つに写真を送って名前と知識を同時生成させる設計は**禁止**。役割分割したパイプラインにする。
 
-## パイプライン
-Capture → Image Quality Gate → Plant/Non-Plant Rejection → Multi-image Species ID → Organ Detection → Regional Flora Prior → Season/Phenology Prior → Taxonomy Normalization → Look-alike & Toxicity Rule Engine → Knowledge Source Aggregation → Candidate Comparison → LLM Explanation Layer → Observation Save。
+画像から得た候補と、分類資料で裏づけた学名と、個体の安全性は別の情報として扱う。画像サービスや分類資料との一致だけで、摂取・薬用・接触の安全性を保証しない。根拠が足りないときは属・科までの表示または判定保留を選ぶ。
 
-## 役割
-- **A. Vision Provider**：複数画像・部位指定で候補リスト（genus/family fallback, non-plant rejection, confidence, apiVersion）。候補: Pl@ntNet。
-- **B. Regional Service**：任意の粗い地域。GBIF/iNaturalist周辺記録。希少種位置は保護。位置なしでも動作。
-- **C. Taxonomy Resolver**：学名/accepted/synonym/family/genus/taxonId/和名/旧名。GBIF/POWO/YList。
-- **D. Safety Rule Engine**：LLMに任せない。危険/誤食/接触/公的警告。厚労省・消費者庁優先。**PR6で `src/data/safety.ts` として最小実装済**（look-alike）。
-- **E. Knowledge Aggregator**：taxonomy/morphology/distribution/phenology/conservation/safety/use/images/stats をカテゴリ別取得。
-- **F. LLM Layer**：**検索済み情報の説明に限定**。根拠なき薬効/特徴/断定/安全判定/食用推奨は禁止。sourceID保持。
+## 現行の構成
 
-## 現状(PR6〜PR23)
-実AI(`claudeAI.ts`)は単一プロバイダの最小版で、未特定/失敗を安全に扱う（ランダム不返却・実行時検証・タイムアウト）。PR9で**複数画像＋部位情報を1リクエストで送信**できるように拡張（`src/types/capture.ts`, `recognizePlantWithClaude(photos, apiKey)`）し、「A. Vision Provider」の複数画像要件をClaude単体で部分的に満たしている。PR10で**最大3件のランク付き候補を返す**ように拡張し（`IdentificationCandidate[]`）、`CandidateComparison`（§13）の最小版を`ScanResultModal`に実装。候補ごとの`seasonScore`はローカルで実計算（`isPlantInSeason`）。`regionScore`（位置情報が未収集）と`morphologyScore`（構造化された形態データが未整備）は実データが無いため意図的に未実装。Regional/Taxonomy Resolver/Knowledge Aggregatorはまだ無い（PR14）。撮影品質スコア（sharpness/brightness等の実測）も未実装 — 実測なしに数値を捏造しない方針のため、実装は端末上解析またはバックエンド連携（PR14）を待つ。PR13で、実AI呼び出しは「APIキーの存在」だけでなく「ユーザーの明示的な同意（`aiConsentGiven`）」も必須条件に変更した（`src/utils/appMode.ts`）。
+- `src/utils/aiRecognition.ts` の `scanPlant()` が入口。AIに同意していない場合は `ai_off` を返し、写真を送らず候補も作らない。撮影した写真は未特定の観察として保存できる。
+- 中継先は `src/utils/identifyEndpoint.ts` で解決する。アプリから画像サービスのAPIキーを使わない。
+- `api/identify.ts` がリクエストを受け、`server/identify.ts` が同意・入力・回数制限を検査する。
+- 写真処理は `server/identificationPhotos.ts`、画像サービスとの通信は `server/visionProviders.ts`、候補と分類の照合は `server/plantIdentification.ts`。
+- 共有契約は `src/types/identifyProtocol.ts`、判定結果の型は `src/types/plantIdentification.ts`。同意版は `AI_CONSENT_VERSION = 2` を単一の定義から参照する。
+- ランダムな植物を返すデモはない。失敗や情報不足を成功結果で埋めない。
 
-PR23で「Plant/Non-Plant Rejection」（v3 §12 Subject Router）の最小版を実装。**設計上の原則（LLM一つに識別と説明を同時にさせない）とは異なり**、独立した分類器を新設するのではなく、既存のClaude Vision 1リクエストの中に被写体分類（`subjectCategory`）を先に出力させ、`vascular_plant`（種子植物・シダ植物）と判定された場合のみ候補マッチングへ進む設計にした（`src/types/subject.ts`, `src/utils/claudeAI.ts`）。理由: 別プロバイダの分類器を追加するとAPIコスト・レイテンシが増え、この環境では新規の分類特化モデルの精度を検証する手段も無いため。`vascular_plant`以外（コケ・地衣類/藻類/枯死・加工品/キノコ/昆虫/動物/食材加工品/人工物/複数被写体/判定不能）は`out_of_scope`として、カテゴリ別の正直な案内文とともに返す。未知・未対応のカテゴリ文字列は`unclear`にフォールバックし、`vascular_plant`だと決して誤認しない。将来、真に独立した被写体分類器（例: 軽量ローカルモデル）を導入する場合はこの制約を解消できる。
+## 判定処理
 
-## 現行版の検証範囲
+1. 同じ株の写真を最大5枚、撮影部位とともに中継サーバーへ送る。同意は写真の送信先を説明した画面で明示的に得る。
+2. 端末で変換できない写真や、サーバーで読めない写真、極端に暗い写真、白飛び・細部不足・解像度不足・重複を確認する。使える写真で解析を続け、除いた元の写真番号と理由を画面に残す。すべて使えないときは撮り直しを案内する。撮り直しは新しい撮影の成功後に対象の1枚だけ置き換える。
+3. 外部送信前にJPEGへ再変換し、位置情報を含む画像メタデータを除去する。Pl@ntNet は世界向けのプロジェクトを利用し、Claude Vision とともに、設定されたサービスへ問い合わせる。画像の部位ラベルは利用者の入力であり、それだけを花や実が写った証拠にはしない。[Pl@ntNet API 仕様](https://my.plantnet.org/doc/api/identify)
+4. 候補の学名を図鑑と確認済みの別名に照合する。必要な外部分類照合には Catalogue of Life 2026-09-25 XR の完全一致検索を使い、接続できない場合は同じ版をGBIF経由で照合する。写真や観察履歴は分類サービスへ送らない。[Catalogue of Life 2026-09-25 XR](https://doi.org/10.48580/dgz9s)
+5. 交雑表記、亜種、変種、分類上の品種（`f.`）を正規化する。同じ学名が複数分類を指す場合、有力候補の学名を裏づけられない場合、画像サービスが一致しない場合は、確認できる共通の属・科または判定保留に戻す。分類資料との一致は写真の正答を保証しない。
+6. `src/data/safety.ts` に登録された危険植物・有毒な類似種に関わる候補では、両画像サービスの支持と同じ写真の花または実の検出を追加条件にする。この条件自体も専門家による同定や安全の保証ではない。危険情報は最終候補に残った植物だけでなく、比較の過程で挙がった候補からも引き継ぐ。
+7. 図鑑の候補は未確定状態を保って保存する。図鑑外・属・科の候補は「未確認」としたメモ付きの未特定観察として保存し、図鑑登録やXP付与の対象にしない。利用者が確認した特徴に不一致がある場合や、保存条件が不足する場合に状態を格上げしない。
 
-- 撮影画像は JPEG または PNG の形式に合う MIME タイプと Base64 本体で送る。形式を確認できない写真があれば送信前に撮り直しを案内する。部位指定は写真が1枚でも送る。
-- 候補は図鑑の1項目に照合でき、モデルのスコアが応答仕様に合うものだけを表示する。スコアは未校正なので内部の並び順に使う。候補画面では、照合後も採取・摂取には使えないことを表示する。
-- Webの撮影データは公開資料の写真を用いた仮想カメラと模擬応答で確認した。実APIと実機の同定精度は未測定。実測時は出典と種が確認できる写真を使い、第1候補の正答率、判定保留率、有毒植物を別の植物として返した割合をそれぞれ集計する。通常の写真に加え、類似種、図鑑外、植物以外、特徴が見えない写真を含める。
+サービスごとのスコア・差分条件は暫定値であり、正答確率として扱わない。危険類似種のデータも全世界の組み合わせを網羅しているわけではない。
 
-## PR14 判断保留の理由と、着手時の設計メモ
-PR14（バックエンド・実AI連携）はこの開発環境（サーバーをデプロイできない・外部APIキー/契約が無いコードのみのサンドボックス）では実装しないことにした。理由は「動いているように見えて実際は繋がっていない」機能を作り込むと、本プロジェクトの「捏造しない」原則に反するため。以下は、バックエンド環境が用意でき次第そのまま着手できるよう、要件を先出ししたものです（実装済みコードではありません）。
+## 実AIを使う設定
 
-### 最小プロキシAPIの契約案
-```
-POST /api/identify
-Request:
-  - images: string[]  // base64 or signed upload URLs, MAX_CAPTURE_PHOTOS(5)枚まで
-  - organs: PhotoOrgan[]  // src/types/capture.ts と揃える
-  - clientRequestId: string  // 同一リクエストの重複送信防止
-Response:
-  - candidates: IdentificationCandidate[]  // src/types/observation.ts と互換の形にする
-  - unidentified: boolean
-  - apiVersion: string
-```
-- **APIキーはサーバー環境変数のみに置き、クライアントには一切渡さない**（現行の`EXPO_PUBLIC_CLAUDE_API_KEY`直呼び出しを廃止する）
-- レート制限: IP/デバイスID単位、同一画像ハッシュの連投は短時間で弾く
-- 画像は受信後にリサイズ・EXIF除去してから外部APIへ転送（プライバシー・帯域対策）
-- タイムアウト・エラー時は必ず`unidentified`または明示的なエラーを返し、フォールバックでランダム候補を作らない（既存のクライアント側原則をサーバー側にも適用）
+- **実行環境**: Node.js 22。アプリは Expo SDK 57 / React Native 0.86。
+- **公開中継URL**: `EXPO_PUBLIC_IDENTIFY_API_URL` を優先する。旧設定名 `EXPO_PUBLIC_IDENTIFY_URL` は互換用に読み取る。どちらも未設定なら、Webは同じサイトの `/api/identify`、iOS・Androidは既存の公開サイトの中継APIを使う。ネイティブまたは別ホストにはHTTPSの絶対URLを使う。
+- **画像サービス**: サーバーに `PLANTNET_API_KEY` または `ANTHROPIC_API_KEY`、必要なら両方を設定する。両方設定すると双方へ写真を送る。片方が使えない場合も、残った根拠で条件を満たさない種名を表示しない。
+- **共有回数制限**: `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`、長い秘密文字列の `IDENTIFY_RATE_SALT` が必要。未設定・接続失敗時は外部画像サービスへの送信を停止する。手元の開発だけは `IDENTIFY_LOCAL_DEVELOPMENT=1` を明示した場合にメモリ内カウンターを許可する。productionまたはVercel配布環境では、この例外を使わない。
+- **別ホストのWeb**: 許可するOriginを `IDENTIFY_ALLOWED_ORIGINS` に列挙する。CORSは認証や費用上限の代わりではない。
+- **同意と秘密**: 版1以前の同意は引き継がない。Pl@ntNet・Claudeへの写真送信と、Catalogue of Life・GBIFへの学名照合を説明して再同意を得る。キーは `EXPO_PUBLIC_*` に置かない。以前に配布したキーがあれば無効化する。
 
-### 位置情報同意フロー（Regional Service用）
-- 位置情報は**オプトイン**。同意していない場合は`regionScore`を計算せず、UI上も「地域情報なしで判定」であることを明示
-- 収集する場合も粗い精度（市区町村レベル等）に丸め、希少種の詳細位置は保存・表示しない
+具体的な変数は [`.env.example`](../.env.example)、運用作業は [公開手順](./store/RELEASE_RUNBOOK.md) を参照。
 
-### Taxonomy Resolver / Knowledge Aggregator
-- GBIF/POWO/YList等への問い合わせ結果はサーバー側でキャッシュし、`sourceRefs`（`src/types/plantDefinition.ts`）に出典・取得日時を必ず記録
-- `PlantDefinition.reviewStatus` を `'expert'` に更新する際は、出典を確認し、専門家がレビューした記録を残す
+## 検証範囲
+
+- 自動試験は、同意、画像品質、分類照合、候補一致・不一致、保留、危険警告、写真番号、保存状態、上限と通信失敗を検査する。画像サービスの応答を模擬した試験を、本番の正答率の測定と呼ばない。
+- **実機と本番画像サービスを使った同定精度は未測定**。出典・利用許諾・種の同定根拠が明確な写真で、第1候補正答率、判定保留率、危険植物を別候補として返す割合を測定する。類似種、図鑑外、植物以外、葉だけ、写真不足を含める。
+- CIは型検査、NodeでのAPIコンパイルと読み込み、Lint、Jest、公開依存の監査、Web export、配布物へのAPIキーや直接プロバイダ呼び出しの混入を検査する。
+
+## 未実装・検証待ち
+
+地域事前分布、位置情報への同意、専門家による同定確定、知識資料の自動集約、校正済みの信頼度は将来の設計であり、現在の機能として説明しない。位置情報は現行版で収集しない。将来扱う場合も任意の同意と希少種の位置保護が必要。
+
+## 移行の記録
+
+PR6〜PR23で使われた `claudeAI.ts` の端末からの直接通信と、`mockAI.ts`・`appMode.ts` のランダム候補表示は廃止した。PR #62 の同意・公開中継・永続化保護を維持し、PR #65 の複数サービスと撮り直し導線を統合する。

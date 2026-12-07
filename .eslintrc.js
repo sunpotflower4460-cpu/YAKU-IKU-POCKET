@@ -1,6 +1,10 @@
 module.exports = {
   extends: ['expo'],
-  ignorePatterns: ['/dist/*', '/node_modules/*'],
+  ignorePatterns: ['/dist/*', '/node_modules/*', '/.api-check/*'],
+  overrides: [
+    // Maintenance scripts run in Node, not in the app.
+    { files: ['scripts/**/*.mjs'], env: { node: true, es2022: true } },
+  ],
   rules: {
     // `useRef(new Animated.Value(...)).current` is the standard RN pattern
     // for a stable per-instance Animated.Value and is used throughout this

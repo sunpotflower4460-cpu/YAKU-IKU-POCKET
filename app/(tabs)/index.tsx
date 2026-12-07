@@ -26,6 +26,7 @@ import { useReduceMotion } from '../../src/utils/reduceMotion';
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { PageMasthead } from '../../src/ui/PageMasthead';
 import { getCurrentSeason, SEASON_CONFIG, getSeasonalPlants } from '../../src/utils/season';
+import { countSeasonalObservations } from '../../src/utils/seasonalQuest';
 import { todayLocalStr, localDayFromISO } from '../../src/utils/date';
 import { getTodayLearnCard } from '../../src/utils/learnCard';
 import {
@@ -35,26 +36,30 @@ import {
   Challenge,
   ChallengeSnap,
 } from '../../src/data/challenges';
+import { useClientReady } from '../../src/utils/useClientReady';
+import { observationTimes } from '../../src/utils/observationTimes';
+import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../../src/theme/textScale';
 
 // Milestones: [ threshold, iconName, title, desc ]. The final milestone
 // always tracks TOTAL_PLANTS so it doesn't go stale as the catalog grows.
 const MILESTONES: [number, string, string, string][] = [
   [1, 'leaf-outline', '初めての観察！', 'フィールドノートが始まりました'],
-  [10, 'book-outline', '10種類を記録！', '観察の積み重ねが形になってきました'],
-  [25, 'ribbon-outline', '25種類を記録！', '植物を見る目が育ってきました'],
-  [TOTAL_PLANTS, 'book-outline', '観察図鑑の記録達成！', `全${TOTAL_PLANTS}種類との出会いを記録しました`],
+  [10, 'book-outline', '10項目を記録！', '観察の積み重ねが形になってきました'],
+  [25, 'ribbon-outline', '25項目を記録！', '植物を見る目が育ってきました'],
+  [TOTAL_PLANTS, 'book-outline', '観察図鑑の記録達成！', `図鑑の全${TOTAL_PLANTS}項目を記録しました`],
 ];
 
 export default function HomeScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const clientReady = useClientReady();
   const reduceMotion = useReduceMotion();
   const { width, fontScale } = useLayoutDimensions();
   const wideLayout = width >= 768 && fontScale < 1.3;
   const compactLayout = width < 360 || fontScale >= 1.3;
   const singleColumnStats = width < 340 || fontScale >= 1.6;
   const {
-    discoveredPlantIds, scanHistory, playerName, getLevel, getXpForCurrentLevel,
+    discoveredPlantIds, scanHistory, unidentifiedObservations, playerName, getLevel, getXpForCurrentLevel,
     todayScanCount, todayNewCount, todayMaxRarity, todayDangers, todayCategories,
     claimedChallengeIds, claimChallenge,
     claimedSeasonalQuestIds, claimSeasonalChallenge,
@@ -97,9 +102,7 @@ export default function HomeScreen() {
 
   // Seasonal quests progress
   const seasonalChallenges = SEASONAL_CHALLENGES[season];
-  const seasonalDiscoveredCount = seasonalPlants.filter((p) =>
-    discoveredPlantIds.includes(p.id)
-  ).length;
+  const seasonalDiscoveredCount = countSeasonalObservations(scanHistory, seasonalPlants, todayLocalStr());
   const seasonalSnap: ChallengeSnap = { ...dailySnap, seasonalDiscoveredCount };
 
   const greenCount = PLANTS.filter(
@@ -109,8 +112,11 @@ export default function HomeScreen() {
     (p) => p.rarity >= 4 && discoveredPlantIds.includes(p.id)
   );
 
-  const recentPlants = [...discoveredPlantIds]
-    .reverse()
+  // Newest observation first; plants collected without a record follow.
+  const recentPlants = [...new Set([
+    ...scanHistory.map((record) => record.plantId),
+    ...[...discoveredPlantIds].reverse(),
+  ])]
     .slice(0, 6)
     .map((id) => PLANTS.find((p) => p.id === id))
     .filter((p): p is (typeof PLANTS)[number] => p !== undefined);
@@ -122,8 +128,9 @@ export default function HomeScreen() {
 
   const thisMonthCount = useMemo(() => {
     const thisMonth = todayDateStr.slice(0, 7);
-    return scanHistory.filter((r) => localDayFromISO(r.scannedAt).slice(0, 7) === thisMonth).length;
-  }, [scanHistory, todayDateStr]);
+    return observationTimes(scanHistory, unidentifiedObservations)
+      .filter((time) => localDayFromISO(time).slice(0, 7) === thisMonth).length;
+  }, [scanHistory, unidentifiedObservations, todayDateStr]);
 
   // Animated XP bar. Respect Reduce Motion and cancel stale transitions when
   // XP changes quickly (e.g. claiming several completed quests in a row).
@@ -153,6 +160,10 @@ export default function HomeScreen() {
     return theme.colors.statusObserved;
   }
 
+  // The static web page is built on one day and read on another, so the dated
+  // content is rendered in the browser only.
+  if (!clientReady) return <View style={{ flex: 1, backgroundColor: theme.colors.canvas }} />;
+
   return (
     <>
       <PageMasthead
@@ -166,7 +177,7 @@ export default function HomeScreen() {
             accessibilityLabel={`${playerName}、レベル${level}。観察記録を開く`}
           >
             <Ionicons name="person-outline" size={15} color={theme.colors.accentPrimary} />
-            <Text style={[styles.profileLevel, { color: theme.colors.textPrimary }]}>Lv.{level}</Text>
+            <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.profileLevel, { color: theme.colors.textPrimary }]}>Lv.{level}</Text>
           </Pressable>
         }
       />
@@ -196,9 +207,9 @@ export default function HomeScreen() {
               <View style={[styles.heroContent, wideLayout && styles.heroContentWide]}>
                 <View style={styles.heroSeason}>
                   <Ionicons name={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} size={15} color="#E2EEAC" />
-                  <Text style={styles.heroSeasonText}>{season}の観察シーズン</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroSeasonText}>{season}の観察シーズン</Text>
                 </View>
-                <Text style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
+                <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.heroHeadline, wideLayout && styles.heroHeadlineWide]} accessibilityRole="header">
                   身近な植物を、{wideLayout ? '' : '\n'}もっと知ろう。
                 </Text>
                 <Text style={styles.heroSubline}>野草や薬草の姿と、暮らしとのつながりを知る。</Text>
@@ -210,7 +221,7 @@ export default function HomeScreen() {
                     accessibilityLabel="カメラで観察"
                   >
                     <Ionicons name="camera-outline" size={21} color="#193629" />
-                    <Text style={styles.heroActionText}>カメラで観察</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroActionText}>カメラで観察</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [styles.heroAction, pressed && styles.heroActionPressed]}
@@ -219,7 +230,7 @@ export default function HomeScreen() {
                     accessibilityLabel="読みもの"
                   >
                     <Ionicons name="book-outline" size={21} color="#193629" />
-                    <Text style={styles.heroActionText}>読みもの</Text>
+                    <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroActionText}>読みもの</Text>
                   </Pressable>
                 </View>
                 <Pressable
@@ -229,7 +240,7 @@ export default function HomeScreen() {
                   accessibilityLabel="環境マップ"
                 >
                   <Ionicons name="map-outline" size={16} color="#F0F5E9" />
-                  <Text style={styles.heroMapText}>環境マップ</Text>
+                  <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={styles.heroMapText}>環境マップ</Text>
                   <Ionicons name="chevron-forward" size={14} color="#F0F5E9" />
                 </Pressable>
               </View>
@@ -238,7 +249,7 @@ export default function HomeScreen() {
 
           <View style={[styles.overview, compactLayout && styles.overviewCompact, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle }]}>
             <OverviewStat icon="camera-outline" label="今月の観察" value={`${thisMonthCount} 件`} />
-            <OverviewStat icon="book-outline" label="記録した種類" value={`${discoveredCount} / ${TOTAL_PLANTS}`} />
+            <OverviewStat icon="book-outline" label="記録した項目" value={`${discoveredCount} / ${TOTAL_PLANTS}`} />
             <OverviewStat icon="trending-up-outline" label="レベル内XP" value={`${xpCurrent} / ${XP_PER_LEVEL}`}>
               <View style={[styles.overviewTrack, { backgroundColor: theme.colors.surfaceTertiary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <Animated.View style={[styles.overviewFill, { width: xpBarWidth, backgroundColor: theme.colors.accentPrimary }]} />
@@ -293,7 +304,7 @@ export default function HomeScreen() {
             >
               <View style={[styles.learnCardHeader, compactLayout && styles.learnCardHeaderCompact]}>
                 <View style={[styles.learnEmojiWrap, { backgroundColor: theme.colors.surfaceSecondary }]} accessibilityElementsHidden>
-                  <Text style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.learnCardEmoji}>{learnCard.plant.emoji}</Text>
                 </View>
                 <View style={styles.learnCardTextBlock}>
                   <Text style={[styles.learnCardName, { color: theme.colors.textPrimary }]}>{learnCard.plant.name}</Text>
@@ -348,7 +359,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${plant.name}の詳細を見る。${DANGER_LABEL[plant.danger]}`}
                 >
-                  <Text style={styles.recentEmoji}>{plant.emoji}</Text>
+                  <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.recentEmoji}>{plant.emoji}</Text>
                   <Text style={[styles.recentName, { color: theme.colors.textPrimary }]} numberOfLines={2}>
                     {plant.name}
                   </Text>
@@ -405,7 +416,7 @@ export default function HomeScreen() {
                   >
                     <RarityStars rarity={plant.rarity} size="sm" />
                     {found ? (
-                      <Text style={styles.spotlightEmoji}>{plant.emoji}</Text>
+                      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={styles.spotlightEmoji}>{plant.emoji}</Text>
                     ) : (
                       <View style={styles.spotlightIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                         <Ionicons name="leaf-outline" size={27} color={theme.colors.accentSecondary} />
@@ -487,10 +498,10 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionRow}>
             <View style={styles.sectionHeadingGrow}>
-              <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title="今月の季節クエスト" iconColor={seasonAccent} />
+              <SectionTitle icon={seasonCfg.icon as React.ComponentProps<typeof Ionicons>['name']} title="今の季節のクエスト" iconColor={seasonAccent} />
             </View>
             <View style={[styles.sectionBadge, { backgroundColor: theme.colors.surfaceSecondary }]}>
-              <Text style={[styles.sectionBadgeText, { color: theme.colors.textSecondary }]}>月次</Text>
+              <Text style={[styles.sectionBadgeText, { color: theme.colors.textSecondary }]}>季節ごと</Text>
             </View>
           </View>
           {seasonalChallenges.map((challenge) => {
@@ -517,7 +528,7 @@ export default function HomeScreen() {
             <StatCard
               icon="book-outline"
               value={`${discoveredCount}/${TOTAL_PLANTS}`}
-              label="記録した種類"
+              label="記録した項目"
               color={theme.colors.accentPrimary}
               compact={compactLayout}
               singleColumn={singleColumnStats}
@@ -586,9 +597,9 @@ function OverviewStat({ icon, label, value, children }: {
     <View style={styles.overviewItem} accessible accessibilityRole="text" accessibilityLabel={`${label} ${value}`}>
       <View style={styles.overviewLabelRow}>
         <Ionicons name={icon} size={15} color={colors.accentPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={[styles.overviewLabel, { color: colors.textSecondary }]}>{label}</Text>
+        <Text maxFontSizeMultiplier={CONTROL_TEXT_SCALE} style={[styles.overviewLabel, { color: colors.textSecondary }]}>{label}</Text>
       </View>
-      <Text style={[styles.overviewValue, { color: colors.textPrimary }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.overviewValue, { color: colors.textPrimary }]}>{value}</Text>
       {children}
     </View>
   );
@@ -613,7 +624,7 @@ function SectionTitle({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.sectionTitle, { color: theme.colors.textPrimary }]} accessibilityRole="header">{title}</Text>
     </View>
   );
 }
@@ -751,7 +762,7 @@ function StatCard({
       <View style={[styles.statIconWrap, { backgroundColor: `${color}14` }]} accessibilityElementsHidden>
         <Ionicons name={icon} size={19} color={color} />
       </View>
-      <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} style={[styles.statValue, { color: theme.colors.textPrimary }]}>{value}</Text>
       <Text style={[styles.statLabel, { color: theme.colors.textTertiary }]}>{label}</Text>
     </View>
   );

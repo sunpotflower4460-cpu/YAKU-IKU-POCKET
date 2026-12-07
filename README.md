@@ -2,6 +2,10 @@
 
 薬育ポケット — 植物観察・見分け学習を補助する Living Field Guide。
 
+## カメラの植物判定
+
+Pl@ntNet と Claude Vision を設定でき、両方を使う場合は候補がどこまで一致するかを確認します。運用の設定は [識別パイプライン](docs/IDENTIFICATION_PIPELINE.md#実aiを使う設定) を参照してください。
+
 ## 植物ニュース
 
 下部の「読む」から、ブックとニュースを切り替えられます。ニュースでは、季節の植物観察、薬膳・食文化、薬用植物の研究や催しを優先し、「安全情報」から厚生労働省の注意喚起を確認できます。見出しと日付は原典に基づき、記事は配信元のページで読めます。取得先と掲載条件は [server/plantNews.ts](server/plantNews.ts) に記載しています。
@@ -18,9 +22,15 @@
 
 Web は既定で同じサイトの API を使用し、iOS・Android は公開サイトの API を使用します。`EXPO_PUBLIC_PLANT_NEWS_URL` で主配信先を指定でき、`EXPO_PUBLIC_PLANT_NEWS_BACKUP_URLS` に HTTPS の URL をカンマ区切りで指定すると既定の予備配信より先に確認します。
 
+## AI候補
+
+撮影した写真は、利用者が同意した場合のみ `/api/identify`（[server/identify.ts](server/identify.ts)）を経由して Claude に送ります。APIキーはサーバーにだけ置きます。設定する環境変数は [.env.example](.env.example) を参照してください。
+
 ## Design sources of truth
 
 - App Store初回リリース: [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md)
+- 公開までの残り作業: [docs/store/RELEASE_RUNBOOK.md](docs/store/RELEASE_RUNBOOK.md)
+- ストア原稿: [docs/store/APP_STORE_METADATA.md](docs/store/APP_STORE_METADATA.md)
 - Global Plant Brain 長期設計: [docs/global-plant-brain/00_OVERVIEW.md](docs/global-plant-brain/00_OVERVIEW.md)
 - Global Plant Brain 実装計画: [docs/global-plant-brain/05_IMPLEMENTATION_PLAN.md](docs/global-plant-brain/05_IMPLEMENTATION_PLAN.md)
 - 現行知識スキーマ: [docs/KNOWLEDGE_SCHEMA.md](docs/KNOWLEDGE_SCHEMA.md)

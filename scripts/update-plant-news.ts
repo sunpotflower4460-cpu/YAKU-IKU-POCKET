@@ -25,6 +25,10 @@ async function updateSnapshot(path: string) {
 
   await writeFile(`${path}.tmp`, `${JSON.stringify(snapshot)}\n`, 'utf8');
   await rename(`${path}.tmp`, path);
+  if (latest.unavailable.length > 0) {
+    // Shown on the workflow run, which otherwise stays green.
+    console.log(`::warning::Plant news sources failed: ${latest.unavailable.join(', ')}`);
+  }
   console.log(`${snapshot.checkedAt} · ${snapshot.items.length} articles · Unavailable: ${snapshot.unavailable.join(', ') || 'none'}`);
 }
 

@@ -1,9 +1,7 @@
 /**
  * Catalogue of Life XR name resolver (G1).
  *
- * Transport is dependency-injected so mobile product code does not silently
- * start making taxonomy network calls. A backend/CLI can provide HTTP access
- * and persist the result with source-version provenance.
+ * Callers supply the transport. The capture flow passes names and ranks only.
  *
  * Current pinned release at implementation time:
  * COL 2026-09-25 Extended Release (ChecklistBank 316441).
@@ -20,18 +18,22 @@ import {
 export const COL_XR_CHECKLIST_KEY =
   '7ddf754f-d193-4cc9-b351-99906754a03b';
 
-export const COL_XR_SOURCE_VERSION: TaxonomySourceVersion = {
+export const COL_XR_SOURCE_VERSION = {
   provider: 'catalogue_of_life',
   releaseLabel: '2026-09-25 XR',
   issuedAt: '2026-09-25',
   datasetKey: '316441',
   checklistKey: COL_XR_CHECKLIST_KEY,
   doi: '10.48580/dgz9s',
-};
+} satisfies TaxonomySourceVersion;
 
 const COL_MATCH_ENDPOINT = 'https://api.gbif.org/v2/species/match';
 
 export type TaxonomyJsonTransport = (url: string) => Promise<unknown>;
+type CatalogueNameQuery = Omit<TaxonomyResolutionQuery, 'yakuTaxonConceptId'> & {
+  yakuTaxonConceptId?: TaxonomyResolutionQuery['yakuTaxonConceptId'];
+  strict?: boolean;
+};
 
 interface ColUsage {
   key?: unknown;
@@ -103,18 +105,19 @@ function mapMatchType(value: unknown): TaxonomyMatchType {
 }
 
 export function buildCatalogueOfLifeMatchUrl(
-  query: TaxonomyResolutionQuery,
+  query: CatalogueNameQuery,
 ): string {
   const url = new URL(COL_MATCH_ENDPOINT);
   url.searchParams.set('checklistKey', COL_XR_CHECKLIST_KEY);
   url.searchParams.set('scientificName', query.scientificName);
   url.searchParams.set('taxonRank', query.expectedRank.toUpperCase());
   url.searchParams.set('kingdom', query.kingdom);
+  if (query.strict) url.searchParams.set('strict', 'true');
   return url.toString();
 }
 
 export function parseCatalogueOfLifeMatchResponse(
-  query: TaxonomyResolutionQuery,
+  query: CatalogueNameQuery,
   raw: unknown,
 ): TaxonomyMatchCandidate | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -153,11 +156,11 @@ export function parseCatalogueOfLifeMatchResponse(
             status: mapStatus(response.acceptedUsage?.status),
           }
         : undefined,
-    classification: (response.classification ?? [])
+    classification: (Array.isArray(response.classification) ? response.classification : [])
       .map((node) => {
-        const id = asNonEmptyString(node.key);
-        const name = asNonEmptyString(node.name);
-        const nodeRank = asNonEmptyString(node.rank);
+        const id = asNonEmptyString(node?.key);
+        const name = asNonEmptyString(node?.name);
+        const nodeRank = asNonEmptyString(node?.rank);
         if (!id || !name || !nodeRank) return undefined;
         return {
           providerRecordId: id,
@@ -179,7 +182,7 @@ export function parseCatalogueOfLifeMatchResponse(
 }
 
 export async function resolveCatalogueOfLifeName(
-  query: TaxonomyResolutionQuery,
+  query: CatalogueNameQuery,
   transport: TaxonomyJsonTransport,
 ): Promise<TaxonomyMatchCandidate | undefined> {
   const raw = await transport(buildCatalogueOfLifeMatchUrl(query));

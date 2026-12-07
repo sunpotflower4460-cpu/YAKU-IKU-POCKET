@@ -46,9 +46,10 @@ describe('plant news delivery', () => {
 
   it('switches after a timeout even when the primary request never settles', async () => {
     jest.useFakeTimers();
-    const fetcher = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>(
-      async () => Response.json(snapshot),
-    ).mockImplementationOnce(() => new Promise(() => {}));
+    // `typeof fetch` is overloaded, so spell out the arguments the delivery uses.
+    const fetcher = jest.fn(
+      async (_input: unknown, _init?: RequestInit) => Response.json(snapshot),
+    ).mockImplementationOnce(() => new Promise<Response>(() => {}));
     const delivery = fetchNews(fetcher);
     await jest.advanceTimersByTimeAsync(9000);
     await expect(delivery).resolves.toEqual({ snapshot, mode: 'backup' });

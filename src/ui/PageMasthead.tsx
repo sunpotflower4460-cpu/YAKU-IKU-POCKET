@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { ResponsiveFrame } from './ResponsiveFrame';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 export function PageMasthead({
   title,
@@ -25,7 +26,7 @@ export function PageMasthead({
         <View style={[styles.mark, { backgroundColor: colors.accentPrimary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Ionicons name={icon} size={19} color={colors.textOnAccent} />
         </View>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
         {action}
       </ResponsiveFrame>
     </View>

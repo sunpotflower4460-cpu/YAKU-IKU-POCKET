@@ -8,12 +8,12 @@
 
 ## 技術スタック
 
-- React Native 0.76 + Expo SDK 52 / React 18.3
-- TypeScript（strict）
-- Expo Router v4（Stack + Bottom Tab、typed routes）
+- Node.js 22 / React Native 0.86 + Expo SDK 57 / React 19.2
+- TypeScript 6（strict）
+- Expo Router 57（Stack + Bottom Tab、typed routes）
 - Zustand + AsyncStorage（永続化）
 - expo-camera
-- Web は静的エクスポート（`dist/`）を Vercel で配信。ニュースAPIは `api/` の関数
+- Web は静的エクスポート（`dist/`）を Vercel で配信。ニュース・画像識別APIは `api/` の関数
 - Jest（jest-expo）/ ESLint（`eslint-config-expo`）
 
 ## 開発コマンド
@@ -26,9 +26,11 @@ npm run ios         # iOS起動
 npm run android     # Android起動
 npm run check       # typecheck + lint + test
 npm run build:web   # Web静的エクスポート
+npm run check:api   # サーバー関数をNodeでコンパイル・読み込み
+npm run audit:release # 公開依存の未受容high/criticalを検査
 ```
 
-- CI（`.github/workflows/ci.yml`、Node 20）は typecheck → lint → test → 禁止表現チェック → Web export を実行する。`npm audit` は結果表示のみで失敗扱いにしない（SDK更新は #38）。
+- CI（`.github/workflows/ci.yml`、Node 22）は公開依存監査、typecheck、APIコンパイル・読み込み、Lint、Jest、禁止表現検査、Web export、配布物の秘密・プロバイダ直通信検査を実行する。監査の例外は `scripts/check-audit.mjs` に根拠を残す。
 - テストは各ディレクトリの `__tests__/*.test.ts(x)`。
 
 ## 画面
@@ -48,8 +50,8 @@ npm run build:web   # Web静的エクスポート
 
 ```
 app/            画面（Expo Router）
-api/            Vercel 関数（plant-news.ts）
-server/         ニュース収集・解析（plantNews.ts）
+api/            Vercel 関数（identify.ts, plant-news.ts）
+server/         写真品質・画像サービス・分類照合・回数制限、ニュース収集
 scripts/        ニュース更新、分類（taxonomy）解決スクリプト
 assets/         アイコン類、field-guide/ の写真
 docs/           設計ドキュメント
@@ -71,7 +73,7 @@ import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Je
 ## 安全性（変更時は必ず守る）
 
 - 次の語は UI・データ・テスト・コメントを含め `src/` と `app/` に書かない（CIが検出して失敗する）: `食用可` `食用可能` `食用植物` `安全な収穫` `AI認識精度`
-- 食用・採取を推奨しない。薬効は断定せず「伝統的な用途・言い伝え」として扱う。
+- 観察結果から摂取・採取を推奨しない。図鑑の用途タグは `plantUseTags.ts` の暮らし・文化分類に限定し、根拠未確認と表示する。固定の健康記事は出典と限界を示し、観察した個体への薬効・安全性に結び付けない。
 - 危険な類似種の真実源は `src/data/safety.ts`。LLMに安全性を判定させない。
 - 危険度は GREEN / YELLOW / RED。色だけで伝えず、アイコンと文字を併用する。
 - 用途情報の表示範囲は `src/utils/useGate.ts` が決める（同定状態・入手経路・類似種・危険度）。AIの確信度では開放しない。
@@ -82,17 +84,21 @@ import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Je
 
 入口は `src/utils/aiRecognition.ts` の `scanPlant()`。
 
-- **実AI**: 写真があり、`EXPO_PUBLIC_CLAUDE_API_KEY` が設定され、利用者が同意（`aiConsentGiven`、初期値オフ）した場合のみ。`src/utils/claudeAI.ts` が候補を最大3件返す。
-- **デモ**: それ以外は `src/utils/mockAI.ts`（ランダム）。判定は `src/utils/appMode.ts` の `isDemoMode()`。
-- デモ結果は閲覧のみ。XP・観察履歴・図鑑に反映しない。
-- 実AIの失敗や特定不能を、モックやランダムな植物で埋めない（`unidentified` / `error` / `out_of_scope` を返す）。
+- 同意がない場合は `ai_off`。写真を送信せず候補も出さず、未特定の写真として保存できる。ランダム結果・デモはない。
+- 写真は `api/identify.ts` / `server/identify.ts` を経由し、サーバー側で設定した Pl@ntNet・Claude に送る。学名は Catalogue of Life と必要に応じてGBIFに照合し、この分類照合へ写真は送らない。
+- 同意版の正本は `src/types/identifyProtocol.ts` の `AI_CONSENT_VERSION = 2`。以前の同意を自動で引き継がない。説明を変えるときは同意UI・公開プライバシー・保存復元・サーバーの検査を一緒に更新する。
+- 接続先の解決は `src/utils/identifyEndpoint.ts`。`EXPO_PUBLIC_IDENTIFY_API_URL` を優先し、旧 `EXPO_PUBLIC_IDENTIFY_URL` を互換用に読む。未設定時はWebの同一origin、ネイティブ版は公開APIを使う。
+- 画像サービスのキーはサーバー専用。共有カウンター・saltの未設定や接続失敗時は外部への写真送信を停止する。手元だけの例外には `IDENTIFY_LOCAL_DEVELOPMENT=1` の明示が必要で、production/Vercel配布環境では無効。
+- 写真品質、候補不一致、分類資料不足を無理に種名へ押し上げない。属・科、保留、対象外、エラーを区別し、既知の危険類似種警告は保留時も残す。
+- 実画像サービスでの精度は未測定。模擬応答の試験を正答率の証拠にしない。
 
-現状はクライアントから Anthropic API を直接呼ぶため、キーがアプリに埋め込まれる。公開版にキーを含めず、バックエンド経由にする必要がある。
+詳しくは [識別パイプライン](docs/IDENTIFICATION_PIPELINE.md) と [公開手順](docs/store/RELEASE_RUNBOOK.md)。
 
 ## データと永続化
 
-- 図鑑は `src/data/plants.ts` の150種（野草79、スパイス・ハーブ71）。合計150はテストで固定されている。
+- 図鑑は `src/data/plants.ts` の150項目（野草79、スパイス・ハーブ71）。スギナとツクシは同じ種の異なる姿なので149種。項目数と種数を区別する。
 - ストアのキーは `yaku-iku-storage`（`version: 1`）。復元値は `src/store/persistSanitizer.ts` が許可した項目だけを取り込む。**永続化するフィールドを追加するときは sanitizer にも追加する**（漏れると再起動後に失われる）。
+- `persistStorage.ts` は読み込み失敗後の上書きを防ぎ、写真の保存パスは `observationPhotoStorage.ts` で更新後のコンテナに合わせる。削除時は写真参照とXPの整合性を保つ。古い記録を専門家確認済みへ格上げしない。
 - 永続データの形を変えるときは移行を用意する（[docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md)）。
 
 ## 読みものとニュース
@@ -122,7 +128,8 @@ import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Je
 
 ドキュメントと実装が食い違う場合は実装を確認する。
 
-## 公開前に未設定の値
+## 公開前の外部設定と未確認事項
 
-- `src/constants/app.ts` のプライバシーポリシーと利用規約のURL（`example.com` の仮値）
-- `eas.json` の `submit` にある Apple ID などの仮値
+- ポリシー・規約・サポートのURLは `src/constants/app.ts` に設定済み。公開されたページの到達性、運営者情報、外部サービスの契約条件は提出前に確認する。
+- `eas.json` の仮Apple IDは削除済み。実際のEASプロジェクト・App Store Connect・署名の設定は別途必要。
+- サーバーの画像サービスキー・Upstash・salt、実機ビルド・TestFlight、本番画像での精度評価は、コード統合と区別して記録する。

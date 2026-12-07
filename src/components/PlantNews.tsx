@@ -24,6 +24,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { ResponsiveFrame } from '../ui/ResponsiveFrame';
 import { useLayoutDimensions } from '../ui/useLayoutDimensions';
 import { usePlantNews } from '../utils/usePlantNews';
+import { HEADING_TEXT_SCALE } from '../theme/textScale';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const categories = Object.keys(NEWS_CATEGORY_LABELS) as NewsCategory[];
@@ -81,6 +82,7 @@ export function PlantNews() {
   const wide = width >= 820 && fontScale < 1.35;
   const columns = width >= 372 && fontScale < 1.3 ? 2 : 1;
   const compactFilters = width < 500;
+  const stackTitle = fontScale >= 1.3 || (width < 360 && fontScale > 1.05);
   const deliveryNotice = mode === 'saved' ? '前回確認した記事を表示しています。'
     : mode === 'backup' ? '別の配信先で確認した記事を表示しています。' : undefined;
   const emptyMessage = loading ? '配信元の記事を確認しています。'
@@ -92,8 +94,8 @@ export function PlantNews() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
       <ResponsiveFrame maxWidth={READING_MAX_WIDTH} style={styles.frame}>
         <View style={[styles.masthead, { borderColor: colors.borderStrong }]}>
-          <View style={styles.mastheadHeading}>
-            <Text accessibilityRole="header" style={[styles.heading, { color: colors.textPrimary }]}>植物ニュース</Text>
+          <View style={[styles.mastheadHeading, stackTitle && styles.mastheadHeadingStacked]}>
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.heading, stackTitle && styles.headingStacked, { color: colors.textPrimary }]}>植物ニュース</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="ニュースを更新"
@@ -160,7 +162,7 @@ export function PlantNews() {
           )}
         </View>
         <View style={[styles.sources, { borderColor: colors.borderSubtle }]}>
-          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
+          <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>配信元</Text>
           <View style={styles.sourceLinks}>
             {NEWS_SOURCE_IDS.map((source) => {
               const publisher = PLANT_NEWS_SOURCES[source];
@@ -209,7 +211,7 @@ function NewsSection({ title, articles, columns, collapsible = false, spread = f
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={colors.accentPrimary} aria-hidden />
         </Pressable>
       ) : (
-        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{title}</Text>
+        <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textPrimary }]}>{title}</Text>
       )}
       {(!collapsible || expanded) && (useSpread ? (
         <View style={styles.storySpread}>
@@ -290,7 +292,7 @@ function NewsEntry({ article, featured = false, wide = false, basis }: {
               <Ionicons name={categoryIcons[publisher.category]} size={15} color={accent} aria-hidden />
               <Text style={[styles.topic, { color: accent }]}>{NEWS_CATEGORY_LABELS[publisher.category]}</Text>
             </View>
-            <Text textBreakStrategy="balanced" lineBreakStrategyIOS="standard" style={[
+            <Text maxFontSizeMultiplier={HEADING_TEXT_SCALE} textBreakStrategy="balanced" lineBreakStrategyIOS="standard" style={[
               styles.entryTitle,
               featured && styles.featuredTitle,
               headlineTypeface,
@@ -328,6 +330,8 @@ const styles = StyleSheet.create({
   frame: { paddingHorizontal: 16, paddingTop: 14, gap: 16 },
   masthead: { gap: 3, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   mastheadHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  mastheadHeadingStacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  headingStacked: { flex: 0, alignSelf: 'stretch' },
   heading: { flex: 1, minWidth: 0, fontSize: 29, lineHeight: 40, fontWeight: '700', fontFamily: readingTitleFont },
   meta: { fontSize: 13, lineHeight: 19, flexShrink: 1 },
   body: { fontSize: 14, lineHeight: 22 },

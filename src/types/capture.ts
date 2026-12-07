@@ -23,7 +23,8 @@ export const ORGAN_CYCLE: PhotoOrgan[] = ['auto', 'whole', 'leaf', 'flower', 'fr
 export interface CapturedPhoto {
   id: string;
   uri: string;
-  base64: string;
+  width: number;
+  height: number;
   organ: PhotoOrgan;
 }
 

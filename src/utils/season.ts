@@ -15,6 +15,15 @@ export function seasonForDate(date: Date): Season {
   return seasonForMonth(date.getMonth() + 1);
 }
 
+/** The first day of the season after the one `from` falls in. */
+export function nextSeasonStart(from: Date): Date {
+  // Seasons begin in March, June, September and December.
+  const month = [2, 5, 8, 11].find((start) => start > from.getMonth());
+  return month === undefined
+    ? new Date(from.getFullYear() + 1, 2, 1)
+    : new Date(from.getFullYear(), month, 1);
+}
+
 export function getCurrentSeason(): Season {
   return seasonForMonth(new Date().getMonth() + 1);
 }
@@ -33,29 +42,39 @@ export const SEASON_CONFIG: Record<Season, SeasonConfig> = {
   冬: { icon: 'snow-outline', color: '#1565C0', bg: '#E3F2FD', desc: '冬でも見られる植物が出現します' },
 };
 
+// '春〜秋', also written '春（若葉）〜秋' or '春〜初夏'.
+const SEASON_RANGE = /([春夏秋冬])(?:（[^（）]*）)?〜(?:初|晩|早)?([春夏秋冬])/g;
+// '3月〜5月', also written '2月末〜4月'.
+const MONTH_RANGE = /(\d{1,2})月[末頃]?〜(\d{1,2})月/g;
+
+/** Every value from `start` to `end` on a cycle of `size`, wrapping around. */
+function cycle(start: number, end: number, size: number): number[] {
+  const length = ((end - start + size) % size) + 1;
+  return Array.from({ length }, (_, offset) => (start + offset) % size);
+}
+
 /**
- * Determine whether a plant is in season.
- * Handles:
- *  - '通年' / '年中'  → always true
- *  - Exact season name '春', '夏', etc. in the string
- *  - Range patterns like '春〜秋' (season spans start→end, inclusive)
- *  - Wrap-around ranges like '秋〜春'
+ * All seasons a plant's free-text season mentions: '通年' / '年中', named
+ * seasons, season ranges, and month ranges. The union errs on the side of
+ * showing a plant, so a dangerous one is not hidden while it can be mistaken.
  */
-export function isPlantInSeason(plantSeason: string, season: Season): boolean {
-  if (plantSeason.includes('通年') || plantSeason.includes('年中')) return true;
+export function seasonsOf(plantSeason: string): Season[] {
+  if (plantSeason.includes('通年') || plantSeason.includes('年中')) return [...SEASON_ORDER];
 
-  // Check range pattern first (e.g. '春〜秋')
-  const rangeMatch = plantSeason.match(/([春夏秋冬])〜([春夏秋冬])/);
-  if (rangeMatch) {
-    const si = SEASON_ORDER.indexOf(rangeMatch[1] as Season);
-    const ei = SEASON_ORDER.indexOf(rangeMatch[2] as Season);
-    const ci = SEASON_ORDER.indexOf(season);
-    if (si <= ei) return ci >= si && ci <= ei;
-    // Wrap-around (e.g. '秋〜春')
-    return ci >= si || ci <= ei;
+  const found = new Set<Season>(SEASON_ORDER.filter((season) => plantSeason.includes(season)));
+  for (const [, from, to] of plantSeason.matchAll(SEASON_RANGE)) {
+    for (const index of cycle(SEASON_ORDER.indexOf(from as Season), SEASON_ORDER.indexOf(to as Season), 4)) {
+      found.add(SEASON_ORDER[index]);
+    }
   }
+  for (const [, from, to] of plantSeason.matchAll(MONTH_RANGE)) {
+    for (const month of cycle(Number(from) - 1, Number(to) - 1, 12)) found.add(seasonForMonth(month + 1));
+  }
+  return SEASON_ORDER.filter((season) => found.has(season));
+}
 
-  return plantSeason.includes(season);
+export function isPlantInSeason(plantSeason: string, season: Season): boolean {
+  return seasonsOf(plantSeason).includes(season);
 }
 
 /** Return plants that belong to the given season, sorted rarity desc. */

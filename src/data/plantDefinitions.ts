@@ -279,7 +279,7 @@ function toPlantDefinition(plant: Plant): PlantDefinition {
     },
     culturalUses: plant.effects.map((label) => ({
       label,
-      evidenceStatus: 'traditional_folklore' as const,
+      evidenceStatus: 'editorial_unverified' as const,
     })),
     lookalikeIds: [...(LOOKALIKE_ID_MAP.get(plant.id) ?? [])],
     sourceRefs: SOURCE_REFS_OVERRIDE[plant.id] ?? [],

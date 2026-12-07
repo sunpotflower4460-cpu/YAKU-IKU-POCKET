@@ -55,6 +55,7 @@ export async function fetchPlantNews(
   now = Date.now(),
 ): Promise<NewsDelivery | undefined> {
   let saved: PlantNewsSnapshot | undefined;
+  let aheadOfClock: PlantNewsSnapshot | undefined;
   for (const [index, url] of endpoints.entries()) {
     if (signal.aborted) return undefined;
     const snapshot = await readEndpoint(url, signal, index > 0, fetcher);
@@ -63,9 +64,14 @@ export async function fetchPlantNews(
 
     const checkedAt = Date.parse(snapshot.checkedAt);
     const age = now - checkedAt;
-    if (age < -MAX_CLOCK_SKEW) continue;
+    if (age < -MAX_CLOCK_SKEW) {
+      // Probably a slow device clock. Use it only when nothing else is available.
+      aheadOfClock ??= snapshot;
+      continue;
+    }
     if (age <= MAX_CURRENT_AGE) return { snapshot, mode: index === 0 ? 'live' : 'backup' };
     if (!saved || checkedAt > Date.parse(saved.checkedAt)) saved = snapshot;
   }
-  return saved ? { snapshot: saved, mode: 'saved' } : undefined;
+  const fallback = saved ?? aheadOfClock;
+  return fallback ? { snapshot: fallback, mode: 'saved' } : undefined;
 }
