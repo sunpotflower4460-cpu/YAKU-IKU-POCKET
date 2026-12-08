@@ -1,0 +1,68 @@
+{
+  "status": "reference_conditions_proposed_for_integration",
+  "scope": "Deterministic normalized-input update semantics; not botanical truth or app completion",
+  "existingSpecificationCoverage": "KUR-01 through KUR-22 have structural/state reference checks; semantic source assessment remains unimplemented",
+  "conditions": [
+    {
+      "id": "KU-A01",
+      "condition": "Separate HTTP transport sequence, assessed notice identity, per-claim version and publication revision. Retired claims retain their maximum prior revision. Do not coerce booleans or strings into revision integers.",
+      "referenceTests": ["X01", "X03", "X04", "X10", "X11", "X12"],
+      "designSections": ["09 §9.2", "09 §9.5", "09 §9.6"]
+    },
+    {
+      "id": "KU-A02",
+      "condition": "A required-context bundle pins claim id, version and material scope. A missing member, wrong type or mixed version rejects that publication atomically; unaffected existing knowledge remains.",
+      "referenceTests": ["KUR-05", "KUR-06", "KUR-18", "X02", "X03"],
+      "designSections": ["09 §9.1", "09 §9.6"]
+    },
+    {
+      "id": "KU-A03",
+      "condition": "A support receipt binds the exact normalized claim, scope and required conditions. Mutated text or a stripped prerequisite cannot reuse an older receipt.",
+      "referenceTests": ["X09"],
+      "designSections": ["09 §9.2", "09 §9.3", "09 §9.6"],
+      "limitation": "The digest verifies correspondence, not the truth or entailment of natural-language text."
+    },
+    {
+      "id": "KU-A04",
+      "condition": "Publication checks the draft's base publication revision and source/context/assessment signature, then switches all affected projections together. A stale draft cannot overwrite a newer publication.",
+      "referenceTests": ["KUR-14", "KUR-22", "X04", "X07"],
+      "designSections": ["09 §9.6"],
+      "limitation": "The reference is single-process and in-memory; durable transactional/crash behavior is not implemented."
+    },
+    {
+      "id": "KU-A05",
+      "condition": "An assessed original-work withdrawal applies to its verified translation/mirror lineage, including copies registered later. Similar text or multiple sites alone do not establish lineage or independence.",
+      "referenceTests": ["KUR-03", "KUR-19", "X05", "X06"],
+      "designSections": ["09 §9.4", "09 §9.7"]
+    },
+    {
+      "id": "KU-A06",
+      "condition": "If valid independent support remains, keep the scoped assertion but remove withdrawn sources from active current support displays. Preserve historical receipts separately.",
+      "referenceTests": ["X05"],
+      "designSections": ["09 §9.5", "09 §9.6"]
+    },
+    {
+      "id": "KU-A07",
+      "condition": "Text, material scope, search index, filter tags and match explanations share one publication snapshot. Shared measurement-method corrections propagate to dependent food fields rather than only individually named rows.",
+      "referenceTests": ["X07", "X08"],
+      "designSections": ["06 §6.4", "07 §7.2-7.3", "09 §9.2", "09 §9.6"]
+    },
+    {
+      "id": "KU-A08",
+      "condition": "HTTP unavailability, unchanged-cache validation, ordinary content change and assessed correction are different event kinds. A first valid assessed notice applies even after a newer transport response, without changing transport metadata. Redelivery of the same notice id and meaning is idempotent; a reused id with different meaning is rejected. Only positive correction/withdrawal evidence retires unsupported current claims; a 304 cannot refresh semantic assessment versions.",
+      "referenceTests": ["KUR-07", "KUR-08", "KUR-09", "KUR-10", "KUR-11", "KUR-21", "KUR-22", "X11", "X12"],
+      "designSections": ["09 §9.5", "09 §9.6"]
+    }
+  ],
+  "notImplemented": [
+    "Actual source retrieval, OCR, semantic extraction and entailment",
+    "Factual verification of taxonomic mappings, source lineages and correction notices",
+    "Natural-language contradiction or semantic duplicate-claim detection",
+    "Rights-policy decisions",
+    "Persistent/distributed transaction recovery",
+    "Application UI, sharing, search and observation-storage adapters"
+  ],
+  "newExpertGate": false,
+  "newPaidAPICalls": 0,
+  "imageAccuracyMeasured": false
+}

@@ -1,0 +1,104 @@
+{
+  "purpose": "synthetic_evaluation_contract_checks_not_real_image_accuracy",
+  "checks": [
+    {
+      "id": "ten_observation_counts_and_regressions",
+      "passed": true
+    },
+    {
+      "id": "all_held_is_zero_coverage_despite_candidate_hits",
+      "passed": true
+    },
+    {
+      "id": "higher_rank_is_not_species_answer",
+      "passed": true
+    },
+    {
+      "id": "quality_and_service_failures_stay_in_denominator",
+      "passed": true
+    },
+    {
+      "id": "missing_record_is_not_implicit_success_or_hold",
+      "passed": true
+    },
+    {
+      "id": "followup_not_captured_is_explicit_outcome",
+      "passed": true
+    },
+    {
+      "id": "changed_pipeline_not_photo_only_comparison",
+      "passed": true
+    },
+    {
+      "id": "unknown_provider_version_stays_unknown",
+      "passed": true
+    },
+    {
+      "id": "genus_reference_not_used_as_species_ground_truth",
+      "passed": true
+    },
+    {
+      "id": "missing_baseline_does_not_prove_new_error",
+      "passed": true
+    },
+    {
+      "id": "reject_duplicate_observation",
+      "passed": true
+    },
+    {
+      "id": "reject_duplicate_independent_unit",
+      "passed": true
+    },
+    {
+      "id": "reject_group_split_leakage",
+      "passed": true
+    },
+    {
+      "id": "reject_oracle_input",
+      "passed": true
+    },
+    {
+      "id": "reject_held_primary_contradiction",
+      "passed": true
+    },
+    {
+      "id": "reject_unplanned_result",
+      "passed": true
+    },
+    {
+      "id": "reject_duplicate_result",
+      "passed": true
+    },
+    {
+      "id": "reject_changed_cohort_digest",
+      "passed": true
+    },
+    {
+      "id": "reject_unmapped_taxonomy_version",
+      "passed": true
+    },
+    {
+      "id": "reject_unknown_label_rank",
+      "passed": true
+    },
+    {
+      "id": "reject_nonstring_primary_id",
+      "passed": true
+    },
+    {
+      "id": "reject_nonstring_candidate_id",
+      "passed": true
+    },
+    {
+      "id": "reject_stale_candidates_in_uncaptured_followup",
+      "passed": true
+    }
+  ],
+  "passed": 23,
+  "failed": 0,
+  "image_api_calls": 0,
+  "real_images_evaluated": 0,
+  "application_accuracy": null,
+  "code_sha256": "bf4612849b9197cb9853d42fdf38a74dfafd72f83aaaf94c55a2708b0439f5eb",
+  "input_file_sha256": "109e64908cf7f0c7388514ca29f2ea3985a8f80f11e04ec23fbccbba3aea2aef"
+}

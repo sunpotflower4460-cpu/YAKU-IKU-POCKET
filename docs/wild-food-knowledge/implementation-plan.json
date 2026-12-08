@@ -1,0 +1,269 @@
+{
+  "schema": "wild-food-implementation-plan/1",
+  "design_revision": "2026-12-08.6",
+  "entry": "AI_IMPLEMENTATION_PROMPT.md",
+  "implementation_contract": "12_IMPLEMENTATION_EXECUTION.md",
+  "baseline": {
+    "design_commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+    "must_reconcile_latest_main_and_open_work": true,
+    "integration_main_commit": "c6339a2496f196d86cce3896ad0004ba767039be",
+    "runtime_read_at_followup": "c6339a2496f196d86cce3896ad0004ba767039be",
+    "included_runtime_pull_request": 73,
+    "historical_runtime_audit_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+    "current_delta_audit": "research/2026-12-08-pr73-delta.md"
+  },
+  "mode": "implement_available_scope_autonomously_not_another_design_only_response",
+  "runtime_changes_in_this_design_revision": false,
+  "packages": [
+    {
+      "id": "B1",
+      "required": "initial_delivery",
+      "depends_on": [],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "未撮影でも根拠付きの部位・料理・味・注意を読める",
+      "implementation_decisions": [
+        "初期seedの採用範囲と現行分類・材料への接続",
+        "既存KnowledgeClaim/SourceRefV2への最小拡張",
+        "観察ゲートと一般知識の分離",
+        "必要条件closureを返す共通selector"
+      ],
+      "evidence": [
+        "表示したclaim/source/material IDsと版",
+        "未撮影・同意なしでも読める実画面",
+        "食歴を写真個体の安全断定へ変換しない検査"
+      ],
+      "references": [
+        "01_PRODUCT_EXPERIENCE.md",
+        "02_EVIDENCE_AND_DATA.md",
+        "research/implementation-seed/README.md",
+        "12_IMPLEMENTATION_EXECUTION.md",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "9主張・8出典、食ブック、植物詳細、FoodSubjectView/buildFoodCardと関係validator"
+    },
+    {
+      "id": "B2",
+      "required": "initial_delivery",
+      "depends_on": [
+        "B1"
+      ],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "名前・別名・料理・味を同じ材料条件で探せる",
+      "implementation_decisions": [
+        "既存検索を拡張し索引を二重管理しない",
+        "検索cacheへsnapshot/表示版を含める",
+        "同名・別材料の混同を防ぐ一致理由"
+      ],
+      "evidence": [
+        "複数条件が別材料から寄せ集められない検査",
+        "本文と結果説明の一致",
+        "戻る操作と直接リンクの確認"
+      ],
+      "references": [
+        "07_BOOK_DISCOVERY_AND_CONTEXT.md",
+        "12_IMPLEMENTATION_EXECUTION.md",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "名前・本文・味チップ検索、同じ1主張内のAND、0件、別名別植物の案内"
+    },
+    {
+      "id": "C1",
+      "required": "initial_delivery",
+      "depends_on": [
+        "B1"
+      ],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "未保存の今回の候補から読み、同じ撮影文脈へ戻れる",
+      "implementation_decisions": [
+        "非永続の撮影sessionと保存観察を分離",
+        "request/写真/候補/選択を版付きで接続",
+        "送信前の同意再確認と外部cancelを接続",
+        "観察IDとディスク保存完了の契約",
+        "保存・復元・削除・書き出しを許可項目で接続"
+      ],
+      "evidence": [
+        "別観察を借りない経路",
+        "同意撤回と遅延応答の競合検査",
+        "未保存の写真・識別応答・観察レコードを永続化せず、観察XPを変えない。読書位置・しおりは既存仕様どおり",
+        "保存失敗/復元/削除の一連の確認"
+      ],
+      "references": [
+        "07_BOOK_DISCOVERY_AND_CONTEXT.md",
+        "08_AUTONOMOUS_IMPLEMENTATION.md",
+        "12_IMPLEMENTATION_EXECUTION.md",
+        "research/2026-12-08-runtime-implementation-plan.md",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "ctx=candidateで過去観察を外し、resultSerial/contextKeyでモーダルを隠して戻るチェックを保持"
+    },
+    {
+      "id": "U1",
+      "required": "initial_delivery_minimum",
+      "depends_on": [
+        "B1"
+      ],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "小さな静的snapshotで主張追加・訂正と派生表示の更新を再現できる",
+      "implementation_decisions": [
+        "本番に同じPythonを組み込む必要はない",
+        "取得状態と根拠状態を分離",
+        "候補版と有効snapshotを分離",
+        "原典系列/撤回/独立根拠/条件bundleを保持",
+        "大規模crawlerやDBは不要"
+      ],
+      "evidence": [
+        "影響する主張だけ変更される差分",
+        "本文・検索・共有が同じ有効版",
+        "既知の撤回を遅い処理やrollbackで復活させない",
+        "実抽出の検証と正規化済み更新器の検証を区別"
+      ],
+      "references": [
+        "09_KNOWLEDGE_UPDATES.md",
+        "reference/knowledge-update/README.md",
+        "12_IMPLEMENTATION_EXECUTION.md",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "applyFoodCorrectionsの置換・撤回、本文/検索の再導出"
+    },
+    {
+      "id": "C2",
+      "required": "offline_path_required_live_if_authorized",
+      "depends_on": [],
+      "guided_capture_ui_depends_on": [
+        "C1"
+      ],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "根拠付きの追加撮影を案内でき、由来を追える実写真を決めた費用枠で評価し、失敗も残して集計できる",
+      "implementation_decisions": [
+        "写真権利/観察/同定階級/版のmanifest",
+        "モデル入力と正解ラベルの分離",
+        "現行APIと同じ前処理/分類/応答adapter",
+        "固定観察集合・要求台帳・dry-run",
+        "実API比較は既存権限と費用の範囲だけ"
+      ],
+      "evidence": [
+        "ネット送信なしのdry-runと集計の再現",
+        "写真・観察・要求・独立単位の別集計",
+        "追加前後の正答から誤答への遷移",
+        "実行した場合のみraw応答/版/費用/実画像件数",
+        "未実行なら実行コマンドと不足する設定だけを記録",
+        "根拠と対象が対応する範囲で追加撮影の案内を接続する。任意・必要・撮影不能の分岐、写真保持、同じ観察への帰属を模擬応答で検証し、未接続の対象範囲だけを明示する。植物学的特徴を創作しない。"
+      ],
+      "references": [
+        "03_AUTOMATIC_IDENTIFICATION.md",
+        "10_EVALUATION_AND_FAILURE_TRIAGE.md",
+        "reference/evaluation/README.md",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "2組の出典付き撮影案内、planRequests、computePrimaryMetrics、comparePairedRuns、漏れ検査"
+    },
+    {
+      "id": "N1",
+      "required": "bounded_optional",
+      "depends_on": [
+        "B1"
+      ],
+      "status_at_design": "upstream_implementation_present_followup_contracts_pending",
+      "outcome": "根拠と材料対応が整う場合に成分欄を補足する",
+      "implementation_decisions": [
+        "既存19食品行から一致するものを選ぶ",
+        "食品番号とtaxonIDを分離",
+        "部位/加工/版/単位/記号を保持"
+      ],
+      "evidence": [
+        "採用した食品番号・材料・出典",
+        "未測定と0、生と加工品の差の確認",
+        "未採用なら不足する対応を一件で記録"
+      ],
+      "references": [
+        "06_MATERIALS_AND_EVALUATION.md",
+        "research/2026-12-08-food-composition-links.json",
+        "research/2026-12-08-pr73-delta.md"
+      ],
+      "already_implemented_in_pr73": "フキ4食品行の部位・状態・版・出典補足。成分値は未掲載"
+    }
+  ],
+  "completion_contract": {
+    "required_units": [
+      "B1",
+      "B2",
+      "C1",
+      "U1",
+      "C2"
+    ],
+    "C2_required_without_external_access": "adapter, manifest, dry-run, ledger, normalization, scorer, reproducible command; live figures stay null; source-backed guided capture UI with optional/needed/unavailable branches, photo retention and observation binding verified locally",
+    "N1_may_be_not_selected_with_reason": true,
+    "B1_alone_is_not_full_completion": true,
+    "existing_implementation_may_satisfy_with_evidence": true,
+    "no_new_expert_or_two_source_gate": true,
+    "no_full_corpus_or_270_observation_book_gate": true,
+    "live_accuracy_only_from_observed_results": true,
+    "ordinary_design_choices_do_not_need_user_confirmation": true,
+    "do_not_reimplement_satisfied_pr73_scope": true,
+    "seed_is_addition_not_wholesale_replacement": true
+  },
+  "receipt": {
+    "suggested_path": "docs/wild-food-knowledge/implementation-evidence.json",
+    "created_by": "implementation_AI_after_work; link evidence from IMPLEMENTATION_STATUS.md",
+    "per_package_fields": [
+      "id",
+      "state",
+      "changed_files",
+      "behavior_delivered",
+      "accepted_claim_and_material_ids",
+      "decision_rationale",
+      "validation_evidence",
+      "remaining_external_dependency",
+      "resume_command"
+    ],
+    "allowed_states": [
+      "planned",
+      "in_progress",
+      "implemented_verified",
+      "already_satisfied_verified",
+      "partial_external_dependency",
+      "not_selected"
+    ],
+    "not_selected_allowed_only": [
+      "N1"
+    ],
+    "validation_layers": [
+      "source_mapping",
+      "normalized_contract",
+      "app_logic",
+      "screen_and_accessibility",
+      "persistence",
+      "real_image_identification"
+    ],
+    "missing_real_image_accuracy": null,
+    "progress_authority": "IMPLEMENTATION_STATUS.md"
+  },
+  "local_blockers_only": [
+    "missing_external_credentials",
+    "unavailable_previously_authorized_budget",
+    "unresolved_scope_of_one_claim",
+    "required_platform_access_not_available"
+  ],
+  "never_interpret_as_permission": [
+    "new_paid_spend",
+    "main_protection_bypass",
+    "expert_review_fabrication",
+    "production_publish_without_existing_authorization"
+  ],
+  "primary_sources": [
+    "research/evidence-corpus-index.json",
+    "research/implementation-seed/README.md"
+  ],
+  "progress_source_of_truth": "IMPLEMENTATION_STATUS.md",
+  "seed_integration": {
+    "mode": "append_verified_scope_to_existing_pr73_snapshot",
+    "retain_existing_claim_ids": true,
+    "adapter_required": true,
+    "subject_type_conversion": "food_material to food_subject with matching subject/material references",
+    "do_not_strip_staging_envelope_for_bulk_publication": true,
+    "scope_projection": "derive actual claim part/preparation; split runtime materials where current selector needs it",
+    "existing_subject_overlap": [
+      "subject-tsukushi"
+    ]
+  }
+}

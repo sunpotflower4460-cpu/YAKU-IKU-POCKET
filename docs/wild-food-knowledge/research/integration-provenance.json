@@ -1,6 +1,6 @@
 {
-  "designRevision": "2026-12-08.4",
-  "integrationBaseCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "designRevision": "2026-12-08.6",
+  "integrationBaseCommit": "c6339a2496f196d86cce3896ad0004ba767039be",
   "historicalCodeReviewCommit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
   "v3Archive": {
     "files": [
@@ -187,13 +187,89 @@
     "現行設計へのリンクと実行パスを調整した。",
     "依存関係の返値を「指定対象に直接依存する主張ID」と明確にした。",
     "設計資料のリポジトリ内配置とアプリ本体の未変更を区別した。",
-    "統合中のmain更新を取り込み、既存第6/7章・WF-33〜51・統合ガイドを保持した。追加の詳細は第8〜10章、追加条件はWF-52〜56へ整理。"
+    "統合中のmain更新を取り込み、既存第6/7章・WF-33〜51・統合ガイドを保持した。追加の詳細は第8〜10章、追加条件はWF-52〜56へ整理。",
+    "PR #72を含むmainを取り込み、第11章・WF-01〜68・第5版49表示検査・IMPLEMENTATION_STATUSの正本を保持した。追加実行条件は第12章・WF-69〜71へ整理した。",
+    "初期4材料18主張をstaging入力として追加し、固定cde9325の原調査と現在の訂正overlayを分けた。",
+    "ツユクサ記事の発行年月とツクシ記事の下処理解釈は、元資料の撤回ではなく当方の読取り・構造化の訂正として記録した。",
+    "正規化された合成入力の更新34検査・集計23検査、およびseed91検査を追加した。原資料の意味抽出、実画像識別、アプリ機能の検証数とはしない。",
+    "公開直前にmainへ入った実装PR #73も取り込み、9主張・既存画面・検索・案内・更新・評価helperを保持した。実装済み台帳を戻さず、残る条件と追補seedのadapterを差分監査に記した。"
   ],
   "imageIdentificationApiCalls": 0,
   "runtimeFilesChanged": false,
   "initialIntegrationBaseCommit": "51b6557160a4bff9a56ab0246055c3171e96de45",
   "includedUpstreamPullRequests": [
     69,
-    70
-  ]
+    70,
+    71,
+    72,
+    73
+  ],
+  "priorIntegrationMetadata": {
+    "designRevision": "2026-12-08.4",
+    "integrationBaseCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+    "includedUpstreamPullRequests": [
+      69,
+      70
+    ]
+  },
+  "historicalInputNote": "newInputsは第4版の取込時の元入力ハッシュを保持する。現在の訂正済みファイルはresearch/manifest.jsonとcurrentRevisionInputsで追跡する。",
+  "currentRevisionInputs": [
+    {
+      "path": "AI_IMPLEMENTATION_PROMPT.md",
+      "sha256": "e87b7bba508179e0158f282e47a59db36ffe0a73f30db7bf93b62d4f3e7903f9"
+    },
+    {
+      "path": "12_IMPLEMENTATION_EXECUTION.md",
+      "sha256": "31fabd4aa7ab1fe53b1eec0bf14d78fa13c90f0c3332a15a27275751a019ba1a"
+    },
+    {
+      "path": "implementation-plan.json",
+      "sha256": "8773ccbf4e40e5b634c08fac5b64fdea7b6e88b2053f22d30a86a9b6a701b41f"
+    },
+    {
+      "path": "research/implementation-seed/food-seed.manifest.json",
+      "sha256": "0cb06c8e245252aca6cc28698561c89ac20475244ce232da69610e26540ff286"
+    },
+    {
+      "path": "research/implementation-seed/research-corrections.json",
+      "sha256": "f03ccebcfacd2d34d1c2d3ea1e4526a8bb27b1aeb619b9e844fcf46cd2b2c426"
+    },
+    {
+      "path": "research/2026-12-08-runtime-contract.json",
+      "sha256": "44ed440ce408fe6ff9711729e3aa522e3b55e12fc2c98fe629a73cb388b5c762"
+    },
+    {
+      "path": "research/knowledge-update-check.json",
+      "sha256": "d4e0459c8dcfd9d5b26f23df0fe74de1140c773e63b4fd2765052da555c108e2"
+    },
+    {
+      "path": "research/evaluation-reference-check.json",
+      "sha256": "2bd601d9a934bbeed1072293a066ea997e73251635c1fc1cb56666830b0bf844"
+    },
+    {
+      "path": "research/implementation-seed/food-seed-validation.json",
+      "sha256": "af036719c936b1b79d43387e281992d0686abce101d07a8a4e134b5d1a476da4"
+    },
+    {
+      "path": "research/2026-12-08-pr73-delta.md",
+      "sha256": "160c8d741d541f41b8b7618888805bb8f0010b0dfd9503a8e49f1580f7c3ddf8"
+    }
+  ],
+  "currentReferenceChecks": {
+    "uiPolicy": 49,
+    "knowledgeUpdateSynthetic": 34,
+    "evaluationSynthetic": 23,
+    "seedReferenceAndScope": 91,
+    "runtimeContractSpecificationsNotExecuted": 16,
+    "doNotSumAsIndependentAppOrAccuracyTests": true
+  },
+  "runtimeReconciliation": {
+    "commit": "c6339a2496f196d86cce3896ad0004ba767039be",
+    "pullRequest": 73,
+    "changedByThisDesign": false,
+    "report": "research/2026-12-08-pr73-delta.md",
+    "upstreamAppTestsReported": 862,
+    "localFullAppTestRerun": false,
+    "newReferenceChecksAreNotAppAccuracy": true
+  }
 }

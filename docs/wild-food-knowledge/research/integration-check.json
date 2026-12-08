@@ -1,5 +1,5 @@
 {
-  "designRevision": "2026-12-08.5",
+  "designRevision": "2026-12-08.6",
   "checkedOn": "2026-12-08",
   "purpose": "design_handoff_integrity_not_botanical_or_app_accuracy",
   "checks": [
@@ -15,7 +15,7 @@
       "id": "json_parse",
       "passed": true,
       "details": {
-        "parsedFiles": 47
+        "parsedFiles": 57
       }
     },
     {
@@ -49,7 +49,8 @@
       "details": {
         "decisionRows": 14,
         "fixtureSpecifications": 22,
-        "executedUpdateFixtures": 0
+        "executedUpdateFixturesInOriginalV4Specification": 0,
+        "currentReferenceExecutionReportedSeparately": true
       }
     },
     {
@@ -78,10 +79,60 @@
       }
     },
     {
+      "id": "implementation_plan_references_and_dependencies",
+      "passed": true,
+      "details": {
+        "packages": 6,
+        "dependencyCycles": 0,
+        "runtimeCompletedByThisDesign": false
+      }
+    },
+    {
+      "id": "knowledge_update_execution_and_hash_binding",
+      "passed": true,
+      "details": {
+        "executedSyntheticChecks": 34,
+        "v4SpecificationsWithStructuralChecks": 22,
+        "realSourceExtractionTrials": 0,
+        "scope": "offline synthetic state/update/render-receipt checks only"
+      }
+    },
+    {
+      "id": "evaluation_execution_and_fixed_cohort",
+      "passed": true,
+      "details": {
+        "executedSyntheticChecks": 23,
+        "syntheticObservations": 10,
+        "variantResults": 20,
+        "liveAccuracyEstablished": false
+      }
+    },
+    {
+      "id": "historical_source_date_correction_record",
+      "passed": true,
+      "details": {
+        "sourceId": "FX4-S03",
+        "publicationDate": "1976-12-01",
+        "scope": "Recorded correction consistency; original cover was inspected separately."
+      }
+    },
+    {
+      "id": "implementation_seed_references_scope_and_corrections",
+      "passed": true,
+      "details": {
+        "offlineReferenceChecks": 91,
+        "materials": 4,
+        "stagingClaims": 18,
+        "sourceReferences": 16,
+        "productionClaims": 0,
+        "scope": "recorded_reference_and_scope_checks_not_semantic_or_app_accuracy"
+      }
+    },
+    {
       "id": "local_markdown_file_links",
       "passed": true,
       "details": {
-        "localLinksChecked": 313,
+        "localLinksChecked": 389,
         "broken": 0,
         "externalLinksFetched": false,
         "anchorFragmentsChecked": false
@@ -91,7 +142,7 @@
       "id": "research_manifest_hashes",
       "passed": true,
       "details": {
-        "inventoryFiles": 86,
+        "inventoryFiles": 97,
         "hashMismatches": 0,
         "excludedSelfAndGeneratedReport": [
           "integration-check.json",
@@ -103,18 +154,22 @@
       "id": "runtime_scope",
       "passed": true,
       "details": {
-        "baseCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+        "baseCommit": "c6339a2496f196d86cce3896ad0004ba767039be",
         "trackedRuntimeOrWorkflowFilesChanged": [],
-        "appJestRerun": false,
+        "localAppJestRerun": false,
         "liveImageEvaluations": 0
       }
     }
   ],
-  "passedGroups": 10,
+  "passedGroups": 15,
   "failedGroups": 0,
   "realImageEvaluations": 0,
   "imageIdentificationApiCalls": 0,
   "imageIdentificationAccuracy": null,
-  "appRuntimeImplementationCompleted": false,
+  "appRuntimeImplementationCompletedByThisDesign": false,
+  "upstreamRuntimeImplementation": {
+    "pullRequest": 73,
+    "commit": "c6339a2496f196d86cce3896ad0004ba767039be"
+  },
   "humanOrExpertApprovalRequiredByThisCheck": false
 }

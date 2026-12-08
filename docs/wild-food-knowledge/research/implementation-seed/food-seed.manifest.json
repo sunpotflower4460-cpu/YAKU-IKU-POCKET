@@ -1,0 +1,2719 @@
+{
+  "schemaVersion": "wild-food-b1-seed/1",
+  "title": "B1：4材料の出典から画面までのseed",
+  "createdAt": "2026-12-08T09:17:54+00:00",
+  "implementationState": "designed_staging_data_not_deployed",
+  "baseline": {
+    "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+    "tree": "60d341dbb56ab2f28efbe58ae34bae9f0f0588df",
+    "equivalentPriorCommit": "3b58503dec4c297ad6b14f71ab55f8bfee855fc9",
+    "catalogSnapshotPath": "scripts/data/current-catalog-taxa.json",
+    "researchIndexPath": "docs/wild-food-knowledge/research/evidence-corpus-index.json",
+    "researchIndexTopicCount": 53,
+    "selectedTopicIds": [
+      "F02",
+      "F10",
+      "F12",
+      "X02"
+    ]
+  },
+  "counts": {
+    "materialCards": 4,
+    "knowledgeClaims": 18,
+    "preparationRecords": 7,
+    "sourceRefs": 16,
+    "newCatalogPlants": 0,
+    "newResearchTopics": 0,
+    "productionPublishedClaims": 0,
+    "photosIncluded": 0,
+    "externalIdentificationApiCalls": 0,
+    "newExpertReviews": 0
+  },
+  "idContract": {
+    "foodMaterialId": "plain string in current KnowledgeClaim.context.materialId",
+    "foodMaterialPrefix": "food-material:",
+    "note": "現行yaku:materialはmedicinal_material用。食品材料をそこへ型偽装しない。最小FoodMaterialRecord補助型で接続する。"
+  },
+  "sourceSnapshots": [
+    {
+      "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+      "sha256": "4fa24e2c86dfd18e2eb3dc0fc81e5acf983ed07420b228a44ad01c8595c75544",
+      "bytes": 46181,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+      "sha256": "dcd775260f4cb71050eb4d185111a348b288b6e330cc26c048c4cbed3afd84e4",
+      "bytes": 69089,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "docs/wild-food-knowledge/research/evidence-corpus-index.json",
+      "sha256": "fc261ce66aedf347a9191168359acb5a1078d373913d081aea0bcdbcf29cbd05",
+      "bytes": 25285,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "scripts/data/current-catalog-taxa.json",
+      "sha256": "1aa846c9a05eebf790982f35676dce3d4f74cc12353aaf584c14a91eaaead02f",
+      "bytes": 34135,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/data/globalPlantBrain/taxonSeedRegistry.ts",
+      "sha256": "c9e3363816de848b2262b3388f1bf83f911e6f971186b42c62c89fb789e45933",
+      "bytes": 4482,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+      "sha256": "1c540669292ba70b23c367e5a5119cd8ab63d8fc119ffe650b70fdc2ddbd2f9e",
+      "bytes": 6075,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/knowledgeClaim.ts",
+      "sha256": "d3969a752a6dba14c1fd4e47faba4e5f754eddf968cad56141994bc47e605abe",
+      "bytes": 2326,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/sourceRef.ts",
+      "sha256": "3c032300783aa579539b7920972a767a127434aa7ec9265abc6ae9dddee2b125",
+      "bytes": 2710,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/provenance.ts",
+      "sha256": "101fad3ab9bec68b8e6e3c183203768d8b706cd3fecde6c4e7be04af7a1e0bcd",
+      "bytes": 1424,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/rights.ts",
+      "sha256": "bfe58fde675038ec162da6d1b79e368dae82edc3974b953756202e43ddc6664e",
+      "bytes": 2650,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/knowledgeLifecycle.ts",
+      "sha256": "28026379355e95cbf12375d1151e83932ccd6818c06093c708f598f0989d96d7",
+      "bytes": 4046,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    },
+    {
+      "path": "src/types/canonicalIds.ts",
+      "sha256": "2f4a9bf709679a6c73c9045a7ffd02c34e48dddbbf396b2823f368df308d0734",
+      "bytes": 4131,
+      "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417"
+    }
+  ],
+  "sourceRefs": [
+    {
+      "id": "yaku:source:b1-s001",
+      "title": "春の野草 スギナ",
+      "publisher": "国立科学博物館",
+      "url": "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/36_sugina.html",
+      "scope": [
+        "taxonomy",
+        "morphology",
+        "food_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001"
+    },
+    {
+      "id": "yaku:source:b1-s002",
+      "title": "食文化・春のかおり",
+      "publisher": "梅花女子大学 食文化学科ブログ",
+      "url": "https://blog.baika.ac.jp/detail/?id=952",
+      "scope": [
+        "food_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001",
+      "sourcePublishedAt": "2016-03-31"
+    },
+    {
+      "id": "yaku:source:b1-s003",
+      "title": "あさぎり町食生活改善推進員協議会レシピ集",
+      "publisher": "あさぎり町食生活改善推進員協議会・あさぎり町役場健康推進課",
+      "url": "https://www.town.asagiri.lg.jp/kiji0034089/3_4089_3_dl_q_44390_filelib_e17d49ecfe1ba58bb694c187b1644bef.pdf#page=14",
+      "scope": [
+        "food_use",
+        "traditional_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001"
+    },
+    {
+      "id": "yaku:source:b1-s004",
+      "title": "ハコベ（コハコベ）",
+      "publisher": "公益社団法人 日本薬学会",
+      "url": "https://www.pharm.or.jp/flowers/post_6.html",
+      "scope": [
+        "taxonomy",
+        "nomenclature"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001"
+    },
+    {
+      "id": "yaku:source:b1-s005",
+      "title": "吉野本葛、葛餅｜にっぽん伝統食図鑑",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/menu/yosino_honkuzu.html",
+      "scope": [
+        "food_use",
+        "traditional_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r003"
+    },
+    {
+      "id": "yaku:source:b1-s006",
+      "title": "葛餅 奈良県｜うちの郷土料理",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/kuzu_mochi_nara.html",
+      "scope": [
+        "food_use",
+        "traditional_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r003"
+    },
+    {
+      "id": "yaku:source:b1-s007",
+      "title": "農村の草花 冬のオンライン一般公開2023版：ツユクサ",
+      "publisher": "農研機構 農村工学研究部門",
+      "url": "https://www.naro.go.jp/event/files/naro_winter2023-nousonnokusabana-tsujo02.pdf#page=3",
+      "scope": [
+        "taxonomy",
+        "food_use",
+        "lookalike"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001",
+      "sourcePublishedAt": "2023",
+      "sourceVersion": "PDF sha256:e9dc15b0a962e0d20d1ae38950710f888257a96948b36e4bf4cbbba1692d403f"
+    },
+    {
+      "id": "yaku:source:b1-s008",
+      "title": "草くう先生の話⑩ ツユクサを食膳に（広報うまじ 第62号）",
+      "publisher": "馬路村教育委員会（広報うまじ発行）",
+      "url": "https://vill.umaji.lg.jp/wp/wp-content/uploads/2023/10/6b4adc279b5499d8b95eef693749964c.pdf#page=6",
+      "scope": [
+        "food_use",
+        "traditional_use"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001",
+      "sourcePublishedAt": "1976-12-01",
+      "sourceVersion": "issue62; PDF sha256:a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234"
+    },
+    {
+      "id": "yaku:source:b1-s009",
+      "title": "クズ｜薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003366.php",
+      "scope": [
+        "nomenclature"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001"
+    },
+    {
+      "id": "yaku:source:b1-s010",
+      "title": "Equisetum arvense L.｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:300073-2",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    },
+    {
+      "id": "yaku:source:b1-s011",
+      "title": "Stellaria media (L.) Vill.｜IPNI",
+      "publisher": "International Plant Names Index",
+      "url": "https://www.ipni.org/n/30072255-2",
+      "scope": [
+        "nomenclature"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r001"
+    },
+    {
+      "id": "yaku:source:b1-s012",
+      "title": "Stellaria media (L.) Vill.｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:159330-1/general-information",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    },
+    {
+      "id": "yaku:source:b1-s013",
+      "title": "Stellaria neglecta (Lej.) Weihe｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:159358-1",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    },
+    {
+      "id": "yaku:source:b1-s014",
+      "title": "Pueraria lobata (Willd.) Ohwi｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:214449-2",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    },
+    {
+      "id": "yaku:source:b1-s015",
+      "title": "Pueraria montana var. lobata｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:967441-1",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    },
+    {
+      "id": "yaku:source:b1-s016",
+      "title": "Commelina communis L.｜Plants of the World Online",
+      "publisher": "Royal Botanic Gardens, Kew",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:319150-2",
+      "scope": [
+        "taxonomy"
+      ],
+      "retrievedAt": "2026-12-08T09:17:54+00:00",
+      "rightsPolicyId": "yaku:rights-policy:b1-r004",
+      "sourceVersion": "Kew Names and Taxonomic Backbone / WCVP 2026 as displayed"
+    }
+  ],
+  "sourceMetadata": [
+    {
+      "sourceRefId": "yaku:source:b1-s001",
+      "researchAliases": [
+        "TASTE5-S02"
+      ],
+      "bodyLocator": "学名見出し、スギナとツクシの説明、食利用段落（抽出L1、L6–7、L12）",
+      "toolRefs": [
+        "turn372077610view1"
+      ],
+      "sourceLineage": {
+        "familyId": "kahaku_wild_p100_sugina",
+        "role": "museum_educational_description",
+        "upstreamReferencesChecked": false,
+        "sensoryTrial": false
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s002",
+      "researchAliases": [
+        "TASTE5-S03"
+      ],
+      "bodyLocator": "2016.03.31／関野の署名、下処理・佃煮・食味・量の注意（抽出L42、L47、L58–67）",
+      "toolRefs": [
+        "turn372077610view0"
+      ],
+      "sourceLineage": {
+        "familyId": "baika_sekino_tsukushi_2016",
+        "authorAsPrinted": "関野",
+        "role": "author_first_person_cooking_record",
+        "sensoryTrial": false,
+        "harvestStemCountIsNotPanelSize": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed",
+      "bodyCorrection": "頭の胞子とハカマという原文を、胞子嚢穂全体を除いたと自動で言い換えない。"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s003",
+      "researchAliases": [
+        "FX4-S04",
+        "R4-S10"
+      ],
+      "bodyLocator": "PDF14頁（0起算13）・印刷p26「ハコベ」紹介と「ハコベのごま和え」材料／作り方。製作欄はPDF17頁。",
+      "toolRefs": [
+        "turn253946883view3",
+        "turn372077610view2"
+      ],
+      "sourceLineage": {
+        "familyId": "asagiri_shokkai_recipe_hakobe",
+        "role": "local_recipe_and_activity_record",
+        "activityDate": "2018-03-24",
+        "publicationDateEstablished": false,
+        "universityCollaborationIsNotRecipeCertification": true,
+        "sensoryTrial": false
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s004",
+      "researchAliases": [
+        "FX4-S05",
+        "R4-S12"
+      ],
+      "bodyLocator": "学名見出し、本文第2段落のコハコベ・ミドリハコベの対応、署名（抽出L68、L78）",
+      "toolRefs": [
+        "turn221358799view2"
+      ],
+      "sourceLineage": {
+        "familyId": "pharm_hakobe_post6",
+        "authors": [
+          "高松智",
+          "磯田進"
+        ],
+        "role": "name_bridge_only",
+        "listedBooksAreNotIndependentlyCheckedSources": true,
+        "medicinalHarvestMonthsNotTransferredToFood": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s005",
+      "researchAliases": [
+        "FX4-S07"
+      ],
+      "bodyLocator": "食品概要・製造方法・主な食べ方（抽出L325、L332–335、L342–344）",
+      "toolRefs": [
+        "turn216318154view1",
+        "turn253946883view4"
+      ],
+      "sourceLineage": {
+        "familyId": "maff_yoshino_kuzu_culture",
+        "role": "official_food_culture_article",
+        "bodyPublisher": "農林水産省",
+        "separateRecipeProvider": "株式会社森野吉野葛本舗（末尾くず湯のみ）",
+        "independenceFromCompanionArticleEstablished": false
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s006",
+      "researchAliases": [
+        "FX4-S08"
+      ],
+      "bodyLocator": "歴史・由来／食習の機会や時季／飲食方法／材料・作り方・提供元（抽出L300–353）",
+      "toolRefs": [
+        "turn216318154view0"
+      ],
+      "sourceLineage": {
+        "familyId": "maff_yoshino_kuzu_culture",
+        "role": "official_article_with_attributed_recipe",
+        "bodyPublisher": "農林水産省",
+        "recipeProvider": "株式会社井上天極堂",
+        "photoProvider": "株式会社井上天極堂",
+        "articleRecipeAndPhotoRightsAreDistinct": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s007",
+      "researchAliases": [
+        "FX4-S02"
+      ],
+      "bodyLocator": "PDF3頁左・印刷p7、学名見出しと「人との関わり合い」。類似種欄は同頁。",
+      "toolRefs": [
+        "turn376509564view2",
+        "turn737222005search4"
+      ],
+      "sourceLineage": {
+        "familyId": "naro_nouson_no_kusabana_tsuyukusa",
+        "role": "institutional_educational_compilation",
+        "chain": [
+          "農村工学研究所／部門のメールマガジン",
+          "2023版合冊"
+        ],
+        "originalArticleIssue": null,
+        "originalArticleAuthor": null,
+        "compilationAndOriginalAreNotTwoIndependentTrials": true
+      },
+      "verification": "cached_official_pdf_page_image_reinspected_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed",
+      "access": {
+        "webOpen": "internal_error",
+        "priorPublicGetStatus": 200,
+        "currentNewDownloadPerformed": false,
+        "bytes": 37104304,
+        "sha256": "e9dc15b0a962e0d20d1ae38950710f888257a96948b36e4bf4cbbba1692d403f"
+      },
+      "ocrGuard": "本文は塩ひとつまみ／花付きの茎先。検索抜粋の誤字を採用しない。"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s008",
+      "researchAliases": [
+        "FX4-S03"
+      ],
+      "bodyLocator": "PDF1頁右上発行欄：昭和51年12月1日・第六十二号。PDF6頁上段の署名記事、食用部位・味・調理法。",
+      "toolRefs": [
+        "turn376509564view3",
+        "turn216318154view3",
+        "turn216318154view4"
+      ],
+      "sourceLineage": {
+        "familyId": "umaji_shimazaki_tsuyukusa_issue62",
+        "legacyFamilyIdAliases": [
+          "umaji_shimazaki_tsuyukusa_1988",
+          "umaji_shimazaki_tsuyukusa_1976"
+        ],
+        "authorAsPrinted": "島崎英夫（魚梁瀬）",
+        "role": "signed_historical_food_column",
+        "sensoryTrial": false,
+        "sampleSize": null
+      },
+      "verification": "current_public_pdf_get_and_cover_article_images_reinspected_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed",
+      "dateCorrectionId": "B1-CORR-001",
+      "access": {
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "retrievedAt": "2026-12-08T09:04:14.895475+00:00",
+        "bytes": 3770643,
+        "sha256": "a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234"
+      },
+      "publicationDateBasis": "表紙の実表示。URLの2023/10やPDF作成日時はスキャン公開側の日時。"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s009",
+      "researchAliases": [],
+      "bodyLocator": "クズと学名の見出し（抽出L6–8）。根由来澱粉は用途欄L65で文脈のみ照合。",
+      "toolRefs": [
+        "turn987770344view0"
+      ],
+      "sourceLineage": {
+        "familyId": "kumamoto_yakusodb_003366",
+        "role": "name_bridge_for_kuzu_material",
+        "sourceBooksNotChecked": true,
+        "excluded": [
+          "薬効の実践助言",
+          "市販葛粉全般についての現在の市場断定",
+          "薬用部位を食用部位へ転用"
+        ]
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s010",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn633319245view0"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "species_accepted",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s011",
+      "researchAliases": [],
+      "bodyLocator": "学名・発表文献・IPNI LSID（抽出L5–21）",
+      "toolRefs": [
+        "turn221358799view1"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "nomenclatural_record_not_accepted_taxon_opinion",
+        "currentCatalogIpniIdConfirmed": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s012",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn221358799view0"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "species_accepted",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s013",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn166780230view2"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "species_accepted",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s014",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn633319245view2"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "synonym",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s015",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn253946883view2"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "variety_accepted",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    },
+    {
+      "sourceRefId": "yaku:source:b1-s016",
+      "researchAliases": [],
+      "bodyLocator": "学名見出しとaccepted／synonymの本文。利用するのはKew Names and Taxonomic Backboneの名前・関係データ。",
+      "toolRefs": [
+        "turn633319245view1"
+      ],
+      "sourceLineage": {
+        "familyId": "kew_ipni_wcvp_2026",
+        "role": "species_accepted",
+        "taxonomyOpinionNotSpecimenIdentification": true
+      },
+      "verification": "primary_source_body_read_by_ai",
+      "originalFullTextEmbedded": false,
+      "sourcePhotosIncluded": false,
+      "imageReusePermission": "not_assessed_not_needed_for_text_seed"
+    }
+  ],
+  "rightsPolicies": [
+    {
+      "id": "yaku:rights-policy:b1-r001",
+      "licenseType": "not_established_for_source_fulltext_or_photos",
+      "commercialUse": "unknown",
+      "localStorage": "unknown",
+      "redistribution": "unknown",
+      "derivativeDatabase": "unknown",
+      "attributionRequired": true,
+      "shareAlike": false,
+      "aiRag": "unknown",
+      "aiEmbedding": "unknown",
+      "aiTraining": "unknown",
+      "aiEvaluation": "unknown",
+      "notes": "原資料本文・画像の包括再配布許諾を確認していないという記録。出典へのリンクと今回独自に書いた短い事実要約を同一資産と扱わない。",
+      "checkedAt": "2026-12-08T09:17:54+00:00",
+      "policyVersion": "B1-scope-policy/1"
+    },
+    {
+      "id": "yaku:rights-policy:b1-r002",
+      "licenseType": "project_authored_factual_summary_and_metadata",
+      "commercialUse": "allowed",
+      "localStorage": "allowed",
+      "redistribution": "allowed",
+      "derivativeDatabase": "allowed",
+      "attributionRequired": true,
+      "shareAlike": false,
+      "aiRag": "allowed",
+      "aiEmbedding": "unknown",
+      "aiTraining": "unknown",
+      "aiEvaluation": "allowed",
+      "notes": "今回作成した要約・構造化メタデータ・表示文のみの内部実装判断。第三者の全文・写真・図版・レシピの創作的表現は含まない。出典帰属と編集主体の表示を保持する。このallowをraw sourceの複製、外部AIへの全文投入、画像転用に使わない。第三者コンテンツへの新しいライセンス付与ではない。",
+      "checkedAt": "2026-12-08T09:17:54+00:00",
+      "policyVersion": "B1-scope-policy/1"
+    },
+    {
+      "id": "yaku:rights-policy:b1-r003",
+      "licenseType": "PDL1.0_where_MAFF_owns_content",
+      "commercialUse": "conditional",
+      "localStorage": "conditional",
+      "redistribution": "conditional",
+      "derivativeDatabase": "conditional",
+      "attributionRequired": true,
+      "shareAlike": false,
+      "aiRag": "unknown",
+      "aiEmbedding": "unknown",
+      "aiTraining": "unknown",
+      "aiEvaluation": "unknown",
+      "notes": "農水省の編集本文に適用される範囲に限る。出典・加工主体を表示し、第三者レシピ・画像・ロゴを別に扱う。本文に出典記載がある提供レシピの包括再利用をこのpolicyから推定しない。",
+      "checkedAt": "2026-12-08T09:17:54+00:00",
+      "policyVersion": "B1-scope-policy/1"
+    },
+    {
+      "id": "yaku:rights-policy:b1-r004",
+      "licenseType": "CC-BY-3.0_Kew_Names_and_Taxonomic_Backbone_only",
+      "commercialUse": "conditional",
+      "localStorage": "conditional",
+      "redistribution": "conditional",
+      "derivativeDatabase": "conditional",
+      "attributionRequired": true,
+      "shareAlike": false,
+      "aiRag": "unknown",
+      "aiEmbedding": "unknown",
+      "aiTraining": "unknown",
+      "aiEvaluation": "unknown",
+      "notes": "KewページSources欄のNames and Taxonomic Backboneに表示されたCC BY3.0。ページ中の写真や別提供元のFlora本文へ継承しない。出典と利用範囲を保持。",
+      "checkedAt": "2026-12-08T09:17:54+00:00",
+      "policyVersion": "B1-scope-policy/1"
+    }
+  ],
+  "rightsChecks": [
+    {
+      "policyId": "yaku:rights-policy:b1-r003",
+      "url": "https://www.maff.go.jp/j/use/link.html",
+      "locator": "1 コンテンツ利用、1)出典・加工表記、2)第三者権利・画像",
+      "toolRefs": [
+        "turn987770344view1"
+      ],
+      "checkedAt": "2026-12-08T09:17:54+00:00",
+      "supportingTermsUrl": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+      "supportingTermsLocator": "1、1.1、1.2",
+      "supportingToolRefs": [
+        "turn724093884view0"
+      ]
+    },
+    {
+      "policyId": "yaku:rights-policy:b1-r004",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:214449-2",
+      "locator": "Sources → Kew Names and Taxonomic Backbone（抽出L71–76）",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "toolRefs": [
+        "turn633319245view2"
+      ],
+      "checkedAt": "2026-12-08T09:17:54+00:00"
+    }
+  ],
+  "taxonBindings": [
+    {
+      "id": "b1-taxon-binding-001",
+      "taxonId": "yaku:taxon:p005",
+      "catalogScientificName": "Equisetum arvense",
+      "catalogRank": "species",
+      "productPlantIds": [
+        "p005",
+        "p009"
+      ],
+      "foodPresentationPlantId": "p009",
+      "basis": "catalog_alias_and_source_life_stage_relation",
+      "decision": "book_link_supported",
+      "sourceRefIds": [
+        "yaku:source:b1-s001",
+        "yaku:source:b1-s010"
+      ],
+      "externalRefs": [
+        {
+          "namespace": "POWO",
+          "role": "accepted_taxon_page",
+          "id": "urn:lsid:ipni.org:names:300073-2"
+        }
+      ],
+      "scope": "胞子茎のツクシと栄養茎のスギナは同種。食味は材料・調理単位に付ける。",
+      "forbiddenPropagation": [
+        "p005の栄養茎にp009胞子茎の食味を付与",
+        "p009を別canonical taxonとして新設"
+      ]
+    },
+    {
+      "id": "b1-taxon-binding-002",
+      "taxonId": "yaku:taxon:p017",
+      "catalogScientificName": "Stellaria media",
+      "catalogRank": "species",
+      "productPlantIds": [
+        "p017"
+      ],
+      "basis": "recipe_alternative_includes_catalog_species_via_name_bridge",
+      "decision": "book_link_supported_for_kohakobe_member",
+      "sourceRefIds": [
+        "yaku:source:b1-s003",
+        "yaku:source:b1-s004",
+        "yaku:source:b1-s011",
+        "yaku:source:b1-s012",
+        "yaku:source:b1-s013"
+      ],
+      "sourceMaterialAlternatives": [
+        {
+          "nameJa": "コハコベ",
+          "scientificName": "Stellaria media",
+          "taxonId": "yaku:taxon:p017"
+        },
+        {
+          "nameJa": "ミドリハコベ",
+          "scientificName": "Stellaria neglecta",
+          "taxonId": null,
+          "externalTaxonRef": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:159358-1"
+        }
+      ],
+      "externalRefs": [
+        {
+          "namespace": "IPNI",
+          "role": "catalog_nomenclatural_record",
+          "id": "30072255-2"
+        },
+        {
+          "namespace": "POWO",
+          "role": "accepted_taxon_page",
+          "id": "urn:lsid:ipni.org:names:159330-1"
+        }
+      ],
+      "scope": "資料は2種の代替材料。p017への接続はコハコベに限る。IPNI命名記録とPOWOの採用分類ページのIDを機械的に同一化しない。",
+      "forbiddenPropagation": [
+        "Stellaria neglectaをp017として登録",
+        "ウシハコベ・ハコベ属全体へ料理を拡張",
+        "薬用採取期3–6月をこの料理の旬とする"
+      ]
+    },
+    {
+      "id": "b1-taxon-binding-003",
+      "taxonId": "yaku:taxon:p006",
+      "catalogScientificName": "Pueraria lobata",
+      "catalogRank": "species",
+      "preferredNameAlreadyInCatalog": "Pueraria montana var. lobata",
+      "preferredRank": "variety",
+      "productPlantIds": [
+        "p006"
+      ],
+      "basis": "vernacular_material_name_bridge_and_existing_synonym_context",
+      "decision": "book_origin_link_supported_not_food_sample_identification",
+      "sourceRefIds": [
+        "yaku:source:b1-s005",
+        "yaku:source:b1-s009",
+        "yaku:source:b1-s014",
+        "yaku:source:b1-s015"
+      ],
+      "externalRefs": [
+        {
+          "namespace": "POWO",
+          "role": "synonym_page",
+          "id": "urn:lsid:ipni.org:names:214449-2"
+        },
+        {
+          "namespace": "POWO",
+          "role": "accepted_variety_page",
+          "id": "urn:lsid:ipni.org:names:967441-1"
+        }
+      ],
+      "scope": "資料の葛という材料名を植物園の学名表記で接続し、現在の採用名への関係を保持。食材の標本同定を新たに証明した意味ではない。",
+      "forbiddenPropagation": [
+        "Pueraria montana全体へ変種の食情報を拡張",
+        "根由来精製澱粉を生根・葉・つるのedible=trueに転換"
+      ]
+    },
+    {
+      "id": "b1-taxon-binding-004",
+      "taxonId": "yaku:taxon:p053",
+      "catalogScientificName": "Commelina communis",
+      "catalogRank": "species",
+      "productPlantIds": [
+        "p053"
+      ],
+      "basis": "scientific_name_in_food_source_matches_catalog_species",
+      "decision": "book_link_supported",
+      "sourceRefIds": [
+        "yaku:source:b1-s007",
+        "yaku:source:b1-s008",
+        "yaku:source:b1-s016"
+      ],
+      "externalRefs": [
+        {
+          "namespace": "POWO",
+          "role": "accepted_taxon_page",
+          "id": "urn:lsid:ipni.org:names:319150-2"
+        }
+      ],
+      "scope": "若い葉・茎先と歴史記事の上方茎をclaimごとに分ける。現代の全変種・全株の試食証明ではない。",
+      "forbiddenPropagation": [
+        "類似種欄のマルバツユクサ・トキワツユクサへ食情報を継承",
+        "類似種を根拠なく有毒種と呼ぶ"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "food-material:b1-m001",
+      "titleJa": "ツクシの胞子茎",
+      "taxonBindingId": "b1-taxon-binding-001",
+      "taxonId": "yaku:taxon:p005",
+      "part": "fertile_stem",
+      "lifeStage": "spore_bearing_shoot",
+      "processingState": "varies_by_preparation_record",
+      "stageMaturity": null,
+      "primaryPlantId": "p009",
+      "relatedPlantIds": [
+        "p005"
+      ],
+      "corpusTopicId": "F02",
+      "claimIds": [
+        "yaku:claim:b1-c001",
+        "yaku:claim:b1-c002",
+        "yaku:claim:b1-c003",
+        "yaku:claim:b1-c004",
+        "yaku:claim:b1-c005"
+      ],
+      "unknowns": [
+        "共通の最適成熟度",
+        "普遍的な下ゆで秒数",
+        "多量に相当する定量値"
+      ]
+    },
+    {
+      "id": "food-material:b1-m002",
+      "titleJa": "ハコベ料理の材料（コハコベ／ミドリハコベ）",
+      "taxonBindingId": "b1-taxon-binding-002",
+      "taxonId": null,
+      "taxonSetKind": "alternative_ingredients_not_synonyms_not_required_mixture",
+      "linkedCatalogTaxonIds": [
+        "yaku:taxon:p017"
+      ],
+      "part": null,
+      "lifeStage": null,
+      "processingState": "as_documented_in_recipe",
+      "primaryPlantId": "p017",
+      "relatedPlantIds": [],
+      "corpusTopicId": "F10",
+      "claimIds": [
+        "yaku:claim:b1-c006",
+        "yaku:claim:b1-c007",
+        "yaku:claim:b1-c008"
+      ],
+      "unknowns": [
+        "このレシピの厳密な使用部位",
+        "採取段階・時期",
+        "植物紹介の食味所感に対応する調理状態"
+      ]
+    },
+    {
+      "id": "food-material:b1-m003",
+      "titleJa": "クズの根から精製した澱粉",
+      "taxonBindingId": "b1-taxon-binding-003",
+      "taxonId": "yaku:taxon:p006",
+      "part": "root_derived_starch",
+      "lifeStage": null,
+      "processingState": "refined_food_starch",
+      "sourceProductName": "吉野本葛",
+      "primaryPlantId": "p006",
+      "relatedPlantIds": [],
+      "corpusTopicId": "F12",
+      "claimIds": [
+        "yaku:claim:b1-c009",
+        "yaku:claim:b1-c010",
+        "yaku:claim:b1-c011",
+        "yaku:claim:b1-c012",
+        "yaku:claim:b1-c013",
+        "yaku:claim:b1-c014"
+      ],
+      "unknowns": [
+        "任意の生根の家庭処理条件",
+        "野外採取の共通時季",
+        "市販商品個別の原料割合"
+      ]
+    },
+    {
+      "id": "food-material:b1-m004",
+      "titleJa": "ツユクサの若い葉・茎先と、記録にある上方の茎",
+      "taxonBindingId": "b1-taxon-binding-004",
+      "taxonId": "yaku:taxon:p053",
+      "part": null,
+      "partResolvedAtClaimLevel": true,
+      "lifeStage": null,
+      "processingState": "varies_by_source_part_and_recipe",
+      "variants": [
+        {
+          "id": "naro_young_parts",
+          "parts": [
+            "young_leaf",
+            "tender_shoot_tip"
+          ],
+          "sourceRefId": "yaku:source:b1-s007"
+        },
+        {
+          "id": "umaji_tender_upper_stem",
+          "parts": [
+            "tender_upper_stem"
+          ],
+          "sourceRefId": "yaku:source:b1-s008"
+        }
+      ],
+      "primaryPlantId": "p053",
+      "relatedPlantIds": [],
+      "corpusTopicId": "X02",
+      "claimIds": [
+        "yaku:claim:b1-c015",
+        "yaku:claim:b1-c016",
+        "yaku:claim:b1-c017",
+        "yaku:claim:b1-c018"
+      ],
+      "unknowns": [
+        "農研機構の記載材料そのものの味",
+        "歴史記事の味を述べた際の特定の調理法",
+        "全国共通の採取暦"
+      ]
+    }
+  ],
+  "preparations": [
+    {
+      "id": "yaku:preparation:b1-prep001",
+      "materialId": "food-material:b1-m001",
+      "kind": "recorded_dishes",
+      "labelJa": "卵とじ・三杯酢あえの紹介",
+      "sourceRefIds": [
+        "yaku:source:b1-s001"
+      ],
+      "descriptiveOperations": [
+        "袴・胞子嚢穂を除く"
+      ],
+      "quantitativeCookingProtocol": null,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep002",
+      "materialId": "food-material:b1-m001",
+      "kind": "author_cooking_record",
+      "labelJa": "関野による佃煮の記録",
+      "sourceRefIds": [
+        "yaku:source:b1-s002"
+      ],
+      "descriptiveOperations": [
+        "袴などの下処理",
+        "下ゆで",
+        "しょうゆ・酒・みりんによる佃煮"
+      ],
+      "sourceWordingForHeadTreatment": "頭の胞子とハカマ",
+      "wholeConeRemovalEstablished": false,
+      "quantitativeCookingProtocol": null,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep003",
+      "materialId": "food-material:b1-m002",
+      "kind": "local_recipe_summary",
+      "labelJa": "あさぎり町のハコベのごま和え",
+      "sourceRefIds": [
+        "yaku:source:b1-s003"
+      ],
+      "descriptiveOperations": [
+        "短く茹でるという記載",
+        "刻む",
+        "油で炒める",
+        "ごま調味料と乾燥小エビを加える"
+      ],
+      "quantitativeCookingProtocol": null,
+      "partNotSpecifiedByRecipe": true,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep004",
+      "materialId": "food-material:b1-m003",
+      "kind": "traditional_manufacturing_description",
+      "labelJa": "吉野本葛の精製",
+      "sourceRefIds": [
+        "yaku:source:b1-s005"
+      ],
+      "descriptiveOperations": [
+        "根から澱粉を取り出す",
+        "水さらし・沈殿を繰り返す",
+        "乾燥"
+      ],
+      "quantitativeCookingProtocol": null,
+      "homeDetoxificationProtocol": false,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep005",
+      "materialId": "food-material:b1-m003",
+      "kind": "attributed_recipe_summary",
+      "labelJa": "精製した吉野本葛から作る葛餅",
+      "sourceRefIds": [
+        "yaku:source:b1-s006"
+      ],
+      "recipeProvider": "株式会社井上天極堂",
+      "descriptiveOperations": [
+        "吉野本葛・水・砂糖を加熱",
+        "冷まして仕上げる"
+      ],
+      "startsFrom": "refined_food_ingredient",
+      "quantitativeCookingProtocol": null,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep006",
+      "materialId": "food-material:b1-m004",
+      "materialVariantId": "naro_young_parts",
+      "kind": "institutional_food_use_summary",
+      "labelJa": "若い葉・柔らかい茎先のおひたしなど",
+      "sourceRefIds": [
+        "yaku:source:b1-s007"
+      ],
+      "descriptiveOperations": [
+        "加熱と水さらしを伴う食利用"
+      ],
+      "exactOperationOrderNotNormalized": true,
+      "saladDoesNotImplyRaw": true,
+      "quantitativeCookingProtocol": null,
+      "specimenInstructions": false
+    },
+    {
+      "id": "yaku:preparation:b1-prep007",
+      "materialId": "food-material:b1-m004",
+      "materialVariantId": "umaji_tender_upper_stem",
+      "kind": "historical_dish_record",
+      "labelJa": "1976年の上方の柔らかい茎の料理記録",
+      "sourceRefIds": [
+        "yaku:source:b1-s008"
+      ],
+      "descriptiveOperations": [
+        "湯がいた材料の料理例"
+      ],
+      "leafHandling": "一般的な先端の葉を外す扱いと、筆者自身がそのまま調理する選択を記す。葉全般の食利用へ拡張しない。",
+      "quantitativeCookingProtocol": null,
+      "specimenInstructions": false
+    }
+  ],
+  "claimRecords": [
+    {
+      "record": {
+        "id": "yaku:claim:b1-c001",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m001",
+        "predicate": "botany.life_stage_relation",
+        "object": {
+          "textJa": "ツクシはスギナの胞子をつくる茎で、緑の栄養茎とは役割と姿が異なる。"
+        },
+        "context": {
+          "materialId": "food-material:b1-m001",
+          "jurisdiction": "JP",
+          "plantPart": "fertile_stem"
+        },
+        "evidenceClass": "descriptive",
+        "sourceRefIds": [
+          "yaku:source:b1-s001"
+        ],
+        "provenanceId": "yaku:provenance:b1-p001",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c002",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m001",
+        "predicate": "food.recorded_dishes",
+        "object": {
+          "textJa": "国立科学博物館は、袴と胞子嚢穂を外したツクシの卵とじや三杯酢あえを紹介している。",
+          "dishNamesJa": [
+            "卵とじ",
+            "三杯酢あえ"
+          ],
+          "documentedRemovedParts": [
+            "leaf_sheath",
+            "strobilus"
+          ]
+        },
+        "context": {
+          "materialId": "food-material:b1-m001",
+          "jurisdiction": "JP",
+          "plantPart": "fertile_stem",
+          "preparationId": "yaku:preparation:b1-prep001"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s001"
+        ],
+        "provenanceId": "yaku:provenance:b1-p002",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c003",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m001",
+        "predicate": "food.recorded_preparation",
+        "object": {
+          "textJa": "2016年の関野の調理記録では、袴などを処理して下ゆでしたツクシを、しょうゆ・酒・みりんで佃煮にしている。",
+          "durationSeconds": null,
+          "waterRatio": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m001",
+          "jurisdiction": "JP",
+          "plantPart": "fertile_stem",
+          "preparationId": "yaku:preparation:b1-prep002",
+          "timepoint": "2016-03-31"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s002"
+        ],
+        "provenanceId": "yaku:provenance:b1-p003",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "2016-03-31"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c004",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m001",
+        "predicate": "food.sensory_record",
+        "object": {
+          "textJa": "この佃煮について、関野は苦味・えぐ味と繊維を感じる食感を記している。",
+          "tasteDescriptorsJa": [
+            "苦味",
+            "えぐ味"
+          ],
+          "textureDescriptorsJa": [
+            "繊維を感じる食感"
+          ],
+          "attribution": "関野の2016年調理記録",
+          "sensoryTrial": false,
+          "sampleSize": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m001",
+          "jurisdiction": "JP",
+          "plantPart": "fertile_stem",
+          "preparationId": "yaku:preparation:b1-prep002",
+          "timepoint": "2016-03-31"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s002"
+        ],
+        "provenanceId": "yaku:provenance:b1-p004",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "2016-03-31"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c005",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m001",
+        "predicate": "food.source_caution",
+        "object": {
+          "textJa": "同じ記録には、多量に食べないようにという筆者の注意もある。具体的な量は記されていない。",
+          "attribution": "関野の記録",
+          "quantitativeLimit": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m001",
+          "jurisdiction": "JP",
+          "plantPart": "fertile_stem",
+          "timepoint": "2016-03-31"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s002"
+        ],
+        "provenanceId": "yaku:provenance:b1-p005",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "2016-03-31"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c006",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m002",
+        "predicate": "food.documented_material_scope",
+        "object": {
+          "textJa": "あさぎり町のごま和えは、材料にコハコベまたはミドリハコベを挙げている。",
+          "sourceCommonNameAlternatives": [
+            "コハコベ",
+            "ミドリハコベ"
+          ],
+          "exactPart": null,
+          "growthStage": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m002",
+          "jurisdiction": "JP",
+          "preparationId": "yaku:preparation:b1-prep003"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s003"
+        ],
+        "provenanceId": "yaku:provenance:b1-p006",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c007",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m002",
+        "predicate": "food.recorded_preparation",
+        "object": {
+          "textJa": "資料のごま和えは、茹でて刻む扱いに加え、油で炒め、ごま調味料と乾燥小エビで仕上げる料理である。",
+          "durationSeconds": null,
+          "waterRatio": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m002",
+          "jurisdiction": "JP",
+          "preparationId": "yaku:preparation:b1-prep003"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s003"
+        ],
+        "provenanceId": "yaku:provenance:b1-p007",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c008",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m002",
+        "predicate": "food.sensory_record",
+        "object": {
+          "textJa": "同資料のハコベ紹介は、癖の少ない味とシャキシャキした歯ごたえを挙げている。",
+          "tasteDescriptorsJa": [
+            "癖が少ない"
+          ],
+          "textureDescriptorsJa": [
+            "シャキシャキ"
+          ],
+          "attribution": "あさぎり町資料の植物紹介",
+          "exactCookedState": null,
+          "exactPart": null,
+          "sensoryTrial": false,
+          "sampleSize": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m002",
+          "jurisdiction": "JP"
+        },
+        "evidenceClass": "descriptive",
+        "sourceRefIds": [
+          "yaku:source:b1-s003"
+        ],
+        "provenanceId": "yaku:provenance:b1-p008",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c009",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.material_transformation",
+        "object": {
+          "textJa": "吉野本葛は、クズの根から取り出した澱粉を水さらしなどで精製した食品原料として紹介されている。",
+          "inputPlantPart": "root",
+          "outputFoodMaterial": "refined_starch"
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch",
+          "preparationId": "yaku:preparation:b1-prep004"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s005"
+        ],
+        "provenanceId": "yaku:provenance:b1-p009",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c010",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.recorded_dishes",
+        "object": {
+          "textJa": "精製した葛粉は、葛餅・葛切り・ごま豆腐や料理のとろみ付けに用いられる。",
+          "dishNamesJa": [
+            "葛餅",
+            "葛切り",
+            "ごま豆腐"
+          ],
+          "culinaryFunction": "thickening"
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s005"
+        ],
+        "provenanceId": "yaku:provenance:b1-p010",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c011",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.sensory_record",
+        "object": {
+          "textJa": "農林水産省の伝統食紹介は、葛粉から作る葛餅の口当たりを滑らかと記している。",
+          "textureDescriptorsJa": [
+            "滑らかな口当たり"
+          ],
+          "sensoryTarget": "prepared_kuzu_mochi",
+          "sensoryTrial": false,
+          "sampleSize": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch"
+        },
+        "evidenceClass": "descriptive",
+        "sourceRefIds": [
+          "yaku:source:b1-s005"
+        ],
+        "provenanceId": "yaku:provenance:b1-p011",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c012",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.serving_condition_and_texture",
+        "object": {
+          "textJa": "奈良県の葛餅紹介では、冷やした場合の弾力と、できたてで中心に温かみを残す場合の食感を区別している。",
+          "sensoryTarget": "prepared_kuzu_mochi",
+          "servingVariants": [
+            "cooled",
+            "freshly_prepared_warm_center"
+          ],
+          "controlledComparison": false
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch"
+        },
+        "evidenceClass": "descriptive",
+        "sourceRefIds": [
+          "yaku:source:b1-s006"
+        ],
+        "provenanceId": "yaku:provenance:b1-p012",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c013",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.typed_season",
+        "object": {
+          "textJa": "資料にある冬は葛粉を精製する製法の時季で、葛餅自体は年間を通して食べるものとして紹介されている。",
+          "manufacturingSeason": "winter",
+          "dishConsumptionSeason": "all_year",
+          "wildHarvestSeason": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s006"
+        ],
+        "provenanceId": "yaku:provenance:b1-p013",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c014",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m003",
+        "predicate": "food.recorded_preparation",
+        "object": {
+          "textJa": "井上天極堂提供の掲載レシピは、精製された吉野本葛を水・砂糖と加熱し、冷まして葛餅に仕上げる。",
+          "recipeProvider": "株式会社井上天極堂",
+          "startsFrom": "refined_food_ingredient"
+        },
+        "context": {
+          "materialId": "food-material:b1-m003",
+          "jurisdiction": "JP",
+          "plantPart": "root_derived_starch",
+          "preparationId": "yaku:preparation:b1-prep005"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s006"
+        ],
+        "provenanceId": "yaku:provenance:b1-p014",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c015",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m004",
+        "predicate": "food.part_and_recorded_preparation",
+        "object": {
+          "textJa": "農研機構は、ツユクサの若い葉や柔らかい茎先を、加熱と水さらしを伴うおひたしなどの材料として紹介している。",
+          "materialVariantId": "naro_young_parts",
+          "taste": null,
+          "durationSeconds": null,
+          "waterRatio": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m004",
+          "jurisdiction": "JP",
+          "plantPart": "young_leaf_and_tender_shoot_tip",
+          "preparationId": "yaku:preparation:b1-prep006"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s007"
+        ],
+        "provenanceId": "yaku:provenance:b1-p015",
+        "status": "source_validated",
+        "temporalRole": "current_status",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c016",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m004",
+        "predicate": "food.historical_part_and_season",
+        "object": {
+          "textJa": "1976年の馬路村広報で、島崎英夫は春から秋に伸びる枝の上方の柔らかい茎を食利用の対象に挙げている。",
+          "materialVariantId": "umaji_tender_upper_stem",
+          "reportedSeason": [
+            "spring",
+            "summer",
+            "autumn"
+          ],
+          "locale": "魚梁瀬の筆者による記事",
+          "nationalHarvestCalendar": false,
+          "leafHandling": "先端の葉を外す一般的扱いと、そのまま調理する筆者の選択を区別する"
+        },
+        "context": {
+          "materialId": "food-material:b1-m004",
+          "jurisdiction": "JP",
+          "plantPart": "tender_upper_stem",
+          "timepoint": "1976-12-01"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s008"
+        ],
+        "provenanceId": "yaku:provenance:b1-p016",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "1976-12-01"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c017",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m004",
+        "predicate": "food.sensory_record",
+        "object": {
+          "textJa": "その上方の茎を、島崎英夫は淡泊な味と記している。味を述べた時の特定の調理条件は示されていない。",
+          "materialVariantId": "umaji_tender_upper_stem",
+          "tasteDescriptorsJa": [
+            "淡泊"
+          ],
+          "attribution": "島崎英夫・広報うまじ第62号（1976-12-01）",
+          "exactCookedState": null,
+          "sensoryTrial": false,
+          "sampleSize": null
+        },
+        "context": {
+          "materialId": "food-material:b1-m004",
+          "jurisdiction": "JP",
+          "plantPart": "tender_upper_stem",
+          "timepoint": "1976-12-01"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s008"
+        ],
+        "provenanceId": "yaku:provenance:b1-p017",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "1976-12-01"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "record": {
+        "id": "yaku:claim:b1-c018",
+        "subjectType": "food_material",
+        "subjectId": "food-material:b1-m004",
+        "predicate": "food.historical_dishes",
+        "object": {
+          "textJa": "同記事には、おひたし・和え物・煮びたし・みそ汁の具という料理の記録がある。",
+          "materialVariantId": "umaji_tender_upper_stem",
+          "dishNamesJa": [
+            "おひたし",
+            "和え物",
+            "煮びたし",
+            "みそ汁の具"
+          ]
+        },
+        "context": {
+          "materialId": "food-material:b1-m004",
+          "jurisdiction": "JP",
+          "plantPart": "tender_upper_stem",
+          "preparationId": "yaku:preparation:b1-prep007",
+          "timepoint": "1976-12-01"
+        },
+        "evidenceClass": "cultural_record",
+        "sourceRefIds": [
+          "yaku:source:b1-s008"
+        ],
+        "provenanceId": "yaku:provenance:b1-p018",
+        "status": "source_validated",
+        "temporalRole": "historical_record",
+        "createdAt": "2026-12-08T09:17:54+00:00",
+        "evaluatedAt": "2026-12-08T09:17:54+00:00",
+        "realityTime": "1976-12-01"
+      },
+      "version": 1,
+      "stage": "staging",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    }
+  ],
+  "provenance": [
+    {
+      "id": "yaku:provenance:b1-p001",
+      "sourceRefIds": [
+        "yaku:source:b1-s001"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p002",
+      "sourceRefIds": [
+        "yaku:source:b1-s001"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p003",
+      "sourceRefIds": [
+        "yaku:source:b1-s002"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p004",
+      "sourceRefIds": [
+        "yaku:source:b1-s002"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p005",
+      "sourceRefIds": [
+        "yaku:source:b1-s002"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p006",
+      "sourceRefIds": [
+        "yaku:source:b1-s003"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p007",
+      "sourceRefIds": [
+        "yaku:source:b1-s003"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p008",
+      "sourceRefIds": [
+        "yaku:source:b1-s003"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p009",
+      "sourceRefIds": [
+        "yaku:source:b1-s005"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p010",
+      "sourceRefIds": [
+        "yaku:source:b1-s005"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p011",
+      "sourceRefIds": [
+        "yaku:source:b1-s005"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p012",
+      "sourceRefIds": [
+        "yaku:source:b1-s006"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p013",
+      "sourceRefIds": [
+        "yaku:source:b1-s006"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p014",
+      "sourceRefIds": [
+        "yaku:source:b1-s006"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p015",
+      "sourceRefIds": [
+        "yaku:source:b1-s007"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p016",
+      "sourceRefIds": [
+        "yaku:source:b1-s008"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p017",
+      "sourceRefIds": [
+        "yaku:source:b1-s008"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    },
+    {
+      "id": "yaku:provenance:b1-p018",
+      "sourceRefIds": [
+        "yaku:source:b1-s008"
+      ],
+      "rightsPolicyId": "yaku:rights-policy:b1-r002",
+      "transformation": "summarized",
+      "agents": [
+        {
+          "id": "ai-assistant:photo_evidence",
+          "kind": "ai_model",
+          "label": "一次資料の本文・ページ画像を確認したAIによる構造化"
+        }
+      ],
+      "extractionActivityId": "B1-seed-primary-source-to-screen",
+      "createdAt": "2026-12-08T09:17:54+00:00"
+    }
+  ],
+  "evidenceBindings": [
+    {
+      "claimId": "yaku:claim:b1-c001",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s001",
+          "bodyLocator": "学名見出しとスギナ／ツクシの説明（L1、L6–7）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "TASTE5-F02-C02",
+          "jsonPointer": "/claims/1"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "同種という関係と、材料の部位・形態の一致を別に判定する。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c002",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s001",
+          "bodyLocator": "食利用段落（L12）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "TASTE5-F02-C02",
+          "jsonPointer": "/claims/1"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "この紹介の条件。すべてのツクシ料理に共通する唯一の処理手順とはしない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c003",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s002",
+          "bodyLocator": "下処理から佃煮の記録（L58–62）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "TASTE5-F02-C03",
+          "jsonPointer": "/claims/2"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "原文の頭の胞子を胞子嚢穂全体と同一視しない。"
+      ],
+      "correctionIds": [
+        "B1-CORR-002"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c004",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s002",
+          "bodyLocator": "佃煮の食味を述べる一文（L66）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "TASTE5-F02-C03",
+          "jsonPointer": "/claims/2"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "佃煮の所感。生の胞子茎、全成熟段階、栄養茎へ一般化しない。",
+        "採取88本を試食者数としない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c005",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s002",
+          "bodyLocator": "食味の次の注意文（L67）"
+        }
+      ],
+      "researchRefs": [],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "規制・定量的毒性試験・画像からの安全判定へ変換しない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c006",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s003",
+          "bodyLocator": "PDF14頁・印刷p26「ハコベのごま和え」材料欄"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-H01",
+          "jsonPointer": "/records/1/claims/0"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "2種は同義名ではない。p017はコハコベとして接続。",
+        "未記載部位を若葉・全草と補完しない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c007",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s003",
+          "bodyLocator": "PDF14頁・印刷p26「ハコベのごま和え」作り方"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-H02",
+          "jsonPointer": "/records/1/claims/1"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "料理名から非加熱や単なる和え物と推測しない。",
+        "短く茹でる記載に独自の秒数を与えない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c008",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s003",
+          "bodyLocator": "PDF14頁・印刷p26「ハコベ」紹介欄"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-H03",
+          "jsonPointer": "/records/1/claims/2"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "隣のごま和えの試食実験値とは扱わない。",
+        "部位未記載でも帰属付きの紹介文は読める。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c009",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s005",
+          "bodyLocator": "食品概要・製造方法（L325、L332–335）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K01",
+          "jsonPointer": "/records/2/claims/0"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "根と精製した食品原料を別の状態として扱う。",
+        "伝統的な製法の記述を採取した根の家庭用安全処理手順に変えない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c010",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s005",
+          "bodyLocator": "主な食べ方（L342–344）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K02",
+          "jsonPointer": "/records/2/claims/1"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "対象は精製澱粉。植物全体の食利用属性ではない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c011",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s005",
+          "bodyLocator": "食品概要（L325）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K03",
+          "jsonPointer": "/records/2/claims/2"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "滑らかさは料理に帰属し、粉や生根そのものの食感にしない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c012",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s006",
+          "bodyLocator": "飲食方法（L309–310）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K04",
+          "jsonPointer": "/records/2/claims/3"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "異なる提供条件の紹介。温度の数値や一般的な優劣を生成しない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c013",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s006",
+          "bodyLocator": "歴史・由来（L302）と食習の機会や時季（L305–307）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K05",
+          "jsonPointer": "/records/2/claims/4"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "製造時季と採取時季と料理の季節を同じseasonへ潰さない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c014",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s006",
+          "bodyLocator": "材料・作り方・レシピ提供元名（L317–353）"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-K06",
+          "jsonPointer": "/records/2/claims/5"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "レシピ全文・写真は複製せず、料理の事実を独自に要約して原文へ案内する。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c015",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s007",
+          "bodyLocator": "PDF3頁左・印刷p7「人との関わり合い」"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-T02",
+          "jsonPointer": "/records/0/claims/1"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "原文の工程順序を新しい詳細レシピへ正規化しない。",
+        "別記の花付き茎先の天ぷらはこの材料claimに混ぜない。"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c016",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s008",
+          "bodyLocator": "PDF6頁上段「食用部位は」から春〜秋の段落。年月はPDF1頁右上。"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-T04",
+          "jsonPointer": "/records/0/claims/3"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "1976年の署名記事の対象。現代の全国共通収穫暦へ変換しない。"
+      ],
+      "correctionIds": [
+        "B1-CORR-001"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c017",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s008",
+          "bodyLocator": "PDF6頁上段・季節の説明に続く味の一文。署名は同欄末尾。"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-T05",
+          "jsonPointer": "/records/0/claims/4"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "同じ植物でも若葉・全草の味へ一般化しない。",
+        "調理条件未記載は味の記録自体を隠す理由にしない。"
+      ],
+      "correctionIds": [
+        "B1-CORR-001"
+      ]
+    },
+    {
+      "claimId": "yaku:claim:b1-c018",
+      "sourcePassages": [
+        {
+          "sourceRefId": "yaku:source:b1-s008",
+          "bodyLocator": "PDF6頁上段「調理法は」段落"
+        }
+      ],
+      "researchRefs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+          "commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+          "id": "FX4-T06",
+          "jsonPointer": "/records/0/claims/5"
+        }
+      ],
+      "validationMeaning": "AIが原資料の該当箇所と主張の対応を確認。食材標本・個体の同定、官能実測、専門家審査の意味ではない。",
+      "publicationDecision": "eligible_for_book_with_stated_scope",
+      "specimenActionDecision": "not_inferred",
+      "scopeConstraints": [
+        "歴史的な筆者の利用例。別資料の若葉料理と同じ処理条件だと仮定しない。"
+      ],
+      "correctionIds": [
+        "B1-CORR-001"
+      ]
+    }
+  ],
+  "screenCards": [
+    {
+      "id": "b1-card-001",
+      "materialId": "food-material:b1-m001",
+      "title": "ツクシの胞子茎を料理した記録",
+      "primaryPlantId": "p009",
+      "relatedPlantIds": [
+        "p005"
+      ],
+      "sections": [
+        {
+          "label": "どの部分の話？",
+          "claimIds": [
+            "yaku:claim:b1-c001"
+          ]
+        },
+        {
+          "label": "料理と下処理の記録",
+          "claimIds": [
+            "yaku:claim:b1-c002",
+            "yaku:claim:b1-c003"
+          ]
+        },
+        {
+          "label": "記録にある味・食感",
+          "claimIds": [
+            "yaku:claim:b1-c004"
+          ]
+        },
+        {
+          "label": "資料に添えられた注意",
+          "claimIds": [
+            "yaku:claim:b1-c005"
+          ]
+        }
+      ],
+      "bookContextLine": "胞子茎の話。緑の栄養茎とは分けて読む。",
+      "candidateContextLine": "候補のツクシに関連する、胞子茎の料理記録。",
+      "relatedPresentationContextLine": "同じ植物の別の姿：ツクシの胞子茎の料理記録。",
+      "sourceCredit": "国立科学博物館／関野「食文化・春のかおり」（梅花女子大学、2016年）をもとにYAKU-IKU-POCKETが要約。"
+    },
+    {
+      "id": "b1-card-002",
+      "materialId": "food-material:b1-m002",
+      "title": "コハコベに関する料理と食感",
+      "primaryPlantId": "p017",
+      "relatedPlantIds": [],
+      "sections": [
+        {
+          "label": "資料の材料名",
+          "claimIds": [
+            "yaku:claim:b1-c006"
+          ]
+        },
+        {
+          "label": "料理の記録",
+          "claimIds": [
+            "yaku:claim:b1-c007"
+          ]
+        },
+        {
+          "label": "紹介されている味・食感",
+          "claimIds": [
+            "yaku:claim:b1-c008"
+          ]
+        }
+      ],
+      "bookContextLine": "材料にコハコベかミドリハコベを選ぶ町の料理記録。ここではコハコベに接続。",
+      "candidateContextLine": "コハコベ候補に関連する料理記録。資料の2種の材料指定も表示する。",
+      "sourceCredit": "あさぎり町食生活改善推進員協議会・町健康推進課のレシピ集をもとにYAKU-IKU-POCKETが要約。学名の対応は日本薬学会・IPNI／Kewを参照。"
+    },
+    {
+      "id": "b1-card-003",
+      "materialId": "food-material:b1-m003",
+      "title": "クズから生まれる葛粉と葛餅",
+      "primaryPlantId": "p006",
+      "relatedPlantIds": [],
+      "sections": [
+        {
+          "label": "植物から食品原料へ",
+          "claimIds": [
+            "yaku:claim:b1-c009"
+          ]
+        },
+        {
+          "label": "料理",
+          "claimIds": [
+            "yaku:claim:b1-c010",
+            "yaku:claim:b1-c014"
+          ]
+        },
+        {
+          "label": "葛餅の食感",
+          "claimIds": [
+            "yaku:claim:b1-c011",
+            "yaku:claim:b1-c012"
+          ]
+        },
+        {
+          "label": "製造と食べる季節",
+          "claimIds": [
+            "yaku:claim:b1-c013"
+          ]
+        }
+      ],
+      "bookContextLine": "ここで扱う材料は、根から取り出して精製した澱粉。",
+      "candidateContextLine": "クズ候補からたどる、精製された葛粉の食文化。写真の部位そのものの食利用とは別。",
+      "sourceCredit": "農林水産省「にっぽん伝統食図鑑」「うちの郷土料理」をもとにYAKU-IKU-POCKETが要約。葛餅レシピの提供元は井上天極堂。"
+    },
+    {
+      "id": "b1-card-004",
+      "materialId": "food-material:b1-m004",
+      "title": "ツユクサの若い材料と食の記録",
+      "primaryPlantId": "p053",
+      "relatedPlantIds": [],
+      "sections": [
+        {
+          "label": "若い葉・茎先の利用",
+          "claimIds": [
+            "yaku:claim:b1-c015"
+          ]
+        },
+        {
+          "label": "1976年の筆者記録：上方の茎",
+          "claimIds": [
+            "yaku:claim:b1-c016",
+            "yaku:claim:b1-c017",
+            "yaku:claim:b1-c018"
+          ]
+        }
+      ],
+      "bookContextLine": "農研機構の紹介と1976年の筆者記録を、部位ごとに読む。",
+      "candidateContextLine": "ツユクサ候補に関連する若い材料の知識と、上方の茎についての歴史記録。",
+      "sourceCredit": "農研機構「農村の草花」／島崎英夫「ツユクサを食膳に」（広報うまじ第62号、1976年12月1日）をもとにYAKU-IKU-POCKETが要約。"
+    }
+  ],
+  "renderContract": {
+    "generalKnowledgeRequires": [
+      "production-promoted scoped claim",
+      "resolvable sourceRef and evidence locator",
+      "scope-preserving display"
+    ],
+    "generalKnowledgeDoesNotRequire": [
+      "photo",
+      "observation history",
+      "expert_verified",
+      "recorded material origin",
+      "all 53 topics ready",
+      "two sources per claim"
+    ],
+    "candidateChanges": [
+      "candidate context line",
+      "stage/material relevance line",
+      "links back to source and book"
+    ],
+    "candidateDoesNotChange": [
+      "source statement text",
+      "source attribution",
+      "historical date",
+      "fact publication eligibility"
+    ],
+    "candidateCannotProduce": [
+      "edible=true",
+      "safe_to_eat",
+      "toxic_lookalikes_ruled_out",
+      "dose or detoxification completion"
+    ],
+    "currentPageIntegration": "app/plant/[id].tsx: 「暮らしに活かす」のlatestScan条件分岐より前で一般知識を表示。読める知識を旧PlantUse.food gate2に再投入しない。",
+    "relatedStageRule": "p009→primary card。p005→related-material cardとして胞子茎の見出しを維持。canonical taxon一致だけでcurrent material一致としない。",
+    "missingAttributeRule": "味の調理条件や部位が未記載ならその属性に表示。出典付き料理記録や他の部位の知識を隠さない。",
+    "oneSharedContextNote": "ここにあるのは資料上の植物・食材の知識です。撮影した株を食用・薬用に使えるかは、画像識別だけでは確定しません。",
+    "poisonousLookalikeStatus": "このseedでは追加評価していない。既存の根拠付き混同ルールを別レイヤーで合成する。未収集を危険種なしと表示しない。",
+    "sourceAvailabilityAfterPromotion": "原サイトの一時障害だけで保存済みの事実要約を全消去しない。引用リンク状態を更新し、根拠内容の変更・撤回・誤りは依存claim単位で見直す。"
+  },
+  "localHolds": [
+    {
+      "materialId": "food-material:b1-m001",
+      "fields": [
+        "universal_dose",
+        "universal_boiling_duration",
+        "vegetative_stem_taste"
+      ],
+      "restOfCard": "readable"
+    },
+    {
+      "materialId": "food-material:b1-m002",
+      "fields": [
+        "exact_part",
+        "stage",
+        "taste_cooking_state"
+      ],
+      "restOfCard": "readable_with_source_attribution"
+    },
+    {
+      "materialId": "food-material:b1-m003",
+      "fields": [
+        "raw_root_edibility",
+        "home_detoxification_protocol"
+      ],
+      "restOfCard": "refined_starch_and_dish_knowledge_readable"
+    },
+    {
+      "materialId": "food-material:b1-m004",
+      "fields": [
+        "naro_part_taste",
+        "historical_sensory_cooking_state",
+        "national_harvest_calendar"
+      ],
+      "restOfCard": "readable_as_scoped_current_description_and_historical_record"
+    }
+  ],
+  "correctionIds": [
+    "B1-CORR-001",
+    "B1-CORR-002"
+  ],
+  "executed": {
+    "sourceBodyChecks": true,
+    "catalogMappingReview": true,
+    "manifestValidation": "see food-seed-validation.json",
+    "repositoryEdits": false,
+    "uiImplementation": false,
+    "uiSmokeTest": false,
+    "externalIdentificationApi": false,
+    "fieldConsumptionTest": false,
+    "expertReviewRequested": false,
+    "photoLicenseTransfer": false
+  }
+}

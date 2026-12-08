@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "b1-research-corrections/1",
+  "baselineCommit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+  "createdAt": "2026-12-08T09:17:54+00:00",
+  "corrections": [
+    {
+      "id": "B1-CORR-001",
+      "kind": "publication_date_correction",
+      "sourceAlias": "FX4-S03",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+      "oldValue": "1988-07",
+      "correctedValue": "1976-12-01",
+      "oldFamilyId": "umaji_shimazaki_tsuyukusa_1988",
+      "correctedFamilyId": "umaji_shimazaki_tsuyukusa_issue62",
+      "preserveAsAlias": "umaji_shimazaki_tsuyukusa_1988",
+      "affectedResearchClaimIds": [
+        "FX4-T04",
+        "FX4-T05",
+        "FX4-T06"
+      ],
+      "basis": "同一URLをHTTP 200で再取得。表紙右上は昭和51年12月1日発行／第六十二号。",
+      "articleLocator": "PDF6頁上段、署名島崎英夫（魚梁瀬）",
+      "url": "https://vill.umaji.lg.jp/wp/wp-content/uploads/2023/10/6b4adc279b5499d8b95eef693749964c.pdf#page=6",
+      "bytes": 3770643,
+      "sha256": "a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234",
+      "unchangedSupport": [
+        "記事本文の食用部位",
+        "筆者の味の所感",
+        "料理記録",
+        "筆者名"
+      ],
+      "notAPublicationDate": [
+        "URLの2023/10",
+        "PDFの2023年作成日時"
+      ],
+      "originalPdfRedistributed": false,
+      "repositoryCorrectionId": "FX5-CORR-01",
+      "draftFamilyIdAlias": "umaji_shimazaki_tsuyukusa_1976"
+    },
+    {
+      "id": "B1-CORR-002",
+      "kind": "narrowed_anatomical_interpretation",
+      "sourceAlias": "TASTE5-S03",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+      "affectedResearchClaimIds": [
+        "TASTE5-F02-C02",
+        "TASTE5-F02-C03"
+      ],
+      "sourceWording": "頭の胞子とハカマ",
+      "correction": "梅花ブログ単独から、胞子嚢穂全体の除去までは構造化しない。国立科学博物館の別料理の胞子嚢穂除去とは分ける。",
+      "unchangedSupport": [
+        "下ゆで後の佃煮",
+        "しょうゆ・酒・みりん",
+        "苦味・えぐ味・繊維の所感"
+      ],
+      "url": "https://blog.baika.ac.jp/detail/?id=952",
+      "locator": "L58–66"
+    }
+  ],
+  "appliedInDesignRevision": "2026-12-08.6",
+  "currentResearchCorrectionsApplied": true
+}

@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 DOC = Path(__file__).resolve().parents[1]
 REPO = DOC.parents[1]
 RESEARCH = DOC / 'research'
-BASE_COMMIT = 'a3c8c216f5cefdcfd534e45b6bc2acbd637817cb'
+BASE_COMMIT = 'c6339a2496f196d86cce3896ad0004ba767039be'
 
 
 def sha256(path):
@@ -132,7 +132,9 @@ def main():
             assert all(len(r) == len(data[columns]) for r in values)
         assert data['execution']['fixtureExecutionStatus'] == 'specifications_only_not_run'
         assert data['execution']['updateJobsExecuted'] == 0
-        return {'decisionRows': 14, 'fixtureSpecifications': 22, 'executedUpdateFixtures': 0}
+        return {'decisionRows': 14, 'fixtureSpecifications': 22,
+                'executedUpdateFixturesInOriginalV4Specification': 0,
+                'currentReferenceExecutionReportedSeparately': True}
     check('knowledge_update_specification_structure', update_contract)
 
     def photographs():
@@ -189,6 +191,123 @@ def main():
                 'scope': 'previously_executed_synthetic_UI_policy_suite_not_real_image_accuracy'}
     check('ui_policy_execution_report', ui_report)
 
+    def implementation_plan():
+        plan = read_json(DOC / 'implementation-plan.json')
+        assert plan['design_revision'] == '2026-12-08.6'
+        assert not plan['runtime_changes_in_this_design_revision']
+        packages = {item['id']: item for item in plan['packages']}
+        assert set(packages) == {'B1', 'B2', 'C1', 'U1', 'C2', 'N1'}
+        assert len(plan['packages']) == 6
+        for item in packages.values():
+            assert item['status_at_design'] == 'upstream_implementation_present_followup_contracts_pending'
+            assert item['already_implemented_in_pr73']
+            assert set(item['depends_on']) <= packages.keys()
+            assert item['evidence']
+            for path in item['references']:
+                assert (DOC / path).is_file(), path
+        visited, active = set(), set()
+
+        def visit(key):
+            assert key not in active, ('dependency_cycle', key)
+            if key in visited:
+                return
+            active.add(key)
+            for dependency in packages[key]['depends_on']:
+                visit(dependency)
+            active.remove(key)
+            visited.add(key)
+        for key in packages:
+            visit(key)
+        assert plan['completion_contract']['required_units'] == ['B1', 'B2', 'C1', 'U1', 'C2']
+        assert plan['receipt']['not_selected_allowed_only'] == ['N1']
+        return {'packages': 6, 'dependencyCycles': 0,
+                'runtimeCompletedByThisDesign': False}
+    check('implementation_plan_references_and_dependencies', implementation_plan)
+
+    def update_report():
+        report = read_json(RESEARCH / 'knowledge-update-check.json')
+        assert report['status'] == 'passed'
+        assert report['tests_executed'] == report['tests_passed'] == 34
+        assert report['failures'] == report['errors'] == 0
+        assert len(report['tests']) == 34
+        assert report['existing_specifications_with_reference_checks'] == 22
+        assert all(c['semantic_source_assessment'] == 'not_implemented_or_validated'
+                   for c in report['coverage'])
+        for name, expected in report['code_sha256'].items():
+            assert sha256(DOC / 'reference/knowledge-update' / name) == expected, name
+        assert report['input_sha256']['09_KNOWLEDGE_UPDATES.md'] == sha256(DOC / '09_KNOWLEDGE_UPDATES.md')
+        assert report['input_sha256']['2026-12-08-knowledge-update-contract.json'] == sha256(RESEARCH / '2026-12-08-knowledge-update-contract.json')
+        assert report['image_identification_api_calls'] == 0
+        assert report['actual_source_documents_automatically_validated'] == 0
+        return {'executedSyntheticChecks': 34, 'v4SpecificationsWithStructuralChecks': 22,
+                'realSourceExtractionTrials': 0, 'scope': report['scope']}
+    check('knowledge_update_execution_and_hash_binding', update_report)
+
+    def evaluation_report():
+        report = read_json(RESEARCH / 'evaluation-reference-check.json')
+        summary = read_json(RESEARCH / 'synthetic-evaluation-report.json')
+        code = DOC / 'reference/evaluation/evaluate.py'
+        inputs = DOC / 'reference/evaluation/synthetic-observations.json'
+        assert report['passed'] == len(report['checks']) == 23 and report['failed'] == 0
+        assert report['real_images_evaluated'] == report['image_api_calls'] == 0
+        for item in (report, summary):
+            assert item['code_sha256'] == sha256(code)
+            assert item['input_file_sha256'] == sha256(inputs)
+        assert summary['measurement_status'] == 'synthetic_calculation_only'
+        assert not summary['application_accuracy_established']
+        metrics = summary['partitions'][0]['species_metrics']
+        assert [metrics['baseline'][k] for k in ('N', 'D_observed', 'C_observed', 'W_observed')] == [10, 6, 4, 2]
+        assert [metrics['after'][k] for k in ('N', 'D_observed', 'C_observed', 'W_observed')] == [10, 7, 5, 2]
+        assert summary['partitions'][0]['paired']['correct_to_wrong'] == 1
+        assert summary['partitions'][0]['paired']['nonwrong_to_wrong'] == 2
+        original = read_json(RESEARCH / '2026-12-08-evaluation-measures.json')['synthetic_fixture']['records']
+        payload = read_json(inputs)
+        assert payload['provenance']['source_sha256'] == sha256(RESEARCH / '2026-12-08-evaluation-measures.json')
+        assert len(payload['cohort']) == len(original) == 10 and len(payload['results']) == 20
+        return {'executedSyntheticChecks': 23, 'syntheticObservations': 10,
+                'variantResults': 20, 'liveAccuracyEstablished': False}
+    check('evaluation_execution_and_fixed_cohort', evaluation_report)
+
+    def publication_correction():
+        data = read_json(RESEARCH / '2026-12-08-food-expansion.json')
+        source = next(s for s in data['sources'] if s['id'] == 'FX4-S03')
+        assert source['publication_date'] == '1976-12-01'
+        correction = source['metadata_corrections'][0]
+        assert correction['previous_value'] == '1988-07'
+        assert correction['kind'] == 'our_previous_metadata_reading_error_not_publisher_retraction'
+        assert correction['raw_document_sha256'] == 'a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234'
+        assert correction['raw_document_bytes'] == 3770643
+        return {'sourceId': 'FX4-S03', 'publicationDate': '1976-12-01',
+                'scope': 'Recorded correction consistency; original cover was inspected separately.'}
+    check('historical_source_date_correction_record', publication_correction)
+
+    def implementation_seed():
+        directory = RESEARCH / 'implementation-seed'
+        report = read_json(directory / 'food-seed-validation.json')
+        seed = read_json(directory / 'food-seed.manifest.json')
+        corrections = read_json(directory / 'research-corrections.json')
+        assert report['status'] == 'passed'
+        assert report['passed'] == report['checks'] == len(report['details']) == 91
+        assert all(item['passed'] for item in report['details'])
+        assert report['manifestSha256'] == sha256(directory / 'food-seed.manifest.json')
+        assert report['correctionsSha256'] == sha256(directory / 'research-corrections.json')
+        assert report['validatorSha256'] == sha256(directory / 'validate_food_seed.py')
+        assert not report['uiOrIdentificationAccuracyTest']
+        assert len(seed['materials']) == 4 and len(seed['claimRecords']) == 18
+        assert all(item['stage'] == 'staging' for item in seed['claimRecords'])
+        assert seed['counts']['productionPublishedClaims'] == 0
+        source = next(x for x in seed['sourceMetadata'] if x['sourceRefId'] == 'yaku:source:b1-s008')
+        current = next(x for x in read_json(RESEARCH / '2026-12-08-food-expansion.json')['sources'] if x['id'] == 'FX4-S03')
+        assert source['sourceLineage']['familyId'] == current['source_lineage']['family_id']
+        assert corrections['currentResearchCorrectionsApplied']
+        taste = read_json(RESEARCH / '2026-12-08-taste-and-stage-followup.json')
+        assert 'B1-CORR-002' in {item['id'] for item in taste['corrections']}
+        assert seed['counts']['externalIdentificationApiCalls'] == 0
+        return {'offlineReferenceChecks': 91, 'materials': 4, 'stagingClaims': 18,
+                'sourceReferences': 16, 'productionClaims': 0,
+                'scope': 'recorded_reference_and_scope_checks_not_semantic_or_app_accuracy'}
+    check('implementation_seed_references_scope_and_corrections', implementation_seed)
+
     def links():
         count = 0
         broken = []
@@ -232,17 +351,18 @@ def main():
         changed = result.stdout.splitlines()
         assert not changed, changed
         return {'baseCommit': BASE_COMMIT, 'trackedRuntimeOrWorkflowFilesChanged': changed,
-                'appJestRerun': False, 'liveImageEvaluations': 0}
+                'localAppJestRerun': False, 'liveImageEvaluations': 0}
     check('runtime_scope', runtime_unchanged)
 
     report = {
-        'designRevision': '2026-12-08.5', 'checkedOn': '2026-12-08',
+        'designRevision': '2026-12-08.6', 'checkedOn': '2026-12-08',
         'purpose': 'design_handoff_integrity_not_botanical_or_app_accuracy',
         'checks': checks, 'passedGroups': sum(c['passed'] for c in checks),
         'failedGroups': sum(not c['passed'] for c in checks),
         'realImageEvaluations': 0, 'imageIdentificationApiCalls': 0,
         'imageIdentificationAccuracy': None,
-        'appRuntimeImplementationCompleted': False,
+        'appRuntimeImplementationCompletedByThisDesign': False,
+        'upstreamRuntimeImplementation': {'pullRequest': 73, 'commit': BASE_COMMIT},
         'humanOrExpertApprovalRequiredByThisCheck': False,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,8 @@
 # 野草の食と見分けを学ぶアプリ — 実装設計
 
-更新: **2026-12-08、統合第5版・実装接続追補**。状態: **利用者の方針に基づく実装設計・調査資料・表示ルールの参照実装。アプリ機能の実装完了を表すものではない。**
+更新: **2026-12-08、統合第6版・実装実行条件と初期データの追補**。状態: **利用者の方針に基づく実装設計・調査資料・表示ルールの参照実装。アプリ機能の実装完了を表すものではない。**
+
+PR #73で食のブック等の基礎機能が実装済み。[現在地](IMPLEMENTATION_STATUS.md)の成功範囲を維持し、今回の追補は[残る実装条件](research/2026-12-08-pr73-delta.md)に適用する。
 
 ## 目指す体験
 
@@ -31,7 +33,21 @@
 | [09_KNOWLEDGE_UPDATES.md](09_KNOWLEDGE_UPDATES.md) | 自動取り込み・重複排除・出典更新と、主張単位での公開・再評価 |
 | [10_EVALUATION_AND_FAILURE_TRIAGE.md](10_EVALUATION_AND_FAILURE_TRIAGE.md) | 由来の分かる写真、実画像評価、誤りからの改善選択、検証費用 |
 | [11_IMPLEMENTATION_CONTRACTS.md](11_IMPLEMENTATION_CONTRACTS.md) | 主張固有の出典、写真なし記事、訂正の伝達、読書中の撮影状態、遅い応答、評価APIの入力条件 |
+| [12_IMPLEMENTATION_EXECUTION.md](12_IMPLEMENTATION_EXECUTION.md) | 初期seed、保存・非同期・更新・集計の実行契約と完了証拠 |
 | [research/README.md](research/README.md) | これまでの調査、51項目の比較表、今回の追加調査、適用上の限界 |
+
+## 第6版の実装引き渡し
+
+[そのまま渡せる着手指示](AI_IMPLEMENTATION_PROMPT.md) を入口に、[第12章](12_IMPLEMENTATION_EXECUTION.md) と [機械可読の実装計画](implementation-plan.json) へ接続した。PR #73のB1/B2/C1/C2/N1/U1の基礎実装を維持し、[差分監査](research/2026-12-08-pr73-delta.md)から残る実装条件と完了証拠へ進める。
+
+- [初期seed](research/implementation-seed/README.md)：既存調査から選んだ4材料・18主張・16出典参照を、現行分類・原資料の箇所・表示文へ接続するstaging入力。91件の検査は参照と範囲の整合性を確認した数である。
+- [実行経路の追加監査](research/2026-12-08-runtime-implementation-plan.md)：同意と遅延応答、非永続draft、保存ID、書込み失敗、共通知識表示の契約。
+- [更新参照](reference/knowledge-update/README.md) と [評価参照](reference/evaluation/README.md)：正規化済みの合成入力を使う実行検査。本文抽出や実画像精度の検証とは別。
+- FX4-S03の発行日を、表紙画像の再確認により **1988-07から1976-12-01へ訂正**した。旧値と理由を[追補の訂正履歴](research/2026-12-08-food-expansion.md)へ残し、時点・帰属・表示文を更新した。
+
+梅花女子大学のツクシ記事についても、原文の「頭の胞子」を穂全体の除去まで広げた構造化を訂正し、料理別の条件と食味の所感を保った。訂正前の値は[履歴](research/implementation-seed/research-corrections.json)で追える。
+
+この版の追加差分は設計・調査・参照コードであり、統合済みPR #73のアプリ本体・公開・実画像評価を変更していない。詳細な実行範囲は[統合レポート](research/integration-check.json)で確認する。
 
 ## 方針と裁量
 
@@ -73,11 +89,11 @@
 - チャットで作成したPR #64/#65のレビュー、評価・費用計画、出典付き13食記録、知識変換仕様、実写真取得例を [v3原本](research/pr64-pr65-v3/README.md) として取り込んだ。元の35ファイルのハッシュを保持し、現在の設計と優先関係を第8章に明記した。
 - 51行とv3の13記録には12件の重なりがある。追補のツユクサとv3のアシタバを含め、[調査索引](research/evidence-corpus-index.json) は53テーマ。これは食用承認数や生物学的な種数ではない。
 - [食情報の追補](research/2026-12-08-food-expansion.md) はツユクサ1項目と、既存のハコベ・クズ・オオバコ3項目。検索抜粋の誤読、二種の料理名、精製澱粉と生の根、記述者の味の所感を分けた。
-- [現行の表示参照](reference/ui-policy/decision_reference_notes.md) は、第4版の共有・選択保持の45件に、部位未記載と出典検査の4件を加え、合計49件の検査を実行した。出典更新の22件のfixtureは仕様段階。両者を実行済み試験として合算しない。
+- [現行の表示参照](reference/ui-policy/decision_reference_notes.md) は、第4版の共有・選択保持の45件に、部位未記載と出典検査の4件を加え、合計49件の検査を実行した。出典更新の旧22件は元の仕様として保持し、第6版ではその構造・状態部分と追加12条件の計34件を更新参照で実行した。原資料の意味抽出や実アプリの更新処理を検証した件数とはしない。
 - 新しい [写真2件](research/photo-trace/README.md) は、CC BY 4.0の利用条件と観察・同定履歴まで追跡した。PR #71で同梱した画像はv3のCC0画像と合わせて4枚。先行する別調査の19枚の取得・閲覧記録とは区別する。固定した実画像評価への採用は0観察、識別API呼び出しは0回。
 - チャット資料の統合ではmain `a3c8c216f5cefdcfd534e45b6bc2acbd637817cb` までを取り込んだ。第8〜10章と参照資料を既存の統合ガイドから接続し、実行時コードは変更していない。
 
 
 **この設計追加では実行時のコード、判定条件、データの公開状態、同意、保存形式を変更していない。実画像による現行アプリの精度・追加撮影の効果も未測定。**
 
-統合資料と表示参照の検証は [integration-check.json](research/integration-check.json)、今回の接続追補は[第11章](11_IMPLEMENTATION_CONTRACTS.md)と[実装の現在地](IMPLEMENTATION_STATUS.md)を参照する。
+統合資料と表示参照の検証は [integration-check.json](research/integration-check.json)、今回の接続追補は[第11章](11_IMPLEMENTATION_CONTRACTS.md)・[第12章](12_IMPLEMENTATION_EXECUTION.md)と[実装の現在地](IMPLEMENTATION_STATUS.md)を参照する。

@@ -1,0 +1,415 @@
+{
+  "status": "passed",
+  "scope": "offline synthetic state/update/render-receipt checks only",
+  "tests_executed": 34,
+  "tests_passed": 34,
+  "failures": 0,
+  "errors": 0,
+  "existing_specifications_with_reference_checks": 22,
+  "coverage": [
+    {
+      "spec_id": "KUR-01",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_01_snippet_does_not_unpublish_siblings",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-02",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_02_one_source_is_enough",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-03",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_03_original_and_translation_one_lineage",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-04",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_04_narrow_taxon_related_reading",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-05",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_05_short_render_cannot_drop_prerequisite",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-06",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_06_summary_scope_and_method_chain_preserved",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-07",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_07_unavailable_keeps_last_valid_publication",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-08",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_08_304_does_not_mean_new_assessment",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-09",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_09_footer_only_change_keeps_semantic_revision",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-10",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_10_same_quote_changed_context_rechecks",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-11",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_11_correction_is_local_and_replacement_is_new_version",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-12",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_12_attributed_tastes_coexist",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-13",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_13_culture_and_hazard_coexist",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-14",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_14_source_changes_during_staging_rejected_atomically",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-15",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_15_old_export_stays_historical_new_share_changes",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-16",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_16_taxonomy_change_only_relevant_dependencies",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-17",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_17_ai_label_without_support_cannot_publish",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-18",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_18_cycle_terminates_and_keeps_bundle",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-19",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_19_semantic_query_and_unknown_lineage_preserved",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-20",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_20_no_budget_reuses_cache_without_gate",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-21",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_21_correction_can_remove_overwarning",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    },
+    {
+      "spec_id": "KUR-22",
+      "structural_reference_tests": [
+        {
+          "test": "test_KUR_22_304_does_not_override_changed_assessment_versions",
+          "status": "passed"
+        }
+      ],
+      "semantic_source_assessment": "not_implemented_or_validated",
+      "status": "executed_reference_scope"
+    }
+  ],
+  "tests": [
+    {
+      "test": "test_KUR_01_snippet_does_not_unpublish_siblings",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_02_one_source_is_enough",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_03_original_and_translation_one_lineage",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_04_narrow_taxon_related_reading",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_05_short_render_cannot_drop_prerequisite",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_06_summary_scope_and_method_chain_preserved",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_07_unavailable_keeps_last_valid_publication",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_08_304_does_not_mean_new_assessment",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_09_footer_only_change_keeps_semantic_revision",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_10_same_quote_changed_context_rechecks",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_11_correction_is_local_and_replacement_is_new_version",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_12_attributed_tastes_coexist",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_13_culture_and_hazard_coexist",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_14_source_changes_during_staging_rejected_atomically",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_15_old_export_stays_historical_new_share_changes",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_16_taxonomy_change_only_relevant_dependencies",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_17_ai_label_without_support_cannot_publish",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_18_cycle_terminates_and_keeps_bundle",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_19_semantic_query_and_unknown_lineage_preserved",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_20_no_budget_reuses_cache_without_gate",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_21_correction_can_remove_overwarning",
+      "status": "passed"
+    },
+    {
+      "test": "test_KUR_22_304_does_not_override_changed_assessment_versions",
+      "status": "passed"
+    },
+    {
+      "test": "test_X01_stale_transport_cannot_replace_newer_source_or_undo_notice",
+      "status": "passed"
+    },
+    {
+      "test": "test_X02_mixed_prerequisite_revision_rejected_without_partial_commit",
+      "status": "passed"
+    },
+    {
+      "test": "test_X03_bad_requirement_type_or_material_rejected",
+      "status": "passed"
+    },
+    {
+      "test": "test_X04_publication_cas_and_retired_revision_monotonicity",
+      "status": "passed"
+    },
+    {
+      "test": "test_X05_valid_independent_support_survives_original_withdrawal",
+      "status": "passed"
+    },
+    {
+      "test": "test_X06_late_copy_does_not_resurrect_withdrawn_lineage",
+      "status": "passed"
+    },
+    {
+      "test": "test_X07_scope_correction_updates_search_and_text_in_one_snapshot",
+      "status": "passed"
+    },
+    {
+      "test": "test_X08_common_method_withdrawal_propagates_to_two_materials",
+      "status": "passed"
+    },
+    {
+      "test": "test_X09_claim_mutation_cannot_reuse_old_assessment_receipt",
+      "status": "passed"
+    },
+    {
+      "test": "test_X10_invalid_sequence_or_304_without_cache_rejected",
+      "status": "passed"
+    },
+    {
+      "test": "test_X11_late_assessed_notice_after_newer_transport",
+      "status": "passed"
+    },
+    {
+      "test": "test_X12_notice_redelivery_idempotent_but_changed_meaning_rejected",
+      "status": "passed"
+    }
+  ],
+  "actual_source_documents_automatically_validated": 0,
+  "retrieval_jobs_executed": 0,
+  "new_paid_api_calls": 0,
+  "image_identification_api_calls": 0,
+  "expert_reviews": 0,
+  "app_runtime_files_changed": false,
+  "accuracy_measurements": null,
+  "not_implemented": [
+    "source retrieval/OCR/extraction and semantic entailment checks",
+    "verification that lineage/taxonomy/notice inputs are factually correct",
+    "natural-language contradiction and duplicate-claim discovery",
+    "rights-policy engine and representation-specific permission changes",
+    "database/process-crash transaction recovery and distributed locks",
+    "actual app routing/storage/UI/share/accessibility adapters",
+    "external copy recall or automatic observation re-identification"
+  ],
+  "code_sha256": {
+    "test_knowledge_update_reference.py": "bfbaeb4fc34f0912cbae0105daf84b2c691cddba41ae275ef0104fa1b6162328",
+    "knowledge_update_reference.py": "75062218190a5750baa0ae961308e26c44d40533d728ee16d9479c38bba88e33"
+  },
+  "input_sha256": {
+    "2026-12-08-knowledge-update-contract.json": "2973dd3384b84b36687005704a61e7c480690a77ff89093bb5d0ea35488d31a8",
+    "09_KNOWLEDGE_UPDATES.md": "34853bbeebeb7b3676464dc262696c8fbfdd668891d8e85d44058aabd98f855d"
+  }
+}
