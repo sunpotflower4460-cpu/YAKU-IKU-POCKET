@@ -1,0 +1,280 @@
+{
+  "patch_schema_version": "food-evidence-keyed-delta-1",
+  "reviewed_at": "2026-12-08",
+  "apply_to": "revision-deliverables/food_evidence.json",
+  "expected_base_sha256": "da03e95eb70582cba1311df0788d7ec6836ed2cb290b9b963a4929642c8edd80",
+  "mutates_existing_deliverables_in_this_task": true,
+  "source_updates": [
+    {
+      "operation": "replace_source_by_id",
+      "source_id": "taga_nobiru",
+      "expected_old": {
+        "id": "taga_nobiru",
+        "title": "多賀町文化財関係資料・参考資料の食文化表",
+        "publisher": "多賀町",
+        "url": "https://www.town.taga.lg.jp/cmsfiles/contents/0000001/1545/tagabunka-02.pdf#page=64",
+        "section": "PDF64ページ・菅原／保月のノビル行",
+        "evidence_kind": "municipal_regional_food_record",
+        "short_quote": "葉や球根を茹でて酢味噌和え",
+        "limits": "検索索引に原表を確認。PDF本文の直接openは取得エラー。地域の食べ方の記録として採用し、公開前に同じ表を再取得できると望ましい。",
+        "retrieval_status": "indexed_passage_only",
+        "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned",
+        "publication_status": "hold_specific_claim_until_body_retrieved"
+      },
+      "replacement": {
+        "id": "taga_nobiru",
+        "title": "多賀町文化財保存活用地域計画2・参考資料の郷土食／方言表",
+        "publisher": "多賀町",
+        "url": "https://www.town.taga.lg.jp/material/files/group/11/tagabunka-02.pdf#page=64",
+        "section": "PDF64ページ（冊子172ページ）：萱原／保月のノビル行。PDF67・69ページ（冊子175・177ページ）：保月の方言。",
+        "evidence_kind": "municipal_regional_food_record",
+        "short_quote": "葉や球根を茹でて酢味噌和え",
+        "limits": "地域の食用記録。茹で時間・量・毒性残留や採取個体の安全性は検証していない。旧検索索引は萱原を菅原と誤認していたため訂正。",
+        "retrieval_status": "full_pdf_body_verified",
+        "verification_method": "Official current page link followed; PDF bytes retrieved and SHA-256 stored; native PDF text and page 64 screenshot checked; no new expert review commissioned",
+        "publication_status": "source_passage_verified",
+        "previous_url": "https://www.town.taga.lg.jp/cmsfiles/contents/0000001/1545/tagabunka-02.pdf#page=64",
+        "discovery_page": "https://www.town.taga.lg.jp/akebonopark/tagachoritsubunkazaicenter/1/1/1/626.html",
+        "source_artifact_sha256": "693c9474ce1df5f1b5b3c5f02cfc142e829927102fc59d85dd4185c5d5bdd817",
+        "source_artifact_pages": 79
+      }
+    }
+  ],
+  "claim_updates": [
+    {
+      "operation": "replace_claim_at_path",
+      "plant_id": "food_nobiru",
+      "path": [
+        "documented_food_use",
+        0
+      ],
+      "expected_old": {
+        "text": "食用となる鱗茎を自治体図鑑が紹介。多賀町の食文化表には葉・球根を茹でた酢味噌和え等を記録。",
+        "source_ids": [
+          "noda_nobiru",
+          "taga_nobiru"
+        ],
+        "publication_status": "needs_full_text_retrieval"
+      },
+      "replacement": {
+        "text": "食用となる鱗茎を自治体図鑑が紹介。多賀町の食文化表には葉・球根を茹でた酢味噌和え等を記録。",
+        "source_ids": [
+          "noda_nobiru",
+          "taga_nobiru"
+        ],
+        "publication_status": "source_passage_verified",
+        "evidence_locator": {
+          "source_id": "taga_nobiru",
+          "pdf_page": 64,
+          "printed_page": 172,
+          "row_key": "食材=ノビル; 地区=萱原または保月",
+          "note": "原資料の該当行を確認。地区名は萱原。"
+        }
+      },
+      "release_pending": true,
+      "reason": "Full current official PDF confirms the scoped statement; correct 萱原 where needed."
+    },
+    {
+      "operation": "replace_claim_at_path",
+      "plant_id": "food_nobiru",
+      "path": [
+        "parts",
+        1
+      ],
+      "expected_old": {
+        "text": "葉と球根",
+        "source_ids": [
+          "taga_nobiru"
+        ],
+        "context": "多賀町菅原の地域料理の表記。球根は出典語で、ノビルの地下器官は鱗茎。",
+        "publication_status": "needs_full_text_retrieval"
+      },
+      "replacement": {
+        "text": "葉と球根",
+        "source_ids": [
+          "taga_nobiru"
+        ],
+        "context": "多賀町萱原の地域料理の表記。球根は出典語で、ノビルの地下器官は鱗茎。",
+        "publication_status": "source_passage_verified",
+        "evidence_locator": {
+          "source_id": "taga_nobiru",
+          "pdf_page": 64,
+          "printed_page": 172,
+          "row_key": "食材=ノビル; 地区=萱原または保月",
+          "note": "原資料の該当行を確認。地区名は萱原。"
+        }
+      },
+      "release_pending": true,
+      "reason": "Full current official PDF confirms the scoped statement; correct 萱原 where needed."
+    },
+    {
+      "operation": "replace_claim_at_path",
+      "plant_id": "food_nobiru",
+      "path": [
+        "preparation",
+        0
+      ],
+      "expected_old": {
+        "text": "地域記録では葉・球根を茹でて酢味噌和えにする。別地区には味噌和えやジャガイモと煮る記録。",
+        "source_ids": [
+          "taga_nobiru"
+        ],
+        "purpose": "regional_recipe_record",
+        "limits": "茹でる時間、量、成分残留の条件は資料にない。",
+        "publication_status": "needs_full_text_retrieval"
+      },
+      "replacement": {
+        "text": "地域記録では葉・球根を茹でて酢味噌和えにする。別地区には味噌和えやジャガイモと煮る記録。",
+        "source_ids": [
+          "taga_nobiru"
+        ],
+        "purpose": "regional_recipe_record",
+        "limits": "茹でる時間、量、成分残留の条件は資料にない。",
+        "publication_status": "source_passage_verified",
+        "evidence_locator": {
+          "source_id": "taga_nobiru",
+          "pdf_page": 64,
+          "printed_page": 172,
+          "row_key": "食材=ノビル; 地区=萱原または保月",
+          "note": "原資料の該当行を確認。地区名は萱原。"
+        }
+      },
+      "release_pending": true,
+      "reason": "Full current official PDF confirms the scoped statement; correct 萱原 where needed."
+    },
+    {
+      "operation": "replace_claim_at_path",
+      "plant_id": "food_nobiru",
+      "path": [
+        "regional_historical_cultivation_context",
+        0
+      ],
+      "expected_old": {
+        "text": "野田市では野原・道ばた・公園等にみられる身近な植物として紹介。多賀町菅原では4月頃の料理、保月ではネンブリ・ノノヘリという呼称を記録。",
+        "source_ids": [
+          "noda_nobiru",
+          "taga_nobiru"
+        ],
+        "publication_status": "needs_full_text_retrieval"
+      },
+      "replacement": {
+        "text": "野田市では野原・道ばた・公園等にみられる身近な植物として紹介。多賀町萱原では4月頃の料理、保月ではネンブリ・ノノヘリという呼称を記録。",
+        "source_ids": [
+          "noda_nobiru",
+          "taga_nobiru"
+        ],
+        "publication_status": "source_passage_verified",
+        "evidence_locator": {
+          "source_id": "taga_nobiru",
+          "pdf_page": 64,
+          "printed_page": 172,
+          "row_key": "食材=ノビル; 地区=萱原または保月",
+          "note": "原資料の該当行を確認。地区名は萱原。"
+        }
+      },
+      "release_pending": true,
+      "reason": "Full current official PDF confirms the scoped statement; correct 萱原 where needed."
+    }
+  ],
+  "source_additions": [
+    {
+      "id": "kayashima_2022_nobiru",
+      "title": "山野草ノビル（Allium macrostemon Bunge）の嗜好特性とDPPHラジカル消去活性",
+      "publisher": "一般社団法人 日本家政学会／著者所属：佐賀大学等",
+      "authors": [
+        "萱島知子",
+        "福田伸二",
+        "大島一里"
+      ],
+      "url": "https://doi.org/10.11428/jhej.73.31",
+      "full_text_url": "https://www.jstage.jst.go.jp/article/jhej/73/1/73_31/_pdf",
+      "section": "日本家政学会誌 73(1), 31–38 (2022)。2実験方法（1）試料、（2）味覚応答、（3）官能評価；3実験結果。",
+      "evidence_kind": "peer_reviewed_primary_food_sensory_and_sensor_study",
+      "short_quote": null,
+      "limits": "佐賀大学で栽培・5月収穫の試料と特定条件の実験。味覚センサーと大学生の官能評価を分ける。処理条件を一般的な安全調理時間へ変換しない。DPPH等の試験管内指標を人の健康効果に転記しない。",
+      "retrieval_status": "full_pdf_body_verified",
+      "verification_method": "Publisher full text and methods inspected; no new expert review commissioned",
+      "publication_status": "source_passage_verified"
+    }
+  ],
+  "claim_additions": [
+    {
+      "operation": "append_claim",
+      "plant_id": "food_nobiru",
+      "path": [
+        "taste_texture",
+        "items"
+      ],
+      "record": {
+        "claim_id": "food_nobiru_sensor_2022",
+        "text": "ノビル鱗茎の試料では、3分間茹でたものの味覚センサー応答は未加熱より渋味・苦味が低く、旨味が高かった。",
+        "source_ids": [
+          "kayashima_2022_nobiru"
+        ],
+        "part": "鱗茎",
+        "preparation_context": "実験条件：鱗茎重量の30倍量の純水で沸騰後3分。抽出・希釈した試料のセンサー応答。",
+        "measurement_method": "TS-5000Z味覚センサー（人工脂質膜の応答）",
+        "evidence_scope": "instrumental_measurement_specific_material_and_protocol",
+        "not_a_general_recipe": true,
+        "not_a_safety_or_detoxification_claim": true,
+        "publication_status": "source_passage_verified"
+      }
+    },
+    {
+      "operation": "append_claim",
+      "plant_id": "food_nobiru",
+      "path": [
+        "taste_texture",
+        "items"
+      ],
+      "record": {
+        "claim_id": "food_nobiru_sensory_2022",
+        "text": "1・2・3分の茹で条件を比較した大学生19名の官能評価では、長く茹でた鱗茎の好ましさの順位が高く、辛味・匂いが弱いほど好まれる傾向が示された。",
+        "source_ids": [
+          "kayashima_2022_nobiru"
+        ],
+        "part": "鱗茎",
+        "preparation_context": "鱗茎重量の30倍量の純水で沸騰後1・2・3分を比較した研究条件。",
+        "participants": {
+          "n": 19,
+          "population": "大学生",
+          "male": 2,
+          "female": 17,
+          "mean_age_years": 21.0,
+          "age_sd_years": 0.6
+        },
+        "measurement_method": "強度等を5段階評点法、総合的な好ましさを順位法で評価",
+        "evidence_scope": "sensory_study_limited_participant_group",
+        "not_a_general_recipe": true,
+        "not_a_safety_or_detoxification_claim": true,
+        "publication_status": "source_passage_verified"
+      }
+    },
+    {
+      "operation": "append_claim",
+      "plant_id": "food_nobiru",
+      "path": [
+        "regional_historical_cultivation_context"
+      ],
+      "record": {
+        "claim_id": "food_nobiru_study_material_2022",
+        "text": "食味研究には、佐賀大学農学部附属センターで栽培し5月に収穫した試料が使われた。",
+        "source_ids": [
+          "kayashima_2022_nobiru"
+        ],
+        "context": "実験試料の来歴。日本全国の採取適期が5月との意味ではない。",
+        "evidence_scope": "study_material_context",
+        "publication_status": "source_passage_verified"
+      }
+    }
+  ],
+  "expected_counts_after_application": {
+    "sources": 23,
+    "claims_with_source_ids": 71,
+    "resolved_original_pending_claims": 4
+  },
+  "application_rule": "Resolve source and plant by stable id; require expected_old equality before update; append new claim_id only if absent; validate all source_ids; regenerate parent artifacts separately.",
+  "applied_revision": "2026-12-08.2",
+  "additional_note_update": "Removed obsolete Taga full-text pending instruction; taxon mapping and publication checks remain separate.",
+  "applied_output_sha256": "5af13115140628d10dbcb956a3ab30434deef5c1c60dfd3919815bd16b8158c3"
+}

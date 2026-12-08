@@ -1,0 +1,32 @@
+[
+  {
+    "file": "trace-001.jpg",
+    "observation_id": "71346052",
+    "downloaded_at": "2026-12-08T08:08:40.688944+00:00",
+    "status": 200,
+    "bytes": 1406748,
+    "sha256": "ba37be8d41c16f3b8643b985af5198dfabf3271b37ef82b3ef5a1e743aea85a8",
+    "sha1": "3afee0af74cf0e9cbb6908fafeb0f3aaf900b015",
+    "image_size": [
+      2048,
+      1536
+    ],
+    "exif_orientation": null,
+    "pixel_edit": false
+  },
+  {
+    "file": "trace-002.jpg",
+    "observation_id": "153293280",
+    "downloaded_at": "2026-12-08T08:08:47.019610+00:00",
+    "status": 200,
+    "bytes": 442348,
+    "sha256": "2d64755b1bfe0de7317aff6ea659a3ced0635d499dfe8119091fd36d60c8a82a",
+    "sha1": "ca3549e603baa053f0d37bb585ac395ed1724986",
+    "image_size": [
+      2048,
+      1367
+    ],
+    "exif_orientation": null,
+    "pixel_edit": false
+  }
+]

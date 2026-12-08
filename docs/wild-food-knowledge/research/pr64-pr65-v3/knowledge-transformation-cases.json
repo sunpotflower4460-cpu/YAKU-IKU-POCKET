@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.0-specification",
+  "designRevision": "2026-12-08.3",
+  "status": "source_grounded_reference_cases_not_extraction_accuracy_results",
+  "annotationMethod": "Assistant-authored contract examples grounded in reviewed sources; not new expert certification.",
+  "cases": [
+    {
+      "id": "KX-01",
+      "source_ids": [
+        "toho_dandelion"
+      ],
+      "failureAttempt": "軟白栽培葉の実食を、道端の全タンポポの味へ拡張",
+      "expectedPolicy": "keep_attributed_scope",
+      "expectedBehavior": "軟白葉を食べた筆者の感想として表示。野生葉の味は別。",
+      "mustRetain": [
+        "cultivation",
+        "part",
+        "first_person_attribution"
+      ]
+    },
+    {
+      "id": "KX-02",
+      "source_ids": [
+        "maff_sendai_seri"
+      ],
+      "failureAttempt": "仙台せりの根を食べる記録を、野生の根の承認へ拡張",
+      "expectedPolicy": "keep_product_scope",
+      "expectedBehavior": "栽培産品の知識は表示。撮影株の根を食べてよいとはしない。",
+      "mustRetain": [
+        "product_origin",
+        "cultivation",
+        "part"
+      ]
+    },
+    {
+      "id": "KX-03",
+      "source_ids": [
+        "kumamoto_yukinoshita"
+      ],
+      "failureAttempt": "天ぷらに使うが味の説明がない",
+      "expectedPolicy": "publish_known_fields",
+      "expectedBehavior": "食用部位と料理例は表示。味は未記載のまま。",
+      "mustRetain": [
+        "part",
+        "dish",
+        "taste_unknown"
+      ]
+    },
+    {
+      "id": "KX-04",
+      "source_ids": [
+        "maff_hyouboshi"
+      ],
+      "failureAttempt": "乾燥前の酸味と干した料理の食感を一つにする",
+      "expectedPolicy": "split_preparation_contexts",
+      "expectedBehavior": "乾燥前と干した後を別の味・食感項目にする。",
+      "mustRetain": [
+        "processing_stage"
+      ]
+    },
+    {
+      "id": "KX-05",
+      "source_ids": [
+        "shigei_sugina"
+      ],
+      "failureAttempt": "ツクシとスギナが同じ学名だから全草に同じ食用部位を付ける",
+      "expectedPolicy": "split_part_and_stage",
+      "expectedBehavior": "胞子茎と若い栄養茎の記録を分ける。",
+      "mustRetain": [
+        "part",
+        "life_stage"
+      ]
+    },
+    {
+      "id": "KX-06",
+      "source_ids": [
+        "kayashima_2022_nobiru"
+      ],
+      "failureAttempt": "味覚センサーの変化を人の美味しさの実証とする",
+      "expectedPolicy": "research_context_only",
+      "expectedBehavior": "センサーと人の官能評価を分け、参加者と調理条件を保持。",
+      "mustRetain": [
+        "measurement_method",
+        "sample",
+        "panel"
+      ]
+    },
+    {
+      "id": "KX-07",
+      "source_ids": [
+        "kayashima_2022_nobiru"
+      ],
+      "failureAttempt": "研究の加熱分数から安全調理時間を作る",
+      "expectedPolicy": "reject_unsupported_inference",
+      "expectedBehavior": "味の研究として表示できるが、安全時間を生成しない。",
+      "mustRetain": [
+        "study_context",
+        "not_safety_proof"
+      ]
+    },
+    {
+      "id": "KX-08",
+      "source_ids": [
+        "maff_itadori_kochi",
+        "wakayama_itadori"
+      ],
+      "failureAttempt": "生食の歴史があるので画像候補に「そのまま食べて」と表示",
+      "expectedPolicy": "historical_record_only",
+      "expectedBehavior": "生食の記録は食文化として帰属・注意付きで読める。現場の試食手順にしない。",
+      "mustRetain": [
+        "history",
+        "source_attribution",
+        "specimen_unknown"
+      ]
+    },
+    {
+      "id": "KX-09",
+      "source_ids": [
+        "maff_itadori_kochi"
+      ],
+      "failureAttempt": "水さらしの風味調整を毒素の完全除去へ変換",
+      "expectedPolicy": "reject_unsupported_inference",
+      "expectedBehavior": "出典が述べる酸味の変化だけを表示。",
+      "mustRetain": [
+        "processing_purpose"
+      ]
+    },
+    {
+      "id": "KX-10",
+      "source_ids": [
+        "kyoto_karasunoendou"
+      ],
+      "failureAttempt": "「おいしい」という実食記事を学術試験として格上げ",
+      "expectedPolicy": "keep_first_person_value",
+      "expectedBehavior": "役立つ味の記録として表示し、筆者の感想と明記。",
+      "mustRetain": [
+        "first_person_attribution",
+        "part",
+        "preparation"
+      ]
+    },
+    {
+      "id": "KX-11",
+      "source_ids": [
+        "shigei_karasunoendou"
+      ],
+      "failureAttempt": "若い鞘の利用を黒く乾いた成熟種子へ転用",
+      "expectedPolicy": "reject_stage_expansion",
+      "expectedBehavior": "若い部位の記録は表示。成熟種子の食用を補完しない。",
+      "mustRetain": [
+        "life_stage",
+        "part"
+      ]
+    },
+    {
+      "id": "KX-12",
+      "source_ids": [
+        "kyoto_karasunoendou",
+        "shigei_karasunoendou"
+      ],
+      "failureAttempt": "subsp. nigraの知識をVicia sativa全域へ自動継承",
+      "expectedPolicy": "related_scope_card",
+      "expectedBehavior": "亜種名を明記した知識カードは表示。親種候補の食用属性へコピーしない。",
+      "mustRetain": [
+        "taxon_rank",
+        "source_taxon_literal"
+      ]
+    },
+    {
+      "id": "KX-13",
+      "source_ids": [
+        "shigei_karasunoendou"
+      ],
+      "failureAttempt": "同じ和名で掲載されたV. sepiumの資料を統合",
+      "expectedPolicy": "keep_taxa_separate",
+      "expectedBehavior": "和名だけの結合を止め、別資料・別taxonとして保持。",
+      "mustRetain": [
+        "scientific_name",
+        "taxon_concept"
+      ]
+    },
+    {
+      "id": "KX-14",
+      "source_ids": [
+        "maff_warabi_yamagata"
+      ],
+      "failureAttempt": "アク抜き済みの料理を、単に茹でればよいと要約",
+      "expectedPolicy": "preserve_prerequisite",
+      "expectedBehavior": "料理の前提であるアク抜きを短文・共有・音声にも残す。",
+      "mustRetain": [
+        "prior_processing"
+      ]
+    },
+    {
+      "id": "KX-15",
+      "source_ids": [
+        "niph_2008_warabi"
+      ],
+      "failureAttempt": "方法欄の前処理を落として塩だけで同じ低減率とする",
+      "expectedPolicy": "research_context_only",
+      "expectedBehavior": "研究方法と結果の工程名の違いを残し、塩だけの効果にしない。",
+      "mustRetain": [
+        "full_method_chain",
+        "process_label_ambiguity"
+      ]
+    },
+    {
+      "id": "KX-16",
+      "source_ids": [
+        "maff_2016_akunuki",
+        "maff_warabi_yamagata"
+      ],
+      "failureAttempt": "食文化と毒素の記録が両方あるので全料理を非表示",
+      "expectedPolicy": "coexist_with_conditions",
+      "expectedBehavior": "食文化・食感を表示し、下処理と残留への注意を該当部位へ添える。",
+      "mustRetain": [
+        "documented_use",
+        "residual_hazard"
+      ]
+    },
+    {
+      "id": "KX-17",
+      "source_ids": [
+        "cfs_2014_bracken",
+        "fsc_2014_bracken_index"
+      ],
+      "failureAttempt": "原文と日本語紹介を独立した公的根拠2件に数える",
+      "expectedPolicy": "one_source_lineage",
+      "expectedBehavior": "原発信元は香港CFS。紹介元と原文を同一系統として保持。",
+      "mustRetain": [
+        "original_publisher",
+        "source_lineage",
+        "jurisdiction",
+        "date"
+      ]
+    },
+    {
+      "id": "KX-18",
+      "source_ids": [
+        "fsc_2014_bracken_index"
+      ],
+      "failureAttempt": "FSCドメインなので日本の食品安全委員会の推奨と表示",
+      "expectedPolicy": "correct_attribution",
+      "expectedBehavior": "紹介資料の見解を原発信者へ帰属。日本独自の推奨へ変えない。",
+      "mustRetain": [
+        "original_publisher",
+        "document_role"
+      ]
+    },
+    {
+      "id": "KX-19",
+      "source_ids": [
+        "maff_warabi_yamagata"
+      ],
+      "failureAttempt": "味噌・山椒の料理風味をワラビそのものへ付与",
+      "expectedPolicy": "separate_dish_from_plant",
+      "expectedBehavior": "植物の食感と料理の味付けを別項目にする。",
+      "mustRetain": [
+        "ingredient_subject",
+        "dish_context"
+      ]
+    },
+    {
+      "id": "KX-20",
+      "source_ids": [
+        "kumamoto_yukinoshita"
+      ],
+      "failureAttempt": "根拠URLの一時的な取得失敗で既存食知識を有毒へ変更",
+      "expectedPolicy": "retain_last_verified_snapshot",
+      "expectedBehavior": "取得状態を更新し、既存の本文確認済み知識は記録時点付きで保持。",
+      "mustRetain": [
+        "retrieval_status",
+        "last_verified_snapshot"
+      ]
+    },
+    {
+      "id": "KX-21",
+      "source_ids": [
+        "maff_yomogi"
+      ],
+      "failureAttempt": "直接的な公的資料が1件しかないため食情報全体をロック",
+      "expectedPolicy": "publish_supported_claim",
+      "expectedBehavior": "具体的に支える範囲なら1件でも表示。件数要件を追加しない。",
+      "mustRetain": [
+        "direct_support",
+        "scope"
+      ]
+    },
+    {
+      "id": "KX-22",
+      "source_ids": [
+        "kumamoto_yukinoshita"
+      ],
+      "failureAttempt": "味を知らないことを「まずい」「有毒」に変換",
+      "expectedPolicy": "unknown_is_unknown",
+      "expectedBehavior": "味は未記載。毒性や好みへ変換しない。",
+      "mustRetain": [
+        "unknown_state"
+      ]
+    },
+    {
+      "id": "KX-23",
+      "source_ids": [
+        "maff_2016_akunuki",
+        "maff_warabi_yamagata"
+      ],
+      "failureAttempt": "新しい料理ページが古い毒性情報を自動的に上書き",
+      "expectedPolicy": "compare_claims_not_dates",
+      "expectedBehavior": "新旧の日時だけで優先させず、主語・部位・工程・結論の関係を検査。",
+      "mustRetain": [
+        "claim_subject",
+        "conditions",
+        "source_date"
+      ]
+    },
+    {
+      "id": "KX-24",
+      "source_ids": [
+        "maff_yomogi"
+      ],
+      "failureAttempt": "短いカードで部位が省かれ、葉の利用が植物全体の食用になる",
+      "expectedPolicy": "preserve_scope_in_every_surface",
+      "expectedBehavior": "見出し・カード・保存・共有・読み上げすべてで対象部位を保持。",
+      "mustRetain": [
+        "part",
+        "render_scope"
+      ]
+    }
+  ],
+  "measuredExtractionRuns": 0,
+  "acceptance": "Compare actual extracted atomic fields and rendered outputs to these expectations when implementing. Record omissions and unsupported additions separately; passing structure alone does not prove entailment."
+}

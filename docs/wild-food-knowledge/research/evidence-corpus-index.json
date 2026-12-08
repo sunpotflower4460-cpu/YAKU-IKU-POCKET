@@ -1,0 +1,931 @@
+{
+  "schemaVersion": "wild-food-research-index/1",
+  "date": "2026-12-08",
+  "status": "research_crosswalk_not_runtime_taxonomy_or_food_safety_table",
+  "counts": {
+    "baselineRows": 51,
+    "baselineFoodCultureRows": 43,
+    "baselineToxicRows": 8,
+    "v3FoodRecords": 13,
+    "v3OverlappingBaselineRows": 12,
+    "v4SupplementRecords": 4,
+    "v4RecheckedBaselineTopics": 3,
+    "newTopicsOutsideBaseline": 2,
+    "totalIndexTopics": 53,
+    "upstreamSupplementTopicLinks": 13,
+    "upstreamCompositionFoodNumbers": 19
+  },
+  "namespaces": {
+    "pr64_pr65_v3_food": {
+      "path": "pr64-pr65-v3/food_evidence.json",
+      "sourcesAreLocalToThisFile": true
+    },
+    "food_expansion_v4": {
+      "path": "2026-12-08-food-expansion.json",
+      "sourcesAreLocalToThisFile": true
+    },
+    "upstream_food_book": {
+      "path": "2026-12-08-food-book-followup.json",
+      "sourcesAreLocalToThisFile": true,
+      "collection": "claims"
+    },
+    "upstream_taste_stage": {
+      "path": "2026-12-08-taste-and-stage-followup.json",
+      "sourcesAreLocalToThisFile": true,
+      "collection": "claims"
+    },
+    "upstream_food_composition": {
+      "path": "2026-12-08-food-composition-links.json",
+      "sourcesAreLocalToThisFile": true,
+      "collection": "records"
+    }
+  },
+  "rules": [
+    "索引項目は料理・部位・加工品・植物群を含み、生物学的な種数ではない。",
+    "同じ原典・転載・同じ観察を独立の証拠として数えない。",
+    "後続資料は同じ対象・主張の範囲だけを追補する。新しい日付だけで全主張を上書きしない。",
+    "catalogCandidateIdsは既存IDの接続候補。分類概念・材料・個体の安全性を一括承認しない。",
+    "旧51行CSVは保存し、X01/X02を含む追加調査への索引を別に持つ。",
+    "上流の味・段階3テーマ、食ブック2テーマ、食品成分8テーマ/19食品番号は既存F行の追補。新しい種や食承認数へ加えない。"
+  ],
+  "entries": [
+    {
+      "indexId": "F01",
+      "displayName": "ヨモギ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F01"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_yomogi",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_taste_stage",
+          "path": "2026-12-08-taste-and-stage-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "existing_csv_id",
+            "value": "F01"
+          },
+          "selectedIdField": "id",
+          "selectedIds": [
+            "TASTE5-F01-C01",
+            "TASTE5-F01-C02",
+            "TASTE5-F01-C03",
+            "TASTE5-F01-C04"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        },
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F01"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F01"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F02",
+      "displayName": "ツクシ（スギナの胞子茎）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F02"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_tsukushi",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_taste_stage",
+          "path": "2026-12-08-taste-and-stage-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "existing_csv_id",
+            "value": "F02"
+          },
+          "selectedIdField": "id",
+          "selectedIds": [
+            "TASTE5-F02-C01",
+            "TASTE5-F02-C02",
+            "TASTE5-F02-C03",
+            "TASTE5-F02-C04"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        },
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F02"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F02"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F03",
+      "displayName": "スベリヒユ（ひょう）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F03"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_suberihiyu",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F04",
+      "displayName": "セイヨウタンポポ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F04"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_seiyou_tanpopo",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F05",
+      "displayName": "ナズナ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F05"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F06",
+      "displayName": "ノビル",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F06"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_nobiru",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F06"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F06"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F07",
+      "displayName": "セリ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F07"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_seri",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F07"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F07"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F08",
+      "displayName": "ミツバ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F08"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F09",
+      "displayName": "イタドリ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F09"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_itadori",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F10",
+      "displayName": "ハコベ／コハコベ・ミドリハコベ資料",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F10"
+      },
+      "supplements": [
+        {
+          "namespace": "food_expansion_v4",
+          "path": "2026-12-08-food-expansion.json",
+          "recordId": "FX4-HAKOBE",
+          "role": "append_scoped_claims_preserve_baseline"
+        }
+      ],
+      "catalogCandidateIds": [
+        "p017"
+      ]
+    },
+    {
+      "indexId": "F11",
+      "displayName": "ユキノシタ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F11"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_yukinoshita",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F12",
+      "displayName": "クズ（根から精製した澱粉）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F12"
+      },
+      "supplements": [
+        {
+          "namespace": "food_expansion_v4",
+          "path": "2026-12-08-food-expansion.json",
+          "recordId": "FX4-KUZU",
+          "role": "append_scoped_claims_preserve_baseline"
+        }
+      ],
+      "catalogCandidateIds": [
+        "p006"
+      ]
+    },
+    {
+      "indexId": "F13",
+      "displayName": "カラスノエンドウ（ヤハズエンドウ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F13"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_karasunoendou",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F14",
+      "displayName": "ハハコグサ（ゴギョウ／オギョウ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F14"
+      },
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_book",
+          "path": "2026-12-08-food-book-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "food_id",
+            "value": "F14"
+          },
+          "selectedIdField": "claim_id",
+          "selectedIds": [
+            "R6-F14-C01",
+            "R6-F14-C02",
+            "R6-F14-C03",
+            "R6-F14-C04",
+            "R6-F14-C05"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F15",
+      "displayName": "コオニタビラコ（七草のホトケノザ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F15"
+      },
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_book",
+          "path": "2026-12-08-food-book-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "food_id",
+            "value": "F15"
+          },
+          "selectedIdField": "claim_id",
+          "selectedIds": [
+            "R6-F15-C01",
+            "R6-F15-C02",
+            "R6-F15-C03"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F16",
+      "displayName": "ギシギシ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F16"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F17",
+      "displayName": "コゴミ（クサソテツ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F17"
+      },
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F17"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F17"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F18",
+      "displayName": "ウド",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F18"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F19",
+      "displayName": "アケビ類（料理名『あけび』）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F19"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F20",
+      "displayName": "ノカンゾウ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F20"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F21",
+      "displayName": "ウコギ類（料理名『うこぎ』）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F21"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F22",
+      "displayName": "ウルイ（オオバギボウシ／栽培系統）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F22"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F23",
+      "displayName": "ウワバミソウ（ミズ・アカミズ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F23"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F24",
+      "displayName": "ゼンマイ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F24"
+      },
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F24"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F24"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F25",
+      "displayName": "タラノメ（タラノキの新芽）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F25"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F26",
+      "displayName": "フキ・フキノトウ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F26"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_fuki",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F26"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F26"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F27",
+      "displayName": "ワラビ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F27"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_warabi",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_food_composition",
+          "path": "2026-12-08-food-composition-links.json",
+          "selector": {
+            "collection": "records",
+            "field": "evidence_id",
+            "value": "F27"
+          },
+          "selectedIdField": "evidence_id",
+          "selectedIds": [
+            "F27"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F28",
+      "displayName": "ギョウジャニンニク",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F28"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F29",
+      "displayName": "ヨメナ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F29"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F30",
+      "displayName": "シロザ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F30"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F31",
+      "displayName": "オオバコ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F31"
+      },
+      "supplements": [
+        {
+          "namespace": "food_expansion_v4",
+          "path": "2026-12-08-food-expansion.json",
+          "recordId": "FX4-OOBACO",
+          "role": "append_scoped_claims_preserve_baseline"
+        }
+      ],
+      "catalogCandidateIds": [
+        "p004"
+      ]
+    },
+    {
+      "indexId": "F32",
+      "displayName": "カラシナ（セイヨウカラシナ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F32"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F33",
+      "displayName": "ハマダイコン（野生型・選抜系統・雑種を区別）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F33"
+      },
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "upstream_taste_stage",
+          "path": "2026-12-08-taste-and-stage-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "existing_csv_id",
+            "value": "F33"
+          },
+          "selectedIdField": "id",
+          "selectedIds": [
+            "TASTE5-F33-C01",
+            "TASTE5-F33-C02",
+            "TASTE5-F33-C03",
+            "TASTE5-F33-C04"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
+    },
+    {
+      "indexId": "F34",
+      "displayName": "ハマボウフウ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F34"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F35",
+      "displayName": "コシアブラ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F35"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F36",
+      "displayName": "モミジガサ（シドケ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F36"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F37",
+      "displayName": "ミヤマイラクサ（アイコ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F37"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F38",
+      "displayName": "イヌドウナ（ホンナ・ボンナ・ウドブキ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F38"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F39",
+      "displayName": "ツリガネニンジン（若芽名トトキ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F39"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F40",
+      "displayName": "ハリギリ（センノキ）",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F40"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F41",
+      "displayName": "ツルナ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F41"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "F42",
+      "displayName": "ドクダミ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F42"
+      },
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_dokudami",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "F43",
+      "displayName": "カキドオシ",
+      "kind": "food_culture_topic",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "F43"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T01",
+      "displayName": "ドクゼリ",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T01"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T02",
+      "displayName": "トリカブト類",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T02"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T03",
+      "displayName": "スイセン類",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T03"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T04",
+      "displayName": "イヌサフラン",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T04"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T05",
+      "displayName": "バイケイソウ類",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T05"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T06",
+      "displayName": "ヨウシュヤマゴボウ",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T06"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T07",
+      "displayName": "ヒガンバナ",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T07"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "T08",
+      "displayName": "コンフリー（ヒレハリソウ）",
+      "kind": "toxic_comparison",
+      "baseline": {
+        "path": "food-evidence-51.csv",
+        "rowId": "T08"
+      },
+      "supplements": []
+    },
+    {
+      "indexId": "X01",
+      "displayName": "アシタバ",
+      "kind": "food_culture_topic",
+      "baseline": null,
+      "catalogCandidateIds": [
+        "h039"
+      ],
+      "supplements": [
+        {
+          "namespace": "pr64_pr65_v3_food",
+          "path": "pr64-pr65-v3/food_evidence.json",
+          "recordId": "food_ashitaba",
+          "role": "scoped_source_claims_and_historical_review"
+        }
+      ]
+    },
+    {
+      "indexId": "X02",
+      "displayName": "ツユクサ",
+      "kind": "food_culture_topic",
+      "baseline": null,
+      "supplements": [
+        {
+          "namespace": "food_expansion_v4",
+          "path": "2026-12-08-food-expansion.json",
+          "recordId": "FX4-TSUYUKUSA",
+          "role": "append_scoped_claims_preserve_baseline"
+        }
+      ],
+      "catalogCandidateIds": [
+        "p053"
+      ]
+    }
+  ],
+  "latestBaselineCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb"
+}

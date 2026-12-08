@@ -1,0 +1,1587 @@
+{
+  "schema_version": "food-evidence-draft-1",
+  "reviewed_at": "2026-12-08",
+  "status": "research_draft_not_live_app_data",
+  "purpose": "画像候補に結び付ける、出典付きの植物食文化・部位・味・調理知識の草案。",
+  "not_assessed": [
+    "撮影された個体の食用可否",
+    "実際の採取・調理物の安全性",
+    "個人に応じた摂取の可否",
+    "医学的効能",
+    "画像識別APIの精度"
+  ],
+  "policy": [
+    "食文化や公的な食品利用の知識は、画像の確信度が低くても候補別の参考情報として参照できる。",
+    "植物候補の同定・出典資料上の食用知識・撮影個体を食べられるとの結論を別の情報として扱う。",
+    "未記載は未記載と表示する。食用記録があることを一律禁止に変換せず、無条件の安全にも変換しない。",
+    "部位、生育段階、地域、栽培産品、調理条件、筆者の実食と一般説明の違いを残す。",
+    "毒草との違いは一次資料の比較点と観察できる範囲を保持する。味見や汁の採取を識別手順にしない。",
+    "各引用は短い照合用抜粋のみ。写真・全文・レシピ全文の転載許諾を取得したデータセットではない。",
+    "外部専門家に問い合わせたり専門家承認を運用条件にしたりする作業は行っていない。"
+  ],
+  "sources": [
+    {
+      "id": "toho_dandelion",
+      "title": "セイヨウタンポポ／私が関わった生き物たち",
+      "publisher": "東邦大学メディアネットセンター・薬草園技術員の日記",
+      "url": "https://www.mnc.toho-u.ac.jp/v-lab/creaturesImet/category/plant/seiyou_tanpopo.html",
+      "section": "食用（2022年3月）",
+      "evidence_kind": "university_first_person_food_record",
+      "short_quote": "タンポポの軟白葉",
+      "limits": "葉の味の比較は筆者が購入した軟白葉の実食。無作為試験でも、野生タンポポ全般の性質でもない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_kusamochi",
+      "title": "草餅 栃木県／うちの郷土料理",
+      "publisher": "農林水産省。レシピ提供：柏村祐司・半田久江『ふる里の和食 宇都宮の伝統料理』",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/31_24_tochigi.html",
+      "section": "食習の機会や時季／飲食方法／保存・継承",
+      "evidence_kind": "government_regional_food_record",
+      "short_quote": "よもぎは柔らかい葉",
+      "limits": "栃木の伝承料理の記録。家庭・地域でレシピは異なる。薬効・未同定個体の安全性の根拠ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_yomogi",
+      "title": "活用法はさまざま フレッシュハーブの世界",
+      "publisher": "農林水産省 aff（2021年8月）",
+      "url": "https://www.maff.go.jp/j/pr/aff/2108/spe1_04.html",
+      "section": "フレッシュハーブの魅力／キク科 よもぎ",
+      "evidence_kind": "government_food_feature",
+      "short_quote": "さわやかな香りとほろ苦い味わい",
+      "limits": "一般的な食材紹介で、調理後の味の測定や官能評価ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "tokyo_poison_pairs",
+      "title": "有毒植物による食中毒に注意しましょう",
+      "publisher": "東京都保健医療局",
+      "url": "https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html",
+      "section": "食用植物と間違えやすい有毒植物の対照表",
+      "evidence_kind": "government_toxic_lookalike_table",
+      "short_quote": null,
+      "limits": "誤認関係と似る部位の根拠。表の一項目を個体同定の十分条件にしない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_hyouboshi",
+      "title": "ひょう干しの煮物 山形県／うちの郷土料理",
+      "publisher": "農林水産省。レシピ提供：山形県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/hyoboshinonimono_yamagata.html",
+      "section": "歴史・由来／飲食方法／作り方",
+      "evidence_kind": "government_regional_food_record",
+      "short_quote": "軽い歯ごたえ",
+      "limits": "干したひょうの食感と、生のひょうの酸味を分けて紹介している。加工後の味を植物すべてに転用しない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "abiko_suberihiyu",
+      "title": "広報あびこ 第1053号（2001年9月16日）",
+      "publisher": "我孫子市",
+      "url": "https://www.city.abiko.chiba.jp/shisei/kouhou/abiko/backnumber/h1-20backnumber/h13hakkoubun.files/2001_0916.pdf",
+      "section": "4ページ下部 スベリヒユ",
+      "evidence_kind": "municipal_botanical_column",
+      "short_quote": "若い茎や葉",
+      "limits": "古い自治体広報の食用記録。本文の量的・毒性評価ではない。PDF画像と検索索引を確認。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "enken_suberihiyu",
+      "title": "オープンデー準備しています－スベリヒユの収穫も－",
+      "publisher": "公益財団法人 園芸植物育種研究所（長廣匠亮）",
+      "url": "https://www.enken.jp/column/column6/6551",
+      "section": "スベリヒユの収穫・調理／コニシキソウとの比較",
+      "evidence_kind": "research_institute_first_person_column",
+      "short_quote": "ゆでるとぬめりが出てきて",
+      "limits": "味と食感は筆者の実食記録。シュウ酸や比較植物への言及はコラムの説明であり、残留量・摂取量の検証研究ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "shigei_sugina",
+      "title": "おかやまの植物事典：スギナ",
+      "publisher": "重井薬用植物園",
+      "url": "https://www.shigei.or.jp/herbgarden/album/sugina/album_sugina.html",
+      "section": "胞子茎と栄養茎の説明／2018年3月24日",
+      "evidence_kind": "botanical_garden_morphology_and_food_history",
+      "short_quote": "胞子茎は「つくし」と呼ばれて食用",
+      "limits": "若い栄養茎の歴史的な食用記録もある。全生育期・全草の現代的な調理条件を示した資料ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_tsukushi",
+      "title": "つくしが顔を出しています",
+      "publisher": "農林水産省 東海農政局・東海地域の和食文化ネットワーク",
+      "url": "https://www.maff.go.jp/tokai/keiei/shokuhin/bunka/attach/pdf/kaihou-93.pdf",
+      "section": "PDF1ページ つくしの記事",
+      "evidence_kind": "government_food_culture_newsletter",
+      "short_quote": "苦みがあります",
+      "limits": "卵とじ・お浸し、あく抜きの食文化紹介。栄養・健康訴求は本データに採用しない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "koka_tsukushi",
+      "title": "ゆうポケット29号・春の山野草",
+      "publisher": "甲賀市が公開する地域広報PDF",
+      "url": "https://www.city.koka.lg.jp/secure/14767/yupocket29.pdf",
+      "section": "PDF5ページ『ツクシ』",
+      "evidence_kind": "municipal_food_culture_column",
+      "short_quote": "はかま",
+      "limits": "PDF画像で、はかま除去・湯通しによる灰汁抜き・天ぷらや佃煮を確認。工程時間・成分残留量の定量根拠ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_sendai_seri",
+      "title": "第149号：仙台せり",
+      "publisher": "農林水産省 地理的表示保護制度",
+      "url": "https://www.maff.go.jp/j/shokusan/gi_act/register/0149/index.html",
+      "section": "特性／地域との結び付き",
+      "evidence_kind": "government_registered_cultivated_product",
+      "short_quote": "シャキシャキとした歯切れのよい食感",
+      "limits": "栽培・選抜・出荷管理された仙台せりの特性。写真の野生セリや水辺植物すべてに転用しない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "mhlw_dokuzeri",
+      "title": "自然毒のリスクプロファイル：ドクゼリ",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000082096.html",
+      "section": "形態／中毒予防対策／間違えやすい植物",
+      "evidence_kind": "government_toxic_plant_profile",
+      "short_quote": "中空で節があり筍状",
+      "limits": "若葉のセリ誤認と、成長期の根茎等の特徴の根拠。味見・採集・切断を識別操作として案内しない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "noda_nobiru",
+      "title": "ノビル（野蒜）",
+      "publisher": "野田市 草花図鑑",
+      "url": "https://www.city.noda.chiba.jp/shisei/1016739/1016740/kusakoho/kusazukan/1015602.html",
+      "section": "特徴／誤食事故の多い山菜",
+      "evidence_kind": "municipal_botanical_food_and_risk_record",
+      "short_quote": "ピリッとした辛み",
+      "limits": "植物の味・風味の記載。個別の調理条件を特定した官能評価ではない。毒草は混生・混入も問題としている。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "taga_nobiru",
+      "title": "多賀町文化財保存活用地域計画2・参考資料の郷土食／方言表",
+      "publisher": "多賀町",
+      "url": "https://www.town.taga.lg.jp/material/files/group/11/tagabunka-02.pdf#page=64",
+      "section": "PDF64ページ（冊子172ページ）：萱原／保月のノビル行。PDF67・69ページ（冊子175・177ページ）：保月の方言。",
+      "evidence_kind": "municipal_regional_food_record",
+      "short_quote": "葉や球根を茹でて酢味噌和え",
+      "limits": "地域の食用記録。茹で時間・量・毒性残留や採取個体の安全性は検証していない。旧検索索引は萱原を菅原と誤認していたため訂正。",
+      "retrieval_status": "full_pdf_body_verified",
+      "verification_method": "Official current page link followed; PDF bytes retrieved and SHA-256 stored; native PDF text and page 64 screenshot checked; no new expert review commissioned",
+      "publication_status": "source_passage_verified",
+      "previous_url": "https://www.town.taga.lg.jp/cmsfiles/contents/0000001/1545/tagabunka-02.pdf#page=64",
+      "discovery_page": "https://www.town.taga.lg.jp/akebonopark/tagachoritsubunkazaicenter/1/1/1/626.html",
+      "source_artifact_sha256": "693c9474ce1df5f1b5b3c5f02cfc142e829927102fc59d85dd4185c5d5bdd817",
+      "source_artifact_pages": 79
+    },
+    {
+      "id": "kumamoto_dokudami",
+      "title": "ドクダミ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003405.php",
+      "section": "薬効と用途のうち食用記述のみ",
+      "evidence_kind": "university_botanical_database",
+      "short_quote": "生の葉をサラダに用いる",
+      "limits": "生食は東南アジアの一部という文脈。薬用部位『花期の地上部』を食用部位に転記しない。薬効の記載は不採用。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "kumamoto_yukinoshita",
+      "title": "ユキノシタ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/007412.php",
+      "section": "薬効と用途のうち食用・観賞用の記述のみ",
+      "evidence_kind": "university_botanical_database",
+      "short_quote": "葉は山菜として主に天ぷら",
+      "limits": "味・食感の記載はない。薬効の記載は不採用。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_fuki_pa",
+      "title": "食品中のピロリジジンアルカロイド類に関する情報",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/syouan/seisaku/foodpoisoning/naturaltoxin/pyrrolizidine_alkaloids.html",
+      "section": "5 国内実態調査／フキ（平成27～29年）",
+      "evidence_kind": "government_analytical_food_risk_research",
+      "short_quote": "茹でこぼしや水さらし",
+      "limits": "PA含有実態と低減の調査。あく抜きでゼロになる、どの方法・量でも安全になるという根拠ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_fuki_leaflet",
+      "title": "ふき・ふきのとうはあく抜きして食べましょう",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/syouan/seisaku/foodpoisoning/naturaltoxin/attach/pdf/pyrrolizidine_alkaloids-10.pdf",
+      "section": "PDF1〜2ページ（2022年11月第2版）",
+      "evidence_kind": "government_food_risk_guidance",
+      "short_quote": "加熱しても減りません",
+      "limits": "農水省の親ページから現行リンクを辿って本文を確認。加熱のみと、ゆでこぼし・水さらしを区別する。低減試験は各4点の試料の条件付き結果で、万能な無毒化ではない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "maff_poison_pairs",
+      "title": "有毒植物による食中毒を防ぐために",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/syouan/nouan/rinsanbutsu/leaflet.html",
+      "section": "食用と間違えやすい有毒植物の対応表",
+      "evidence_kind": "government_toxic_lookalike_table",
+      "short_quote": null,
+      "limits": "フキ（ふきのとう）とハシリドコロ・フクジュソウの対応根拠。似る生育段階と部位の確認が必要。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "kumamoto_ashitaba",
+      "title": "アシタバ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003570.php",
+      "section": "植物解説／薬効と用途の食用記述",
+      "evidence_kind": "university_botanical_database",
+      "short_quote": "特有の香りがあり，やや苦味",
+      "limits": "薬効を転載しない。学名欄の先頭欠落は八丈植物公園の学名で確認する。翌日再生という説明は事実として採用しない。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "tokyo_ashitaba",
+      "title": "アシタバ／八丈植物公園・八丈ビジターセンター",
+      "publisher": "公益財団法人 東京都公園協会",
+      "url": "https://www.tokyo-park.or.jp/park/hachijo/creature/detail/0053.html",
+      "section": "学名／一言",
+      "evidence_kind": "botanical_garden_local_food_and_cultivation",
+      "short_quote": "畑でも栽培しています",
+      "limits": "八丈島の植物・山菜利用の紹介。若葉の味の根拠には熊本大学の記述を用いる。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "mhlw_datura",
+      "title": "自然毒のリスクプロファイル：チョウセンアサガオ",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000060246.html",
+      "section": "形態／間違えやすい植物",
+      "evidence_kind": "government_toxic_plant_profile",
+      "short_quote": "葉をモロヘイヤ，アシタバなどと間違える",
+      "limits": "誤認する部位は葉。食用知識は否定せず、候補照合時の類似種情報として使う。",
+      "retrieval_status": "passage_reviewed_for_research",
+      "verification_method": "AI-assisted inspection of cited source; no new expert review commissioned"
+    },
+    {
+      "id": "kayashima_2022_nobiru",
+      "title": "山野草ノビル（Allium macrostemon Bunge）の嗜好特性とDPPHラジカル消去活性",
+      "publisher": "一般社団法人 日本家政学会／著者所属：佐賀大学等",
+      "authors": [
+        "萱島知子",
+        "福田伸二",
+        "大島一里"
+      ],
+      "url": "https://doi.org/10.11428/jhej.73.31",
+      "full_text_url": "https://www.jstage.jst.go.jp/article/jhej/73/1/73_31/_pdf",
+      "section": "日本家政学会誌 73(1), 31–38 (2022)。2実験方法（1）試料、（2）味覚応答、（3）官能評価；3実験結果。",
+      "evidence_kind": "peer_reviewed_primary_food_sensory_and_sensor_study",
+      "short_quote": null,
+      "limits": "佐賀大学で栽培・5月収穫の試料と特定条件の実験。味覚センサーと大学生の官能評価を分ける。処理条件を一般的な安全調理時間へ変換しない。DPPH等の試験管内指標を人の健康効果に転記しない。",
+      "retrieval_status": "full_pdf_body_verified",
+      "verification_method": "Publisher full text and methods inspected; no new expert review commissioned",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "maff_itadori_kochi",
+      "title": "いたどりの油いため 高知県",
+      "publisher": "農林水産省 うちの郷土料理",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/itadorinoaburaitame_kochi.html",
+      "section": "歴史・由来／食習の機会や時季／飲食方法",
+      "evidence_kind": "government_regional_food_record",
+      "short_quote": null,
+      "limits": "高知の食文化と下処理の記録。生食の記載は文化の記述として保持し、未同定の株をその場で味見する手順にしない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "wakayama_itadori",
+      "title": "イタドリ",
+      "publisher": "和歌山県 西牟婁振興局",
+      "url": "https://www.pref.wakayama.lg.jp/prefg/130600/130651/corection/itadori.html",
+      "section": "特徴／食べ方／補足",
+      "evidence_kind": "government_regional_food_record",
+      "short_quote": null,
+      "limits": "若芽利用、酸味、シュウ酸への注意を述べる産地紹介。定量的な安全量や毒素ゼロの証明はない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "ffpri_itadori",
+      "title": "イタドリ（Reynoutria japonica）",
+      "publisher": "森林総合研究所 芽ばえ図鑑",
+      "url": "https://www.ffpri.go.jp/labs/mebaezukan/itadori.html",
+      "section": "表題／特徴／見分けるポイント",
+      "evidence_kind": "research_institute_botanical_record",
+      "short_quote": null,
+      "limits": "資料中の和名と学名の対応および実生形態。料理写真や野外の株の確定同定の根拠にはしない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "kyoto_karasunoendou",
+      "title": "京大！バイオスクープ file8 5月の野草 ヤハズエンドウ（カラスノエンドウ）",
+      "publisher": "京都大学 エコ〜るど京大",
+      "url": "https://eco.kyoto-u.ac.jp/?p=8944",
+      "section": "2023-05-22、学名欄／へぇ☆☆☆ 食べられる。しかもおいしい",
+      "evidence_kind": "university_first_person_food_record",
+      "short_quote": null,
+      "limits": "Vicia sativa subsp. nigraの鞘を茹でた筆者の実食。査読官能試験ではなく、全員の好み・乾燥種子・全草・属全体へ広げない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified",
+      "source_taxon_literal": "Vicia sativa subsp. nigra"
+    },
+    {
+      "id": "shigei_karasunoendou",
+      "title": "カラスノエンドウ／ヤハズエンドウ",
+      "publisher": "重井薬用植物園 おかやまの植物事典",
+      "url": "https://www.shigei.or.jp/herbgarden/album/karasunoendou/album_karasunoendou.html",
+      "section": "2021-04-24、表題／花後の豆果と若い部位の食用／和名の説明",
+      "evidence_kind": "botanical_garden_morphology_and_food_record",
+      "short_quote": null,
+      "limits": "春の若芽・葉・若い鞘の利用。成熟乾燥種子の食用や、昔カラスノエンドウと呼ばれた別種V. sepiumの食用を裏付けない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified",
+      "source_taxon_literal": "Vicia sativa subsp. nigra"
+    },
+    {
+      "id": "maff_warabi_yamagata",
+      "title": "わらびたたき 山形県",
+      "publisher": "農林水産省 うちの郷土料理",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/warabitataki_yamagata.html",
+      "section": "歴史・由来／食習の機会や時季／飲食方法",
+      "evidence_kind": "government_regional_food_record",
+      "short_quote": null,
+      "limits": "山形の料理例。アク抜き済み素材が前提で、記載された後段の加熱だけをアク抜き全工程に置き換えない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "maff_2016_akunuki",
+      "title": "家庭でできる食品安全 平成28年度食品安全セミナー 資料2",
+      "publisher": "農林水産省 消費・安全局",
+      "url": "https://www.maff.go.jp/j/syouan/seisaku/seminar_jisseki/pdf/h28_siryo2.pdf",
+      "section": "2016-12-01、PDF27ページ（印刷26ページ）③調理：アク抜き",
+      "evidence_kind": "government_food_safety_guidance",
+      "short_quote": null,
+      "limits": "ワラビ・フキの毒素低減と残留への注意。毒素の完全除去や無制限の摂取安全を示す資料ではない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified"
+    },
+    {
+      "id": "niph_2008_warabi",
+      "title": "重金属等を含む食品の安全性に関する研究 200837023A",
+      "publisher": "厚生労働科学研究成果データベース／研究代表者 香山不二雄",
+      "url": "https://mhlw-grants.niph.go.jp/project/15871",
+      "section": "2008年度、研究報告書（概要版）の研究方法3／結果と考察3",
+      "evidence_kind": "primary_research_project_summary",
+      "short_quote": null,
+      "limits": "100gの15検体を用いた試験。方法欄の塩漬群は重曹灰汁抜き後と記載される一方、結果欄では工程名が短縮される。塩だけの処理効果・標準調理法・安全量に読み替えない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified",
+      "study_context": {
+        "publication_year": 2009,
+        "study_year": 2008,
+        "sample_units": 15,
+        "sample_wet_weight_g": 100,
+        "full_report_reviewed": false,
+        "method_result_process_label_difference": true
+      }
+    },
+    {
+      "id": "cfs_2014_bracken",
+      "title": "Risk in Brief: Bracken Ferns and Carcinogen",
+      "publisher": "香港食物環境衛生署 Centre for Food Safety",
+      "url": "https://www.cfs.gov.hk/english/programme/programme_rafs/programme_rafs_fci_02_04.html",
+      "section": "August 2014; Consumption of Bracken Ferns / How to Reduce the Risk?",
+      "evidence_kind": "government_risk_communication_primary",
+      "short_quote": null,
+      "limits": "香港向けの2014年情報。日本の食品安全委員会独自の評価・日本向け標準調理時間として扱わない。本文には別のシダの例もあるため植物と工程の主体を保持。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified",
+      "lineage_id": "hong_kong_cfs_bracken_2014"
+    },
+    {
+      "id": "fsc_2014_bracken_index",
+      "title": "香港食物環境衛生署食物安全センター「ワラビと発がん物質」情報の紹介",
+      "publisher": "食品安全委員会 食品安全関係情報データベース",
+      "url": "https://www.fsc.go.jp/fsciis/foodSafetyMaterial/show/syu04100490482",
+      "section": "冒頭の利用上の注意／情報源／資料日付2014-08-27",
+      "evidence_kind": "government_index_translation_not_original_opinion",
+      "short_quote": null,
+      "limits": "原発信元は香港CFS。同委員会の見解として引用しないと明記。原文と独立した根拠2件には数えない。",
+      "retrieval_status": "source_body_passage_reviewed",
+      "verification_method": "Primary page or source PDF passage inspected during this AI-assisted review; no new expert commission",
+      "publication_status": "source_passage_verified",
+      "lineage_id": "hong_kong_cfs_bracken_2014",
+      "original_source_id": "cfs_2014_bracken",
+      "use_in_dataset": "provenance_correction_only_not_an_extra_safety_vote"
+    }
+  ],
+  "plants": [
+    {
+      "id": "food_seiyou_tanpopo",
+      "display_name": "セイヨウタンポポ",
+      "taxon_scope": "出典でセイヨウタンポポと呼ぶ植物。タンポポ属全体・雑種群には自動拡張しない。",
+      "documented_food_use": [
+        {
+          "text": "軟白葉を野菜として扱い、加熱した葉・炒めた根・花の食用を記した大学薬草園職員の実食記録。",
+          "source_ids": [
+            "toho_dandelion"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "軟白葉",
+          "source_ids": [
+            "toho_dandelion"
+          ],
+          "context": "栽培され直売所で販売されたもの"
+        },
+        {
+          "text": "根・花",
+          "source_ids": [
+            "toho_dandelion"
+          ],
+          "context": "それぞれ根の炒め物、花を寒天に入れた記録"
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "生の軟白葉は少し苦い。同じ筆者は加熱した軟白葉では苦味をほとんど感じなかった。",
+            "source_ids": [
+              "toho_dandelion"
+            ],
+            "part": "軟白葉",
+            "preparation_context": "サラダと、おひたし・天ぷら・汁の具の実食比較",
+            "attribution": "筆者の個人的な実食"
+          },
+          {
+            "text": "花には少し苦味。",
+            "source_ids": [
+              "toho_dandelion"
+            ],
+            "part": "花",
+            "preparation_context": "花の食用記述"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "葉をおひたし・天ぷら・汁の具、根をきんぴら風の炒め物、花を寒天に使う例。",
+          "source_ids": [
+            "toho_dandelion"
+          ],
+          "purpose": "food_preparation_record",
+          "limits": "加熱で毒性が解消するという主張ではない。調理時間は資料にない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_found_in_reviewed_sources",
+        "relations": [],
+        "interpretation": "今回確認した資料では直接の誤認関係を確保していない。毒草が存在しないという意味ではない。"
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "タンポポ茶や軟白野菜への需要に応じた畑での栽培と、道の駅での軟白葉販売を筆者が記録。",
+          "source_ids": [
+            "toho_dandelion"
+          ]
+        }
+      ],
+      "limits": [
+        "苦味の記述は食べ方の紹介にのみ使用し、撮影個体の識別に味見を求めない。"
+      ]
+    },
+    {
+      "id": "food_yomogi",
+      "display_name": "ヨモギ",
+      "taxon_scope": "資料上の和名ヨモギ。ヨモギ属全体の食情報に拡張しない。",
+      "documented_food_use": [
+        {
+          "text": "新芽・柔らかな葉を草餅に利用する食文化の記録。",
+          "source_ids": [
+            "maff_kusamochi",
+            "maff_yomogi"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "新芽、柔らかな若葉",
+          "source_ids": [
+            "maff_kusamochi",
+            "maff_yomogi"
+          ]
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "さわやかな香り、ほろ苦さ。",
+            "source_ids": [
+              "maff_yomogi"
+            ],
+            "part": "食用として紹介されるヨモギ",
+            "preparation_context": "和ハーブ紹介。特定の完成料理の官能評価ではない"
+          },
+          {
+            "text": "芽吹いた葉を用いた草餅の香り。",
+            "source_ids": [
+              "maff_kusamochi"
+            ],
+            "part": "若葉",
+            "preparation_context": "草餅"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "栃木の草餅では洗浄、重曹入りの湯で茹でる、水に浸してあくを抜く、絞って細かくする、という下処理を記載。",
+          "source_ids": [
+            "maff_kusamochi"
+          ],
+          "purpose": "recipe_and_flavor_processing",
+          "limits": "ヨモギ全料理に共通の唯一の処理でも、混入毒草を無害化する工程でもない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "トリカブト",
+            "similar_or_mixed_part": "若葉",
+            "source_ids": [
+              "tokyo_poison_pairs"
+            ],
+            "differences": [],
+            "note": "今回の対照表は関係と部位を示す資料で、詳細な二種比較は未収録。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "栃木県全域のひな節句・春の草餅。現代も菓子店・農産物直売所で販売。",
+          "source_ids": [
+            "maff_kusamochi"
+          ]
+        }
+      ],
+      "limits": [
+        "餅の甘さは砂糖・餡等の料理に由来するため、ヨモギ自体の味には付けない。"
+      ]
+    },
+    {
+      "id": "food_suberihiyu",
+      "display_name": "スベリヒユ（ひょう）",
+      "taxon_scope": "山形の『ひょう』をスベリヒユとして記す資料。観賞用の近縁種には転用しない。",
+      "documented_food_use": [
+        {
+          "text": "山形では乾燥前のひょうを茹でて和え物にし、茹でて天日干ししたひょうを冬の煮物に利用する。",
+          "source_ids": [
+            "maff_hyouboshi"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "若い茎と葉",
+          "source_ids": [
+            "abiko_suberihiyu"
+          ]
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "乾燥前のひょうには酸味、干したひょうの煮物には軽い歯ごたえという説明。",
+            "source_ids": [
+              "maff_hyouboshi"
+            ],
+            "part": "ひょう",
+            "preparation_context": "乾燥前の素材と乾燥後の煮物を区別。ここで乾燥前は未加熱で食べるとの意味ではない。"
+          },
+          {
+            "text": "茹でるとぬめりが出るという実食記録。",
+            "source_ids": [
+              "enken_suberihiyu"
+            ],
+            "part": "茎葉",
+            "preparation_context": "おひたし",
+            "attribution": "研究所コラム筆者の実食"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "乾燥保存は茹でた後に天日干し。干したものは水戻し・水替えを行い煮物にする地域レシピ。",
+          "source_ids": [
+            "maff_hyouboshi"
+          ],
+          "purpose": "preservation_and_recipe",
+          "limits": "下処理を省いた調理への同等性は資料から確認していない。"
+        },
+        {
+          "text": "園研コラムはシュウ酸に触れ、茹でる・下茹でする方法を述べる。",
+          "source_ids": [
+            "enken_suberihiyu"
+          ],
+          "purpose": "source_qualified_preparation_note",
+          "limits": "具体的な低減量・摂取上限は示されていない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "コニシキソウ",
+            "similar_or_mixed_part": "地をはう外観・葉",
+            "source_ids": [
+              "enken_suberihiyu"
+            ],
+            "differences": [
+              {
+                "text": "コラムはコニシキソウの葉中央の斑点と乳白色の液を区別点として挙げる。",
+                "source_ids": [
+                  "enken_suberihiyu"
+                ],
+                "evidence_type": "direct_source_comparison",
+                "image_observable": "葉の斑点は画像上で観察し得る。乳液は通常の全体写真では確認できない。"
+              }
+            ],
+            "note": "単一特徴で排除完了にせず、汁を出すための切断・接触をアプリから要求しない。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "主な伝承地域は山形の村山・置賜。乾燥品は冬季の野菜代わりで、現在も店舗や直売所で流通。",
+          "source_ids": [
+            "maff_hyouboshi"
+          ]
+        }
+      ],
+      "limits": [
+        "酸味やぬめりを識別試験にしない。若い茎葉の知識を根や観賞用品種に拡張しない。"
+      ]
+    },
+    {
+      "id": "food_tsukushi",
+      "display_name": "ツクシ（スギナの胞子茎）",
+      "taxon_scope": "Equisetum arvense の胞子茎。ツクシと緑色の栄養茎は別種ではない。",
+      "documented_food_use": [
+        {
+          "text": "春の胞子茎をツクシとして利用し、卵とじ・おひたし等にする記録。",
+          "source_ids": [
+            "shigei_sugina",
+            "maff_tsukushi"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "胞子茎（ツクシ）",
+          "source_ids": [
+            "shigei_sugina"
+          ]
+        },
+        {
+          "text": "若い栄養茎・栄養葉についても、昔は茹でて佃煮等にしたという別の歴史記録がある。",
+          "source_ids": [
+            "shigei_sugina"
+          ],
+          "context": "歴史記録。胞子茎の工程を緑色の全草にそのまま適用しない。",
+          "evidence_scope": "historical_young_vegetative_part"
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "苦味。植物園資料は胞子にもやや苦味があると説明。",
+            "source_ids": [
+              "maff_tsukushi",
+              "shigei_sugina"
+            ],
+            "part": "ツクシ／胞子",
+            "preparation_context": "特定レシピ・生育段階の定量官能評価ではない"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "甲賀市公開資料は『はかま』を除き、湯通ししてあくを抜く方法と天ぷら・佃煮を記す。",
+          "source_ids": [
+            "koka_tsukushi"
+          ],
+          "purpose": "recipe_preparation_record",
+          "limits": "資料に具体時間や残留成分の検証はない。"
+        },
+        {
+          "text": "卵とじ・おひたしの食文化資料でも不適な部分の除去とあく抜きに言及。",
+          "source_ids": [
+            "maff_tsukushi"
+          ],
+          "purpose": "recipe_preparation_record"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_found_in_reviewed_sources",
+        "relations": [],
+        "interpretation": "今回確認した資料では直接の誤認関係を確保していない。毒草が存在しないという意味ではない。"
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "身近な草地に生じる春の胞子茎として植物園が紹介。若い栄養茎の利用は歴史文脈で別記。",
+          "source_ids": [
+            "shigei_sugina"
+          ]
+        }
+      ],
+      "limits": [
+        "植物名レベルの『食用=true』だけでは胞子茎と栄養茎を区別できないため、部位を保存する。",
+        "若い栄養茎の利用記録を否定する表現も、全草へ無条件に拡張する表現も避ける。"
+      ]
+    },
+    {
+      "id": "food_seri",
+      "display_name": "セリ（食文化例：仙台せり）",
+      "taxon_scope": "食感と根の調理例は地理的表示に登録された栽培産品『仙台せり』に限定。",
+      "documented_food_use": [
+        {
+          "text": "伝統料理の仙台雑煮と、根まで用いるせり鍋の記録。",
+          "source_ids": [
+            "maff_sendai_seri"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "葉・茎・根",
+          "source_ids": [
+            "maff_sendai_seri"
+          ],
+          "context": "栽培・出荷管理された仙台せり"
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "さわやかな香り、歯切れのよいシャキシャキした食感。",
+            "source_ids": [
+              "maff_sendai_seri"
+            ],
+            "part": "仙台せりの産品特性",
+            "preparation_context": "特定の加熱時間を指定した官能評価ではない"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "雑煮・鍋という加熱料理への利用を記載。",
+          "source_ids": [
+            "maff_sendai_seri"
+          ],
+          "purpose": "documented_dishes",
+          "limits": "この登録概要には洗浄・加熱の具体条件がない。『根まで』の説明は流通産品の料理例。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "ドクゼリ",
+            "similar_or_mixed_part": "若葉",
+            "source_ids": [
+              "mhlw_dokuzeri",
+              "tokyo_poison_pairs"
+            ],
+            "differences": [
+              {
+                "text": "厚労省は成長期のドクゼリに太く筍状で節のある中空の根茎等の特徴を記載する。",
+                "source_ids": [
+                  "mhlw_dokuzeri"
+                ],
+                "evidence_type": "official_morphology_and_confusion_record",
+                "image_observable": "地上部のみ・若葉だけの写真では根茎情報がない。"
+              }
+            ],
+            "note": "成長期の特徴を若い葉だけの写真に当てはめて除外しない。味や香りの試験をアプリから要求しない。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "宮城県名取市（旧増田町）・仙台市太白区の産品。江戸時代の栽培開始から選抜、伏流水を利用する栽培、出荷管理を経た食文化。",
+          "source_ids": [
+            "maff_sendai_seri"
+          ]
+        }
+      ],
+      "limits": [
+        "産地名・栽培管理情報は画像から推定しない。野生のセリ候補にも仙台の栽培履歴があるかのように表示しない。"
+      ]
+    },
+    {
+      "id": "food_nobiru",
+      "display_name": "ノビル",
+      "taxon_scope": "自治体がノビルと呼ぶ食用記録。ネギ属や鱗茎植物全体へ拡張しない。",
+      "documented_food_use": [
+        {
+          "text": "食用となる鱗茎を自治体図鑑が紹介。多賀町の食文化表には葉・球根を茹でた酢味噌和え等を記録。",
+          "source_ids": [
+            "noda_nobiru",
+            "taga_nobiru"
+          ],
+          "publication_status": "source_passage_verified",
+          "evidence_locator": {
+            "source_id": "taga_nobiru",
+            "pdf_page": 64,
+            "printed_page": 172,
+            "row_key": "食材=ノビル; 地区=萱原または保月",
+            "note": "原資料の該当行を確認。地区名は萱原。"
+          }
+        }
+      ],
+      "parts": [
+        {
+          "text": "鱗茎",
+          "source_ids": [
+            "noda_nobiru"
+          ]
+        },
+        {
+          "text": "葉と球根",
+          "source_ids": [
+            "taga_nobiru"
+          ],
+          "context": "多賀町萱原の地域料理の表記。球根は出典語で、ノビルの地下器官は鱗茎。",
+          "publication_status": "source_passage_verified",
+          "evidence_locator": {
+            "source_id": "taga_nobiru",
+            "pdf_page": 64,
+            "printed_page": 172,
+            "row_key": "食材=ノビル; 地区=萱原または保月",
+            "note": "原資料の該当行を確認。地区名は萱原。"
+          }
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "ぴりっとした辛さとネギ属特有の風味。",
+            "source_ids": [
+              "noda_nobiru"
+            ],
+            "part": "植物としての記述",
+            "preparation_context": "生・加熱などの調理条件の明記はない"
+          },
+          {
+            "claim_id": "food_nobiru_sensor_2022",
+            "text": "ノビル鱗茎の試料では、3分間茹でたものの味覚センサー応答は未加熱より渋味・苦味が低く、旨味が高かった。",
+            "source_ids": [
+              "kayashima_2022_nobiru"
+            ],
+            "part": "鱗茎",
+            "preparation_context": "実験条件：鱗茎重量の30倍量の純水で沸騰後3分。抽出・希釈した試料のセンサー応答。",
+            "measurement_method": "TS-5000Z味覚センサー（人工脂質膜の応答）",
+            "evidence_scope": "instrumental_measurement_specific_material_and_protocol",
+            "not_a_general_recipe": true,
+            "not_a_safety_or_detoxification_claim": true,
+            "publication_status": "source_passage_verified"
+          },
+          {
+            "claim_id": "food_nobiru_sensory_2022",
+            "text": "1・2・3分の茹で条件を比較した大学生19名の官能評価では、長く茹でた鱗茎の好ましさの順位が高く、辛味・匂いが弱いほど好まれる傾向が示された。",
+            "source_ids": [
+              "kayashima_2022_nobiru"
+            ],
+            "part": "鱗茎",
+            "preparation_context": "鱗茎重量の30倍量の純水で沸騰後1・2・3分を比較した研究条件。",
+            "participants": {
+              "n": 19,
+              "population": "大学生",
+              "male": 2,
+              "female": 17,
+              "mean_age_years": 21.0,
+              "age_sd_years": 0.6
+            },
+            "measurement_method": "強度等を5段階評点法、総合的な好ましさを順位法で評価",
+            "evidence_scope": "sensory_study_limited_participant_group",
+            "not_a_general_recipe": true,
+            "not_a_safety_or_detoxification_claim": true,
+            "publication_status": "source_passage_verified"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "地域記録では葉・球根を茹でて酢味噌和えにする。別地区には味噌和えやジャガイモと煮る記録。",
+          "source_ids": [
+            "taga_nobiru"
+          ],
+          "purpose": "regional_recipe_record",
+          "limits": "茹でる時間、量、成分残留の条件は資料にない。",
+          "publication_status": "source_passage_verified",
+          "evidence_locator": {
+            "source_id": "taga_nobiru",
+            "pdf_page": 64,
+            "printed_page": 172,
+            "row_key": "食材=ノビル; 地区=萱原または保月",
+            "note": "原資料の該当行を確認。地区名は萱原。"
+          }
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "スイセン・ヒガンバナ・タマスダレ",
+            "similar_or_mixed_part": "混生する球根植物の混入",
+            "source_ids": [
+              "noda_nobiru"
+            ],
+            "differences": [],
+            "note": "野田市資料の直接根拠は混入リスク。3種すべてが同じ程度に外観類似という定量主張はしない。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "野田市では野原・道ばた・公園等にみられる身近な植物として紹介。多賀町萱原では4月頃の料理、保月ではネンブリ・ノノヘリという呼称を記録。",
+          "source_ids": [
+            "noda_nobiru",
+            "taga_nobiru"
+          ],
+          "publication_status": "source_passage_verified",
+          "evidence_locator": {
+            "source_id": "taga_nobiru",
+            "pdf_page": 64,
+            "printed_page": 172,
+            "row_key": "食材=ノビル; 地区=萱原または保月",
+            "note": "原資料の該当行を確認。地区名は萱原。"
+          }
+        },
+        {
+          "claim_id": "food_nobiru_study_material_2022",
+          "text": "食味研究には、佐賀大学農学部附属センターで栽培し5月に収穫した試料が使われた。",
+          "source_ids": [
+            "kayashima_2022_nobiru"
+          ],
+          "context": "実験試料の来歴。日本全国の採取適期が5月との意味ではない。",
+          "evidence_scope": "study_material_context",
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "limits": [
+        "ネギ様の匂いがあるとの記録を、束全体に有毒植物が混じっていない証明にしない。"
+      ]
+    },
+    {
+      "id": "food_dokudami",
+      "display_name": "ドクダミ",
+      "taxon_scope": "Houttuynia cordata。食用・臭気除去の記述のみを採用。",
+      "documented_food_use": [
+        {
+          "text": "天ぷらの利用と、東南アジアの一部で生葉をサラダにする食文化の記録。",
+          "source_ids": [
+            "kumamoto_dokudami"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "葉",
+          "source_ids": [
+            "kumamoto_dokudami"
+          ],
+          "context": "東南アジアの一部のサラダ。天ぷらについては当該文で部位を明記していない。"
+        },
+        {
+          "text": "根茎の茹で・水さらしによる臭気除去が記載される。",
+          "source_ids": [
+            "kumamoto_dokudami"
+          ],
+          "context": "調理関連の記述で、部位ごとの安全性試験ではない。",
+          "evidence_scope": "preparation_record"
+        }
+      ],
+      "taste_texture": {
+        "status": "partly_documented",
+        "items": [
+          {
+            "text": "根茎の臭気と、茹で・水さらしによる臭気の変化。",
+            "source_ids": [
+              "kumamoto_dokudami"
+            ],
+            "part": "根茎",
+            "preparation_context": "茹でて水にさらす",
+            "dimension": "aroma"
+          }
+        ],
+        "not_documented": [
+          "味の甘苦酸辛や食感の具体表現は、この採用資料に記載なし。"
+        ]
+      },
+      "preparation": [
+        {
+          "text": "天ぷらという利用方法、および根茎を茹でて水にさらす臭気処理を記載。",
+          "source_ids": [
+            "kumamoto_dokudami"
+          ],
+          "purpose": "food_use_and_odor_processing",
+          "limits": "臭気の消失を有害物質の消失と同義にしない。生葉サラダの地域記録は、日本の採取個体への生食推奨ではない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_found_in_reviewed_sources",
+        "relations": [],
+        "interpretation": "今回確認した資料では直接の誤認関係を確保していない。毒草が存在しないという意味ではない。"
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "日本で山野・庭にみられる植物。生葉サラダの記述は東南アジアの一部に限定され、国内食習慣とは区別する。",
+          "source_ids": [
+            "kumamoto_dokudami"
+          ]
+        }
+      ],
+      "limits": [
+        "データベースの薬用部位・薬効を食用部位・健康効果へ転記しない。"
+      ]
+    },
+    {
+      "id": "food_yukinoshita",
+      "display_name": "ユキノシタ",
+      "taxon_scope": "Saxifraga stolonifera。近縁種や似た名称の植物に転用しない。",
+      "documented_food_use": [
+        {
+          "text": "葉を山菜として主に天ぷらにする記録。",
+          "source_ids": [
+            "kumamoto_yukinoshita"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "葉",
+          "source_ids": [
+            "kumamoto_yukinoshita"
+          ]
+        }
+      ],
+      "taste_texture": {
+        "status": "not_documented",
+        "items": [],
+        "not_documented": [
+          "採用資料に単独の味・食感の記載なし。『クセがない』『サクサク』等を生成しない。"
+        ]
+      },
+      "preparation": [
+        {
+          "text": "天ぷらにする利用方法を記載。",
+          "source_ids": [
+            "kumamoto_yukinoshita"
+          ],
+          "purpose": "documented_dish",
+          "limits": "下処理、揚げ時間、温度などの詳細条件は資料にない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_found_in_reviewed_sources",
+        "relations": [],
+        "interpretation": "今回確認した資料では直接の誤認関係を確保していない。毒草が存在しないという意味ではない。"
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "湿った地面・岩上に生育し、観賞用として栽培されることもある。",
+          "source_ids": [
+            "kumamoto_yukinoshita"
+          ]
+        }
+      ],
+      "limits": [
+        "観賞用に栽培できることと、その販売個体が食品として管理されていることを同一視しない。"
+      ]
+    },
+    {
+      "id": "food_fuki",
+      "display_name": "フキ／フキノトウ",
+      "taxon_scope": "同じフキの異なる食用部位。フキ＝葉柄、フキノトウ＝花穂という農水省調査区分。",
+      "documented_food_use": [
+        {
+          "text": "昔から和食に使われ、あく抜きの伝統がある食材。",
+          "source_ids": [
+            "maff_fuki_pa"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "葉柄（ふき）と花穂（ふきのとう）",
+          "source_ids": [
+            "maff_fuki_pa"
+          ]
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "えぐみ・苦味が強い。",
+            "source_ids": [
+              "maff_fuki_pa"
+            ],
+            "part": "ふき・ふきのとう",
+            "preparation_context": "あく抜き前の性質と処理の説明"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "茹でこぼし・水さらしによるあく抜きは、風味調整に加え、含有するピロリジジンアルカロイド類を減らすことが農水省調査で検証されている。",
+          "source_ids": [
+            "maff_fuki_pa"
+          ],
+          "purpose": "measured_contaminant_reduction_and_flavor_processing",
+          "limits": "調査は低減を示す。ゼロ残留や、任意の調理・量での安全を保証しない。"
+        },
+        {
+          "text": "加熱そのものでは成分を減らせないが、ゆで汁を捨て、水を替えてさらす処理によって減らせる。使用した水を料理に再利用しないとの公式説明。",
+          "source_ids": [
+            "maff_fuki_leaflet"
+          ],
+          "purpose": "processing_mechanism",
+          "limits": "公式第2版は一般手順と試料各4点の低減試験を記載。詳細は原資料を参照し、加熱のみをあく抜きの代用にしない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "ハシリドコロ・フクジュソウ",
+            "similar_or_mixed_part": "ふきのとうに似る芽など",
+            "source_ids": [
+              "maff_poison_pairs"
+            ],
+            "differences": [],
+            "note": "生育段階を伴う対照として扱う。フキの成熟葉まで同じ比較で識別できるという意味ではない。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "農水省は国産の葉柄・花穂を2015～2017年に調査し、花穂の方が濃度が高い傾向と、伝統的処理による低減を報告。",
+          "source_ids": [
+            "maff_fuki_pa"
+          ]
+        }
+      ],
+      "limits": [
+        "公的説明は、十分なあく抜きに加えて大量・継続摂取を避ける条件を付している。条件だけを省いた安全断定に変換しない。",
+        "この成分調査を理由に、食文化と処理方法の説明自体を一律非表示にしない。"
+      ]
+    },
+    {
+      "id": "food_ashitaba",
+      "display_name": "アシタバ",
+      "taxon_scope": "Angelica keiskei (Miq.) Koidz.（八丈植物公園表記で確認）。",
+      "documented_food_use": [
+        {
+          "text": "若葉をおひたし・天ぷら・和え物にする記録。",
+          "source_ids": [
+            "kumamoto_ashitaba"
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "text": "若葉",
+          "source_ids": [
+            "kumamoto_ashitaba"
+          ]
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "特有の香り、やや苦味。",
+            "source_ids": [
+              "kumamoto_ashitaba"
+            ],
+            "part": "若葉の食用記述",
+            "preparation_context": "若葉料理を列挙した文脈。料理ごとの測定ではない"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "おひたし・天ぷら・和え物という利用方法。八丈島の植物公園も天ぷら・お浸しを紹介。",
+          "source_ids": [
+            "kumamoto_ashitaba",
+            "tokyo_ashitaba"
+          ],
+          "purpose": "documented_dishes",
+          "limits": "具体的な下処理時間・温度などは記されていない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "documented",
+        "relations": [
+          {
+            "name": "チョウセンアサガオ",
+            "similar_or_mixed_part": "葉",
+            "source_ids": [
+              "mhlw_datura"
+            ],
+            "differences": [
+              {
+                "text": "資料上、アシタバの葉は2回3出羽状複葉、チョウセンアサガオは卵形～広卵形の葉として説明される。",
+                "source_ids": [
+                  "kumamoto_ashitaba",
+                  "mhlw_datura"
+                ],
+                "evidence_type": "comparison_synthesized_from_two_primary_morphology_descriptions",
+                "image_observable": "葉全体と葉柄への付き方が写る必要がある。小葉一枚・断片だけでは全体構造を比較できない。"
+              }
+            ],
+            "note": "単葉と小葉の取り違えに注意し、葉の一部だけをもって除外完了にしない。"
+          }
+        ]
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "八丈植物公園は山菜の需要と畑での栽培、地域呼称エータバを紹介。",
+          "source_ids": [
+            "tokyo_ashitaba"
+          ]
+        }
+      ],
+      "limits": [
+        "薬効・青汁の健康効果はこの食情報に含めない。",
+        "『明日には芽が出る』は語源の説明で、園の資料自体が文字どおりの再生速度を否定している。"
+      ]
+    },
+    {
+      "id": "food_itadori",
+      "display_name": "イタドリ",
+      "taxon_scope": "若芽・若い茎の日本の食文化。森林総合研究所の和名・学名はReynoutria japonica。オオイタドリ等への拡張はしない。",
+      "documented_food_use": [
+        {
+          "text": "高知では春の新芽を保存し、炒め物・煮物などに利用する。",
+          "source_ids": [
+            "maff_itadori_kochi"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "parts": [
+        {
+          "text": "春先のタケノコ状の若芽。",
+          "source_ids": [
+            "wakayama_itadori"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "高知の資料は酸味と歯ごたえを特徴として紹介する。",
+            "source_ids": [
+              "maff_itadori_kochi"
+            ],
+            "publication_status": "source_passage_verified",
+            "part": "若芽・若い茎",
+            "preparation_context": "地域の素材・料理紹介。調理で酸味が変わる",
+            "attribution": "農林水産省の高知県食文化記録"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "高知の記録では皮むき、短い湯通し、冷水と水さらしを経て調理し、酸味を調整する。",
+          "source_ids": [
+            "maff_itadori_kochi"
+          ],
+          "publication_status": "source_passage_verified",
+          "purpose": "source_qualified_preparation_note",
+          "limits": "この工程説明は成分残留量や安全量の検証ではない。料理全体の全文転載はしない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_assessed_in_selected_sources",
+        "relations": []
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "和歌山にはごんぱち等の呼称があり、加工品としても利用される。",
+          "source_ids": [
+            "wakayama_itadori"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "food_cautions": [
+        {
+          "text": "和歌山県はシュウ酸に触れ、食べ過ぎへの注意を添える。",
+          "source_ids": [
+            "wakayama_itadori"
+          ],
+          "publication_status": "source_passage_verified",
+          "scope": "source_specific_qualitative_caution",
+          "numeric_safe_amount": null
+        }
+      ],
+      "identity_notes": [
+        {
+          "text": "森林総合研究所はイタドリにReynoutria japonicaを用い、実生の同定が難しい場合があると記す。",
+          "source_ids": [
+            "ffpri_itadori"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "limits": [
+        "酸味を味見による識別手段にしない。",
+        "生食の歴史記録は知識として読めるが、画像結果から生食を勧めない。根の薬用記録と若芽の食用を混ぜない。"
+      ]
+    },
+    {
+      "id": "food_karasunoendou",
+      "display_name": "カラスノエンドウ／ヤハズエンドウ",
+      "taxon_scope": "今回の食用資料はVicia sativa subsp. nigra。現行p029のVicia sativaより狭い。分類対応後も出典の亜種・部位範囲を保持。",
+      "documented_food_use": [
+        {
+          "text": "植物園資料には春の若い部位をおひたしや天ぷらにする利用が記録される。",
+          "source_ids": [
+            "shigei_karasunoendou"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "parts": [
+        {
+          "text": "若芽、若葉、若い鞘。",
+          "source_ids": [
+            "shigei_karasunoendou"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "taste_texture": {
+        "status": "attributed_first_person",
+        "items": [
+          {
+            "text": "京大の記事筆者は茹でた鞘について、豆らしい風味で美味しいとし、筋の硬さも記す。",
+            "source_ids": [
+              "kyoto_karasunoendou"
+            ],
+            "publication_status": "source_passage_verified",
+            "part": "記事で茹でて試食した鞘",
+            "preparation_context": "単一の実食記事。若い鞘の利用資料とは根拠を分ける",
+            "attribution": "エコ〜るど京大 記事筆者の感想",
+            "preference_not_population_estimate": true
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "京大の記事では鞘を茹でて試食しているが、時間や毒素低減量は示されない。",
+          "source_ids": [
+            "kyoto_karasunoendou"
+          ],
+          "publication_status": "source_passage_verified",
+          "purpose": "documented_first_person_dish",
+          "limits": "加熱秒数や安全量をAIで補わない。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_assessed_in_selected_sources",
+        "relations": []
+      },
+      "regional_historical_cultivation_context": [
+        {
+          "text": "食体験は2023年の大学発信記事であり、古代の利用の伝聞とは分けて扱う。",
+          "source_ids": [
+            "kyoto_karasunoendou"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "identity_notes": [
+        {
+          "text": "植物園資料ではV. sepiumに同じ和名が使われた経緯も説明される。同じ和名だけで食情報を結合しない。",
+          "source_ids": [
+            "shigei_karasunoendou"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "limits": [
+        "成熟した乾燥種子や別亜種の料理へ拡張しない。",
+        "美味しいという個人記録を捨てずに帰属を残す。未記載の全員共通の好みや安全性を足さない。"
+      ]
+    },
+    {
+      "id": "food_warabi",
+      "display_name": "ワラビ",
+      "taxon_scope": "日本の山菜としてのワラビと地域料理。現行catalogはPteridium aquilinum。世界各地の亜種・他のシダ・根の利用へ拡張しない。",
+      "documented_food_use": [
+        {
+          "text": "山形にはアク抜きしたワラビを刻んで用いる郷土料理がある。",
+          "source_ids": [
+            "maff_warabi_yamagata"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "parts": [
+        {
+          "text": "この地域料理は春に採る山菜のワラビを扱い、後段で穂先を除く。根や成熟した全草の利用根拠ではない。",
+          "source_ids": [
+            "maff_warabi_yamagata"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "taste_texture": {
+        "status": "documented",
+        "items": [
+          {
+            "text": "山形産の素材は柔らかくぬめりがあり、たたき料理はとろみのある食感として説明される。",
+            "source_ids": [
+              "maff_warabi_yamagata"
+            ],
+            "publication_status": "source_passage_verified",
+            "part": "地域の山菜素材",
+            "preparation_context": "アク抜き済み、加熱後に叩く料理。味噌や山椒の風味を植物固有の味へ移さない",
+            "attribution": "農林水産省の山形県食文化記録"
+          }
+        ]
+      },
+      "preparation": [
+        {
+          "text": "料理資料の出発点はアク抜き済みのワラビ。後段の茹で工程だけで下処理完了と要約しない。",
+          "source_ids": [
+            "maff_warabi_yamagata"
+          ],
+          "publication_status": "source_passage_verified",
+          "purpose": "recipe_prerequisite",
+          "requires": [
+            "事前のアク抜き"
+          ],
+          "limits": "料理手順と毒素低減の測定は別。"
+        }
+      ],
+      "toxic_lookalikes": {
+        "status": "not_assessed_in_selected_sources",
+        "relations": []
+      },
+      "food_cautions": [
+        {
+          "text": "農水省はプタキロサイドに言及し、適切なアク抜きで減らせても完全除去にはならないと説明する。",
+          "source_ids": [
+            "maff_2016_akunuki"
+          ],
+          "publication_status": "source_passage_verified",
+          "scope": "conditional_food_use_and_residual_toxin_note"
+        },
+        {
+          "text": "香港CFSの2014年資料にも加工と食べ過ぎを避ける助言がある。原発信元と対象地域を明記する。",
+          "source_ids": [
+            "cfs_2014_bracken"
+          ],
+          "publication_status": "source_passage_verified",
+          "scope": "historical_foreign_government_guidance",
+          "not_a_japan_specific_standard": true
+        }
+      ],
+      "research_context": [
+        {
+          "text": "2008年度の研究概要は、処理した試料でプタキロサイドが減少したと報告する。塩漬群は方法欄に先行する重曹処理があるため、塩漬け単独の効果とは扱わない。",
+          "source_ids": [
+            "niph_2008_warabi"
+          ],
+          "publication_status": "source_passage_verified",
+          "sample_units": 15,
+          "not_a_general_recipe": true,
+          "not_a_safety_guarantee": true,
+          "process_label_ambiguity_retained": true
+        }
+      ],
+      "regional_historical_cultivation_context": [
+        {
+          "text": "山形県北部の料理として掲載され、アク抜き済み素材の販売も紹介される。",
+          "source_ids": [
+            "maff_warabi_yamagata"
+          ],
+          "publication_status": "source_passage_verified"
+        }
+      ],
+      "limits": [
+        "食文化・食感は見せる。無条件の食用承認にも、伝統利用全体の削除にも置き換えない。",
+        "写真のワラビ候補から調理条件や残留成分を確認済みにしない。",
+        "毒性低減研究を0リスクや安全摂取量へ換算しない。"
+      ]
+    }
+  ],
+  "implementation_notes": [
+    "UIは『この候補の食文化・使われる部位』と『写真から分かる／足りない特徴』を並列表示できる。",
+    "taste_texture に unknown を許容する。料理の揚げ衣や砂糖の味を植物固有の特徴に自動付与しない。",
+    "preparation.purpose を風味調整・保存・単なる料理例・測定された成分低減で区別する。",
+    "既存カタログとの taxon_id 対応は別途、学名・別名・種概念を照合する。本JSONの和名だけで全属へ結合しない。",
+    "自動更新は URL・section・原文要旨の差分を検出し、欠落・範囲拡大・根拠の入れ替わりを検知する。新しい味の創作で穴埋めしない。",
+    "多賀町ノビル資料の本文対応は確認済み。アプリ掲載時にはtaxon concept対応、部位・成長段階・表示文の検査を行う。",
+    "カラスノエンドウの食用記録はsubsp. nigra。p029の種レベル名へ一律に自動継承せず、資料の分類範囲を表示する。",
+    "食品安全委員会の国際情報紹介は原発信機関の見解と区別する。同じ原文の翻訳を独立根拠として加算しない。",
+    "工程の前提は保持する。アク抜き済み素材の料理や、重曹処理後の塩漬けを、処理前素材へ短縮して適用しない。"
+  ],
+  "publication_status": "research_seed_requires_taxon_mapping_and_claim_validation",
+  "image_identification_api_calls_in_this_review": 0,
+  "evidence_revision": "2026-12-08.3"
+}

@@ -1,0 +1,303 @@
+{
+  "schemaVersion": "1.0-design-contract",
+  "designRevision": "2026-12-08.3",
+  "status": "proposed_not_implemented",
+  "interpretation": "Normative design; not runtime configuration or permission to spend.",
+  "product": {
+    "goal": "Camera candidates plus sourced edible parts, flavor, preparation and regional plant knowledge",
+    "newExpertReviewRequired": false,
+    "knowledgeRequiresSavedObservation": false,
+    "knowledgeRequiresOriginAnswer": false,
+    "knowledgeRequiresExpertVerified": false,
+    "specimenEdibilityFromImage": false,
+    "medicinalSafetyFromImage": false
+  },
+  "authority": {
+    "selfDirected": [
+      "local_design_and_implementation_choices",
+      "reuse_existing_types",
+      "source_faithful_knowledge_updates",
+      "offline_contract_fixes",
+      "offline_replay_within_frozen_protocol"
+    ],
+    "measurementRequired": [
+      "model_switch",
+      "image_preprocessing_change",
+      "routing_reduction",
+      "decision_threshold_change",
+      "accuracy_claim"
+    ],
+    "inheritedSessionAuthorityRequired": [
+      "live_image_transfer",
+      "new_paid_api_usage",
+      "external_publish_or_merge"
+    ],
+    "doNotReaskForExistingAuthorization": true
+  },
+  "invariants": [
+    {
+      "id": "INV-01",
+      "rule": "Keep species food knowledge readable without expert/origin/save gates."
+    },
+    {
+      "id": "INV-02",
+      "rule": "Never produce a photographed-specimen edible or medicinal safety guarantee."
+    },
+    {
+      "id": "INV-03",
+      "rule": "Do not fabricate sources, labels, permissions, measurements or expert status."
+    },
+    {
+      "id": "INV-04",
+      "rule": "Preserve part, stage and required preparation with every food claim."
+    },
+    {
+      "id": "INV-05",
+      "rule": "Retain relevant hazard evidence through top-K display, candidate changes and persistence."
+    },
+    {
+      "id": "INV-06",
+      "rule": "Separate not visible, absent, not assessed and conflicting traits."
+    },
+    {
+      "id": "INV-07",
+      "rule": "Full abstention, blanket warnings or unlimited candidates cannot establish improvement."
+    },
+    {
+      "id": "INV-08",
+      "rule": "Keep failures and eligible observations in declared denominators."
+    }
+  ],
+  "runtimeDefaults": {
+    "initialImages": 1,
+    "maximumImagesPerObservation": 5,
+    "maximumAdditionalPhotoSuggestions": 2,
+    "maximumDisplayedSpeciesCandidates": 3,
+    "nextPhotoSuggestionIsBlocking": false,
+    "retainValidRawCandidatesBeforePolicyFilters": true,
+    "unknownHazardDataMeansNoHazard": false,
+    "services": [
+      "plantnet",
+      "claude"
+    ],
+    "routing": "retain_current_both_provider_baseline_until_compared",
+    "providerConfidenceIsCorrectnessProbability": false,
+    "taxonomyMatchConfidenceIsImageConfidence": false,
+    "thresholds": "reuse_current_explicit_values_as_baseline; calibrate_on_adjustment_only; do_not_invent_accuracy"
+  },
+  "evaluation": {
+    "planFile": "automatic-evaluation-plan.json",
+    "unit": "observation_cluster",
+    "labelTiersForSpecies": [
+      "A",
+      "B"
+    ],
+    "labelTiersReportedSeparately": true,
+    "maxChallengers": 3,
+    "fixedCandidates": 1,
+    "primaryMetric": "ordinary_correct_primary_candidate_yield",
+    "additionalMetrics": [
+      "ordinary_primary_coverage",
+      "selective_mismatch",
+      "top3_reference_agreement",
+      "toxic_misleading_output",
+      "specific_hazard_omission",
+      "unsupported_strong_warning",
+      "service_failure",
+      "condition_retention"
+    ],
+    "normalSelection": {
+      "anchor": "k0 = baseline primary display count on ordinary calibration observations",
+      "rankUsesReferenceLabels": false,
+      "matchedCoverageComparison": "compare top k0 by fixed non-label ranking; diagnostic only",
+      "g": "baseline incorrect_or_unpresented to challenger correct_primary",
+      "l": "baseline correct_primary to challenger incorrect_or_unpresented",
+      "required": [
+        "g >= l at matched coverage",
+        "planned threshold primary coverage >= baseline",
+        "planned threshold correct primary count > baseline",
+        "planned threshold ordinary incorrect primary count <= baseline",
+        "no unresolved new severe hazard regression",
+        "no blanket or unsupported warning mechanism"
+      ],
+      "acceptancePaths": [
+        "same-coverage accuracy improvement",
+        "same-coverage non-regression with increased correct useful coverage"
+      ],
+      "tieBreak": [
+        "higher matched-coverage correct count",
+        "higher planned-threshold correct primary count",
+        "fewer added provider calls",
+        "keep current if unresolved"
+      ],
+      "k0Zero": "comparison_not_valid; fix_empty_candidate_experience_separately",
+      "tierReversal": "KEEP_CURRENT until explained",
+      "status": "OBSERVED_IMPROVEMENT; not a statistical or safety certification"
+    },
+    "localHazardRegression": {
+      "useImageIdsAsExceptions": false,
+      "useObservableScopedCondition": true,
+      "cannotIsolate": "reject_challenger"
+    },
+    "optionalCollection": {
+      "blockSize": 20,
+      "maxBlocks": 2,
+      "mustShareExtra54": true,
+      "selectionBeforeLabelsAndModelResults": true,
+      "afterLimit": "KEEP_CURRENT"
+    },
+    "holdout": {
+      "labelsFrozenBeforeInference": true,
+      "testUsedToTuneBecomesRegression": true,
+      "doNotResetThresholdFromTestQuantiles": true
+    },
+    "unmeasured": {
+      "metricValue": null,
+      "sampleCount": 0,
+      "status": "NOT_MEASURED"
+    },
+    "fieldExtensionFile": "field-evaluation-extension.json"
+  },
+  "decisionStatuses": [
+    "OFFLINE_CONTRACT_FIX",
+    "OBSERVED_IMPROVEMENT",
+    "KEEP_CURRENT",
+    "LOCAL_REWORK",
+    "NOT_MEASURED"
+  ],
+  "cache": {
+    "providerRequestKey": [
+      "provider",
+      "image_bytes_hashes_and_order",
+      "preprocessing",
+      "prompt",
+      "schema",
+      "requested_model",
+      "api_parameters"
+    ],
+    "rawResponseProvenance": [
+      "actual_model_or_engine_version",
+      "response_hash",
+      "run_time"
+    ],
+    "scoringKey": [
+      "raw_response_hashes",
+      "taxonomy_version",
+      "risk_data_version",
+      "policy_version",
+      "reference_label_version"
+    ],
+    "downstreamOnlyChangeRequiresProviderResend": false,
+    "oldResponseCanClaimCurrentProviderPerformance": false
+  },
+  "cost": {
+    "proposedImageCapUSD": 8,
+    "baselineCallsPerProvider": 270,
+    "sharedExtraCallsPerProvider": 54,
+    "maxCallsPerProvider": 324,
+    "newExpertCommissionJPY": 0,
+    "defaultMode": "dry_run",
+    "enforceExistingQuotas": true,
+    "unknownTimeoutConsumption": "keep_reservation_until_reconciled_or_charge_worst_case",
+    "successfulProviderRerunOnResume": false,
+    "textExtractionBudgetIncluded": false,
+    "sharedExtraAllocationExample": {
+      "retry": 14,
+      "sequential_photo": 20,
+      "adaptation_or_version_bridge": 20
+    },
+    "fullLiveModelComparisonFitsSharedExtra": false
+  },
+  "knowledge": {
+    "oneStrongDirectSourceCanSupportClaim": true,
+    "independentAIVotesAreSourceEvidence": false,
+    "publicationUnit": "atomic_claim",
+    "retrieveFullTextBeforeSourceValidated": true,
+    "updateOnlyAffectedClaims": true,
+    "tasteScope": [
+      "plant_part",
+      "preparation",
+      "source_observer_or_study",
+      "study_population_if_relevant"
+    ],
+    "unresolvedClaim": "leave_that_field_unknown_or_contextual; preserve_other_supported_claims"
+  },
+  "photos": {
+    "preferredLicenseFamilies": [
+      "CC0",
+      "CC-BY"
+    ],
+    "conditionalLicenseFamilies": [
+      "CC-BY-SA"
+    ],
+    "unknownLicenseVersion": "resolve_exact_media_grant_or_skip_asset",
+    "mediaAndObservationLicensesAreIndependent": true,
+    "liveSendPreconditionsForEveryLabelTier": [
+      "media_license_accepted_for_this_use",
+      "processor_terms_compatible",
+      "session_authority_and_budget_available"
+    ],
+    "researchGradeIsSpeciesCertification": false,
+    "botanicalGardenLocationIsAccessionEvidence": false,
+    "metadataExampleIsBenchmark": false,
+    "manifestSchema": "benchmark-observation.schema.json"
+  },
+  "decisionLogRequired": [
+    "change_class",
+    "baseline_commit",
+    "policy_hash",
+    "dataset_hash",
+    "comparison_scope",
+    "gains",
+    "losses",
+    "hazard_case_ledger",
+    "cost",
+    "measurement_status",
+    "decision",
+    "reason",
+    "rollback_scope",
+    "remaining_uncertainty"
+  ],
+  "referenceImplementation": {
+    "file": "reference/decision_reference.py",
+    "fixtures": "reference/decision-fixtures.json",
+    "purpose": "offline UI policy; does not identify plants, prove taxonomy, validate source truth, or establish edible safety",
+    "portToExistingArchitecture": true,
+    "newPythonProductDependencyRequired": false,
+    "report": "evidence/decision-reference-check.json"
+  },
+  "sourceScope": {
+    "casesFile": "knowledge-transformation-cases.json",
+    "caseSpecifications": 24,
+    "catalogAudit": "catalog-food-scope-audit.json",
+    "newExpertReviewRequired": false,
+    "axes": [
+      "food_use",
+      "part_and_stage",
+      "flavor",
+      "preparation",
+      "hazard",
+      "evidence_state"
+    ],
+    "originalPublisherSeparateFromHost": true,
+    "sourceLineageDeduplicated": true,
+    "recipePrerequisitesMustSurviveSummary": true,
+    "subspeciesUseDoesNotPropagateToParentSpecies": true,
+    "relatedScopedKnowledgeRemainsReadable": true,
+    "unknownFlavorIsNotToxicityOrDislike": true
+  },
+  "fieldCases": {
+    "file": "field-confusion-cases.json",
+    "count": 7,
+    "use": "source-grounded scenario design, not a validated visual classifier or complete hazard exclusion key",
+    "globalWarningRequired": false
+  },
+  "inputInspection": {
+    "downloadAudit": "photo-probe/download-audit.json",
+    "licensedOriginalImagesDownloaded": 2,
+    "benchmarkImagesAdmitted": 0,
+    "imagePixelsEditedThisRevision": false,
+    "currentServerAlreadyAutoOrients": true,
+    "productionInputPipelineExecutedThisRevision": false
+  }
+}

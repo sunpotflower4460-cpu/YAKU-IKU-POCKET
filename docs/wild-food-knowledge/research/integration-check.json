@@ -1,0 +1,119 @@
+{
+  "designRevision": "2026-12-08.4",
+  "checkedOn": "2026-12-08",
+  "purpose": "design_handoff_integrity_not_botanical_or_app_accuracy",
+  "checks": [
+    {
+      "id": "v3_archive_byte_identity",
+      "passed": true,
+      "details": {
+        "originalDigestEntries": 34,
+        "copiedFiles": 35
+      }
+    },
+    {
+      "id": "json_parse",
+      "passed": true,
+      "details": {
+        "parsedFiles": 43
+      }
+    },
+    {
+      "id": "research_crosswalk",
+      "passed": true,
+      "details": {
+        "topics": 53,
+        "baselineRows": 51,
+        "foodCultureTopics": 45,
+        "toxicComparisonTopics": 8,
+        "v3Overlaps": 12,
+        "resolvedRecordReferences": 17,
+        "resolvedUpstreamTopicLinks": 13,
+        "selectedUpstreamClaimsOrRecords": 28
+      }
+    },
+    {
+      "id": "supplement_claim_references",
+      "passed": true,
+      "details": {
+        "topics": 4,
+        "sourceEntries": 9,
+        "claims": 24,
+        "resolvedSourceReferences": 25,
+        "automatedExtractionTrials": 0
+      }
+    },
+    {
+      "id": "knowledge_update_specification_structure",
+      "passed": true,
+      "details": {
+        "decisionRows": 14,
+        "fixtureSpecifications": 22,
+        "executedUpdateFixtures": 0
+      }
+    },
+    {
+      "id": "photo_bytes_credit_and_recorded_label_trace",
+      "passed": true,
+      "details": {
+        "downloadedFiles": 2,
+        "distinctObservations": 2,
+        "sourceTaxa": 1,
+        "bytes": 1849096,
+        "lockedBenchmarkObservations": 0,
+        "note": "Checks local recorded metadata and bytes; does not independently establish species identity."
+      }
+    },
+    {
+      "id": "ui_policy_execution_report",
+      "passed": true,
+      "details": {
+        "passed": 45,
+        "failed": 0,
+        "codeSha256": "1512081ea9ece941a7325a83ebdea179f33256ac467369025261a2140c718478",
+        "fixturesSha256": "2dc7a2600e44a5c36e35433fddc88dca19d92a60c1731b8d6eccde1dca9d87da",
+        "reportSha256": "eabae1986f5046dafda121e1c40fd2a60129aae95d5186f3220985b58eb4a0fb",
+        "scope": "previously_executed_synthetic_UI_policy_suite_not_real_image_accuracy"
+      }
+    },
+    {
+      "id": "local_markdown_file_links",
+      "passed": true,
+      "details": {
+        "localLinksChecked": 248,
+        "broken": 0,
+        "externalLinksFetched": false,
+        "anchorFragmentsChecked": false
+      }
+    },
+    {
+      "id": "research_manifest_hashes",
+      "passed": true,
+      "details": {
+        "inventoryFiles": 79,
+        "hashMismatches": 0,
+        "excludedSelfAndGeneratedReport": [
+          "integration-check.json",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "id": "runtime_scope",
+      "passed": true,
+      "details": {
+        "baseCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+        "trackedRuntimeOrWorkflowFilesChanged": [],
+        "appJestRerun": false,
+        "liveImageEvaluations": 0
+      }
+    }
+  ],
+  "passedGroups": 10,
+  "failedGroups": 0,
+  "realImageEvaluations": 0,
+  "imageIdentificationApiCalls": 0,
+  "imageIdentificationAccuracy": null,
+  "appRuntimeImplementationCompleted": false,
+  "humanOrExpertApprovalRequiredByThisCheck": false
+}

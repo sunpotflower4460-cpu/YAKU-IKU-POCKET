@@ -1,0 +1,35 @@
+{
+  "designRevision": "2026-12-08.3",
+  "baseRevision": "2026-12-08.2",
+  "baseSha256": "5af13115140628d10dbcb956a3ab30434deef5c1c60dfd3919815bd16b8158c3",
+  "addedSourceIds": [
+    "maff_itadori_kochi",
+    "wakayama_itadori",
+    "ffpri_itadori",
+    "kyoto_karasunoendou",
+    "shigei_karasunoendou",
+    "maff_warabi_yamagata",
+    "maff_2016_akunuki",
+    "niph_2008_warabi",
+    "cfs_2014_bracken",
+    "fsc_2014_bracken_index"
+  ],
+  "addedPlantIds": [
+    "food_itadori",
+    "food_karasunoendou",
+    "food_warabi"
+  ],
+  "counts": {
+    "plants": 13,
+    "sources": 33,
+    "claims": 92
+  },
+  "status": "research_seed_not_live_app_data",
+  "newExpertCommissions": 0,
+  "newImageAccuracyMeasurements": 0,
+  "verifiedSourceBodies": true,
+  "fullResearchReportsNotRead": [
+    "niph_2008_warabi"
+  ],
+  "outputSha256": "15a1f19ad17d0698ad5ca8f49870ca399e3b080b8a0e1ac7c10949d9a662330c"
+}

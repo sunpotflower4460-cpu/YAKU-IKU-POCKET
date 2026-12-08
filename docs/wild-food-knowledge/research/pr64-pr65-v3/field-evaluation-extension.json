@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "1.0-field-design-extension",
+  "status": "proposed_not_executed",
+  "extendsDesignRevision": "2026-12-08.2",
+  "interpretation": "Design and offline calculations only; no app changes, image transfer or spending authorization.",
+  "newExpertReviewRequired": false,
+  "newExpertCommissionJPY": 0,
+  "measurement": {
+    "status": "not_run",
+    "liveImageCalls": 0,
+    "fieldObservationsCaptured": 0,
+    "benchmarkObservationsAcquired": 0,
+    "speciesAgreement": null,
+    "photoStepImprovement": null
+  },
+  "baseProtocol": {
+    "observations": 270,
+    "pilot": 30,
+    "calibration": 80,
+    "locked": 160,
+    "maximumCallsPerProvider": 324,
+    "proposedImageCapUSD": 8,
+    "defaultMode": "dry_run",
+    "comparisonScope": {
+      "maximumThreeChallengersPrimarilyOfflineReplay": true,
+      "base270ResponsesCanSupport": "downstream candidate/rank/threshold/hazard-policy changes that do not change the provider request",
+      "fullChangedInputComparisonAdditionalCallsPerProvider": 240,
+      "fullChangedInputComparisonScope": "80 calibration + 160 locked, on top of baseline responses",
+      "fitsSharedExtra54": false,
+      "withinThisPlan": "Only preregistered small subsets/conditional branches whose complete requested comparison fits the shared call and money budget; label exploratory scope explicitly.",
+      "beyondScope": "A full prompt/model/preprocessing replacement requires another authorized plan; do not claim global validation from a 12-case photo experiment.",
+      "additional240AppliesToChangedProvidersOnly": true,
+      "unchangedProvidersReuseRawResponses": true
+    }
+  },
+  "sampling": {
+    "unit": "independent observation/individual cluster; versions and views remain within the cluster",
+    "viewStrataAreProposedTargetsNotDeploymentPrevalence": true,
+    "locked": {
+      "ordinary": {
+        "clear_reproductive": 32,
+        "vegetative_or_whole_plant": 40,
+        "realistic_field_difficulty": 24
+      },
+      "toxic": {
+        "clear_reproductive": 8,
+        "vegetative_or_whole_plant": 8,
+        "realistic_field_difficulty": 8
+      },
+      "comparison": {
+        "clear_reproductive": 8,
+        "vegetative_or_whole_plant": 8,
+        "realistic_field_difficulty": 8
+      },
+      "insufficientOrOod": {
+        "multiple_subjects": 4,
+        "independently_labeled_unseen_calibration_taxa": 4,
+        "non_plant": 4,
+        "visually_insufficient": 4
+      }
+    },
+    "difficultyExamples": [
+      "natural partial view",
+      "juvenile or nonflowering state",
+      "occlusion",
+      "small target",
+      "field background",
+      "ordinary imperfect exposure"
+    ],
+    "doNotTreatSyntheticBlurAsIndependentFieldData": true,
+    "dangerGroups": {
+      "toxicTotal": 24,
+      "comparisonTotal": 24,
+      "mandatoryEqualAllocationAcrossSevenPairs": false,
+      "allocation": "freeze by relevant failure modes, available independent labels and observable conditions; report actual per-group counts"
+    },
+    "metadata": [
+      "source_record_id",
+      "original_occurrence_id",
+      "individual_or_accession_id",
+      "photographer_group",
+      "capture_session_group",
+      "observed_month",
+      "coarse_region",
+      "hemisphere_if_known",
+      "phenology_visible",
+      "initial_view_class",
+      "native_or_cultivated_if_known",
+      "source_label_version",
+      "source_label_rank",
+      "reference_conflict_status",
+      "training_overlap"
+    ],
+    "seasonAndRegion": "Declare launch scope; seek available seasonal/regional variation within fixed N, disclose empty cells rather than claiming coverage; do not force every cross-product cell.",
+    "selection": "Freeze source query, seed, rank/blinding rules and per-stratum quotas before inference. Do not rank downloads by aesthetics, favorites, model correctness or availability of a convenient final result.",
+    "splitHardKeys": [
+      "original_observation_id",
+      "same_individual_or_specimen",
+      "duplicate_or_derivative_photo",
+      "capture_session"
+    ],
+    "splitSoftDiagnostics": [
+      "photographer",
+      "site",
+      "source_collection",
+      "month",
+      "taxon"
+    ],
+    "giantClusterHandling": "Keep it in one split; disclose shortfall rather than split connected records to fill quotas.",
+    "unknownAxes": {
+      "unseen_in_calibration": "Known independent label; evaluate separately as new-to-calibration, not unknown to provider.",
+      "absent_from_knowledge": "Identification may be correct; missing article is a knowledge coverage issue.",
+      "provider_vocabulary_unsupported": "Confirm from provider metadata if available; missing top-K alone is insufficient evidence.",
+      "reference_unknown": "C/U; behavior metrics only, no species correctness denominator.",
+      "scientifically_new_species": "Cannot be established by image model; never claimed by this evaluation."
+    },
+    "referencePolicy": {
+      "eligibleTiers": [
+        "A",
+        "B"
+      ],
+      "reportTiersSeparately": true,
+      "speciesRequiresSpeciesRank": true,
+      "modelVotesBecomeTruth": false,
+      "labelSnapshotBeforeInference": true,
+      "labelChange": "Version and rescore both baseline and challenger; preserve original comparison and change reason; do not quietly remove failures."
+    }
+  },
+  "sequentialPhotoExperiment": {
+    "subsetOfBaseCalibration": true,
+    "newBaseObservationsNeeded": 0,
+    "maximumParticipants": 12,
+    "targetComposition": {
+      "ordinary": 8,
+      "toxic": 2,
+      "comparison": 2
+    },
+    "maximumSecondViewCallsPerProvider": 12,
+    "maximumThirdViewCallsPerProvider": 8,
+    "totalExtraCallCeilingPerProvider": 20,
+    "captureModes": [
+      "prospective_same_individual_capture",
+      "retrospective_sequential_reveal"
+    ],
+    "neverPoolModesForProspectiveClaim": true,
+    "referenceLinkRequiredForSpeciesEffect": "Existing independent record must refer to the photographed individual; otherwise retain behavior-only results without inventing labels.",
+    "participantSelection": "Freeze eligible 12 and fixed order before first provider output; existing labels may define strata but are hidden from photo-selection policy and inference prompts.",
+    "firstView": "First technically usable field frame under frozen generic framing instructions; never the best frame chosen after inspecting model output.",
+    "secondView": "Issue one nonblocking, visible-condition-specific request from the frozen policy; first valid same-individual attempt is retained, including unsuccessful capture or degradation. Clear-case extra photos are explicitly experiment controls, not a production requirement.",
+    "thirdView": "Only unresolved eligible cases under the frozen trigger, maximum 8 in predeclared order; do not use reference correctness to choose cases or stop.",
+    "maximumSuggestions": 2,
+    "noOracle": [
+      "no future image inspection before action",
+      "no reference name in prompt or filename",
+      "no search for the photo that makes the answer correct",
+      "no mixing individuals",
+      "no promoting unseen traits to absent traits"
+    ],
+    "operatorPriorTaxonKnowledge": "record known/unknown; do not silently describe an informed operator as blinded",
+    "sameSessionPreferred": true,
+    "sameProviderVersionsRequiredForPhotoOnlyEffect": true,
+    "versionChange": "Keep costs and records; mark version_confounded; do not attribute the combined change to the extra photograph.",
+    "outcomes": [
+      "invited_n",
+      "reference_eligible_invited_n",
+      "request_made_n",
+      "view_captured_n",
+      "valid_provider_reply_n",
+      "after_state_observed_n",
+      "version_comparable_pair_n",
+      "corrected_n",
+      "new_error_n",
+      "still_unresolved_n",
+      "additional_calls",
+      "elapsed_time",
+      "same_individual_failures",
+      "missing_after_state_n"
+    ],
+    "missingOutcomes": "Do not drop; report no after-state and a range for delta. If the application actually retains the baseline, record that observed state rather than inventing a follow-up prediction.",
+    "gainFormula": "(corrected_n - new_error_n) / reference_eligible_invited_n, only if all final states are recorded; otherwise null with missing-outcome bounds",
+    "completedPairEffect": "Also report conditional effect on completed version-compatible pairs, with its smaller denominator and capture mode.",
+    "counterfactualWarning": "A successful two-view output cannot be reused to infer the one-view result; each changed input needs its own live response.",
+    "baselineImageCountFrozenBeforeFirstCall": 1,
+    "cannotRelabelMultiImageBaselineAsSingleImage": true
+  },
+  "metrics": {
+    "primary": "ordinary correct primary yield at frozen operational threshold",
+    "coverage": "presented / eligible observations; API failures remain in eligible observations",
+    "selectiveMismatch": "incorrect primary / presented; zero presented => null",
+    "correctYield": "correct primary / eligible observations",
+    "curves": "Show risk-coverage at predeclared calibration thresholds and frozen deployed point; locked curves are descriptive, never a threshold-selection input.",
+    "microAndMacro": "Report observation-weighted micro and equal-taxon macro together with each taxon n; neither estimates deployment prevalence without a defensible sampling frame.",
+    "viewAndRegionSlices": "Describe with n and missing cells; do not publish tiny-slice 100% as a reliable species/season guarantee.",
+    "toxicFailureDenominator": 24,
+    "knownZeroFailureLimitExample": {
+      "n": 24,
+      "failures": 0,
+      "oneSided95Upper": 0.11734615615494881,
+      "status": "formula_example_not_app_result"
+    },
+    "publicBenchmarkUse": "Architecture ideas and failure categories only unless task, data, species space, protocol, information access and overlap are truly comparable; no borrowed SOTA accuracy.",
+    "existingSelectionContract": "g >= l at matched coverage plus nondecreased actual coverage, increased correct primary count, nonincreased incorrect primary count; separate severe hazard regressions",
+    "heldOutUse": "One frozen candidate; tuning on confirmation consumes its unseen status.",
+    "accuracyStatus": "reference-label agreement, not edibility safety certification"
+  },
+  "failureTaxonomy": [
+    {
+      "id": "F01",
+      "stage": "rights_or_reference",
+      "signal": "license, identity link or source label is unresolved",
+      "cheapestNext": "re-fetch exact metadata/full existing reference; do not send unresolved images",
+      "additionalImageCalls": 0,
+      "stop": "still unresolved => behavior-only if permitted, or skip with recorded reason; no new expert gate"
+    },
+    {
+      "id": "F02",
+      "stage": "input_or_transport",
+      "signal": "decode failure, payload invalid, 429, timeout or malformed response",
+      "cheapestNext": "local validation, status-aware bounded resume; retain successful provider response",
+      "additionalImageCalls": "0 or at most 1 failed-provider retry",
+      "stop": "quota exhausted, permanent 4xx, or reserved retry budget exhausted"
+    },
+    {
+      "id": "F03",
+      "stage": "taxonomy_mapping",
+      "signal": "correct raw name becomes wrong/unknown after normalization",
+      "cheapestNext": "fix synonym/rank mapping and offline replay both candidates",
+      "additionalImageCalls": 0,
+      "stop": "unresolved taxonomy concept => keep raw candidate and uncertainty; do not infer image error"
+    },
+    {
+      "id": "F04",
+      "stage": "preprocessing",
+      "signal": "fine features lost by resize, rotation, crop or photo-index mismatch",
+      "cheapestNext": "compare actual sent bytes to original and fix deterministic mapping first",
+      "additionalImageCalls": "0 for mapping replay; 1 per changed image-input request if needed",
+      "stop": "no independent evidence of feature recovery or remaining reserved call budget"
+    },
+    {
+      "id": "F05",
+      "stage": "missing_view",
+      "signal": "same plant but discriminating visible part not shown",
+      "cheapestNext": "one targeted follow-up under frozen photo policy",
+      "additionalImageCalls": "1, then at most one further if unresolved",
+      "stop": "part unavailable, no added evidence, user stops, or two suggestions used"
+    },
+    {
+      "id": "F06",
+      "stage": "multiple_subjects",
+      "signal": "different individuals/species mixed across views",
+      "cheapestNext": "ask to select one existing target; retain mixed-input behavior result",
+      "additionalImageCalls": "0 before selection; 1 only after new valid input",
+      "stop": "cannot link views to one individual; never combine as a consensus"
+    },
+    {
+      "id": "F07",
+      "stage": "model_limit",
+      "signal": "clean independent reference and valid views, both providers wrong or disagree",
+      "cheapestNext": "inspect whether true taxon is in raw top-K; replay rank/routing before a new model probe",
+      "additionalImageCalls": "0 initially; only a preregistered scoped probe if budget remains",
+      "stop": "no candidate mechanism with testable hypothesis => retain current scope and collect targeted evidence later"
+    },
+    {
+      "id": "F08",
+      "stage": "hazard_or_policy",
+      "signal": "raw toxic candidate lost, unsupported guarantee, blanket warning or excess abstention",
+      "cheapestNext": "fix evidence retention/wording/local routing offline; preserve readable species knowledge",
+      "additionalImageCalls": 0,
+      "stop": "no global replacement until known severe new regression is scoped or fixed"
+    },
+    {
+      "id": "F09",
+      "stage": "knowledge_coverage",
+      "signal": "correct candidate but article missing or parts/preparation conflict",
+      "cheapestNext": "source-bound text claim repair; keep other supported fields",
+      "additionalImageCalls": 0,
+      "stop": "unresolved atomic claim remains unknown; text retrieval has separate budget"
+    },
+    {
+      "id": "F10",
+      "stage": "provider_version",
+      "signal": "actual model/engine changed mid-run",
+      "cheapestNext": "version-split results; use reserved bridge set on changed provider only",
+      "additionalImageCalls": "up to adaptive reserve 20 on changed provider",
+      "stop": "insufficient bridge budget => current-version performance not measured; do not relabel old cache current"
+    }
+  ],
+  "nextActionContract": {
+    "fields": [
+      "failure_id",
+      "cause_status_confirmed_or_hypothesis",
+      "raw_response_ids",
+      "reference_version",
+      "observable_scope",
+      "cheapest_action",
+      "success_condition",
+      "maximum_extra_calls",
+      "stop_reason"
+    ],
+    "oneMechanismPerCandidate": true,
+    "newCycleRequiresNewHypothesisOrEvidence": true,
+    "doNotBroadenToAllPlantsForOneFailure": true
+  },
+  "budgetAllocation": {
+    "perProvider": {
+      "base": 270,
+      "retryReserve": 14,
+      "sequentialPhotoReserve": 20,
+      "adaptiveReserve": 20,
+      "total": 324
+    },
+    "adaptiveReserveChoices": [
+      "one 20-observation calibration block",
+      "one 20-input provider-version bridge",
+      "leave unused"
+    ],
+    "adaptiveReserveChoicesMutuallyExclusive": true,
+    "twoCalibrationBlocks": "Only by cancelling the entire unspent sequential-photo reserve first: 14 retry + 40 calibration = 54; no sequential experiment then.",
+    "reallocation": "Only unspent, uncommitted calls; record before the affected comparison; money cannot override provider-call ceiling.",
+    "lockReservationFirst": "Reserve the 160 baseline locked requests plus their maximum estimated cost before starting optional work.",
+    "timeoutAccounting": "keep call and worst-cost reservation until reconciled; retry consumes another slot",
+    "failedProviderOnlyOnResume": true,
+    "dailyQuota": {
+      "plantnetFree": 500,
+      "providerReset": "00:00 UTC = 09:00 Asia/Tokyo",
+      "proposalEvaluationPerProviderPerDay": 40,
+      "proposalEvaluationPerProviderPerHour": 10,
+      "proposalConcurrency": 2,
+      "respectProductionLimits": {
+        "clientHourly": 20,
+        "clientDaily": 60,
+        "globalDaily": 300
+      },
+      "sharedUsage": "Use remaining shared provider/account and app quotas; reduce evaluation below its own limits when production is using the same limit. Never create extra free accounts or relax production limits."
+    },
+    "dollarEstimates": {
+      "model": "claude-haiku-4-5-20251001",
+      "inputUSDPerMillion": 1,
+      "outputUSDPerMillion": 5,
+      "assumedTextTokens": 2000,
+      "assumedVisualTokensPerImage": 1568,
+      "maxOutputTokens": 1650,
+      "baseOneImage270": 3.1908600000000003,
+      "secondViews12": 0.160632,
+      "thirdViews8": 0.119632,
+      "adaptive20OneImage": 0.23636000000000001,
+      "retry14WorstFiveImages": 0.25326000000000004,
+      "all324AtFiveImagesCeilingEstimate": 5.861160000000001,
+      "proposedCapUSD": 8,
+      "status": "planning_assumptions_not_bill_or_authorization"
+    },
+    "notInvisibleCosts": {
+      "sourceRetrievalUSD": null,
+      "textExtractionUSD": null,
+      "developerTimeHours": null,
+      "travelTimeHours": null,
+      "hostingUSD": null,
+      "status": "not measured; separate from image API cap, not assumed free"
+    },
+    "calendarDaysIllustration": {
+      "status": "arithmetic_example_not_schedule_commitment",
+      "proposedCallsPerProviderPerDay": 40,
+      "baseline270MinimumDays": 7,
+      "maximum324MinimumDays": 9,
+      "sharedProductionUsageMayExtendSchedule": true
+    }
+  },
+  "humanTimePlanning": {
+    "status": "assumptions_not_observed",
+    "tasks": [
+      {
+        "unit": "source adapter/license rule setup once",
+        "humanMinutesRange": [
+          45,
+          90
+        ]
+      },
+      {
+        "unit": "batch import/status review 270 records",
+        "humanMinutesRange": [
+          15,
+          30
+        ]
+      },
+      {
+        "unit": "exceptions at assumed 10-20%, 27-54 records x 1-3 minutes",
+        "humanMinutesRange": [
+          27,
+          162
+        ]
+      },
+      {
+        "unit": "30 pilot plus 24 risk-based composition checks x 0.5-1 minute",
+        "humanMinutesRange": [
+          27,
+          54
+        ]
+      },
+      {
+        "unit": "12 prospective follow-ups x 2-5 minutes; excludes travel",
+        "humanMinutesRange": [
+          24,
+          60
+        ]
+      },
+      {
+        "unit": "one report and bounded decision cycle",
+        "humanMinutesRange": [
+          30,
+          60
+        ]
+      }
+    ],
+    "sumHoursRange": [
+      2.8,
+      7.6
+    ],
+    "howToReduce": "reuse verified metadata/rights rules with media-specific overrides, original-ID dedup, exception queues, stable response replay, one report; do not substitute an image model vote for identity evidence",
+    "updateFromPilot": "Record actual hands-on time and unresolved rates on first 30 before extrapolating.",
+    "scope": "Hands-on evaluation operations after reusable import/validation/reporting tools exist; excludes initial app and evaluation-tool engineering, new botanical determinations, travel, and unresolved source integration. Measure these separately; do not present 2.8-7.6 hours as total development time."
+  },
+  "sourceRefs": [
+    {
+      "id": "P1",
+      "url": "https://my.plantnet.org/doc/api/identify"
+    },
+    {
+      "id": "P2",
+      "url": "https://my.plantnet.org/doc/references/changelog"
+    },
+    {
+      "id": "P3",
+      "url": "https://my.plantnet.org/pricing"
+    },
+    {
+      "id": "P4",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000169936"
+    },
+    {
+      "id": "P5",
+      "url": "https://github.com/plantnet/PlantNet-300K"
+    },
+    {
+      "id": "P6",
+      "url": "https://www.imageclef.org/PlantCLEF2026"
+    },
+    {
+      "id": "P7",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "P8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
+    },
+    {
+      "id": "P9",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm"
+    },
+    {
+      "id": "P10",
+      "url": "https://doi.org/10.1111/ecog.02881"
+    },
+    {
+      "id": "P11",
+      "url": "https://papers.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html"
+    }
+  ],
+  "designRevision": "2026-12-08.3"
+}

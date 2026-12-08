@@ -1,0 +1,1584 @@
+{
+  "schema_version": "field-confusion-cases-1",
+  "design_parent_revision": "2026-12-08.2",
+  "created_at": "2026-12-08T07:31:19.534803+00:00",
+  "purpose": "少数の出典付き混同関係について、写真の情報不足と安全な追加1枚の設計を具体化する。新規専門家判定を必須にしない。",
+  "case_count": 7,
+  "executed": {
+    "primary_source_body_review": true,
+    "current_code_read_only_review": true,
+    "downloaded_public_CC0_images": 2,
+    "visually_inspected_images": 2,
+    "image_transformations": 0,
+    "external_image_identification_calls": 0,
+    "paid_api_calls": 0,
+    "benchmark_images_admitted": 0,
+    "field_capture_policy_validation": false
+  },
+  "code_snapshot": {
+    "directory": "revision-code-review",
+    "commit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+    "files": [
+      {
+        "path": "src/data/plants.ts",
+        "sha256": "0c52faa316242302cbada386f3d74eaec2e7103b1f8890596ac43ced6e738b0f"
+      },
+      {
+        "path": "src/data/safety.ts",
+        "sha256": "f44af92abe6226b84508bb079dad2a010d39b8169f25037a546badc41681a13f"
+      },
+      {
+        "path": "src/data/globalPlantBrain/taxonSeedRegistry.ts",
+        "sha256": "c9e3363816de848b2262b3388f1bf83f911e6f971186b42c62c89fb789e45933"
+      },
+      {
+        "path": "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+        "sha256": "1c540669292ba70b23c367e5a5119cd8ab63d8fc119ffe650b70fdc2ddbd2f9e"
+      },
+      {
+        "path": "src/data/fieldGuideSeasonalPlants.ts",
+        "sha256": "88ded631fe4f7872683ff3bc7cd31132bd798fc297f8928936b0ce1e4f57db87"
+      }
+    ]
+  },
+  "global_rules": {
+    "relationship_registry_is_not_exhaustive": true,
+    "relationship_alone_does_not_force_abstention": true,
+    "retain_knowledge_when_identification_is_uncertain": true,
+    "new_expert_signoff_required": false,
+    "source_assertions_and_design_inferences_are_separate": true,
+    "additional_photo_is_optional": true,
+    "maximum_next_photo_per_proposal": 1,
+    "no_safe_photo_available": "keep_compare_state; do not escalate to invasive inspection",
+    "never_infer_smell_or_taste_from_pixels": true,
+    "image_comparison_never_proves_food_or_medicinal_safety": true,
+    "photo_feature_state_enum": [
+      "not_inspected",
+      "not_visible",
+      "not_resolvable",
+      "visible_present",
+      "visible_absent_in_observed_scope",
+      "conflicting",
+      "not_applicable_to_stage"
+    ],
+    "visible_absent_requires": [
+      "explicitly bounded visible organ",
+      "adequate resolution for this feature",
+      "no relevant occlusion",
+      "no extrapolation to hidden organs or the whole organism"
+    ],
+    "global_absence_from_crop_forbidden": true,
+    "photo_model_confidence_is_not_validated_accuracy": true
+  },
+  "sources": [
+    {
+      "source_id": "mhlw_narcissus",
+      "title": "自然毒のリスクプロファイル：スイセン類",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000075843.html",
+      "body_locator": "表：学名／形態／発生事例・症例1／中毒対策／間違えやすい植物",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_cicuta",
+      "title": "自然毒のリスクプロファイル：ドクゼリ",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000082096.html",
+      "body_locator": "表：学名／形態／中毒対策",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_aconitum",
+      "title": "自然毒のリスクプロファイル：トリカブト",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000082112.html",
+      "body_locator": "表：学名／形態／間違えやすい植物",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_colchicum",
+      "title": "自然毒のリスクプロファイル：イヌサフラン",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html",
+      "body_locator": "表：学名／形態／間違えやすい植物；比較写真の説明",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_veratrum",
+      "title": "自然毒のリスクプロファイル：バイケイソウ類",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079821.html",
+      "body_locator": "表：学名／形態（葉柄・葉脈・芽出し期）／発生事例・2009年4月15日",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_scopolia",
+      "title": "自然毒のリスクプロファイル：ハシリドコロ",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079840.html",
+      "body_locator": "表：学名／形態／間違えやすい植物（若い芽生えの毛）",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    },
+    {
+      "source_id": "mhlw_datura",
+      "title": "自然毒のリスクプロファイル：チョウセンアサガオ類1",
+      "publisher": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000060246.html",
+      "body_locator": "表：学名／形態；本文末尾の表行「間違えやすい植物」のtd、第3箇条書き（葉とモロヘイヤ・アシタバの関係）",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "relationship_body_verification": {
+        "method": "fresh public HTTP GET plus web text open",
+        "checked_at": "2026-12-08T07:42:14.459689+00:00",
+        "http_status": 200,
+        "final_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000060246.html",
+        "body_sha256": "4faa821dbc252a6c2ef380b888b4da8c2d07254b9d0b350de5b2655100fe5e65",
+        "html_row_selector": "//tr[th[contains(., \"間違えやすい\")]]/td",
+        "bullet_ordinal": 3,
+        "matched_short_span": "葉をモロヘイヤ，アシタバなどと間違える",
+        "claim_scope": "official_confusion_relation_for_leaves; not_an_ashitaba_specific_incident_count"
+      }
+    },
+    {
+      "source_id": "tokyo_pairs",
+      "title": "有毒植物について",
+      "publisher": "東京都保健医療局",
+      "url": "https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html",
+      "body_locator": "1 有毒植物の誤食：食用植物／間違いやすい有毒植物／類似する部位の表",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "retrieval_method": "direct public HTTP GET after web text renderer internal error",
+      "snapshot": {
+        "source_id": "tokyo_pairs",
+        "url": "https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html",
+        "attempted_at": "2026-12-08T07:24:55.537294+00:00",
+        "status": 200,
+        "final_url": "https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/00.html",
+        "content_type": "text/html",
+        "body_sha256": "1f778f67958211895bb5455c16d63a2844c626e8a6b1b811a3b36b7c7277d34a"
+      }
+    },
+    {
+      "source_id": "tokyo_gyoja_colchicum",
+      "title": "ギョウジャニンニクとイヌサフラン",
+      "publisher": "東京都健康安全研究センター・東京都薬用植物園",
+      "url": "https://www.tmiph.metro.tokyo.lg.jp/lb_iyaku/plant/yudoku-top/inusahuran/",
+      "body_locator": "比較表：ギョウジャニンニクの葉／イヌサフランの葉；芽生えの見分け方",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "retrieval_method": "direct public HTTP GET after web text renderer internal error",
+      "snapshot": {
+        "source_id": "tokyo_gyoja_colchicum",
+        "url": "https://www.tmiph.metro.tokyo.lg.jp/lb_iyaku/plant/yudoku-top/inusahuran/",
+        "attempted_at": "2026-12-08T07:25:03.919232+00:00",
+        "status": 200,
+        "final_url": "https://www.tmiph.metro.tokyo.lg.jp/lb_iyaku/plant/yudoku-top/inusahuran/",
+        "content_type": "text/html; charset=UTF-8",
+        "body_sha256": "7ae6412eee94593c00b267e08fde31355b52e93152579de4b895d44f47f7416d"
+      }
+    },
+    {
+      "source_id": "obihiro_yomogi",
+      "title": "ヨモギ：自然かんさつ図鑑",
+      "publisher": "帯広百年記念館",
+      "url": "https://www.museum-obihiro.jp/riwka/nature/plant/158",
+      "body_locator": "自然観察：北海道のヨモギ類、多くの種の葉裏の長い毛、トリカブトとの相違",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "retrieval_method": "direct public HTTP GET after web text renderer internal error",
+      "snapshot": {
+        "source_id": "obihiro_yomogi",
+        "url": "https://www.museum-obihiro.jp/riwka/nature/plant/158",
+        "attempted_at": "2026-12-08T07:25:10.445563+00:00",
+        "status": 200,
+        "final_url": "https://www.museum-obihiro.jp/riwka/nature/plant/158",
+        "content_type": "text/html; charset=UTF-8",
+        "body_sha256": "152c3a13c84ba40154d5a0d8761903c5ad943adf2ac169c6b9cae55793bc33b3"
+      },
+      "scope_limit": "北海道のヨモギ類の多くについての記述。すべてのArtemisia種の必要十分条件ではない。"
+    },
+    {
+      "source_id": "kumamoto_nira",
+      "title": "ニラ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003409.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_seri",
+      "title": "セリ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003507.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_yomogi",
+      "title": "ヨモギ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003442.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_gyoja",
+      "title": "ギョウジャニンニク／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/006799.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_hosta",
+      "title": "オオバギボウシ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/007210.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_fuki",
+      "title": "フキ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003663.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "kumamoto_ashitaba",
+      "title": "アシタバ／薬草データベース",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003570.php",
+      "body_locator": "学名／花期／植物解説；薬効と用途のうち食文化記述のみ",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied",
+      "excluded_content": "薬効・民間療法・投与方法は収集しない。"
+    },
+    {
+      "source_id": "hachijo_ashitaba",
+      "title": "アシタバ",
+      "publisher": "東京都公園協会・八丈植物公園",
+      "url": "https://www.tokyo-park.or.jp/park/hachijo/creature/detail/0053.html",
+      "body_locator": "学名／一言",
+      "retrieval_status": "body_reviewed",
+      "source_document_rights": "reference_and_short_factual_paraphrase_only; no source photographs copied"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "FC01",
+      "title": "ニラとスイセン類",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "ニラ",
+        "scientific_name_as_source": "Allium tuberosum Rottler ex Spreng.",
+        "source_rank": "species",
+        "source_ids": [
+          "kumamoto_nira"
+        ],
+        "catalog_plant_id": null,
+        "catalog_taxon_id": null,
+        "catalog_name_latin": null,
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": "garlic-chives",
+        "source_to_catalog_scope_notes": "PLANTSとcanonical seedに対応IDなし。fieldGuideSeasonalPlants.tsのgarlic-chivesは存在。ノビルp007へ誤結合しない。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "スイセン類",
+          "scientific_name_as_source": "Narcissus spp.",
+          "source_rank": "multi_species_group",
+          "source_ids": [
+            "mhlw_narcissus"
+          ],
+          "catalog_plant_id": "p038",
+          "catalog_taxon_id": "yaku:taxon:p038",
+          "catalog_name_latin": "Narcissus tazetta",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "既存p038=Narcissus tazettaは出典群の一部。ラッパスイセン等をp038一種へ縮約しない。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "mhlw_narcissus",
+          "locator": "発生事例・症例1（2009年4月）／間違えやすい植物",
+          "summary": "ニラと取り違えた葉の食中毒を記録。花のない細葉の株で混同しやすい。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "葉"
+        ],
+        "critical_stage": "開花のない葉だけの株",
+        "season_evidence": [
+          {
+            "source_id": "mhlw_narcissus",
+            "locator": "形態／発生事例",
+            "summary": "ニホンスイセンの花期は12〜2月、記載事故は4月。花が見えない時期も関係がある。"
+          },
+          {
+            "source_id": "kumamoto_nira",
+            "locator": "花期",
+            "summary": "6〜10月と記載。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "細長い葉だけの接写",
+          "葉の付け根が画角外",
+          "同じ花壇の別株の花を対象へ誤帰属",
+          "スケールなしで葉幅をセンチ値に変換"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC01_leaf_context",
+          "organ": "葉と付け根",
+          "edible_side_as_source": "線形・扁平な葉、少数が2列互生",
+          "danger_side_as_source": "細葉型もある。ニホンスイセンは帯状でやや厚い葉という記載",
+          "evidence": [
+            {
+              "source_id": "kumamoto_nira",
+              "locator": "植物解説",
+              "summary": "葉形と配列を記載。"
+            },
+            {
+              "source_id": "mhlw_narcissus",
+              "locator": "形態／間違えやすい植物",
+              "summary": "葉の形態と細葉型の混同を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "形容の重なりが大きい。厚さや幅だけの二分規則にしない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC01_flower_link",
+          "organ": "花と同じ株への連続",
+          "edible_side_as_source": "白い小花を散形状につける",
+          "danger_side_as_source": "多くは白〜黄色の花。種類で形が異なる",
+          "evidence": [
+            {
+              "source_id": "kumamoto_nira",
+              "locator": "植物解説",
+              "summary": "花序を記載。"
+            },
+            {
+              "source_id": "mhlw_narcissus",
+              "locator": "生育地／形態",
+              "summary": "複数の園芸スイセンを扱う。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "花が写っていても同じ株と結び付けられなければ利用しない。無花写真は花が存在しない証拠ではない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "今の株を一つ選び、地面から見えている葉の付け根から先端までを斜め横から1枚。花が自然に写るなら同じ株とのつながりも入れてください。",
+        "target_feature_ids": [
+          "FC01_leaf_context",
+          "FC01_flower_link"
+        ],
+        "offer_when": "葉の一部しかなく、同じ株の範囲を確認できる撮影位置がある",
+        "expected_information_gain": "部位・株の対応と葉全体を補う",
+        "not_resolved_by_this_photo": "無花の細葉写真だけでは両群を絞り切れない場合がある",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "対象株の境界が不明で複数株を混ぜている",
+          "細長い葉片しかなく、比較に必要な形態が読み取れず両候補が残る"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": null,
+        "reading_id": "garlic-chives",
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "ニラが栽培野菜である記録と、既存の白い花・葉の読み物を残す。食用部位や調理は別の出典付きclaimを使う。",
+        "source_ids": [
+          "kumamoto_nira"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/fieldGuideSeasonalPlants.ts",
+        "existing_relation": "garlic-chives本文にスイセンとの誤食を記載",
+        "catalog_gap": "ニラのcanonical plantIdは未割当",
+        "do_not_use_as_substitute": "p007 Allium macrostemon"
+      }
+    },
+    {
+      "case_id": "FC02",
+      "title": "セリとドクゼリ",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "セリ",
+        "scientific_name_as_source": "Oenanthe javanica (Blume) DC.",
+        "source_rank": "species",
+        "source_ids": [
+          "kumamoto_seri"
+        ],
+        "catalog_plant_id": "p008",
+        "catalog_taxon_id": "yaku:taxon:p008",
+        "catalog_name_latin": "Oenanthe javanica",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "ドクゼリ",
+          "scientific_name_as_source": "Cicuta virosa L.",
+          "source_rank": "species",
+          "source_ids": [
+            "mhlw_cicuta"
+          ],
+          "catalog_plant_id": "p037",
+          "catalog_taxon_id": "yaku:taxon:p037",
+          "catalog_name_latin": "Cicuta virosa",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "tokyo_pairs",
+          "locator": "1 有毒植物の誤食・セリ（葉）／ドクゼリの行",
+          "summary": "セリとドクゼリの葉を類似部位として扱う。"
+        },
+        {
+          "source_id": "mhlw_cicuta",
+          "locator": "中毒対策",
+          "summary": "生育地にセリが混在すると記載。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "葉",
+          "若い株"
+        ],
+        "critical_stage": "小葉だけや芽生えの段階",
+        "season_evidence": [
+          {
+            "source_id": "kumamoto_seri",
+            "locator": "花期",
+            "summary": "6〜8月の花期。"
+          },
+          {
+            "source_id": "mhlw_cicuta",
+            "locator": "形態",
+            "summary": "成長後の6〜8月に花をつける記載。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "水辺の群落全体を一株として扱う",
+          "切り取られた小葉だけ",
+          "葉の分岐と茎への接続が見えない",
+          "白い散形花だけで候補を確定"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC02_whole_compound_leaf",
+          "organ": "一枚の複葉・小葉",
+          "edible_side_as_source": "1〜2回羽状複葉。小葉は卵形〜狭卵形",
+          "danger_side_as_source": "2回羽状複葉。小葉は長楕円形で深い鋸歯の記載",
+          "evidence": [
+            {
+              "source_id": "kumamoto_seri",
+              "locator": "植物解説",
+              "summary": "葉の分岐と小葉形を記載。"
+            },
+            {
+              "source_id": "mhlw_cicuta",
+              "locator": "形態",
+              "summary": "小葉形・鋸歯を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "形態範囲は重なり、葉齢によって不明瞭。小葉の大きさだけを確定条件にしない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC02_aboveground_growth",
+          "organ": "地上に見える茎基部",
+          "edible_side_as_source": "基部から匍匐枝を出す",
+          "danger_side_as_source": "成長後は分枝する大型の茎",
+          "evidence": [
+            {
+              "source_id": "kumamoto_seri",
+              "locator": "植物解説",
+              "summary": "匍匐枝と茎を記載。"
+            },
+            {
+              "source_id": "mhlw_cicuta",
+              "locator": "形態",
+              "summary": "成長後の形態を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "成株の特徴を小さい芽へ要求しない。地中の筍状根茎はこの写真操作では確認しない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "足場を変えず、選んだ株の一枚の葉を、葉柄の付け根から小葉の先まで入れて斜め横から1枚撮ってください。",
+        "target_feature_ids": [
+          "FC02_whole_compound_leaf",
+          "FC02_aboveground_growth"
+        ],
+        "offer_when": "岸や道から同じ株の葉全体が撮れる",
+        "expected_information_gain": "小葉の寄せ集めと一枚の複葉を区別し、分岐を比較する",
+        "not_resolved_by_this_photo": "匂い、地下茎内部、混生株全体の種類",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "幼葉だけで形態範囲が重なる",
+          "葉と茎が別株か不明",
+          "比較に必要な部位が水辺へ降りずには見えない"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": "food_seri",
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "仙台せり等の出典付きの部位・香り・料理文化を残し、栽培産品の説明を写真の野生個体へ転用しない。",
+        "source_ids": [
+          "kumamoto_seri"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.p008 -> p037",
+        "preserve": "既存関係を維持し、source locatorと観察可能条件を追加する",
+        "legacy_text_issue": "plants.ts p008/p037に専門家必須文言が残る。新規専門家gateへ引き継がない。"
+      }
+    },
+    {
+      "case_id": "FC03",
+      "title": "ヨモギとトリカブト類",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "ヨモギ",
+        "scientific_name_as_source": "Artemisia indica Willd. var. maximowiczii (Nakai) H.Hara",
+        "source_rank": "variety",
+        "source_ids": [
+          "kumamoto_yomogi"
+        ],
+        "catalog_plant_id": "p002",
+        "catalog_taxon_id": "yaku:taxon:p002",
+        "catalog_name_latin": "Artemisia princeps",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "コードはArtemisia princeps。出典の学名表現との差は保持し、既存の権威的名称対応を確認するまで自動で同一種と確定しない。食文化の和名scopeは保持可能。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "トリカブト類",
+          "scientific_name_as_source": "Aconitum spp.; source example Aconitum japonicum subsp. subcuneatum",
+          "source_rank": "multi_species_group",
+          "source_ids": [
+            "mhlw_aconitum"
+          ],
+          "catalog_plant_id": "p024",
+          "catalog_taxon_id": "yaku:taxon:p024",
+          "catalog_name_latin": "Aconitum japonicum",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "p024=Aconitum japonicum。出典は多くの野生種を含む群で、危険関係をp024一種に縮小しない。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "tokyo_pairs",
+          "locator": "1 有毒植物の誤食・ヨモギ、モミジガサ／トリカブト／若葉の行",
+          "summary": "ヨモギとトリカブトの若葉の類似を記載。"
+        },
+        {
+          "source_id": "obihiro_yomogi",
+          "locator": "自然観察",
+          "summary": "ヨモギ類とトリカブトの類似、および多くのヨモギ類の葉裏の毛を説明。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "若葉"
+        ],
+        "critical_stage": "花のない若い葉",
+        "season_evidence": [
+          {
+            "source_id": "mhlw_aconitum",
+            "locator": "間違えやすい植物",
+            "summary": "早春〜初夏の芽生えの葉の混同を説明。ただし個別事故の相手はニリンソウ・モミジガサ等。ヨモギ事故件数に変換しない。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "葉表だけの写真",
+          "深い切れ込みだけを使う分類",
+          "白い反射を毛と誤認",
+          "細かな毛が潰れる低解像度",
+          "北海道のヨモギ類の説明を全ヨモギ属に普遍化"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC03_leaf_underside_hairs",
+          "organ": "自然に見える葉裏",
+          "edible_side_as_source": "多くのヨモギ類では長い毛が密生するとの資料記述",
+          "danger_side_as_source": "同資料では毛が密生していないと説明",
+          "evidence": [
+            {
+              "source_id": "obihiro_yomogi",
+              "locator": "自然観察",
+              "summary": "対象は北海道のヨモギ類の多く。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "毛の見えない画像を無毛としない。毛が見えることを食用種の十分条件にしない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC03_whole_leaf_attachment",
+          "organ": "葉全体と葉柄・茎",
+          "edible_side_as_source": "羽状に裂ける葉と互生の記載",
+          "danger_side_as_source": "トリカブト類は形態変異と種の多さが明記される",
+          "evidence": [
+            {
+              "source_id": "kumamoto_yomogi",
+              "locator": "植物解説",
+              "summary": "葉の切れ込みと互生を記載。"
+            },
+            {
+              "source_id": "mhlw_aconitum",
+              "locator": "形態",
+              "summary": "形態変化が多い群である。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "切れ込みだけの定型判定を避け、裏面・付着位置との対応を残す。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "自然に裏が見えている葉があれば、葉裏と葉柄が一緒に入る角度から1枚。葉を触って裏返さず、見えなければ追加なしで続けられます。",
+        "target_feature_ids": [
+          "FC03_leaf_underside_hairs",
+          "FC03_whole_leaf_attachment"
+        ],
+        "offer_when": "安全な位置から葉裏を非接触で撮れる",
+        "expected_information_gain": "葉表だけでは得られない毛の見え方と葉の対応を補う",
+        "not_resolved_by_this_photo": "全ヨモギ類の種同定、毒草の除外証明",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "葉表の切れ込みだけで両候補が残る",
+          "毛を評価できる焦点・倍率がない",
+          "葉裏を撮るために触る必要がある"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": "food_yomogi",
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "若葉を用いた草餅、出典にある香り・ほろ苦さ・地域の下処理を候補知識として残す。",
+        "source_ids": [
+          "kumamoto_yomogi"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.p002 -> p024",
+        "scope_gap": "危険群とcatalog一種の対応を別保持",
+        "name_mapping_gap": "Artemisia princeps と資料の A. indica var. maximowiczii を未検証の文字列同義化にしない"
+      }
+    },
+    {
+      "case_id": "FC04",
+      "title": "ギョウジャニンニクとイヌサフラン",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "ギョウジャニンニク",
+        "scientific_name_as_source": "Allium victorialis L. subsp. platyphyllum Hultén",
+        "source_rank": "subspecies",
+        "source_ids": [
+          "kumamoto_gyoja"
+        ],
+        "catalog_plant_id": "p040",
+        "catalog_taxon_id": "yaku:taxon:p040",
+        "catalog_name_latin": "Allium victorialis",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "既存p040はAllium victorialis種。日本の資料の亜種scopeを保持。外国のA. victorialis写真を無条件で日本の同じ概念へ結合しない。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "イヌサフラン",
+          "scientific_name_as_source": "Colchicum autumnale L.",
+          "source_rank": "species",
+          "source_ids": [
+            "mhlw_colchicum"
+          ],
+          "catalog_plant_id": "p039",
+          "catalog_taxon_id": "yaku:taxon:p039",
+          "catalog_name_latin": "Colchicum autumnale",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "mhlw_colchicum",
+          "locator": "形態／比較写真／間違えやすい植物",
+          "summary": "春の葉をギョウジャニンニク等と誤食する関係を説明。"
+        },
+        {
+          "source_id": "tokyo_gyoja_colchicum",
+          "locator": "芽生えと葉の比較表",
+          "summary": "芽出しの姿が似るが、1芽からの葉の出方を比較する。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "芽生え",
+          "葉"
+        ],
+        "critical_stage": "春の葉のみの時期",
+        "season_evidence": [
+          {
+            "source_id": "mhlw_colchicum",
+            "locator": "形態",
+            "summary": "秋の花と翌春の葉は時期が分かれる。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "群生株の全葉数を一芽の葉数と誤認",
+          "葉が重なり根元が見えない",
+          "葉先だけのcrop",
+          "春に花がないことを危険種否定に使う"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC04_leaves_per_shoot",
+          "organ": "一芽・株元からの葉の出方",
+          "edible_side_as_source": "通常1芽から1〜2枚、まれに3枚と記載",
+          "danger_side_as_source": "多数の大きい葉が重なって出る",
+          "evidence": [
+            {
+              "source_id": "tokyo_gyoja_colchicum",
+              "locator": "ギョウジャニンニクの葉／イヌサフランの葉",
+              "summary": "一芽を単位とする比較。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "隠れた葉と別株の葉を数えない。見えた2枚だけから危険種を除外しない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC04_leaf_base_taper",
+          "organ": "葉身と自然に見える基部",
+          "edible_side_as_source": "楕円〜狭楕円で基部が細くなる",
+          "danger_side_as_source": "大きい葉が重なって出るとの記載",
+          "evidence": [
+            {
+              "source_id": "tokyo_gyoja_colchicum",
+              "locator": "葉の比較表",
+              "summary": "基部と重なりを記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "形状は補助情報。地下部や匂いを画像から推定しない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "一つの芽を選び、地面より上に見えている葉の付け根から葉身までを斜め横から1枚。重なった葉を手で開いたり土を除いたりしないでください。",
+        "target_feature_ids": [
+          "FC04_leaves_per_shoot",
+          "FC04_leaf_base_taper"
+        ],
+        "offer_when": "一芽の範囲を非接触で見通せる位置がある",
+        "expected_information_gain": "群落全体の葉数から、一芽の出方へ観察単位を揃える",
+        "not_resolved_by_this_photo": "地下部、匂い、隠れた葉、背景株の同定",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "一芽の境界が不明",
+          "葉が重なり出方が判断できない",
+          "露出した葉数だけでは候補の区別がつかない"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": null,
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "ギョウジャニンニクの葉・鱗茎が山菜として記録されることをscope付きで残す。",
+        "source_ids": [
+          "kumamoto_gyoja"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.p040 -> p039",
+        "additional_related_group": "同じ既存配列にバイケイソウ・コバイケイソウがある。FC04だけでそれらを消さない。",
+        "scope_gap": "source subspecies vs catalog species"
+      }
+    },
+    {
+      "case_id": "FC05",
+      "title": "オオバギボウシとバイケイソウ類",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "オオバギボウシ（ウルイ）",
+        "scientific_name_as_source": "Hosta sieboldiana (Hook.) Engl. var. sieboldiana",
+        "source_rank": "variety",
+        "source_ids": [
+          "kumamoto_hosta"
+        ],
+        "catalog_plant_id": "p041",
+        "catalog_taxon_id": "yaku:taxon:p041",
+        "catalog_name_latin": "Hosta sieboldiana",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "コードはHosta sieboldiana種。出典は基準変種を記載。新規の同定や栽培品種の確定はしない。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "バイケイソウ",
+          "scientific_name_as_source": "Veratrum album L. subsp. oxypetalum Hultén",
+          "source_rank": "subspecies_as_source",
+          "source_ids": [
+            "mhlw_veratrum"
+          ],
+          "catalog_plant_id": "p042",
+          "catalog_taxon_id": "yaku:taxon:p042",
+          "catalog_name_latin": "Veratrum album subsp. oxysepalum",
+          "catalog_preferred_name": "Veratrum oxysepalum",
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "公的リスクページの綴りoxypetalumをraw保持。コードはoxysepalum、既存preferred accepted nameはVeratrum oxysepalum。原資料を勝手に修正せず名称対応の根拠を利用する。",
+          "new_external_taxon_resolution_executed": false
+        },
+        {
+          "common_name": "コバイケイソウ",
+          "scientific_name_as_source": "Veratrum stamineum Maxim.",
+          "source_rank": "species",
+          "source_ids": [
+            "mhlw_veratrum"
+          ],
+          "catalog_plant_id": null,
+          "catalog_taxon_id": null,
+          "catalog_name_latin": null,
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "safety.tsでは名前付き関係があるが専用catalog inDbIdなし。バイケイソウp042へ同種統合しない。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "mhlw_veratrum",
+          "locator": "形態／発生事例・2009年4月15日",
+          "summary": "ウルイと取り違えた事例と、芽出しの類似、葉柄・葉脈の比較を説明。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "新芽",
+          "展開途中の葉"
+        ],
+        "critical_stage": "巻いた葉が十分開いていない芽出し期",
+        "season_evidence": [
+          {
+            "source_id": "mhlw_veratrum",
+            "locator": "発生事例・症例1",
+            "summary": "4月のウルイとの取り違え。"
+          },
+          {
+            "source_id": "kumamoto_hosta",
+            "locator": "薬効と用途の食用記述",
+            "summary": "春〜夏の若い葉柄を山菜とする記録。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "巻いた芽だけ",
+          "葉身と茎の境界が画角外",
+          "斜光のひだを葉脈と誤認",
+          "隣の開いた葉を対象芽の葉だと思う"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC05_petiole_attachment",
+          "organ": "葉身・葉柄・茎への付着",
+          "edible_side_as_source": "明瞭な葉柄があるという比較記述",
+          "danger_side_as_source": "無柄という比較記述",
+          "evidence": [
+            {
+              "source_id": "mhlw_veratrum",
+              "locator": "形態・新芽の比較段落",
+              "summary": "葉柄の相違を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "付着部が隠れればunknown。葉柄が画面に見えないだけでは無柄ではない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC05_venation",
+          "organ": "自然に開いた葉の葉脈",
+          "edible_side_as_source": "主脈から側脈が出るという比較記述",
+          "danger_side_as_source": "平行脈という比較記述",
+          "evidence": [
+            {
+              "source_id": "mhlw_veratrum",
+              "locator": "形態・新芽の比較段落",
+              "summary": "芽出しでは不明瞭で、開いた葉の葉脈を比較する。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "写真の線が主脈・側脈かひだか分からなければunknown。閉じた葉を開かせない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "自然に少し開いている同じ株の葉があれば、葉脈と葉の付け根が一緒に見える斜め横から1枚。巻いた葉を手で開く必要はありません。",
+        "target_feature_ids": [
+          "FC05_petiole_attachment",
+          "FC05_venation"
+        ],
+        "offer_when": "対象株の自然に開いた葉と付着部が撮れる",
+        "expected_information_gain": "葉柄と葉脈を同じ葉で対応付ける",
+        "not_resolved_by_this_photo": "閉じた芽しかない場合の種の絞り込み",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "巻いた芽しか写らず葉柄・葉脈が判断不能",
+          "開いた葉が対象と同じ株か不明"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": null,
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "ウルイとして若い葉柄を利用する山菜文化の記録を残す。閉じた芽の画像に全草食用の判定を付けない。",
+        "source_ids": [
+          "kumamoto_hosta"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.p041 -> p042 and コバイケイソウ(no inDbId)",
+        "taxonomy_path": "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+        "existing_preferred_name": "p042 -> Veratrum oxysepalum",
+        "other_relations_retained": [
+          "イヌサフラン",
+          "ハシリドコロ",
+          "ヒメザゼンソウ"
+        ]
+      }
+    },
+    {
+      "case_id": "FC06",
+      "title": "フキノトウとハシリドコロ",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "フキ（フキノトウは若い花茎）",
+        "scientific_name_as_source": "Petasites japonicus (Siebold et Zucc.) Maxim.",
+        "source_rank": "species",
+        "source_ids": [
+          "kumamoto_fuki"
+        ],
+        "catalog_plant_id": "p011",
+        "catalog_taxon_id": "yaku:taxon:p011",
+        "catalog_name_latin": "Petasites japonicus",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "ハシリドコロ",
+          "scientific_name_as_source": "Scopolia japonica Maxim.",
+          "source_rank": "species",
+          "source_ids": [
+            "mhlw_scopolia"
+          ],
+          "catalog_plant_id": "p036",
+          "catalog_taxon_id": "yaku:taxon:p036",
+          "catalog_name_latin": "Scopolia japonica",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "mhlw_scopolia",
+          "locator": "間違えやすい植物",
+          "summary": "ごく若いフキノトウとハシリドコロの芽生えの混同を説明。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "ごく若い芽生え",
+          "フキの若い花茎"
+        ],
+        "critical_stage": "花の構造が開いて見えない初期",
+        "season_evidence": [
+          {
+            "source_id": "kumamoto_fuki",
+            "locator": "植物解説",
+            "summary": "早春に若い花茎が出る。"
+          },
+          {
+            "source_id": "mhlw_scopolia",
+            "locator": "形態",
+            "summary": "早春の花と芽生えを記載。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "丸まった芽の上面だけ",
+          "表面の毛が潰れた遠景",
+          "露や逆光を白毛と誤認",
+          "根元を隠す落ち葉をAIが補完"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC06_young_shoot_surface",
+          "organ": "ごく若い芽の表面",
+          "edible_side_as_source": "ごく若いフキノトウは有毛という比較",
+          "danger_side_as_source": "ハシリドコロは無毛という比較",
+          "evidence": [
+            {
+              "source_id": "mhlw_scopolia",
+              "locator": "間違えやすい植物",
+              "summary": "対象段階を限定した有毛／無毛の比較。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "毛が写っていないことと無毛を区別。単独の表面特徴で食用と断定しない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        },
+        {
+          "feature_id": "FC06_shoot_structure",
+          "organ": "自然に開いている芽・花茎",
+          "edible_side_as_source": "若い花茎で、花の集まりへ成長する",
+          "danger_side_as_source": "葉を展開する芽、成長後に鐘状の花",
+          "evidence": [
+            {
+              "source_id": "kumamoto_fuki",
+              "locator": "植物解説",
+              "summary": "フキノトウを若い花茎として説明。"
+            },
+            {
+              "source_id": "mhlw_scopolia",
+              "locator": "形態",
+              "summary": "葉と花を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "閉じた芽内部は推定しない。大きなフキ葉が近くにあるだけで同一株としない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "芽の上面だけでなく、見えている側面と地上の付け根を一緒に入れて1枚。芽や周りの落ち葉は動かさず、そのまま撮ってください。",
+        "target_feature_ids": [
+          "FC06_young_shoot_surface",
+          "FC06_shoot_structure"
+        ],
+        "offer_when": "表面と全体形を安全な位置から写せる",
+        "expected_information_gain": "表面と構造の対応を補う",
+        "not_resolved_by_this_photo": "閉じた芽の内部、地下器官、個体の食用安全",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "ごく若い閉じた芽だけで構造不明",
+          "表面の毛を判別できない",
+          "対象芽と周辺の葉の連続が不明"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": "food_fuki",
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "葉柄とフキノトウを分けた料理文化、味、農水省の条件付き成分低減記録を残す。危険類似種を調理で安全化できるとの意味にはしない。",
+        "source_ids": [
+          "kumamoto_fuki"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.p011 -> p036",
+        "source_upgrade": "既存東京都05.htmlに加え、今回確認した厚労省0000079840.htmlの本文locatorを保持",
+        "part_mapping": "フキノトウはp011の部位・生育段階。別種taxonにしない。"
+      }
+    },
+    {
+      "case_id": "FC07",
+      "title": "アシタバとチョウセンアサガオ",
+      "case_status": "source_grounded_design_not_evaluated_classifier_rule",
+      "edible_candidate": {
+        "common_name": "アシタバ",
+        "scientific_name_as_source": "Angelica keiskei (Miq.) Koidz.",
+        "source_rank": "species",
+        "source_ids": [
+          "hachijo_ashitaba"
+        ],
+        "catalog_plant_id": "h039",
+        "catalog_taxon_id": "yaku:taxon:h039",
+        "catalog_name_latin": "Angelica keiskei",
+        "catalog_preferred_name": null,
+        "field_guide_reading_id": null,
+        "source_to_catalog_scope_notes": "熊本大学の学名表示は先頭A欠落のためraw typoを同義語にしない。学名は八丈植物公園の表記で確認。",
+        "new_external_taxon_resolution_executed": false
+      },
+      "dangerous_similar_taxa": [
+        {
+          "common_name": "チョウセンアサガオ",
+          "scientific_name_as_source": "Datura metel L.",
+          "source_rank": "species",
+          "source_ids": [
+            "mhlw_datura"
+          ],
+          "catalog_plant_id": "p043",
+          "catalog_taxon_id": "yaku:taxon:p043",
+          "catalog_name_latin": "Datura metel",
+          "catalog_preferred_name": null,
+          "field_guide_reading_id": null,
+          "source_to_catalog_scope_notes": "学名の文字列と既存IDを照合。新規の外部分類API照合・同定は未実施。",
+          "new_external_taxon_resolution_executed": false
+        }
+      ],
+      "relationship_evidence": [
+        {
+          "source_id": "mhlw_datura",
+          "locator": "本文末尾の表行「間違えやすい植物」第3箇条書き。HTMLのtdにはゴボウ、オクラ、モロヘイヤ・アシタバ、ゴマの4項目が並ぶ。",
+          "summary": "葉をアシタバと取り違える関係を記載。ゴボウ事故をアシタバ事故件数へ転用しない。"
+        }
+      ],
+      "organ_and_season": {
+        "confused_parts": [
+          "葉"
+        ],
+        "critical_stage": "小葉または葉片のみで全体が切れている状態",
+        "season_evidence": [
+          {
+            "source_id": "mhlw_datura",
+            "locator": "形態",
+            "summary": "8〜9月頃の花を記載。"
+          },
+          {
+            "source_id": "kumamoto_ashitaba",
+            "locator": "花期",
+            "summary": "9〜10月と記載。"
+          }
+        ],
+        "calendar_is_not_a_hard_exclusion_rule": true
+      },
+      "hard_photo_conditions": {
+        "status": "designed_conditions_not_observed_error_rates",
+        "conditions": [
+          "アシタバの小葉1枚だけを単葉と誤認",
+          "葉の縁だけのcrop",
+          "背景の枝・葉柄を対象へ連結",
+          "花のない株に大きなラッパ花を必須で要求"
+        ]
+      },
+      "image_observable_features": [
+        {
+          "feature_id": "FC07_whole_leaf_architecture",
+          "organ": "一枚の葉全体と葉柄",
+          "edible_side_as_source": "2回3出羽状複葉。小葉に切れ込みがある",
+          "danger_side_as_source": "長い葉柄をもつ卵形〜広卵形の葉という記述",
+          "evidence": [
+            {
+              "source_id": "kumamoto_ashitaba",
+              "locator": "植物解説",
+              "summary": "複葉と小葉を記載。"
+            },
+            {
+              "source_id": "mhlw_datura",
+              "locator": "形態",
+              "summary": "長い葉柄をもつ卵形〜広卵形の葉を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "小葉を1枚の葉と取り違えない。葉柄までの連続が見えない画像では評価しない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility",
+          "design_interpretation": "複葉と単葉を比較する設計。原文の形態記述と、設計上の比較名を区別する。"
+        },
+        {
+          "feature_id": "FC07_attached_flower_fruit",
+          "organ": "自然に存在する花・果実",
+          "edible_side_as_source": "複散形花序に小花",
+          "danger_side_as_source": "大型の漏斗形の花、刺のある球形果実",
+          "evidence": [
+            {
+              "source_id": "kumamoto_ashitaba",
+              "locator": "植物解説",
+              "summary": "花序を記載。"
+            },
+            {
+              "source_id": "mhlw_datura",
+              "locator": "形態",
+              "summary": "花と果実を記載。"
+            }
+          ],
+          "photo_observability": "conditional_on_target_identity_view_and_resolution",
+          "limits": "写っている場合のみ同じ株への連続を検査。未開花・季節外を不存在の証拠にしない。",
+          "effect": "comparison_evidence_only; never_proves_exclusion_or_edibility"
+        }
+      ],
+      "non_image_or_unavailable_features_policy": {
+        "smell": "not_requested_and_not_inferred_from_pixels",
+        "taste": "never_requested_for_identification",
+        "internal_structure": "not_inferred_from_surface_photo; do_not_request_cutting",
+        "buried_organs": "not_inferred_and_not_requested_by_digging",
+        "single_feature": "not_sufficient_for_toxic_species_exclusion"
+      },
+      "next_single_photo": {
+        "status": "proposed_not_field_validated",
+        "derivation": "design_inference_from_cited_morphology",
+        "one_photo_prompt": "葉の一部分ではなく、一枚の葉の葉柄から枝分かれと先端までを一緒に1枚撮ってください。自然に花があれば入れてもかまいません。",
+        "target_feature_ids": [
+          "FC07_whole_leaf_architecture",
+          "FC07_attached_flower_fruit"
+        ],
+        "offer_when": "同じ株の一枚の葉全体を非接触で撮れる",
+        "expected_information_gain": "単葉と複葉の構造、小葉の誤認を減らす",
+        "not_resolved_by_this_photo": "葉の切断面の汁・匂い、見えない地下部",
+        "if_not_safely_available": "skip_optional_photo_and_keep_candidate_comparison_and_food_knowledge",
+        "capture_constraints": [
+          "同じ対象株を画面上で指定する",
+          "足場の安定した現在地からカメラだけを動かす",
+          "葉を摘む・裏返す・こする・折る・切る・掘ることを求めない",
+          "匂い・味見を求めない",
+          "水辺へ降りる・崖へ近づく・他人の敷地へ入ることを求めない"
+        ]
+      },
+      "local_abstention": {
+        "scope": "this_target_species_narrowing_or_this_comparison_only",
+        "candidate_or_relation_alone_requires_hold": false,
+        "when": [
+          "小葉か単葉か判断できない断片のみ",
+          "葉柄・分岐が隠れている",
+          "別株の花を証拠にしている"
+        ],
+        "retain": [
+          "named_candidates_with_uncertainty",
+          "source_grounded_food_culture_cards",
+          "part_taste_preparation_context_as_documented",
+          "specific_lookalike_comparison"
+        ],
+        "do_not_output": [
+          "toxic_lookalike_excluded",
+          "safe_to_eat_this_specimen",
+          "all_species_identification_suspended"
+        ],
+        "missing_feature_is_not_absent": true
+      },
+      "food_knowledge_retention": {
+        "existing_food_evidence_id": "food_ashitaba",
+        "reading_id": null,
+        "rule": "候補の学習用知識として表示を継続。観察個体の食用可否へ結び付けない。写真保留を理由にカードを閉じない。",
+        "source_grounded_content_to_keep": "若葉の用途、資料の香り・苦味、八丈島での栽培・料理文化を残す。",
+        "source_ids": [
+          "kumamoto_ashitaba",
+          "hachijo_ashitaba"
+        ],
+        "do_not_generalize": [
+          "全草・全生育期への食用化",
+          "調理例を毒草の無毒化へ転用",
+          "種候補からこの株の食用安全へ変換"
+        ]
+      },
+      "current_code_alignment": {
+        "path": "src/data/safety.ts",
+        "existing_relation": "DANGEROUS_LOOKALIKES.h039 -> p043",
+        "organ_mapping": "whole compound leaf and leaflet are separate input feature types",
+        "source_typo_handling": "ngelicaを新しい学名候補にしない"
+      }
+    }
+  ],
+  "photo_probe_audit": "photo-probe/download-audit.json",
+  "scope_limits": [
+    "7組の設計例であり、国内のすべての毒草関係を網羅しない。",
+    "引用した生育時期は原資料の文脈。地域・年によるずれを排除条件にしない。",
+    "次の1枚で識別精度が改善することはまだ実測していない。",
+    "正解ラベルや専門家判定を新規生成していない。"
+  ],
+  "designRevision": "2026-12-08.3"
+}

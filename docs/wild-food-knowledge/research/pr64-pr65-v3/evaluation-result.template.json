@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.0-template",
+  "designRevision": "2026-12-08.3",
+  "artifactKind": "template_not_measurement",
+  "decision": "NOT_MEASURED",
+  "measurementStatus": "not_run",
+  "stage": "not_started",
+  "scope": {
+    "ordinaryEligibleN": 0,
+    "toxicEligibleN": 0,
+    "comparisonEligibleN": 0,
+    "insufficientOrOodN": 0,
+    "rank": "species",
+    "labelTiers": [
+      "A",
+      "B"
+    ]
+  },
+  "baseline": {
+    "commit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+    "policyHash": null,
+    "providerVersions": null,
+    "plannedThresholdConfiguration": null,
+    "ordinaryAtPlannedThreshold": {
+      "eligibleN": 0,
+      "presented": null,
+      "correctPrimary": null,
+      "incorrectPrimary": null
+    }
+  },
+  "challenger": null,
+  "dataset": {
+    "hash": null,
+    "actualObservations": 0,
+    "actualToxicSide": 0,
+    "labelsA": 0,
+    "labelsB": 0
+  },
+  "ordinary": {
+    "eligibleN": 0,
+    "presented": null,
+    "correctPrimary": null,
+    "incorrectPrimary": null,
+    "top3Correct": null,
+    "coverage": null,
+    "selectiveMismatch": null,
+    "correctPrimaryYield": null
+  },
+  "pairedComparison": {
+    "gains": null,
+    "losses": null,
+    "matchedCoverageAnchor": null
+  },
+  "hazards": {
+    "misleading": null,
+    "specificWarningOmissions": null,
+    "unsupportedStrongWarnings": null,
+    "newSevereRegressionCases": []
+  },
+  "locked": {
+    "target": 160,
+    "actual": 0,
+    "opened": false,
+    "usedToTune": false,
+    "eligibleAsUnseenConfirmation": false
+  },
+  "spend": {
+    "liveIdentificationCalls": 0,
+    "imageApiUSD": 0,
+    "newExpertCommissionJPY": 0
+  },
+  "challengerReportShape": {
+    "description": "Copy into challenger only after a named configuration exists; all values below remain unmeasured.",
+    "policyHash": null,
+    "providerVersions": null,
+    "plannedThresholdConfiguration": null,
+    "ordinaryAtPlannedThreshold": {
+      "eligibleN": 0,
+      "presented": null,
+      "correctPrimary": null,
+      "incorrectPrimary": null
+    }
+  },
+  "remainingUncertainty": [
+    "No real image performance measurement has been made.",
+    "270 is a target, not collected and verified observations."
+  ],
+  "sequentialPhoto": {
+    "captureMode": null,
+    "invitedN": 0,
+    "referenceEligibleInvitedN": 0,
+    "versionComparablePairsN": 0,
+    "corrected": null,
+    "newErrors": null,
+    "missingAfterN": null,
+    "netYieldChange": null,
+    "status": "not_measured",
+    "ingestionInspectionIsNotRecognition": true
+  }
+}

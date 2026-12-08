@@ -1,0 +1,213 @@
+{
+  "scope": "two_public_CC0_media_validation_samples",
+  "requested_at": "2026-12-08T07:23:20.089802+00:00",
+  "image_identification_api_calls": 0,
+  "benchmark_admitted": 0,
+  "items": [
+    {
+      "candidate_id": "C001",
+      "title": "File:Allium tuberosum - Copenhagen Botanical Garden - DSC07676.JPG",
+      "file_page_url": "https://commons.wikimedia.org/wiki/File:Allium_tuberosum_-_Copenhagen_Botanical_Garden_-_DSC07676.JPG",
+      "media_source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Allium_tuberosum_-_Copenhagen_Botanical_Garden_-_DSC07676.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "page_id": 20014589,
+      "metadata_revision": {
+        "revid": 1281497143,
+        "parentid": 1146277978,
+        "timestamp": "2026-09-29T04:21:05Z"
+      },
+      "license_raw": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "license_scope": "individual_media",
+      "creator_raw": "<a href=\"//commons.wikimedia.org/wiki/User:Daderot\" title=\"User:Daderot\">Daderot</a>",
+      "restrictions_raw": "",
+      "source_reported_sha1": "afccd505efcaf38d649c943b740fa4020bab5799",
+      "source_reported_dimensions": [
+        4320,
+        3240
+      ],
+      "label_provenance": "uploader_file_title_and_description",
+      "source_label_independently_verified": false,
+      "benchmark_admission": "not_admitted",
+      "external_identification_api_calls": 0,
+      "download_attempted": true,
+      "download_succeeded": true,
+      "pixel_review": "performed_in_assistant_image_viewer_not_species_verification",
+      "http_status": 200,
+      "response_headers": {
+        "Content-Type": "image/jpeg",
+        "Content-Length": "5050813",
+        "ETag": "3a0e8866b87e2476c83618146b292429",
+        "Last-Modified": "Wed, 08 Oct 2014 03:21:43 GMT"
+      },
+      "final_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Allium_tuberosum_-_Copenhagen_Botanical_Garden_-_DSC07676.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloaded_at": "2026-12-08T07:23:38.253447+00:00",
+      "bytes": 5050813,
+      "asset_sha256": "764ef2cfbd3964e6778ad2378181590de5ed8cfdf4574b98f91352cdb80d5692",
+      "computed_sha1": "afccd505efcaf38d649c943b740fa4020bab5799",
+      "source_sha1_match": true,
+      "decoded_header": {
+        "format": "JPEG",
+        "size": [
+          4320,
+          3240
+        ],
+        "mode": "RGB",
+        "exif_orientation": null
+      },
+      "container_verify": "passed",
+      "display_filename": "media-probe-001.jpg",
+      "file_bytes_changed": false,
+      "expected_display_dimensions_from_exif": [
+        4320,
+        3240
+      ],
+      "source_display_dimensions_match": true,
+      "rights_evidence": {
+        "individual_file_page_url": "https://commons.wikimedia.org/wiki/File:Allium_tuberosum_-_Copenhagen_Botanical_Garden_-_DSC07676.JPG",
+        "license_heading": "Licensing",
+        "license_declaration": "Creative Commons CC0 1.0 Universal Public Domain Dedication",
+        "license_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "rights_basis": "current individual file imageinfo.extmetadata LicenseUrl/LicenseShortName and file-page declaration",
+        "metadata_snapshot_sha256": "4df4fb9f0f432163c892d3a416036b47714f23cf48ccf5315cbec5c4556bbab4",
+        "copyright_ownership_independently_certified": false,
+        "attribution_name": "Daderot"
+      },
+      "visual_observations": {
+        "visible": [
+          "細長い緑の葉を持つ複数のまとまり",
+          "手前にALLIUM TUBEROSUMと読める園名札"
+        ],
+        "not_visible_or_unresolved": [
+          "この範囲に開花した花は見えない",
+          "名札と各株の台帳上の対応は未確認",
+          "葉脈・付着部の細部は十分には読み取れない"
+        ],
+        "name_text_leakage": true,
+        "label_scope": "photographer label plus visible garden label; no registry accession join",
+        "not_a_species_confirmation": true
+      },
+      "reason_not_admitted": [
+        "species name text visible in model input",
+        "independent reference determination and target-instance linkage not established"
+      ],
+      "distribution_file_name": "media-probe-001.jpg",
+      "pixel_count_encoded": 13996800,
+      "raw_file_exceeds_current_server_limit": {
+        "bytes_over_1500000": true,
+        "pixels_over_8000000": true,
+        "is_a_product_pipeline_failure": false,
+        "note": "原画像はclientによる縮小前。現行製品経路は未実行。"
+      },
+      "encoded_dimensions_match_source_reported_dimensions": true,
+      "local_asset_path": "media-probe-001.jpg"
+    },
+    {
+      "candidate_id": "C003",
+      "title": "File:Colchicum autumnale (fruit).jpg",
+      "file_page_url": "https://commons.wikimedia.org/wiki/File:Colchicum_autumnale_(fruit).jpg",
+      "media_source_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Colchicum_autumnale_%28fruit%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "page_id": 90160767,
+      "metadata_revision": {
+        "revid": 1129365095,
+        "parentid": 863223440,
+        "timestamp": "2025-12-11T18:34:14Z"
+      },
+      "license_raw": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "license_scope": "individual_media",
+      "creator_raw": "<a href=\"//commons.wikimedia.org/wiki/User:Nefronus\" title=\"User:Nefronus\">Nefronus</a>",
+      "restrictions_raw": "",
+      "source_reported_sha1": "010de3c2f52ed6f45b70dbec40edc862ab0cf0df",
+      "source_reported_dimensions": [
+        3024,
+        4032
+      ],
+      "label_provenance": "uploader_file_title_and_description",
+      "source_label_independently_verified": false,
+      "benchmark_admission": "not_admitted",
+      "external_identification_api_calls": 0,
+      "download_attempted": true,
+      "download_succeeded": true,
+      "pixel_review": "performed_in_assistant_image_viewer_not_species_verification",
+      "http_status": 200,
+      "response_headers": {
+        "Content-Type": "image/jpeg",
+        "Content-Length": "3154316",
+        "ETag": "f18d85f5eeb8a6bf0364cc7230e8cc08",
+        "Last-Modified": "Wed, 13 May 2020 20:13:28 GMT"
+      },
+      "final_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Colchicum_autumnale_%28fruit%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloaded_at": "2026-12-08T07:23:45.686233+00:00",
+      "bytes": 3154316,
+      "asset_sha256": "9843a97fc5040887a5ce9d9613867bc01cd59be6ad48b660c53658bc7ec1c5d9",
+      "computed_sha1": "010de3c2f52ed6f45b70dbec40edc862ab0cf0df",
+      "source_sha1_match": true,
+      "decoded_header": {
+        "format": "JPEG",
+        "size": [
+          4032,
+          3024
+        ],
+        "mode": "RGB",
+        "exif_orientation": 6
+      },
+      "container_verify": "passed",
+      "display_filename": "media-probe-002.jpg",
+      "file_bytes_changed": false,
+      "expected_display_dimensions_from_exif": [
+        3024,
+        4032
+      ],
+      "source_display_dimensions_match": true,
+      "rights_evidence": {
+        "individual_file_page_url": "https://commons.wikimedia.org/wiki/File:Colchicum_autumnale_(fruit).jpg",
+        "license_heading": "Licensing",
+        "license_declaration": "Creative Commons CC0 1.0 Universal Public Domain Dedication",
+        "license_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "rights_basis": "current individual file imageinfo.extmetadata LicenseUrl/LicenseShortName and file-page declaration",
+        "metadata_snapshot_sha256": "4df4fb9f0f432163c892d3a416036b47714f23cf48ccf5315cbec5c4556bbab4",
+        "copyright_ownership_independently_certified": false,
+        "attribution_name": "Nefronus"
+      },
+      "visual_observations": {
+        "visible": [
+          "中央に膨らみと縦の稜を持つ緑色構造",
+          "長い葉と葉面の平行する線状の模様",
+          "周囲に異なる形の葉を持つ植物が重なる"
+        ],
+        "not_visible_or_unresolved": [
+          "地面際の付着部と対象株全体は画角内で完結しない",
+          "全葉数や各葉の同一個体への帰属は確定できない"
+        ],
+        "organ_interpretation": "source calls the central structure fruit; visual description alone is not a taxon determination",
+        "name_text_leakage": false,
+        "not_a_species_confirmation": true
+      },
+      "reason_not_admitted": [
+        "uploader taxon label not independently substantiated",
+        "fruit close-up does not establish a young-shoot/leaf-only field reference",
+        "target-instance boundaries incomplete"
+      ],
+      "distribution_file_name": "media-probe-002.jpg",
+      "pixel_count_encoded": 12192768,
+      "raw_file_exceeds_current_server_limit": {
+        "bytes_over_1500000": true,
+        "pixels_over_8000000": true,
+        "is_a_product_pipeline_failure": false,
+        "note": "原画像はclientによる縮小前。現行製品経路は未実行。"
+      },
+      "encoded_dimensions_match_source_reported_dimensions": false,
+      "local_asset_path": "media-probe-002.jpg"
+    }
+  ],
+  "metadata_response_sha256": "4df4fb9f0f432163c892d3a416036b47714f23cf48ccf5315cbec5c4556bbab4",
+  "images_downloaded": 2,
+  "images_visually_reviewed": 2,
+  "labels_independently_confirmed": 0,
+  "image_transformations_performed": 0,
+  "portable_manifest": true,
+  "distribution_scope": "取り込み確認用の原画像。正解benchmark未採用。",
+  "product_image_path_executed": false,
+  "product_preprocessing_note": "現行server/identificationPhotos.tsにはrotate()の後にresizeする経路がある。今回のEXIF差を未対応バグとは扱わない。client encodeJpeg経路・実server APIは未実行。",
+  "designRevision": "2026-12-08.3"
+}

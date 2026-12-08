@@ -1,0 +1,11 @@
+﻿stage,calls_per_provider,images_per_call,assumed_input_tokens,maximum_output_tokens,claude_usd_estimate,estimate_not_actual
+pilot,30,3,6704,1650,0.448620,true
+pilot,30,5,9840,1650,0.542700,true
+calibration,80,3,6704,1650,1.196320,true
+calibration,80,5,9840,1650,1.447200,true
+locked,160,3,6704,1650,2.392640,true
+locked,160,5,9840,1650,2.894400,true
+base_total,270,3,6704,1650,4.037580,true
+base_total,270,5,9840,1650,4.884300,true
+maximum_with_shared_54_extra,324,3,6704,1650,4.845096,true
+maximum_with_shared_54_extra,324,5,9840,1650,5.861160,true

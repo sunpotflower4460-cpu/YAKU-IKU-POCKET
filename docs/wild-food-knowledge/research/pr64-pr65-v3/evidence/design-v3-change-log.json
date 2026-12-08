@@ -1,0 +1,17 @@
+{
+  "designRevision": "2026-12-08.3",
+  "baseRevision": "2026-12-08.2",
+  "purpose": "Integrate field failures, source scope and executable policy without an expert gate",
+  "changes": [
+    "13 food records/33 sources/92 claims",
+    "24 source transformation conditions",
+    "7 field confusion scenarios",
+    "offline UI policy and tests",
+    "field sampling and sequential-photo evaluation",
+    "2 original CC0 ingestion examples"
+  ],
+  "applicationCodeChanged": false,
+  "imageIdentificationMeasured": false,
+  "paidImageApiSpendUSD": 0,
+  "newExpertCommissions": 0
+}

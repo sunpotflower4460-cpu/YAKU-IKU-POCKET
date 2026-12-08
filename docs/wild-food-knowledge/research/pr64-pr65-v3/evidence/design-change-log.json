@@ -1,0 +1,29 @@
+{
+  "designRevision": "2026-12-08.2",
+  "dateJST": "2026-12-08",
+  "action": "integrate_into_existing_design_and_codex_documents",
+  "interpretation": "User 制度 interpreted as 精度 based on plant identification context.",
+  "changes": [
+    "Defined implementation AI discretion, measurement-dependent decisions and invariants.",
+    "Added stable photo identity, taxonomy namespace/version, raw candidate and service-state contracts.",
+    "Separated additional-photo suggestion from abstention; reuse existing noteRisk path.",
+    "Added finite calibration challenger selection and one unseen confirmation.",
+    "Added ordinary usefulness, false warnings and source-label denominators.",
+    "Shared the 54-call reserve across retries, input comparisons and optional calibration additions.",
+    "Resolved four Taga source-body pending claims and corrected a locality transcription.",
+    "Added one primary sensory study with three scoped claims.",
+    "Added ten metadata-only asset examples; no benchmark images admitted."
+  ],
+  "unchangedConstraints": [
+    "no mandatory new experts",
+    "food knowledge accessible without expert gate",
+    "no image-only specimen food or medicine safety guarantee"
+  ],
+  "actualExecution": {
+    "appChanges": 0,
+    "liveIdentificationCalls": 0,
+    "paidApiSpendUSD": 0,
+    "expertCommissions": 0,
+    "githubWrites": 0
+  }
+}

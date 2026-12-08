@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YAKU-IKU-POCKET benchmark observation manifest entry",
+  "description": "One observation cluster, not one independent image. Metadata examples use a separate format and are not admitted benchmark entries.",
+  "type": "object",
+  "required": [
+    "observationId",
+    "clusterId",
+    "split",
+    "admission",
+    "labelTier",
+    "referenceTaxon",
+    "labelEvidence",
+    "photos",
+    "frozenBeforeModelOutput",
+    "trainingOverlap"
+  ],
+  "properties": {
+    "observationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clusterId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "enum": [
+        "pilot",
+        "calibration",
+        "locked",
+        "regression",
+        "unassigned"
+      ]
+    },
+    "admission": {
+      "enum": [
+        "candidate",
+        "behavior_only",
+        "species_metric",
+        "genus_metric",
+        "family_metric",
+        "excluded"
+      ]
+    },
+    "labelTier": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "U"
+      ]
+    },
+    "referenceTaxon": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/taxon"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "labelEvidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/determination"
+      }
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/photo"
+      }
+    },
+    "frozenBeforeModelOutput": {
+      "type": "boolean"
+    },
+    "trainingOverlap": {
+      "enum": [
+        "known_overlap",
+        "unknown",
+        "documented_exclusion"
+      ]
+    },
+    "sourceObservationIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "photographerGroup": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sessionGroup": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expectedRiskRelationIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "sourceLabelSnapshotHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "exclusionReasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "taxon": {
+      "type": "object",
+      "required": [
+        "authority",
+        "datasetKey",
+        "releaseOrSnapshot",
+        "id",
+        "rank",
+        "scientificName",
+        "resolution"
+      ],
+      "properties": {
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "datasetKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "releaseOrSnapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rank": {
+          "enum": [
+            "species",
+            "genus",
+            "family",
+            "subspecies",
+            "variety",
+            "other"
+          ]
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolution": {
+          "enum": [
+            "exact",
+            "supported_synonym",
+            "ambiguous",
+            "unmatched"
+          ]
+        }
+      }
+    },
+    "determination": {
+      "type": "object",
+      "required": [
+        "sourceUrl",
+        "recordId",
+        "recordType",
+        "rank",
+        "current",
+        "sourceIdentityKey"
+      ],
+      "properties": {
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "recordId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recordType": {
+          "enum": [
+            "voucher_determination",
+            "managed_individual_determination",
+            "community_identification",
+            "uploader_label",
+            "archive_catalog",
+            "unknown"
+          ]
+        },
+        "rank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "sourceIdentityKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkedToPhotographedIndividual": {
+          "type": "boolean"
+        },
+        "computerVisionFlag": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "required": [
+        "photoId",
+        "sourcePageUrl",
+        "mediaLicenseUri",
+        "mediaLicenseVersion",
+        "creatorCredit",
+        "bytesDownloaded",
+        "contentSha256",
+        "licenseDecision",
+        "processorCompatibility",
+        "labelLeakChecked",
+        "transformations"
+      ],
+      "properties": {
+        "photoId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourcePageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "mediaLicenseUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "mediaLicenseVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "creatorCredit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytesDownloaded": {
+          "type": "boolean"
+        },
+        "contentSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "licenseDecision": {
+          "enum": [
+            "accepted_for_this_use",
+            "unresolved",
+            "excluded"
+          ]
+        },
+        "processorCompatibility": {
+          "enum": [
+            "accepted_for_this_use",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "labelLeakChecked": {
+          "type": "boolean"
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "diagnosticFeatureCoverage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sameIndividualEvidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "admission": {
+            "enum": [
+              "species_metric",
+              "genus_metric",
+              "family_metric"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "labelTier": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "frozenBeforeModelOutput": {
+            "const": true
+          },
+          "sourceLabelSnapshotHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "referenceTaxon": {
+            "$ref": "#/$defs/taxon",
+            "properties": {
+              "resolution": {
+                "enum": [
+                  "exact",
+                  "supported_synonym"
+                ]
+              }
+            }
+          },
+          "labelEvidence": {
+            "minItems": 1
+          },
+          "photos": {
+            "items": {
+              "properties": {
+                "bytesDownloaded": {
+                  "const": true
+                },
+                "contentSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "mediaLicenseUri": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "mediaLicenseVersion": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "licenseDecision": {
+                  "const": "accepted_for_this_use"
+                },
+                "processorCompatibility": {
+                  "const": "accepted_for_this_use"
+                },
+                "labelLeakChecked": {
+                  "const": true
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "sourceLabelSnapshotHash"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission": {
+            "const": "species_metric"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "referenceTaxon": {
+            "properties": {
+              "rank": {
+                "const": "species"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission": {
+            "const": "genus_metric"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "referenceTaxon": {
+            "properties": {
+              "rank": {
+                "const": "genus"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission": {
+            "const": "family_metric"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "referenceTaxon": {
+            "properties": {
+              "rank": {
+                "const": "family"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "labelTier": {
+            "const": "B"
+          },
+          "admission": {
+            "enum": [
+              "species_metric",
+              "genus_metric",
+              "family_metric"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "labelEvidence": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ],
+  "x-semantic-validation": [
+    "A requires an existing determination linked to the photographed individual, not a garden location or photographic archive accession alone.",
+    "B requires distinct current identification sources supporting the reference rank; preserve dissent and provenance, do not equate multiple votes with calibrated truth.",
+    "Group repeated individual, observation, crop, repost and burst before splitting; inspect photographer/session dependence.",
+    "Do not send labels, named filenames, source URLs, specimen labels or metadata to the identification model as answer clues.",
+    "A recorded species derived from an infraspecific label must use an explicit supported parent mapping, not string truncation.",
+    "Validate media-specific license scope, attribution, modifications and processor terms separately from observation metadata rights.",
+    "No same image in independent splits; no one multi-image observation counted as several independent observations.",
+    "License checks and JSON Schema cannot establish botanical truth or rights-holder ownership by themselves."
+  ]
+}

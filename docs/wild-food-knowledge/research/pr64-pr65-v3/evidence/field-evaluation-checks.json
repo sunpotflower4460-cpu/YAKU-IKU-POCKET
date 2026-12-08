@@ -1,0 +1,157 @@
+{
+  "artifactKind": "synthetic_fixture_offline_aggregate",
+  "measurementStatus": "synthetic_calculation_only",
+  "newLiveCallsExecutedByThisCode": 0,
+  "ordinary_baseline": {
+    "eligible_n": 5,
+    "observed_state_n": 5,
+    "missing_state_n": 0,
+    "presented_observed": 4,
+    "correct_observed": 3,
+    "incorrect_observed": 1,
+    "api_failure_n": 1,
+    "unranked_primary_n": 0,
+    "coverage": 0.8,
+    "selective_mismatch": 0.25,
+    "correct_primary_yield": 0.6,
+    "yield_missing_bounds": [
+      0.6,
+      0.6
+    ],
+    "macro_correct_yield": 0.6,
+    "per_taxon": {
+      "A": {
+        "n": 5,
+        "correct": 3,
+        "missing": 0
+      }
+    },
+    "cutoff": null
+  },
+  "ordinary_after": {
+    "eligible_n": 5,
+    "observed_state_n": 4,
+    "missing_state_n": 1,
+    "presented_observed": 4,
+    "correct_observed": 3,
+    "incorrect_observed": 1,
+    "api_failure_n": 0,
+    "unranked_primary_n": 0,
+    "coverage": null,
+    "selective_mismatch": null,
+    "correct_primary_yield": null,
+    "yield_missing_bounds": [
+      0.6,
+      0.8
+    ],
+    "macro_correct_yield": null,
+    "per_taxon": {
+      "A": {
+        "n": 5,
+        "correct": 3,
+        "missing": 1
+      }
+    },
+    "cutoff": null
+  },
+  "risk_coverage_diagnostic": [
+    {
+      "eligible_n": 5,
+      "observed_state_n": 5,
+      "missing_state_n": 0,
+      "presented_observed": 4,
+      "correct_observed": 3,
+      "incorrect_observed": 1,
+      "api_failure_n": 1,
+      "unranked_primary_n": 0,
+      "coverage": 0.8,
+      "selective_mismatch": 0.25,
+      "correct_primary_yield": 0.6,
+      "yield_missing_bounds": [
+        0.6,
+        0.6
+      ],
+      "macro_correct_yield": 0.6,
+      "per_taxon": {
+        "A": {
+          "n": 5,
+          "correct": 3,
+          "missing": 0
+        }
+      },
+      "cutoff": 0.5
+    },
+    {
+      "eligible_n": 5,
+      "observed_state_n": 5,
+      "missing_state_n": 0,
+      "presented_observed": 0,
+      "correct_observed": 0,
+      "incorrect_observed": 0,
+      "api_failure_n": 1,
+      "unranked_primary_n": 0,
+      "coverage": 0.0,
+      "selective_mismatch": null,
+      "correct_primary_yield": 0.0,
+      "yield_missing_bounds": [
+        0.0,
+        0.0
+      ],
+      "macro_correct_yield": 0.0,
+      "per_taxon": {
+        "A": {
+          "n": 5,
+          "correct": 0,
+          "missing": 0
+        }
+      },
+      "cutoff": 1.0
+    }
+  ],
+  "paired_by_stratum": {
+    "ordinary": {
+      "eligible_invited_n": 5,
+      "gains": 2,
+      "losses": 1,
+      "missing_after_n": 1,
+      "end_to_end_net_gain": null,
+      "missing_outcome_bounds": [
+        0.0,
+        0.2
+      ],
+      "version_or_pipeline_confounded_n": 1,
+      "unknown_version_n": 0,
+      "photo_only_completed_pairs_by_capture_mode": {
+        "prospective_same_individual_capture": {
+          "n": 3,
+          "gains": 2,
+          "losses": 1,
+          "conditional_net_gain": 0.3333333333333333
+        }
+      },
+      "warning": "End-to-end includes provider/operational changes; only comparable completed pairs may describe photo-only change."
+    }
+  },
+  "notes": [
+    "Does not prove reference identity or licensing.",
+    "Do not choose thresholds from a consumed locked test."
+  ],
+  "designChecks": {
+    "passed": true,
+    "callAllocation": {
+      "base": 270,
+      "retryReserve": 14,
+      "sequentialPhotoReserve": 20,
+      "adaptiveReserve": 20,
+      "total": 324
+    },
+    "rejectedInvalidFixtures": [
+      "duplicate_unit",
+      "future_image_oracle",
+      "split_leakage"
+    ],
+    "plannedUSDScenario": 3.960744,
+    "all324FiveImageUSDScenario": 5.86116,
+    "zeroFailures24UpperOneSided95": 0.11734615615494881
+  }
+}

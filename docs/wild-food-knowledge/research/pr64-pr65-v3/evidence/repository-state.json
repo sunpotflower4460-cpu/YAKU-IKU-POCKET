@@ -1,0 +1,49 @@
+{
+  "reviewDateJST": "2026-12-08",
+  "main": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+  "pullRequests": [
+    {
+      "number": 64,
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/pull/64",
+      "state": "closed",
+      "merged": true,
+      "mergedAt": "2026-12-07T09:24:22Z",
+      "head": "codex/field-book-health-expansion",
+      "headSha": "994f718d37d2a758f823a820bee159e68926b738",
+      "base": "main",
+      "baseSha": "646a7c2d26b7820c12dfc21b329600c2917d11b1",
+      "mergeCommitSha": "b7c0f059fe05d0fd7257c4fa67308e474aaf1ed6"
+    },
+    {
+      "number": 65,
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/pull/65",
+      "state": "closed",
+      "merged": true,
+      "mergedAt": "2026-12-07T09:24:21Z",
+      "head": "codex/wider-plant-identification",
+      "headSha": "5b9133ee05eb9a20b51fbc81061179c4e59367b0",
+      "base": "main",
+      "baseSha": "ad95535429250f85f3e33642cafa7e30577f0d8c",
+      "mergeCommitSha": "b7c0f059fe05d0fd7257c4fa67308e474aaf1ed6"
+    }
+  ],
+  "reviewScope": "read-only code inspection, source-scope expansion, executable offline policy, licensed image ingestion probes",
+  "liveImageApiCalls": 0,
+  "codeChanges": 0,
+  "expertCommissions": 0,
+  "testRerunInThisRevision": false,
+  "designRevision": "2026-12-08.3",
+  "mainRecheckedReadOnly": true,
+  "correctedPendingClaims": 4,
+  "metadataAssetsInspected": 10,
+  "plantPhotoBytesDownloaded": 8205129,
+  "appTestRerun": false,
+  "mainRemoteRecheckedThisRevision": false,
+  "newFoodSourcesThisRevision": 10,
+  "newFoodPlantsThisRevision": 3,
+  "plantPhotosDownloaded": 2,
+  "benchmarkPhotosAdmitted": 0,
+  "productionImagePipelineExecuted": false,
+  "newFoodSourcesPreviousRevision": 1,
+  "prior344TestsStatus": "previously_reported_mocked_app_tests; not rerun this revision; not image accuracy"
+}
