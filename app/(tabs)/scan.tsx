@@ -159,6 +159,8 @@ export default function ScanScreen() {
   const [savingUnidentified, setSavingUnidentified] = useState(false);
   const saveInFlight = useRef(false);
   const [result, setResult] = useState<ScanResult | null>(null);
+  // 新しい識別結果ごとに増える。候補を読みに行って戻っても、同じ結果のチェックを保つ鍵。
+  const [resultSerial, setResultSerial] = useState(0);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>();
   const [suggestedPhoto, setSuggestedPhoto] = useState<NextPhotoHint>();
   const [modalVisible, setModalVisible] = useState(false);
@@ -507,6 +509,7 @@ export default function ScanScreen() {
       }
       if (useGameStore.getState().dataResetCount !== resetAtStart) return;
       setResult(outcome);
+      setResultSerial((serial) => serial + 1);
       setSelectedCandidateId(scanCandidateId(outcome.candidates[0]));
       setSuggestedPhoto(outcome.nextPhoto);
 
@@ -629,6 +632,12 @@ export default function ScanScreen() {
       saveInFlight.current = false;
       setSaving(false);
     }
+  }
+
+  // 候補の一般知識を、保存せずに読む。結果・写真・チェックはこの画面に残り、戻ると同じ状態で開く。
+  function handleReadCandidate(target: { plantId: string } | { foodQuery: string }) {
+    if ('plantId' in target) router.push({ pathname: '/plant/[id]', params: { id: target.plantId, ctx: 'candidate' } });
+    else router.push({ pathname: '/book/food', params: { q: target.foodQuery } });
   }
 
   function handleReturnToPhotos() {
@@ -1118,6 +1127,8 @@ export default function ScanScreen() {
         onAddToZukan={(traitChecks) => saveObservation('candidate', traitChecks)}
         onSaveUnidentified={() => saveObservation('unidentified')}
         onScanAgain={handleReturnToPhotos}
+        contextKey={resultSerial}
+        onReadCandidate={handleReadCandidate}
       />
       <AiConsentModal
         visible={isFocused && consentVisible}

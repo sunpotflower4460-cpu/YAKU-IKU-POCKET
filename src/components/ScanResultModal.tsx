@@ -37,6 +37,8 @@ import * as Haptics from '../utils/haptics';
 import { focusForAccessibility } from '../utils/accessibilityFocus';
 import { shareText } from '../utils/shareText';
 import { showAlert } from '../ui/dialog';
+import { selectCaptureGuidance } from '../data/comparisonFeatures';
+import { findFoodSubjectByScientificName } from '../data/foodKnowledge';
 import { useModalPadding } from '../ui/useModalPadding';
 import { CONTROL_TEXT_SCALE, HEADING_TEXT_SCALE } from '../theme/textScale';
 
@@ -60,6 +62,12 @@ interface Props {
   onAddToZukan: (traitChecks: TraitCheck[]) => Promise<boolean>;
   onSaveUnidentified: () => Promise<boolean>;
   onScanAgain: () => void;
+  /**
+   * 今回の写真の結果を保ったまま、候補の一般知識を読みに行く。保存や確定はしない。
+   * 値が変わるのは新しい結果になったときだけ。読書で画面が隠れても、見分けのチェックは残す。
+   */
+  contextKey?: number | string;
+  onReadCandidate?: (target: { plantId: string } | { foodQuery: string }) => void;
 }
 
 export function ScanResultModal({
@@ -81,6 +89,8 @@ export function ScanResultModal({
   onAddToZukan,
   onSaveUnidentified,
   onScanAgain,
+  contextKey,
+  onReadCandidate,
 }: Props) {
   const theme = useTheme();
   const isSaving = savingAs !== undefined;
@@ -104,13 +114,22 @@ export function ScanResultModal({
     () => (FEATURE_FLAGS.compareInField && plant ? buildTraitChecklist(plant) : []),
     [plant]
   );
+  // 読書のために一時的に隠れた間は、チェックを初期化しない。新しい結果（contextKey）か、
+  // contextKeyを使わない呼び出しでは閉じたときに初期化する。
   useEffect(() => {
-    if (!visible) {
+    if (contextKey !== undefined) {
       setTraitStatesByPlant({});
       setShowDescription(false);
       setPreviewIndex(0);
     }
-  }, [visible]);
+  }, [contextKey]);
+  useEffect(() => {
+    if (contextKey === undefined && !visible) {
+      setTraitStatesByPlant({});
+      setShowDescription(false);
+      setPreviewIndex(0);
+    }
+  }, [visible, contextKey]);
   const traitChecks: TraitCheck[] = traitItems.map((item) => ({
     traitId: item.id,
     state: traitStates?.[item.id] ?? 'unknown',
@@ -133,6 +152,17 @@ export function ScanResultModal({
   const fieldProfile = plant ? getPlantFieldProfile(plant.id) : undefined;
   const acceptedName = plant ? catalogCandidates?.find((candidate) => candidate.plant.id === plant.id)?.acceptedScientificName : undefined;
   const selectedName = plant?.name ?? taxon?.japaneseName ?? taxon?.scientificName;
+  const captureGuidance = candidates && candidates.length > 1
+    ? selectCaptureGuidance({
+      candidates: candidates.map((entry) => ({ plantId: entry.plant?.id, scientificName: entry.plant ? undefined : entry.taxon.scientificName })),
+      takenOrgans: photos.map(({ organ }) => organ),
+    })
+    : undefined;
+  const readTarget = plant
+    ? { plantId: plant.id }
+    : taxon && findFoodSubjectByScientificName(taxon.scientificName)
+      ? { foodQuery: taxon.scientificName }
+      : undefined;
   const matchingReading = taxon && taxon.rank !== 'genus' && taxon.rank !== 'family' ? FIELD_READINGS.find((reading) => reading.kind === 'plant' &&
     normalizeScientificName(reading.scientificName) === normalizeScientificName(taxon.scientificName)) : undefined;
   const unnamedSaveLabel = taxon ? '候補をメモして保存' : '未特定として保存';
@@ -408,6 +438,39 @@ export function ScanResultModal({
               </View>
             )}
 
+            {readTarget && onReadCandidate && (
+              <Pressable
+                onPress={() => onReadCandidate(readTarget)}
+                disabled={isSaving}
+                accessibilityRole="button"
+                accessibilityLabel={`${selectedName}の食べ方・味の記録と見分け方を読む`}
+                accessibilityHint="保存せずに読めます。戻ると、この写真の結果と見分けのチェックがそのまま残っています"
+                style={({ pressed }) => [styles.readKnowledge, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }, pressed && styles.cardPressed, isSaving && styles.controlDisabled]}
+              >
+                <Ionicons name="book-outline" size={19} color={theme.colors.accentPrimary} />
+                <View style={styles.readKnowledgeCopy}>
+                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>この候補について読む</Text>
+                  <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>見分け方・食べ方・味の記録。保存はされず、戻ると今回の写真と確認の状態が残ります。</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={17} color={theme.colors.accentPrimary} />
+              </Pressable>
+            )}
+
+            {captureGuidance && (
+              <View style={[styles.reasonBox, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
+                <View style={styles.reasonTitleRow}>
+                  <Ionicons name="camera-outline" size={17} color={theme.colors.accentPrimary} />
+                  <Text style={[styles.reasonLabel, { color: theme.colors.textPrimary }]}>{captureGuidance.pairNames.join('と')}を見比べるための追加撮影</Text>
+                </View>
+                <Text style={[styles.reasonText, { color: theme.colors.textPrimary }]}>{captureGuidance.feature.prompt}</Text>
+                <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>{captureGuidance.feature.caution}</Text>
+                <Text style={[styles.reasonText, { color: theme.colors.textSecondary }]}>次の場合は無理に撮り足さなくて構いません: {captureGuidance.stopWhen.join('／')}。</Text>
+                {captureGuidance.sources.map((source) => (
+                  <GuideLink key={source.url} href={source.url as `https://${string}`} label={`比較の出典: ${source.label}`} external />
+                ))}
+              </View>
+            )}
+
             {nextPhoto && (
               <View style={[styles.reasonBox, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderSubtle }]}>
                 <View style={styles.reasonTitleRow}>
@@ -665,6 +728,8 @@ export function ScanResultModal({
 }
 
 const styles = StyleSheet.create({
+  readKnowledge: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderWidth: 1, borderRadius: 12 },
+  readKnowledgeCopy: { flex: 1, minWidth: 0, gap: 2 },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
   card: {
     borderRadius: 26,

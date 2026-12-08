@@ -196,6 +196,7 @@ export default function GuideScreen() {
                     setVisibleCount(PAGE_SIZE);
                   }} />
                 </View>
+                <GuideLink href="/book/food" label="食のブック（味・部位・料理から読む）" />
                 {searching && !topic && !bookmarkedOnly && (
                   <GuideLink href={{ pathname: '/book/plants', params: { q: query.trim() } }} label="植物の索引でも探す" />
                 )}

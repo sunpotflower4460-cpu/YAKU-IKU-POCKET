@@ -24,12 +24,16 @@ import { PlantObservationFacts } from '../../src/components/PlantObservationFact
 import { ResponsiveFrame } from '../../src/ui/ResponsiveFrame';
 import { IconButton } from '../../src/ui/IconButton';
 import { DisclaimerBanner } from '../../src/components/DisclaimerBanner';
+import { FoodCompositionSection, FoodSubjectSection } from '../../src/components/FoodKnowledge';
+import { findFoodSubjectByPlantId } from '../../src/data/foodKnowledge';
+import { getFoodCompositionForPlant } from '../../src/data/foodKnowledge/composition';
 import { SafetyBanner } from '../../src/components/SafetyBanner';
 import { RARITY_XP, XP_PER_RESCAN, useGameStore } from '../../src/store/useGameStore';
 import { getCurrentSeason, isPlantInSeason, nextSeasonStart } from '../../src/utils/season';
 import { getSafetyWarnings } from '../../src/data/safety';
 import { localDateStrOffset, parseLocalDay, toLocalDateStr } from '../../src/utils/date';
 import { getPlantDefinitionById } from '../../src/data/plantDefinitions';
+import { useClientReady } from '../../src/utils/useClientReady';
 import { getPlantFieldProfile } from '../../src/data/plantFieldProfiles';
 import { getPlantUses } from '../../src/data/plantUses';
 import {
@@ -75,7 +79,11 @@ export function generateStaticParams() {
 }
 
 export default function PlantDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, ctx } = useLocalSearchParams<{ id: string; ctx?: string }>();
+  // カメラの今回の候補から一般知識を読んでいる間は、保存済みの観察を今回の写真の文脈にしない。
+  // 静的HTMLと一致させるため、検索パラメータの文脈はクライアント準備後に反映する。
+  const clientReady = useClientReady();
+  const readingCandidate = clientReady && ctx === 'candidate';
   const navigation = useNavigation();
   const router = useRouter();
   const theme = useTheme();
@@ -104,10 +112,11 @@ export default function PlantDetailScreen() {
 
   useEffect(() => {
     // A write before the save is restored would be overwritten by it.
-    if (hasHydrated && plant?.danger === 'RED') {
+    // 候補を読むだけでは、安全カードの確認状態を変えない。
+    if (hasHydrated && plant?.danger === 'RED' && !readingCandidate) {
       markSafetyCardViewed(plant.id);
     }
-  }, [hasHydrated, plant?.id, plant?.danger, markSafetyCardViewed]);
+  }, [hasHydrated, plant?.id, plant?.danger, markSafetyCardViewed, readingCandidate]);
 
   const isFavorite = favoritePlantIds.includes(id ?? '');
   const savedNote = plantNotes[id ?? ''] ?? '';
@@ -157,11 +166,13 @@ export default function PlantDetailScreen() {
     ]);
   }
 
-  const plantImageUri = scanHistory.find(
+  const plantImageUri = readingCandidate ? undefined : scanHistory.find(
     (record) => record.plantId === (id ?? '') && record.imageUri
   )?.imageUri;
 
-  const plantScans = scanHistory.filter((record) => record.plantId === (id ?? ''));
+  const plantScans = readingCandidate ? [] : scanHistory.filter((record) => record.plantId === (id ?? ''));
+  const foodView = plant ? findFoodSubjectByPlantId(plant.id) : undefined;
+  const foodComposition = plant ? getFoodCompositionForPlant(plant.id) : undefined;
   const scanCount = plantScans.length;
   const firstScan = plantScans.length > 0
     ? plantScans.reduce((a, b) => (a.scannedAt < b.scannedAt ? a : b))
@@ -785,6 +796,39 @@ export default function PlantDetailScreen() {
             </Pressable>
           </View>
         </View>
+
+        {readingCandidate && (
+          <View accessibilityRole="summary" style={[styles.relatedSection, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.borderStrong }]}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>今回の写真の候補として読んでいます</Text>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 4 }}>
+              一般の知識です。この写真の植物だと確かめたことにはならず、観察の保存や図鑑への登録は変わりません。写真と見分けのチェックはそのまま残っています。
+            </Text>
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/scan'))}
+              accessibilityRole="button"
+              accessibilityLabel="今回の写真の結果へ戻る"
+              style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }, pressed && styles.pressed]}
+            >
+              <Ionicons name="arrow-back" size={17} color={theme.colors.accentPrimary} />
+              <Text style={{ color: theme.colors.accentPrimary, fontSize: 15, fontWeight: '700' }}>写真の結果へ戻る</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {(foodView || foodComposition) && (
+          <View style={[styles.relatedSection, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}>
+            <View style={styles.sectionTitleRow}>
+              <Ionicons name="restaurant-outline" size={18} color={theme.colors.accentPrimary} />
+              <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>食べ方・味の記録</Text>
+            </View>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 13, lineHeight: 20, marginBottom: 10 }}>
+              資料で確かめられた食文化の記録です。部位・料理・書き手の条件つきで、見つけた植物が食べられることを示すものではありません。
+            </Text>
+            {foodView && <FoodSubjectSection view={foodView} />}
+            {foodComposition && <View style={{ marginTop: foodView ? 14 : 0 }}><FoodCompositionSection group={foodComposition} /></View>}
+            <GuideLink href={{ pathname: '/book/food', params: { q: plant?.name ?? '' } }} label="食のブックで読む" />
+          </View>
+        )}
 
         {relatedPlants.length > 0 && (
           <View style={[styles.relatedSection, { backgroundColor: theme.colors.surfacePrimary, borderColor: theme.colors.borderSubtle, shadowColor: theme.colors.shadow }]}>
