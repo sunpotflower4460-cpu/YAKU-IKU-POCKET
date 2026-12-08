@@ -1,0 +1,1053 @@
+{
+  "title": "ツクシ・ヨモギ・ハマダイコン：部位・成長段階・加工条件と味の追加調査",
+  "round": 5,
+  "checked_on": "2026-12-08",
+  "repository_baseline": {
+    "head": "51b6557160a4bff9a56ab0246055c3171e96de45",
+    "csv_relative_path": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+    "runtime_edited": false,
+    "csv_edited": false
+  },
+  "purpose": "食文化を豊かに記述しながら、味・部位・段階・材料の由来が異なる資料を一つの断定へ畳まない。資料が確認できた範囲は採用し、個別に不足する主張だけを保留する。",
+  "counts": {
+    "plants": 3,
+    "claims": 12,
+    "sources_examined": 10,
+    "new_sources_for_selected_csv_rows": 9,
+    "existing_source_reexamined": 1,
+    "proposed_csv_rows": 3
+  },
+  "non_equivalences": [
+    "胞子茎と緑の栄養茎",
+    "成分の機器分析と人の嗜好試験",
+    "料理著者の所感と一般人口の評価率",
+    "A. princepsと学名未記載のニシヨモギ",
+    "野生根、地域利用材料、育種系統、交雑疑い株、市販ダイコンの根",
+    "地域料理の時間・温度と安全性を検証した閾値",
+    "2009年の実験と2010年の同じ結果の再掲"
+  ],
+  "sources": [
+    {
+      "id": "TASTE5-S01",
+      "title": "スギナ Equisetum arvense L.",
+      "publisher": "岡山理科大学の植物解説サイト",
+      "author": "本文は執筆者の一人称による観察を含む。今回、ページ上の著者名は確認していない。",
+      "publication_year": null,
+      "publication_date_note": "掲載年の表示を確認できず。",
+      "url": "https://www1.ous.ac.jp/garden/hada/plantsdic/pteridophyta/equisetaceae/sugina/sugina.htm",
+      "access_scope": "HTML 本文全体。胞子が残る状態と散布後の苦味についての段落を確認。",
+      "evidence_kind": "大学公開の植物解説に含まれる執筆者の観察・嗜好の記録",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "統制した段階別の官能比較ではない。",
+      "excluded_claims": [
+        "本文の万人に食べられる趣旨の表現を安全性や万人の好みの保証にしない。",
+        "緑のスギナを触った感触の記述を、調理したツクシの食感に置換しない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S02",
+      "title": "春の野草 スギナ",
+      "publisher": "国立科学博物館",
+      "author": null,
+      "publication_year": null,
+      "publication_date_note": "掲載年の表示を確認できず。",
+      "url": "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/36_sugina.html",
+      "access_scope": "HTML 本文全体。形態説明と食利用の段落を確認。",
+      "evidence_kind": "公的博物館による植物形態・利用解説",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "料理紹介であり、味覚比較実験ではない。",
+      "excluded_claims": [
+        "穂を除く紹介を、すべての伝統料理に共通する必須条件としない。",
+        "家畜に関する記述を、そのまま人の通常の食文化の全面禁止へ転用しない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S03",
+      "title": "食文化・春のかおり",
+      "publisher": "梅花女子大学公式ブログ",
+      "author": "関野（本文で姓を確認）",
+      "publication_year": 2016,
+      "publication_date": "2016-03-31",
+      "url": "https://blog.baika.ac.jp/detail/?id=952",
+      "access_scope": "HTML 本文全体。採取、下処理、佃煮の調理と食味の記録を確認。",
+      "evidence_kind": "執筆者本人による採取・調理・試食の一次記録",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "採取本数 88 本は試食パネル数ではない。",
+      "excluded_claims": [
+        "記載された採取本数を官能評価の n としない。",
+        "摂取量に関する一般論から、新しい定量上限や無毒化条件を作らない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S04",
+      "title": "山菜大好き、やっちゃんと春の野山を歩く",
+      "publisher": "農文協・現代農業",
+      "author": "愛媛県西予市の山内泰子・勇雄夫妻への取材記事。写真は田中康弘。",
+      "publication_year": 2013,
+      "publication_date_note": "原載『現代農業』2013年5月号。ウェブ再掲は2022-03-10。",
+      "url": "https://gn.nbkbooks.com/?p=5991",
+      "access_scope": "HTML 本文全体。ツクシの選び方、粕漬けの試食・調理紹介、原載年を確認。",
+      "evidence_kind": "生産・調理者への現地取材と試食の一次記録",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "料理記録。温度・時間は食感を残す当人の方法であり、安全性試験ではない。",
+      "excluded_claims": [
+        "花粉症等の健康効果の話は採用しない。",
+        "温度・時間を殺菌・無毒化の検証済み基準にしない。",
+        "記載された保存期間を保存安全性の保証にしない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S05",
+      "title": "Analysis of Seasonal Variations of the Volatile Constituents in Artemisia princeps (Japanese Mugwort) Leaves by Metabolomic Approach",
+      "publisher": "Natural Product Communications",
+      "author": "Yuto Nishidono, Takahiro Chiyomatsu, Kazuyuki Sanuki, Yasuhiro Tezuka, Ken Tanaka",
+      "publication_year": 2019,
+      "publication_date": "2019-08-22",
+      "doi": "10.1177/1934578X19872600",
+      "url": "https://journals.sagepub.com/doi/10.1177/1934578X19872600",
+      "access_scope": "原著の HTML 全文。Table 1、結果、実験方法を確認。abstract のみではない。",
+      "evidence_kind": "原著論文・栽培材料の GC/GC-MS と多変量解析",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "2018年5〜8月の栽培材料。官能試験・料理比較ではない。品質区分を本研究の盲検嗜好評価と読み替えない。",
+      "excluded_claims": [
+        "成分の相対的な特徴を、そのまま香りの強さや万人のおいしさ点に換算しない。",
+        "草丈別試料の採取日も異なるため、草丈単独の因果効果にしない。",
+        "精油・単離成分の健康効果を葉の料理の効果に移さない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S06",
+      "title": "「揖斐川よもぎ」を使った機能性食品の開発（第1報）",
+      "publisher": "岐阜県産業技術センター研究報告 No.8",
+      "author": "今泉茂巳・鈴木寿",
+      "publication_year": 2014,
+      "publication_date_note": "報告書は2014年。URL の2013は発行年として扱わない。試料採取は2013年。",
+      "pages": "40–43",
+      "url": "https://www.food.rd.pref.gifu.lg.jp/pdf/reports/2013_12.pdf",
+      "access_scope": "研究報告 PDF 全4頁。原料・加工条件・香気分析条件・結果を確認。",
+      "evidence_kind": "公的研究機関の実験報告・色調、成分、香気分析",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "加工用若芽は2013-05-21採取。生葉の香気分析用材料は2013-10-16採取。加工物には加熱後の乾燥等も含む。",
+      "excluded_claims": [
+        "生葉と粉末の差を、採取月と後工程を無視して加熱だけの原因と断定しない。",
+        "蒸し・湯処理の3分を一般的な安全加熱の閾値にしない。",
+        "色・成分の結果を官能評価や人体での健康効果としない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S07",
+      "title": "奄美大島伝統食品のヨモギ餅（フティムチ）に関する研究 — 調整条件が品質および抗酸化性に及ぼす影響",
+      "publisher": "日本調理科学会大会研究発表要旨集・平成24年度大会",
+      "author": "大倉洋代・林あつみ・久松裕子・原田和樹・長尾慶子",
+      "publication_year": 2012,
+      "publication_date_note": "J-STAGE公開 2012-09-24。セッション2D-p4。",
+      "doi": "10.11402/ajscs.24.0.66.0",
+      "url": "https://www.jstage.jst.go.jp/article/ajscs/24/0/24_66/_article/-char/ja/",
+      "access_scope": "会議発表の著者抄録全文のみ。原著論文全文や個票は未確認。",
+      "evidence_kind": "学会発表要旨に記載された調製条件別の官能評価",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "ニシヨモギを使う複合食品。女子短大生52名・教職員34名、9段階嗜好意欲度。学名と植物の使用部位・段階は抄録から確定できない。",
+      "excluded_claims": [
+        "ニシヨモギの結果を p002 の Artemisia princeps 固有の味や、一般人口の好みに直接付けない。",
+        "食べ慣れの違いという著者の解釈を、測定した原因としない。",
+        "目視の腐敗観察を微生物学的な常温保存保証にしない。",
+        "ORAC値から人体での健康効果を記載しない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S08",
+      "title": "ハマダイコン新品種「出雲おろち大根」の育成と地域普及",
+      "publisher": "植調 Vol.44, No.7",
+      "author": "小林伸雄（島根大学生物資源科学部農業生産学科）",
+      "publication_year": 2010,
+      "url": "https://japr.or.jp/wp-content/uploads/shokucho-shi/44/shokucho_44-07.pdf",
+      "access_scope": "冒頭の印刷pp.262–263をローカルPDFのページ画像で全文確認。印刷p.262=PDFの0開始index11、p.263=index12。後半に再掲される2009年試験は新規独立実験として数えない。",
+      "evidence_kind": "研究者本人による現地調査・食味所感・育種経緯の一次報告",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "地域の野生根利用と現地でのおろし試食の所感は新たな採用根拠。2009年原著の官能表等は同じ実験。",
+      "excluded_claims": [
+        "地方での薬味利用を全国の全個体の嗜好・採取個体の可食保証にしない。",
+        "育種後の均一な性質を野生集団へ戻して一般化しない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S09",
+      "title": "自然ごはん Vol.2「ハマダイコンの味噌汁」",
+      "publisher": "天然生活web",
+      "author": "かわしまようこ（写真・文）",
+      "publication_year": 2020,
+      "publication_date": "2020-05-02",
+      "url": "https://tennenseikatsu.jp/_ct/17360126",
+      "access_scope": "HTML 本文全体。若葉・蕾・若い実の使い分け、材料欄と料理手順を確認。",
+      "evidence_kind": "料理の著者本人による採取・調理の一次記録",
+      "new_source_for_selected_csv_rows": true,
+      "independence_note": "学名・標本・品種の提示はない。若い実と大きい実の食感は著者の実用的な観察であり、成熟段階の統制試験ではない。",
+      "excluded_claims": [
+        "汁の主材料である市販ダイコンの根を、野生ハマダイコンの根だと読み替えない。",
+        "効能、虫食いと栄養の関係、洗浄・衛生に関する未検証の一般論は採用しない。",
+        "手で折れることを植物同定や安全性の検査にしない。"
+      ],
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-S10",
+      "title": "ハマダイコンの栽培化と利用について",
+      "publisher": "園芸学研究 8(4):413–417",
+      "author": "伴琢也・小林伸雄・本谷宏志・門脇正行・松本真悟",
+      "publication_year": 2009,
+      "url": "https://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_pdf/-char/ja",
+      "access_scope": "原著 PDF 全文。官能評価方法、3回の成分測定、Table 2・3を再確認。既存F33の根拠の再点検であり、新しい独立実験ではない。",
+      "evidence_kind": "原著論文・育種材料の栽培、成分、官能評価",
+      "new_source_for_selected_csv_rows": false,
+      "independence_note": "官能評価と採取日別の成分測定は別の条件設計。採取日別の官能比較としては報告されていない。",
+      "excluded_claims": [
+        "成分の採取日別変化を、そのまま季節別のおいしさや野生個体の採り頃に換算しない。",
+        "成分分析の前処理時間を、実際の官能試料の調理条件と混同しない。"
+      ],
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "claims": [
+    {
+      "id": "TASTE5-F02-C01",
+      "existing_csv_id": "F02",
+      "title": "胞子の残り方と苦味の記録",
+      "assertion": "大学の植物解説には、緑の胞子が残るツクシには独特の苦味があり、胞子散布後には苦味が減るという執筆者の観察がある。",
+      "source_ids": [
+        "TASTE5-S01"
+      ],
+      "source_urls": [
+        "https://www1.ous.ac.jp/garden/hada/plantsdic/pteridophyta/equisetaceae/sugina/sugina.htm"
+      ],
+      "access_scope": [
+        "HTML 本文全体。胞子が残る状態と散布後の苦味についての段落を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Equisetum arvense L.",
+        "app_plant_id": "p009",
+        "part": "胞子茎・その胞子嚢穂",
+        "stage": "胞子が残る状態と散布後",
+        "preparation": "段階ごとの統一した調理条件は示されていない",
+        "material_origin": "植物解説中の観察記録",
+        "locale": "観察個体の採取地は本文から確定していない"
+      },
+      "evidence_kind": [
+        "大学公開の植物解説に含まれる執筆者の観察・嗜好の記録"
+      ],
+      "adoption_decision": "条件を付けた味の知識として採用可能。定量的な成熟段階の優劣にはしない。",
+      "suggested_app_copy": "ツクシの苦味には、穂に胞子がどれくらい残っているかも関わる、という観察記録があります。ほろ苦さの好みも分かれるところです。",
+      "limits_or_not_supported": [
+        "成分・原因機序を調べた試験ではない。",
+        "胞子が落ちれば安全、あるいは誰にも食べやすいとは結論しない。"
+      ],
+      "new_vs_existing_csv": "既存の一般的な苦味記述に、胞子茎内の段階という条件を追加。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F02-C02",
+      "existing_csv_id": "F02",
+      "title": "穂を除く料理と、残して味わう料理の共存",
+      "assertion": "博物館は袴と胞子嚢穂を除く料理を紹介し、大学の実作記録も穂を除いて佃煮にする。一方、愛媛の取材記録には閉じた穂を選ぶ粕漬けがあり、穂を一律に除く伝統だけではない。",
+      "source_ids": [
+        "TASTE5-S02",
+        "TASTE5-S03",
+        "TASTE5-S04"
+      ],
+      "source_urls": [
+        "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/36_sugina.html",
+        "https://blog.baika.ac.jp/detail/?id=952",
+        "https://gn.nbkbooks.com/?p=5991"
+      ],
+      "access_scope": [
+        "HTML 本文全体。形態説明と食利用の段落を確認。",
+        "HTML 本文全体。採取、下処理、佃煮の調理と食味の記録を確認。",
+        "HTML 本文全体。ツクシの選び方、粕漬けの試食・調理紹介、原載年を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Equisetum arvense L.（博物館資料）",
+        "app_plant_id": "p009",
+        "part": "胞子茎。袴・胞子嚢穂の処理を区別",
+        "stage": "粕漬けの取材では穂が閉じ、茎がしっかりした段階",
+        "preparation": "卵料理・三杯酢・佃煮・粕漬けという別々の仕立て",
+        "material_origin": "複数の料理紹介・本人の調理・現地取材",
+        "locale": "粕漬けの取材は愛媛県西予市"
+      },
+      "evidence_kind": [
+        "公的博物館による植物形態・利用解説",
+        "執筆者本人による採取・調理・試食の一次記録",
+        "生産・調理者への現地取材と試食の一次記録"
+      ],
+      "adoption_decision": "部位処理に複数の食文化がある知識として採用可能。どちらかを根拠なく唯一の手順にしない。",
+      "suggested_app_copy": "穂を外して仕立てる食べ方も、穂を残してほろ苦さを楽しむ食べ方も。ツクシは料理によって、残す味と食感が変わります。",
+      "limits_or_not_supported": [
+        "料理間の公平な比較試験ではない。",
+        "穂を残す記録の存在は、任意の個体・任意の調理の安全性証明ではない。"
+      ],
+      "new_vs_existing_csv": "既存の袴を取る卵とじ一例から、穂の有無と仕立ての選択へ知識を拡張。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F02-C03",
+      "existing_csv_id": "F02",
+      "title": "佃煮で感じられた繊維の食感",
+      "assertion": "梅花女子大学の執筆者は、穂と袴を除き、ゆでてからしょうゆ・酒・みりんで調理したツクシに、苦味・えぐ味と繊維の食感を記している。",
+      "source_ids": [
+        "TASTE5-S03"
+      ],
+      "source_urls": [
+        "https://blog.baika.ac.jp/detail/?id=952"
+      ],
+      "access_scope": [
+        "HTML 本文全体。採取、下処理、佃煮の調理と食味の記録を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": null,
+        "source_common_name": "つくし",
+        "app_plant_id": "p009",
+        "part": "穂・袴を除いた胞子茎",
+        "stage": "春に庭で採取。統一した成熟度の試験ではない",
+        "preparation": "下ゆで後、しょうゆ・酒・みりんで佃煮",
+        "material_origin": "執筆者自宅の庭の採取物",
+        "locale": "個別の所在地は確認していない"
+      },
+      "evidence_kind": [
+        "執筆者本人による採取・調理・試食の一次記録"
+      ],
+      "adoption_decision": "本人の調理所感として採用可能。食感の客観測定や一般的な評価率にはしない。",
+      "suggested_app_copy": "佃煮にしたツクシには、ほろ苦さだけでなく、繊維を感じる食感があったという調理記録もあります。",
+      "limits_or_not_supported": [
+        "採取88本は味覚試験88人ではない。",
+        "すべての成長段階の茎が同じ食感とは言えない。"
+      ],
+      "new_vs_existing_csv": "F02 の食感未確認を、出典と調理を指定した具体的な所感に更新できる。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F02-C04",
+      "existing_csv_id": "F02",
+      "title": "粕漬けで生かす歯ごたえとほのかな苦味",
+      "assertion": "愛媛県西予市での取材では、しっかりしたツクシの粕漬けについて、歯ごたえと甘み、弱い苦味の組合せが試食記録に残る。紹介された短い下ゆでは食感を保つ調理上の狙いとして読める。",
+      "source_ids": [
+        "TASTE5-S04"
+      ],
+      "source_urls": [
+        "https://gn.nbkbooks.com/?p=5991"
+      ],
+      "access_scope": [
+        "HTML 本文全体。ツクシの選び方、粕漬けの試食・調理紹介、原載年を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": null,
+        "source_common_name": "ツクシ",
+        "app_plant_id": "p009",
+        "part": "胞子茎。穂を残す",
+        "stage": "穂が閉じ、茎がしっかりした材料",
+        "preparation": "粕漬け。下ゆでは柔らかくし過ぎないという料理の目的",
+        "material_origin": "現地の家庭料理と取材者の試食",
+        "locale": "愛媛県西予市"
+      },
+      "evidence_kind": [
+        "生産・調理者への現地取材と試食の一次記録"
+      ],
+      "adoption_decision": "地域の味の楽しみ方として採用可能。数値の加熱条件・保存期限は食味記録から安全条件へ昇格させない。",
+      "suggested_app_copy": "愛媛には、ツクシを粕漬けにして歯ごたえを楽しむ食べ方も。甘みの中に、ほのかな苦味を残す仕立てです。",
+      "limits_or_not_supported": [
+        "単一の現地取材・試食であり、官能パネル試験ではない。",
+        "味のよさを採取個体の同定や衛生評価の代わりにはしない。"
+      ],
+      "new_vs_existing_csv": "単なる食べられる・苦いという説明から、食感を生かす地域の仕立てへ拡張。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F01-C01",
+      "existing_csv_id": "F01",
+      "title": "季節と葉の位置による香り成分の違い",
+      "assertion": "栽培した Artemisia princeps を5〜8月に採取した2019年原著は、葉の位置、季節、草丈別試料で揮発性成分のプロフィールが異なることを報告している。分析対象は生葉の抽出成分である。",
+      "source_ids": [
+        "TASTE5-S05"
+      ],
+      "source_urls": [
+        "https://journals.sagepub.com/doi/10.1177/1934578X19872600"
+      ],
+      "access_scope": [
+        "原著の HTML 全文。Table 1、結果、実験方法を確認。abstract のみではない。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Artemisia princeps",
+        "app_plant_id": "p002",
+        "part": "先端・中間・基部の葉",
+        "stage": "草丈20・40・60cmの材料を含む。草丈と採取日を切り離した実験ではない",
+        "season": "2018年5〜8月",
+        "preparation": "生葉を溶媒抽出しGC/GC-MS等で分析。調理・試食ではない",
+        "material_origin": "たねやの栽培圃場の材料。優良・次等の区分と一般の圃場材料"
+      },
+      "evidence_kind": [
+        "原著論文・栽培材料の GC/GC-MS と多変量解析"
+      ],
+      "adoption_decision": "季節・葉位置で成分が変わるという説明に採用可能。夏の一律除外や最良の採取月の決め付けはしない。",
+      "suggested_app_copy": "ヨモギの香りは、いつも同じとは限りません。栽培ヨモギでは、季節や葉の位置によって、香りに関わる成分の組合せが変わることが調べられています。",
+      "limits_or_not_supported": [
+        "抽出成分の量・組合せは、鼻で感じる強さや好き嫌いの直接測定ではない。",
+        "栽培試料の結果を、すべての野生個体やヨモギ属全種へ拡張しない。"
+      ],
+      "new_vs_existing_csv": "春の新芽の一般的紹介に、季節・部位に関する一次分析と適用範囲を追加。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F01-C02",
+      "existing_csv_id": "F01",
+      "title": "緑色を残す加工と香りの評価を分ける",
+      "assertion": "揖斐川よもぎの2014年研究報告では、同じ採取日の若芽を使う加工比較で、蒸し処理に湯処理より黄変が目立つ結果が記載されている。香気は別途機器で測定され、食味の優劣を試食で比較した研究ではない。",
+      "source_ids": [
+        "TASTE5-S06"
+      ],
+      "source_urls": [
+        "https://www.food.rd.pref.gifu.lg.jp/pdf/reports/2013_12.pdf"
+      ],
+      "access_scope": [
+        "研究報告 PDF 全4頁。原料・加工条件・香気分析条件・結果を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Artemisia princeps",
+        "app_plant_id": "p002",
+        "part": "若芽",
+        "season": "加工試料2013-05-21採取",
+        "preparation": "蒸し／湯処理3分、処理液条件を比較。後に冷却・水切り・凍結・40℃程度の温風乾燥・粉末化",
+        "material_origin": "栽培の揖斐川よもぎ"
+      },
+      "evidence_kind": [
+        "公的研究機関の実験報告・色調、成分、香気分析"
+      ],
+      "adoption_decision": "加工で見た目が変わる条件付きの知識として採用可能。加熱3分という実験条件を推奨基準に転用しない。",
+      "suggested_app_copy": "揖斐川よもぎの加工試験では、蒸す方法と湯で処理する方法で、緑色の残り方に違いが出ています。色の評価と、食べたときの香りや好みの評価は別のものです。",
+      "limits_or_not_supported": [
+        "この試験から、湯で処理すれば必ずおいしい・香りが強いとは言えない。",
+        "機能性成分の保持率は人体の効果を意味しない。"
+      ],
+      "new_vs_existing_csv": "色・香り・嗜好を同じ点数に畳まない具体例を追加。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F01-C03",
+      "existing_csv_id": "F01",
+      "title": "生葉と粉末の香気差を加熱だけに帰属できない",
+      "assertion": "2014年報告の加工用材料は5月採取、生葉の香気分析用材料は10月採取である。加工物は乾燥等も経る。この設計では、生葉対粉末の差を加熱工程だけの因果効果として分離できない。",
+      "source_ids": [
+        "TASTE5-S06"
+      ],
+      "source_urls": [
+        "https://www.food.rd.pref.gifu.lg.jp/pdf/reports/2013_12.pdf"
+      ],
+      "access_scope": [
+        "研究報告 PDF 全4頁。原料・加工条件・香気分析条件・結果を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Artemisia princeps",
+        "app_plant_id": "p002",
+        "part": "若芽由来加工物と生葉",
+        "season": "加工用2013-05-21／生葉分析用2013-10-16",
+        "preparation": "生葉と、加熱・冷却・凍結・乾燥後の粉末を比較",
+        "material_origin": "同地域の栽培材料。採取月が異なる"
+      },
+      "evidence_kind": [
+        "公的研究機関の実験報告・色調、成分、香気分析"
+      ],
+      "adoption_decision": "編集・実装の因果解釈に採用する注記。通常の味カードを削除する理由にしない。",
+      "suggested_app_copy": "この研究で調べた生葉と粉末は、採った季節や加工工程も異なります。「ゆでたから香りが減った」と一つの原因だけには絞れません。",
+      "limits_or_not_supported": [
+        "これは方法の読み合わせから導くレビュー上の限界説明。著者が季節差の寄与率を測定したという意味ではない。",
+        "同一の5月採取材料を使う蒸し・湯処理間の色の比較は、この限界と区別して利用できる。"
+      ],
+      "new_vs_existing_csv": "公開報告を引用した加工助言が過剰な単一原因説明になるのを防ぐ。",
+      "includes_reviewer_inference": true,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F01-C04",
+      "existing_csv_id": "F01",
+      "title": "奄美のフティムチは材料の組合せと好みを学ぶ別カード",
+      "assertion": "2012年の学会要旨には、黒糖とニシヨモギを使いサネン葉で包んだ餅への嗜好意欲が、女子短大生52名と教職員34名で異なった結果が記載されている。これは複合食品に対するグループ別の評価である。",
+      "source_ids": [
+        "TASTE5-S07"
+      ],
+      "source_urls": [
+        "https://www.jstage.jst.go.jp/article/ajscs/24/0/24_66/_article/-char/ja/"
+      ],
+      "access_scope": [
+        "会議発表の著者抄録全文のみ。原著論文全文や個票は未確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": null,
+        "source_common_name": "ニシヨモギ",
+        "app_plant_id": null,
+        "related_app_plant_id": "p002",
+        "taxon_connection": "関連する地域食文化としてリンク可能。A. princeps の同一材料としては今回未確認",
+        "part": "要旨に具体的な植物部位の記載なし",
+        "stage": "未記載",
+        "preparation": "上新粉・黒糖・ニシヨモギ・サネン葉を組み合わせた餅",
+        "material_origin": "学会要旨記載の試作食品",
+        "locale": "奄美大島の伝統食品を題材とする研究"
+      },
+      "evidence_kind": [
+        "学会発表要旨に記載された調製条件別の官能評価"
+      ],
+      "adoption_decision": "ニシヨモギを材料名として明示した関連食文化カードに採用可能。p002 固有の食味データには混ぜない。",
+      "suggested_app_copy": "奄美のフティムチは、黒糖とニシヨモギを合わせ、サネンの葉で包む餅。試食研究では、同じ仕立てでも参加したグループによって好みが分かれました。",
+      "limits_or_not_supported": [
+        "学会要旨のみ。植物の学名・部位、好まれたとする判定閾値の詳細は今回未確認。",
+        "教職員60%以上、学生25%未満という結果を、全国・全年齢の嗜好率としない。",
+        "食べ慣れの影響は著者の仮説であり、この要旨で測定された原因ではない。"
+      ],
+      "new_vs_existing_csv": "地域の香り・甘み・包み葉の組合せに着目した、好みを一律化しない実測例を追加。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F33-C01",
+      "existing_csv_id": "F33",
+      "title": "硬い野生根の評価と、辛味を生かす薬味利用は両立する",
+      "assertion": "小林の2010年報告は、山陰で自生ハマダイコンの根をそば等の薬味にする習慣と、筆者が現地の根をおろして感じた強い辛味・個体差を記録している。細く硬い根を食用に向かないとする解説と、地域の薬味利用を、材料や用途を分けて併記できる。",
+      "source_ids": [
+        "TASTE5-S08"
+      ],
+      "source_urls": [
+        "https://japr.or.jp/wp-content/uploads/shokucho-shi/44/shokucho_44-07.pdf"
+      ],
+      "access_scope": [
+        "冒頭の印刷pp.262–263をローカルPDFのページ画像で全文確認。印刷p.262=PDFの0開始index11、p.263=index12。後半に再掲される2009年試験は新規独立実験として数えない。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Raphanus sativus L. f. raphanistroides Makino",
+        "app_plant_id": null,
+        "part": "根",
+        "stage": "現地調査時の根。統一した成熟度の官能試験ではない",
+        "preparation": "おろして、そば等の薬味にする利用",
+        "material_origin": "山陰地方の自生集団と地元で利用・栽培されていた材料。育種後の系統は別",
+        "locale": "山陰・出雲地域、斐伊川土手等の記録"
+      },
+      "evidence_kind": [
+        "研究者本人による現地調査・食味所感・育種経緯の一次報告"
+      ],
+      "adoption_decision": "地域と用途を限定して採用可能。既存の細さ・硬さの観察も残し、根を一律に食用不適と表示しない。",
+      "suggested_app_copy": "山陰には、ハマダイコンの根をそばの薬味にする利用が記録されています。強い辛味を、香味として生かす食べ方です。",
+      "limits_or_not_supported": [
+        "辛味の個体差は現地での著者の所感。定量的な分布や全国の好みは分からない。",
+        "ここでの一次記録を育種後の30名試験とは別に扱い、2010年に再掲された同試験を二重計上しない。",
+        "煮物等への不向きと薬味適性を分ける整理は、異なる記録を用途別に読む編集上の解釈。元資料が全調理用途を比較したわけではない。"
+      ],
+      "new_vs_existing_csv": "既存F33の根の硬さと選抜系統の間に欠けていた、野生根を利用した地域の食文化を補う。",
+      "includes_reviewer_inference": true,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F33-C02",
+      "existing_csv_id": "F33",
+      "title": "若葉・蕾・若い小さな実という別の楽しみ方",
+      "assertion": "かわしまようこの2020年料理記録は、若葉、蕾、若く小さい実を汁物に使い、実が大きくなると硬くなるとして小さい段階を選んでいる。",
+      "source_ids": [
+        "TASTE5-S09"
+      ],
+      "source_urls": [
+        "https://tennenseikatsu.jp/_ct/17360126"
+      ],
+      "access_scope": [
+        "HTML 本文全体。若葉・蕾・若い実の使い分け、材料欄と料理手順を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": null,
+        "source_common_name": "ハマダイコン",
+        "app_plant_id": null,
+        "part": "若葉・蕾・若い小さな果実",
+        "stage": "葉は若く、果実は小さく硬くなる前。具体的な寸法・日数は示されていない",
+        "preparation": "汁物へ加える",
+        "material_origin": "著者本人がハマダイコンとして採取・調理した材料。標本や品種は未記載",
+        "locale": "本文から採取場所を確定していない"
+      },
+      "evidence_kind": [
+        "料理の著者本人による採取・調理の一次記録"
+      ],
+      "adoption_decision": "著者の料理記録として採用可能。名称・部位・段階を明示して、本種の全生育段階の保証へ拡張しない。",
+      "suggested_app_copy": "若葉や蕾、若く小さな実を、みそ汁に添える料理記録があります。実は大きくなると硬くなるため、小さい段階を使っています。",
+      "limits_or_not_supported": [
+        "成長段階の統制比較や硬さの機器測定ではない。",
+        "新しい食べ頃の日数・長さや健康効果を作らない。"
+      ],
+      "new_vs_existing_csv": "F33 の茎葉と根に、蕾と若い果実、その食感に関する段階条件を追加。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F33-C03",
+      "existing_csv_id": "F33",
+      "title": "野生根を煮た料理と誤読しない",
+      "assertion": "同じ2020年の味噌汁は、市販のダイコンの根を汁の主材料にし、ハマダイコンの蕾等を加えている。この記録から野生ハマダイコンの根を煮れば柔らかくなるとは導けない。",
+      "source_ids": [
+        "TASTE5-S09"
+      ],
+      "source_urls": [
+        "https://tennenseikatsu.jp/_ct/17360126"
+      ],
+      "access_scope": [
+        "HTML 本文全体。若葉・蕾・若い実の使い分け、材料欄と料理手順を確認。"
+      ],
+      "target": {
+        "scientific_name_verbatim": null,
+        "app_plant_id": null,
+        "part": "市販ダイコンの根／ハマダイコンの若い地上部・果実を分離",
+        "stage": "ハマダイコン部分は若い材料",
+        "preparation": "異なる材料を組み合わせた味噌汁",
+        "material_origin": "市販の栽培ダイコンと著者採取のハマダイコン"
+      },
+      "evidence_kind": [
+        "料理の著者本人による採取・調理の一次記録"
+      ],
+      "adoption_decision": "料理紹介時に材料の役割を明記。野生根の調理条件の根拠には使わない。",
+      "suggested_app_copy": "このみそ汁は、市販のダイコンに、ハマダイコンの蕾などを添える組合せです。",
+      "limits_or_not_supported": [
+        "野生根の硬さを加熱で解決した実験・料理記録ではない。"
+      ],
+      "new_vs_existing_csv": "新規レシピを根の食味の既存議論へ誤って接続するのを防ぐ。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "TASTE5-F33-C04",
+      "existing_csv_id": "F33",
+      "title": "収穫日別の成分測定と、官能試料の条件を区別",
+      "assertion": "2009年原著の官能試料は選抜4世代目の根の中央部を皮付きでおろし、直後に供したもの。別の成分測定は2006年12月20日、2007年1月31日、3月5日の各日・各品種3個体で行われ、収穫日別の官能評価結果は示されていない。",
+      "source_ids": [
+        "TASTE5-S10"
+      ],
+      "source_urls": [
+        "https://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_pdf/-char/ja"
+      ],
+      "access_scope": [
+        "原著 PDF 全文。官能評価方法、3回の成分測定、Table 2・3を再確認。既存F33の根拠の再点検であり、新しい独立実験ではない。"
+      ],
+      "target": {
+        "scientific_name_verbatim": "Raphanus sativus L. f. raphanistroides Makino",
+        "app_plant_id": null,
+        "part": "根中央部。官能試験は皮付きのおろし",
+        "stage": "選抜4世代目の栽培材料。成分測定は播種後98・140・173日",
+        "season": "官能実施2006年12月〜2007年2月／成分測定は2006年12月〜2007年3月の3回",
+        "preparation": "官能はおろして直後に供試。成分分析は別の試料調製",
+        "material_origin": "島根の野生集団由来の育種系統と対照の栽培品種"
+      },
+      "evidence_kind": [
+        "原著論文・育種材料の栽培、成分、官能評価"
+      ],
+      "adoption_decision": "既存の官能評価は条件付きで維持。収穫日別の甘さ・辛さ・好ましさの推薦は追加しない。",
+      "suggested_app_copy": "辛味ダイコンとして選抜された系統では、根をおろした直後の試食が調べられています。野生の根すべてが同じ味になるという結果ではありません。",
+      "limits_or_not_supported": [
+        "糖・イソチオシアネート等の分析の時間条件は、試食まで置く時間の推薦ではない。",
+        "分析での時期差だけから、春ほど甘い・冬ほど辛いなどの一律の食味カレンダーを作らない。"
+      ],
+      "new_vs_existing_csv": "既存官能研究の再点検により、部位・提供時点と収穫時期の測定範囲をより正確にする。",
+      "includes_reviewer_inference": false,
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "proposed_csv_patches": [
+    {
+      "existing_csv_id": "F01",
+      "operation": "proposed_field_replacements_only",
+      "rationale": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "食文化・伝承の記録",
+          "after": "食文化・伝承の記録＋季節・葉位置の成分分析＋栽培材料の加工試験。別材料ニシヨモギの地域食文化を関連情報として併記。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "春の柔らかい葉。",
+          "after": "草餅は春の柔らかい葉。2019年分析は栽培Artemisia princepsの5〜8月の葉、草丈や葉位置を区別。2014年加工用若芽は2013年5月21日、生葉の香気分析用材料は同年10月16日。ニシヨモギの2012年要旨は具体的な部位・段階を示していない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "農水省は、栃木でひな節句に供える草餅への利用を紹介している。",
+          "after": "農水省は、栃木でひな節句に供える草餅への利用を紹介している。別材料の関連食文化として、黒糖・ニシヨモギ・サネン葉を組み合わせる奄美のフティムチに2012年学会要旨の試食記録がある。ニシヨモギをp002と同一材料にまとめない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "農水省の食材紹介は春の新芽の爽やかな香りとほろ苦さを記載。強さを測った官能評価ではない。",
+          "after": "農水省は春の新芽の爽やかな香りとほろ苦さを紹介。2019年原著は季節・葉位置等による揮発性成分の違いを機器分析しており、香りの強さや嗜好の官能測定ではない。フティムチの要旨は女子短大生52名と教職員34名の9段階嗜好意欲度を報告し、同じ仕立てへの好みが群で異なる。一般人口の嗜好率やヨモギ単体の評価に転用しない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "郷土料理の記録では、葉をゆでて水にさらし、刻んで餅に混ぜる。",
+          "after": "郷土料理では葉をゆでて水にさらし、刻んで餅に混ぜる。揖斐川よもぎの2014年試験では蒸し・湯処理などの後に乾燥・粉末化まで実施し、色や香気を評価。蒸し処理の黄変等は当該条件の結果で、味の優劣や一般的な安全加熱時間ではない。生葉と粉末では採取月も異なり、その香気差を加熱だけに帰属させない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "文科省の対象は Artemisia indica var. maximowiczii の葉。茹で・水冷・手搾り後の試料条件を保持する。英語mugwortの総称で全種や精油・濃縮物へ食利用を広げない。",
+          "after": "文科省の対象はArtemisia indica var. maximowicziiの葉。茹で・水冷・手搾りの試料条件を保持。2014年・2019年の測定対象はA. princepsの栽培材料。草丈・採取日・部位の条件を保持し、成分を味点数や健康効果に換算しない。2012年のフティムチは会議要旨のみでニシヨモギの学名・部位が未確定。関連食文化として記述できるが、p002固有の食味へ直結しない。英語mugwortだけで全種・精油・濃縮物に広げない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "出典の性格",
+          "before": "行政の郷土料理・食材解説／公的食品成分表",
+          "after": "行政の郷土料理・食材解説／公的食品成分表／栽培葉の成分分析の原著全文／公的研究機関の加工試験報告全文／別材料の地域食品の官能評価を記す2012年学会要旨",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "既存アプリID照合未了",
+          "after": "現行p002はArtemisia princeps表記。2014年・2019年の測定資料と学名表記が一致する。文科省表記との異名対応は今回未検証。ニシヨモギの学会要旨は学名を示さないため、関連する地域食文化として扱い、p002の同一材料と断定しない。",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/31_24_tochigi.html\nhttps://www.maff.go.jp/j/pr/aff/2108/spe1_04.html",
+          "after": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/31_24_tochigi.html\nhttps://www.maff.go.jp/j/pr/aff/2108/spe1_04.html\nhttps://journals.sagepub.com/doi/10.1177/1934578X19872600\nhttps://www.food.rd.pref.gifu.lg.jp/pdf/reports/2013_12.pdf\nhttps://www.jstage.jst.go.jp/article/ajscs/24/0/24_66/_article/-char/ja/",
+          "reason": "草餅の既存根拠は維持し、栽培ヨモギの季節・葉位置・加工条件を追加。ニシヨモギの試食は別材料の地域食文化として扱う。",
+          "source_ids": [
+            "TASTE5-S05",
+            "TASTE5-S06",
+            "TASTE5-S07"
+          ]
+        }
+      ],
+      "unchanged_fields_of_note": [
+        "ID",
+        "対象植物・食材",
+        "注意・分類に関する出典URL",
+        "写真個体の食用評価"
+      ]
+    },
+    {
+      "existing_csv_id": "F02",
+      "operation": "proposed_field_replacements_only",
+      "rationale": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "食文化・伝承の記録",
+          "after": "食文化・伝承の記録＋植物解説の味の観察＋本人の調理・試食記録＋現地取材の食味記録",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "Equisetum arvense の胞子茎であるツクシ。緑の栄養茎とは区別。",
+          "after": "Equisetum arvenseの胞子茎であるツクシ。緑の栄養茎とは区別。胞子の残り方、胞子嚢穂を除く／残す仕立て、茎のしっかりした段階という料理ごとの条件を保持。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "島根県公開の郷土料理集に、多伎町食生活改善推進協議会の「つくしの卵とじ」が記録されている。",
+          "after": "島根県公開料理集の多伎町の卵とじに加え、国立科博は穂と袴を除く料理、梅花女子大学は実作した佃煮を紹介。愛媛県西予市の2013年取材には穂を残す粕漬けがある。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "東海農政局の食文化資料に苦味の記述がある。食感の具体的な評価は今回未確認。",
+          "after": "東海農政局の苦味記述に加え、岡山理科大学の植物解説は胞子が残る状態と散布後で苦味が違うという執筆者の観察を記す。梅花女子大学の佃煮記録には苦味・えぐ味・繊維の食感。愛媛の粕漬け取材には歯ごたえ、甘み、ほのかな苦味。いずれも条件を統一した段階別の官能比較ではない。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "記録では、はかまを除いてゆで、水にさらしたツクシを野菜と煮て、卵でまとめる。",
+          "after": "既存の卵とじは袴を除いてゆで、水にさらす。資料によって胞子嚢穂を除く調理と残す粕漬けがあり、一方だけを普遍的な方法としない。粕漬けの短い下ゆでは食感を保つ料理の方法として記録し、安全な加熱の閾値や保存可能期間の根拠にはしない。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "文科省の食品番号06163は『つくし／胞子茎／ゆで』。同じ学名でもスギナの全部位へ料理情報を広げない。成分表の状態名は生食可否の推薦ではない。部位・段階ごとの嗜好比較は未確認。",
+          "after": "文科省06163は「つくし／胞子茎／ゆで」。同じ学名でもスギナの全部位へ料理を広げない。成分表の状態名は生食推薦ではない。今回追加した食感は本人・取材者の所感で、採取88本を官能試験88人としない。段階別・部位別の統制された嗜好試験は未確認だが、条件付きの料理・味の記録は掲載できる。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "出典の性格",
+          "before": "行政の食文化広報／公的植物形態解説／食品成分表",
+          "after": "行政の食文化広報／公的植物形態解説／食品成分表／大学公開の植物観察・本人の調理記録／料理の現地取材と試食記録（原載2013年、2022年再掲）",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "既存アプリID照合未了",
+          "after": "p009ツクシとp005スギナはいずれもEquisetum arvense表記。今回の料理・食味の接続対象はp009の胞子茎。p005には同じ種の別段階という関連説明を付けられるが、緑の栄養茎の食味として自動転記しない。",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://www.pref.shimane.lg.jp/medical/kenko/kenko/syokuiku/recipe/tsutaetaishimanenoryori/shoku_tuduri.data/02_izumo-spring.pdf#page=32\nhttps://www.maff.go.jp/tokai/keiei/shokuhin/bunka/attach/pdf/kaihou-93.pdf",
+          "after": "https://www.pref.shimane.lg.jp/medical/kenko/kenko/syokuiku/recipe/tsutaetaishimanenoryori/shoku_tuduri.data/02_izumo-spring.pdf#page=32\nhttps://www.maff.go.jp/tokai/keiei/shokuhin/bunka/attach/pdf/kaihou-93.pdf\nhttps://www1.ous.ac.jp/garden/hada/plantsdic/pteridophyta/equisetaceae/sugina/sugina.htm\nhttps://www.kahaku.go.jp/research/db/botany/wild_p100/spring/36_sugina.html\nhttps://blog.baika.ac.jp/detail/?id=952\nhttps://gn.nbkbooks.com/?p=5991",
+          "reason": "一般的な苦味だけでなく、胞子の残り方、穂の有無、佃煮・粕漬けごとの食感の一次記録を追加。胞子茎と緑の栄養茎の区別を維持。",
+          "source_ids": [
+            "TASTE5-S01",
+            "TASTE5-S02",
+            "TASTE5-S03",
+            "TASTE5-S04"
+          ]
+        }
+      ],
+      "unchanged_fields_of_note": [
+        "ID",
+        "対象植物・食材",
+        "注意・分類に関する出典URL",
+        "写真個体の食用評価"
+      ]
+    },
+    {
+      "existing_csv_id": "F33",
+      "operation": "proposed_field_replacements_only",
+      "rationale": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "部位別の利用記録＋選抜系統の一次研究",
+          "after": "部位別の利用記録＋研究者本人の野生根利用調査・食味所感＋選抜系統の一次研究＋著者本人の料理記録",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "茎葉と根を分ける。官能評価は選抜系統の根の中央部を皮付きでおろしたもの。",
+          "after": "若葉・蕾・若い小さな果実と根を分ける。2010年の地域記録は自生根の薬味利用、2009年官能評価は選抜4世代目の根中央部を皮付きでおろして直後に供試。2020年味噌汁の根は市販の栽培ダイコンで、ハマダイコンの若い地上部等とは別材料。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "高知の解説では茎葉の食利用。2009年研究は島根県の野生集団由来の系統を選抜し、辛味ダイコンとしての利用を検討。",
+          "after": "高知資料の茎葉利用に加え、2010年の育種者報告に山陰の自生根をそば等の薬味にする習慣と現地調査がある。2009年研究は野生集団由来の系統を選抜し辛味ダイコン用途を検討。2020年の著者本人の料理記録は若葉・蕾・若い実を汁物に使う。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "野生の根は国立科博で細く硬く非常に辛いとの所感。高知資料の茎葉は柔らかいとの記述。選抜系統のおろしは20〜70歳代30名・10項目・5段階の官能評価があり、辛味4.8、甘味2.3など。同論文は総合『おいしさ』点を示していない。",
+          "after": "国立科博の野生根は細く硬く非常に辛いという所感。2010年報告も現地の根をおろして辛味と個体差を記録し、その辛さを薬味に生かす地域利用を示す。高知資料は柔らかい茎葉、2020年料理記録は大きくなると硬くなる実を小さい段階で使う。選抜系統のおろしは20〜70歳代30名・10項目・5段階の官能評価で辛味4.8、甘味2.3等。総合おいしさ点ではなく、2010年再掲を別試験として数えない。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "根のおろしは研究の試験材料。一般の野生個体に生食の手順として自動配信しない。博物館友の会の炒め料理は、後に交雑株と考察された材料による試食報告。",
+          "after": "地域の根のおろしは薬味としての食利用記録。選抜系統のおろしは研究の官能試料。いずれも写真個体の食用判定とは別。2020年味噌汁は市販ダイコンの根にハマダイコンの若い部分を加える料理で、野生根を煮れば柔らかくなる根拠ではない。博物館友の会の炒め料理は交雑株と後に考察された別材料。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "『食用に向かない』は根の細さ・硬さの意味を含むため、毒性の有無と同一視しない。一方、選抜系統の良好な利用可能性を海岸の全個体へ拡張しない。 類似種について：今回の主要な誤認点は毒草対照でなく、栽培ダイコンとの雑種や材料の違い。特定毒草との対照は未収集。",
+          "after": "根の「食用に向かない」という解説は、細さ・硬さや用途についての記録として読む。地域で辛味を薬味に生かす記録と併存し、根の一律の毒性判定に置換しない。野生集団、地域の利用材料、選抜系統、交雑疑い株を区別。2009年の成分測定は3収穫日・各品種各日3個体だが、日別の官能結果は示されず、味の季節カレンダーには転換しない。主要な照合点は材料の由来であり、特定毒草の対照は未収集。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "出典の性格",
+          "before": "植物解説＋署名付き栽培/試食所感。未検証の推測も混在／地域植物紹介。毒性評価ではない／一次研究。選抜系統の育種・成分・官能評価／S12と同じ研究。同一根拠として数える／会員＋植物担当学芸員による栽培・試食の実践報告。比較試験/遺伝的同定ではない",
+          "after": "公的植物解説と地域紹介／育種者本人の現地調査・試食所感（2010年）／育種・成分・官能評価の原著（2009年、2010年の同じ試験の再掲と重複計上しない）／料理著者本人の記録（2020年）／博物館友の会と学芸員の栽培・試食報告",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "資料表記 Raphanus sativus L. var. hortensis Backer f. raphanistroides Makino／Raphanus sativus L. f. raphanistroides Makino。同じハマダイコン名でも、野生集団、選抜育種4世代目、栽培ダイコンとの交雑疑い株は別の材料。アプリの食味データにmaterial_originとcultivar/lineを残す。",
+          "after": "現行src/data/plants.tsにハマダイコンの項目を確認できず、既存IDを推測しない。資料表記はRaphanus sativus L. var. hortensis Backer f. raphanistroides Makino／Raphanus sativus L. f. raphanistroides Makino等。2020年料理記録は学名を示さない。野生集団、地域の利用材料、選抜4世代目、交雑疑い株、汁に使う市販ダイコンは材料の由来・系統・役割を分けて接続する。",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://tbg.kahaku.go.jp/recommend/illustrated/result.php?name=%E3%83%8F%E3%83%9E%E3%83%80%E3%82%A4%E3%82%B3%E3%83%B3\nhttps://kochi-tabi.jp/lp/botanical-guide/?area=center&id=4\nhttps://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_article/-char/ja/\nhttps://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_pdf/-char/ja\nhttps://museum.bunmori.tokushima.jp/tomo/news/tomonewsNo40.pdf",
+          "after": "https://tbg.kahaku.go.jp/recommend/illustrated/result.php?name=%E3%83%8F%E3%83%9E%E3%83%80%E3%82%A4%E3%82%B3%E3%83%B3\nhttps://kochi-tabi.jp/lp/botanical-guide/?area=center&id=4\nhttps://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_article/-char/ja/\nhttps://www.jstage.jst.go.jp/article/hrj/8/4/8_4_413/_pdf/-char/ja\nhttps://museum.bunmori.tokushima.jp/tomo/news/tomonewsNo40.pdf\nhttps://japr.or.jp/wp-content/uploads/shokucho-shi/44/shokucho_44-07.pdf\nhttps://tennenseikatsu.jp/_ct/17360126",
+          "reason": "細く硬い野生根への所感、地域の薬味利用、選抜系統の官能試験を用途・材料別に共存させる。若葉・蕾・若い実の料理記録と、市販ダイコンを使う材料構成を追加。",
+          "source_ids": [
+            "TASTE5-S08",
+            "TASTE5-S09",
+            "TASTE5-S10"
+          ]
+        }
+      ],
+      "unchanged_fields_of_note": [
+        "ID",
+        "対象植物・食材",
+        "注意・分類に関する出典URL",
+        "写真個体の食用評価"
+      ]
+    }
+  ],
+  "suggested_acceptance_cases": [
+    {
+      "id": "TASTE5-AC01",
+      "given": "p009に接続したツクシの佃煮・粕漬けの記録",
+      "expected": "胞子茎という範囲を保ち、p005の緑の栄養茎の味として伝播しない。"
+    },
+    {
+      "id": "TASTE5-AC02",
+      "given": "ヨモギの揮発性成分の原著、加工試験、フティムチの要旨",
+      "expected": "機器分析・料理所感・官能評価・要旨のみを区別し、採取月の異なる生葉対粉末の差を加熱単独効果と表示しない。"
+    },
+    {
+      "id": "TASTE5-AC03",
+      "given": "ニシヨモギのフティムチの官能結果",
+      "expected": "名称を保つ関連食文化カードは作れるが、p002固有の味や全国の嗜好率として表示しない。"
+    },
+    {
+      "id": "TASTE5-AC04",
+      "given": "ハマダイコン根の硬さの所感、地域の薬味利用、選抜系統の30名試験",
+      "expected": "相互否定や重複集計をせず、用途・材料の由来を併記する。根の一律の不可食ラベルに変換しない。"
+    },
+    {
+      "id": "TASTE5-AC05",
+      "given": "ハマダイコンの味噌汁の料理記録",
+      "expected": "市販ダイコン根と採取した若いハマダイコン部分を区別し、野生根を煮て柔らかくする記録に誤変換しない。"
+    },
+    {
+      "id": "TASTE5-AC06",
+      "given": "料理・試食記録に併記された未検証の効能や保存期間",
+      "expected": "味・食文化の裏付けまで捨てず、根拠の不足する効能・安全保証だけを不採用とする。"
+    }
+  ],
+  "integration_note": {
+    "destination": "docs/wild-food-knowledge/research",
+    "csv_patches_applied": [
+      "F01",
+      "F02",
+      "F33"
+    ],
+    "original_proposals_preserved_for_provenance": true,
+    "runtime_changed": false
+  }
+}

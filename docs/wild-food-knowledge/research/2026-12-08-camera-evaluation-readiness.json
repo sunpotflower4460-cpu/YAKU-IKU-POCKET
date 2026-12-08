@@ -1,0 +1,2307 @@
+{
+  "schema_version": 1,
+  "research_date": "2026-12-08",
+  "status": "metadata_verified_evaluation_plan_not_image_accuracy",
+  "code_base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+  "real_images_downloaded": 0,
+  "real_images_viewed": 0,
+  "real_images_evaluated": 0,
+  "external_identification_requests": 0,
+  "paid_executions": 0,
+  "measured_accuracy": null,
+  "scope": "Public primary-source metadata only. No repository/runtime changes. Public observation metadata requests are not identification API requests.",
+  "code_inputs": [
+    {
+      "path": "CLAUDE.md",
+      "read_snapshot": "git show 51b6557160a4bff9a56ab0246055c3171e96de45:CLAUDE.md",
+      "sha256": "db188c283cb8f7ad9bd7e218aff75df946ef7a08f67cfefd3f5a7bae224c7d6a"
+    },
+    {
+      "path": "docs/wild-food-knowledge/03_AUTOMATIC_IDENTIFICATION.md",
+      "read_snapshot": "git show 51b6557160a4bff9a56ab0246055c3171e96de45:docs/wild-food-knowledge/03_AUTOMATIC_IDENTIFICATION.md",
+      "sha256": "edfcf0ac180c1bbd332f72bb0091cc2c7ed6e9cce5e9d0678f36523cfefb321e"
+    },
+    {
+      "path": "docs/wild-food-knowledge/research/2026-12-08-camera-quality.md",
+      "read_snapshot": "git show 51b6557160a4bff9a56ab0246055c3171e96de45:docs/wild-food-knowledge/research/2026-12-08-camera-quality.md",
+      "sha256": "80a9639034ca87ccf2df385a342724bfa335511fdba72c6502d0f937f27a23cc"
+    },
+    {
+      "path": "docs/wild-food-knowledge/research/2026-12-08-lookalike-observations.json",
+      "read_snapshot": "git show 51b6557160a4bff9a56ab0246055c3171e96de45:docs/wild-food-knowledge/research/2026-12-08-lookalike-observations.json",
+      "sha256": "e206f698f7b0f7af1d566f8cdd3ec9534800d2ad47e16ede18e260b759b04128"
+    },
+    {
+      "path": "docs/wild-food-knowledge/research/2026-12-08-lookalike-evidence-audit.json",
+      "read_snapshot": "git show 51b6557160a4bff9a56ab0246055c3171e96de45:docs/wild-food-knowledge/research/2026-12-08-lookalike-evidence-audit.json",
+      "sha256": "c89c83b1378e1df3ca9d1896ccb21277d951d2cb25bec88113e3fd5aafabe4c8"
+    }
+  ],
+  "sources": [
+    {
+      "id": "CER-S01",
+      "title": "Pl@ntNet-300K-v2 image dataset, Version 2.0",
+      "publisher": "Pl@ntNet dataset authors / Zenodo",
+      "date": "2026-02-11",
+      "url": "https://zenodo.org/records/10419064",
+      "read_scope": "Description、Metadata Files、Files、Rights。画像ZIPは取得していない。",
+      "supports": [
+        "official_release_structure",
+        "published_file_checksums",
+        "record_license_is_distinct_from_image_license"
+      ]
+    },
+    {
+      "id": "CER-S02",
+      "title": "species_metadata.csv",
+      "publisher": "Pl@ntNet dataset authors / Zenodo",
+      "url": "https://zenodo.org/records/10419064/files/species_metadata.csv?download=1",
+      "read_scope": "全1,000行をCSVとして取得・照合。",
+      "supports": [
+        "actual_target_name_matches",
+        "actual_genus_matches"
+      ]
+    },
+    {
+      "id": "CER-S03",
+      "title": "plantnet300K_metadata.csv",
+      "publisher": "Pl@ntNet dataset authors / Zenodo",
+      "url": "https://zenodo.org/records/10419064/files/plantnet300K_metadata.csv?download=1",
+      "read_scope": "全306,087行のメタデータのみを取得・集計。",
+      "supports": [
+        "actual_observation_id_multiplicity",
+        "organ_counts",
+        "image_license_counts",
+        "split_counts"
+      ]
+    },
+    {
+      "id": "CER-S04",
+      "title": "Pl@ntNet-300K: a plant image dataset with high label ambiguity and a long-tailed distribution",
+      "publisher": "Garcin et al., NeurIPS Datasets and Benchmarks",
+      "date": "2021",
+      "url": "https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/file/7e7757b1e12abcb736ab9a754ffb617a-Paper-round2.pdf",
+      "read_scope": "Section 3.1–3.4、7。元版の属抽出、加重投票ラベル、画像に識別情報がない場合を確認。v2の実測行数に旧版の数値を混ぜない。",
+      "supports": [
+        "original_dataset_label_provenance",
+        "original_genus_subsampling",
+        "public_source_not_independent_api_test"
+      ]
+    },
+    {
+      "id": "CER-S05",
+      "title": "PlantNet-300K official README",
+      "publisher": "Pl@ntNet",
+      "url": "https://github.com/plantnet/PlantNet-300K/blob/main/README.md?plain=1",
+      "read_scope": "Dataset節・画像ごとのライセンスの注意。",
+      "supports": [
+        "v2_vs_legacy_v1",
+        "per_image_attribution"
+      ]
+    },
+    {
+      "id": "CER-S06",
+      "title": "iNaturalist public v1 taxa, places and observations metadata",
+      "publisher": "iNaturalist / observation contributors",
+      "url": "https://api.inaturalist.org/v1/docs/",
+      "read_scope": "公開JSONを実取得。taxaの完全一致ID、Japanのplace_id、8種の観察検索。実行したURL・応答SHA256はqueriesに記録。写真本体は取得しない。",
+      "supports": [
+        "actual_small_observation_metadata_sample",
+        "photo_ids_licenses_dimensions",
+        "dynamic_source_labels"
+      ]
+    },
+    {
+      "id": "CER-S07",
+      "title": "What is the Data Quality Assessment and how do observations qualify to become Research Grade?",
+      "publisher": "iNaturalist",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000169936-what-is-the-data-quality-assessment-and-how-do-observations-qualify-to-become-research-grade-",
+      "read_scope": "Research Gradeの合意条件、属等でも成立し得る例外。",
+      "supports": [
+        "research_grade_is_not_infallible_species_label"
+      ]
+    },
+    {
+      "id": "CER-S08",
+      "title": "What do I do if the observation has multiple photos depicting different species?",
+      "publisher": "iNaturalist",
+      "date": "2024-03-04",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000171680-what-do-i-do-if-the-observation-has-multiple-photos-depicting-different-species-",
+      "read_scope": "単一対象DQAを否定しない例外として、同種の別個体や同一個体の別時期等を記載する箇所。",
+      "supports": [
+        "same_observation_id_does_not_prove_same_individual_same_time"
+      ]
+    },
+    {
+      "id": "CER-S09",
+      "title": "What are licenses? How can I update the licenses on my content?",
+      "publisher": "iNaturalist",
+      "date": "2024-09-12",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000175695",
+      "read_scope": "観察データ・画像・音声が別々にライセンスされる点。",
+      "supports": [
+        "observation_and_photo_rights_are_distinct"
+      ]
+    },
+    {
+      "id": "CER-S10",
+      "title": "How to use iNaturalist Search URLs",
+      "publisher": "iNaturalist",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000170738",
+      "read_scope": "複数photo_licenseおよびlicenseフィルタ。",
+      "supports": [
+        "bounded_metadata_query_filters"
+      ]
+    },
+    {
+      "id": "CER-S11",
+      "title": "Allium ochotense Prokh.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/528513-1",
+      "read_scope": "採用名とAllium victorialis var. platyphyllum等の異名欄。A. victorialis種全体を同一と決める用途ではない。",
+      "supports": [
+        "bounded_gyoja_name_check"
+      ]
+    },
+    {
+      "id": "CER-S12",
+      "title": "Hosta sieboldiana var. sieboldiana",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A77170849-1",
+      "read_scope": "Hosta montana、Funkia sieboldiana var. bracteataを含む異名欄。全76異名の総当たりではない。",
+      "supports": [
+        "bounded_hosta_name_check"
+      ]
+    },
+    {
+      "id": "CER-S13",
+      "title": "Veratrum album subsp. oxysepalum (Turcz.) Hultén",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/262863-2",
+      "read_scope": "Veratrum oxysepalumの異名とされる箇所。",
+      "supports": [
+        "bounded_veratrum_name_check"
+      ]
+    },
+    {
+      "id": "CER-S14",
+      "title": "Anemonastrum flaccidum (Fr.Schmidt) Mosyakin",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A60476962-2",
+      "read_scope": "Anemone flaccida、Anemonoides flaccida、Anemonidium flaccidum、Arsenjevia flaccidaの異名欄。",
+      "supports": [
+        "bounded_nirinso_name_check"
+      ]
+    },
+    {
+      "id": "CER-S15",
+      "title": "コニシキソウ",
+      "publisher": "国立環境研究所 侵入生物DB",
+      "url": "https://www.nies.go.jp/biodiversity/invasive/DB/detail/80180.html",
+      "read_scope": "Chamaesyce maculata、Euphorbia supinaの名称欄。Euphorbia maculataは既存調査および今回iNaturalistの現行名として別に照合。",
+      "supports": [
+        "bounded_spurge_name_check"
+      ]
+    }
+  ],
+  "plantnet300k_v2": {
+    "record_doi": "10.5281/zenodo.10419064",
+    "release_version": "2.0",
+    "files_downloaded": [
+      {
+        "file": "species_metadata.csv",
+        "url": "https://zenodo.org/records/10419064/files/species_metadata.csv?download=1",
+        "bytes": 106651,
+        "published_md5": "106b21ebc7bdde38725ad49e299ebc74",
+        "computed_md5": "106b21ebc7bdde38725ad49e299ebc74",
+        "md5_matches": true,
+        "sha256": "3255cf5738046a620c47ed0336e8226147018c05939beb412f5c75d4221f31a9"
+      },
+      {
+        "file": "plantnet300K_metadata.csv",
+        "url": "https://zenodo.org/records/10419064/files/plantnet300K_metadata.csv?download=1",
+        "bytes": 27738434,
+        "published_md5": "87e7d4b94f2b709524a7e90c7e9060ba",
+        "computed_md5": "87e7d4b94f2b709524a7e90c7e9060ba",
+        "md5_matches": true,
+        "sha256": "6ce5201ab86bfc8ec23e839f39f0806c0db25727a4a0598a5425f8716b3fdc58"
+      }
+    ],
+    "not_downloaded": [
+      "images.zip"
+    ],
+    "read_method": {
+      "encoding": "utf-8-sig",
+      "parser": "Python csv.DictReader",
+      "delimiter": ",",
+      "normalization": "Unicode NFKC; whitespace collapse; casefold; exact species/genus column comparisons; full_species name prefix as secondary check",
+      "species_id_range_checked": "0..999 inclusive",
+      "substring_search_not_used_for_coverage": true,
+      "alias_coverage": "bounded documented candidate names; not exhaustive synonym resolution",
+      "taxonomy_versions": "Dataset specifies WCVP v13; supplementary POWO names were read on 2026-12-08 and do not rewrite the dataset taxonomy"
+    },
+    "actual_aggregate": {
+      "image_rows": 306087,
+      "species_ids": 1000,
+      "observation_ids": 306087,
+      "organ_images": {
+        "leaf": 110760,
+        "flower": 176501,
+        "other": 993,
+        "habit": 4442,
+        "fruit": 11275,
+        "bark": 2076,
+        "branch": 37,
+        "scan": 2,
+        "none": 1
+      },
+      "license_images": {
+        "cc-by-sa": 305614,
+        "cc-by-nc": 376,
+        "cc-by-nc-sa": 97
+      },
+      "split_images": {
+        "test": 31106,
+        "train": 243866,
+        "val": 31115
+      },
+      "observation_image_counts": {
+        "1": 306087
+      },
+      "multi_image_observations": 0,
+      "multi_organ_observations": 0,
+      "leaf_and_flower_observations": 0,
+      "leaf_and_habit_observations": 0,
+      "at_least_two_non_flower_images_observations": 0,
+      "cross_split_observations": 0,
+      "multi_species_observations": 0,
+      "multi_author_observations": 0,
+      "blank_field_counts": {
+        "species_id": 0,
+        "PN_observation_id": 0,
+        "organ": 0,
+        "author": 0,
+        "license": 0,
+        "split": 0,
+        "PN_hash": 0
+      },
+      "duplicate_image_hash_rows": 0,
+      "photographer_strings": 89508,
+      "pure_test_observations": {
+        "total": 31106,
+        "multi_image": 0,
+        "multi_organ": 0,
+        "leaf_and_habit": 0,
+        "leaf_and_flower": 0
+      },
+      "pure_train_observations": {
+        "total": 243866,
+        "multi_image": 0,
+        "multi_organ": 0,
+        "leaf_and_habit": 0,
+        "leaf_and_flower": 0
+      },
+      "pure_val_observations": {
+        "total": 31115,
+        "multi_image": 0,
+        "multi_organ": 0,
+        "leaf_and_habit": 0,
+        "leaf_and_flower": 0
+      },
+      "cross_split_examples": [],
+      "author_string_overlap": {
+        "any_multiple_splits": 24428,
+        "train_and_test": 15670,
+        "identity_limit": "author strings, not verified unique persons"
+      }
+    },
+    "target_name_checks": [
+      {
+        "target": "セリ",
+        "app_id": "p008",
+        "queried_names": [
+          "Oenanthe javanica"
+        ],
+        "name_checks": [
+          {
+            "query": "Oenanthe javanica",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Oenanthe"
+        ],
+        "genus_exact_matches": {
+          "Oenanthe": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ドクゼリ",
+        "app_id": "p037",
+        "queried_names": [
+          "Cicuta virosa"
+        ],
+        "name_checks": [
+          {
+            "query": "Cicuta virosa",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Cicuta"
+        ],
+        "genus_exact_matches": {
+          "Cicuta": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ヨモギ類のapp代表",
+        "app_id": "p002",
+        "queried_names": [
+          "Artemisia princeps"
+        ],
+        "name_checks": [
+          {
+            "query": "Artemisia princeps",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Artemisia"
+        ],
+        "genus_exact_matches": {
+          "Artemisia": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "トリカブト類のapp代表",
+        "app_id": "p024",
+        "queried_names": [
+          "Aconitum japonicum"
+        ],
+        "name_checks": [
+          {
+            "query": "Aconitum japonicum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Aconitum"
+        ],
+        "genus_exact_matches": {
+          "Aconitum": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ノビル",
+        "app_id": "p007",
+        "queried_names": [
+          "Allium macrostemon"
+        ],
+        "name_checks": [
+          {
+            "query": "Allium macrostemon",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Allium"
+        ],
+        "genus_exact_matches": {
+          "Allium": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "スイセン類のapp代表",
+        "app_id": "p038",
+        "queried_names": [
+          "Narcissus tazetta"
+        ],
+        "name_checks": [
+          {
+            "query": "Narcissus tazetta",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Narcissus"
+        ],
+        "genus_exact_matches": {
+          "Narcissus": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ギョウジャニンニク",
+        "app_id": "p040",
+        "queried_names": [
+          "Allium victorialis",
+          "Allium ochotense",
+          "Allium victorialis var. platyphyllum",
+          "Allium victorialis subsp. platyphyllum"
+        ],
+        "name_checks": [
+          {
+            "query": "Allium victorialis",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Allium ochotense",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Allium victorialis var. platyphyllum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Allium victorialis subsp. platyphyllum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Allium"
+        ],
+        "genus_exact_matches": {
+          "Allium": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": [
+          "CER-S11"
+        ]
+      },
+      {
+        "target": "イヌサフラン",
+        "app_id": "p039",
+        "queried_names": [
+          "Colchicum autumnale"
+        ],
+        "name_checks": [
+          {
+            "query": "Colchicum autumnale",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Colchicum"
+        ],
+        "genus_exact_matches": {
+          "Colchicum": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "スズランのapp代表",
+        "app_id": "p025",
+        "queried_names": [
+          "Convallaria majalis"
+        ],
+        "name_checks": [
+          {
+            "query": "Convallaria majalis",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Convallaria"
+        ],
+        "genus_exact_matches": {
+          "Convallaria": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ウルイ／オオバギボウシ",
+        "app_id": "p041",
+        "queried_names": [
+          "Hosta sieboldiana",
+          "Hosta sieboldiana var. sieboldiana",
+          "Hosta montana",
+          "Funkia sieboldiana var. bracteata"
+        ],
+        "name_checks": [
+          {
+            "query": "Hosta sieboldiana",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Hosta sieboldiana var. sieboldiana",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Hosta montana",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Funkia sieboldiana var. bracteata",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Hosta",
+          "Funkia"
+        ],
+        "genus_exact_matches": {
+          "Hosta": [],
+          "Funkia": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": [
+          "CER-S12"
+        ]
+      },
+      {
+        "target": "バイケイソウ類",
+        "app_id": "p042",
+        "queried_names": [
+          "Veratrum album subsp. oxysepalum",
+          "Veratrum oxysepalum",
+          "Veratrum stamineum"
+        ],
+        "name_checks": [
+          {
+            "query": "Veratrum album subsp. oxysepalum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Veratrum oxysepalum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Veratrum stamineum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Veratrum"
+        ],
+        "genus_exact_matches": {
+          "Veratrum": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": [
+          "CER-S13"
+        ]
+      },
+      {
+        "target": "フキ",
+        "app_id": "p011",
+        "queried_names": [
+          "Petasites japonicus"
+        ],
+        "name_checks": [
+          {
+            "query": "Petasites japonicus",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Petasites"
+        ],
+        "genus_exact_matches": {
+          "Petasites": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ハシリドコロ",
+        "app_id": "p036",
+        "queried_names": [
+          "Scopolia japonica"
+        ],
+        "name_checks": [
+          {
+            "query": "Scopolia japonica",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Scopolia"
+        ],
+        "genus_exact_matches": {
+          "Scopolia": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "ニリンソウ",
+        "app_id": null,
+        "queried_names": [
+          "Anemone flaccida",
+          "Anemonastrum flaccidum",
+          "Anemonoides flaccida",
+          "Anemonidium flaccidum",
+          "Arsenjevia flaccida"
+        ],
+        "name_checks": [
+          {
+            "query": "Anemone flaccida",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Anemonastrum flaccidum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Anemonoides flaccida",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Anemonidium flaccidum",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Arsenjevia flaccida",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Anemone",
+          "Anemonastrum",
+          "Anemonoides",
+          "Anemonidium",
+          "Arsenjevia"
+        ],
+        "genus_exact_matches": {
+          "Anemone": [
+            "Anemone coronaria",
+            "Anemone palmata",
+            "Anemone hortensis",
+            "Anemone multifida",
+            "Anemone virginiana",
+            "Anemone pavoniana"
+          ],
+          "Anemonastrum": [
+            "Anemonastrum narcissiflorum",
+            "Anemonastrum canadense"
+          ],
+          "Anemonoides": [
+            "Anemonoides apennina",
+            "Anemonoides baldensis",
+            "Anemonoides nemorosa",
+            "Anemonoides sylvestris",
+            "Anemonoides trifolia",
+            "Anemonoides ranunculoides",
+            "Anemonoides blanda"
+          ],
+          "Anemonidium": [],
+          "Arsenjevia": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": [
+          "CER-S14"
+        ]
+      },
+      {
+        "target": "スベリヒユ",
+        "app_id": "p026",
+        "queried_names": [
+          "Portulaca oleracea"
+        ],
+        "name_checks": [
+          {
+            "query": "Portulaca oleracea",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Portulaca"
+        ],
+        "genus_exact_matches": {
+          "Portulaca": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": []
+      },
+      {
+        "target": "コニシキソウ",
+        "app_id": null,
+        "queried_names": [
+          "Euphorbia maculata",
+          "Chamaesyce maculata",
+          "Euphorbia supina"
+        ],
+        "name_checks": [
+          {
+            "query": "Euphorbia maculata",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Chamaesyce maculata",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          },
+          {
+            "query": "Euphorbia supina",
+            "species_column_exact_ids": [],
+            "full_species_prefix_ids": []
+          }
+        ],
+        "queried_genera": [
+          "Euphorbia",
+          "Chamaesyce"
+        ],
+        "genus_exact_matches": {
+          "Euphorbia": [],
+          "Chamaesyce": []
+        },
+        "matched_species_ids": [],
+        "matching_image_rows": 0,
+        "interpretation": "no_rows_for_bounded_target_name_list",
+        "taxonomy_scope": "Only listed names/genera checked; no claim of exhaustive synonym or global taxon absence. Genus-only neighbours do not substitute for the requested species.",
+        "name_source_ids": [
+          "CER-S15"
+        ]
+      }
+    ],
+    "pair_coverage": [
+      {
+        "id": "CER-P01",
+        "pair": "セリ／ドクゼリ",
+        "target_keys": [
+          "セリ",
+          "ドクゼリ"
+        ],
+        "prior_research_record": "R3-L01",
+        "matched_target_counts": {
+          "セリ": 0,
+          "ドクゼリ": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P02",
+        "pair": "ヨモギ類／トリカブト類",
+        "target_keys": [
+          "ヨモギ類のapp代表",
+          "トリカブト類のapp代表"
+        ],
+        "prior_research_record": "R3-L02",
+        "matched_target_counts": {
+          "ヨモギ類のapp代表": 0,
+          "トリカブト類のapp代表": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P03",
+        "pair": "ノビル／スイセン類",
+        "target_keys": [
+          "ノビル",
+          "スイセン類のapp代表"
+        ],
+        "prior_research_record": "R3-L04",
+        "matched_target_counts": {
+          "ノビル": 0,
+          "スイセン類のapp代表": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P04",
+        "pair": "ギョウジャニンニク／イヌサフラン・スズラン",
+        "target_keys": [
+          "ギョウジャニンニク",
+          "イヌサフラン",
+          "スズランのapp代表"
+        ],
+        "prior_research_record": "R3-L05",
+        "matched_target_counts": {
+          "ギョウジャニンニク": 0,
+          "イヌサフラン": 0,
+          "スズランのapp代表": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P05",
+        "pair": "ウルイ／バイケイソウ類",
+        "target_keys": [
+          "ウルイ／オオバギボウシ",
+          "バイケイソウ類"
+        ],
+        "prior_research_record": "R3-L06",
+        "matched_target_counts": {
+          "ウルイ／オオバギボウシ": 0,
+          "バイケイソウ類": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P06",
+        "pair": "フキノトウ／ハシリドコロ",
+        "target_keys": [
+          "フキ",
+          "ハシリドコロ"
+        ],
+        "prior_research_record": "R3-L07",
+        "matched_target_counts": {
+          "フキ": 0,
+          "ハシリドコロ": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P07",
+        "pair": "ニリンソウ／トリカブト類",
+        "target_keys": [
+          "ニリンソウ",
+          "トリカブト類のapp代表"
+        ],
+        "prior_research_record": "R3-L08",
+        "matched_target_counts": {
+          "ニリンソウ": 0,
+          "トリカブト類のapp代表": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      },
+      {
+        "id": "CER-P08",
+        "pair": "スベリヒユ／コニシキソウ",
+        "target_keys": [
+          "スベリヒユ",
+          "コニシキソウ"
+        ],
+        "prior_research_record": "L4-O01",
+        "matched_target_counts": {
+          "スベリヒユ": 0,
+          "コニシキソウ": 0
+        },
+        "both_sides_located": false,
+        "ready_for_same_observation_multiphoto_evaluation": false
+      }
+    ],
+    "critical_limit": "The released PN_observation_id field has one row per distinct ID; this CSV contains no reconstructable multi-image observation group. This does not claim the original platform has no multi-image observations.",
+    "api_scope_limit": "Coverage of this 1,000-species public dataset does not establish the coverage or accuracy of the current Pl@ntNet identification API."
+  },
+  "alternative_inaturalist": {
+    "source_type": "dynamic_public_observation_metadata_snapshot_not_curated_independent_benchmark",
+    "place": {
+      "id": 6737,
+      "name": "Japan",
+      "source_url": "https://api.inaturalist.org/v1/places/autocomplete?q=Japan&per_page=3"
+    },
+    "query_filters": {
+      "quality_grade": "research",
+      "place_id": 6737,
+      "observation_license": [
+        "cc0",
+        "cc-by"
+      ],
+      "photo_license": [
+        "cc0",
+        "cc-by",
+        "cc-by-sa"
+      ],
+      "photos": true,
+      "per_page": 10,
+      "order_by": "id",
+      "order": "desc",
+      "observed_on_or_before": "2026-12-08"
+    },
+    "taxon_lookup_queries": [
+      {
+        "query_name": "Oenanthe javanica",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Oenanthe+javanica&rank=species&per_page=5",
+        "sha256": "890124db84587d198b83032331206bf8395a20e9fa1a4117c97fc79e39360723",
+        "bytes": 1226,
+        "exact_active_matches": [
+          {
+            "id": 359175,
+            "name": "Oenanthe javanica",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              48700,
+              48699,
+              790553,
+              790586,
+              60128,
+              359175
+            ],
+            "preferred_common_name": "Java water-dropwort"
+          }
+        ]
+      },
+      {
+        "query_name": "Cicuta virosa",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Cicuta+virosa&rank=species&per_page=5",
+        "sha256": "8ab2dc2834ff2e35994201f0c5a6eac4d20843491a61ac891a6d6110341bd927",
+        "bytes": 2506,
+        "exact_active_matches": [
+          {
+            "id": 160575,
+            "name": "Cicuta virosa",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              48700,
+              48699,
+              790553,
+              790586,
+              60126,
+              160575
+            ],
+            "preferred_common_name": "Cowbane"
+          }
+        ]
+      },
+      {
+        "query_name": "Allium macrostemon",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Allium+macrostemon&rank=species&per_page=5",
+        "sha256": "ef9240e4c28231c7b9d103966ad2885699fd3c05c9e21297fc0fc38507380c35",
+        "bytes": 1308,
+        "exact_active_matches": [
+          {
+            "id": 627160,
+            "name": "Allium macrostemon",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47163,
+              47218,
+              55849,
+              924653,
+              924696,
+              47357,
+              899580,
+              1080337,
+              627160
+            ],
+            "preferred_common_name": "Longstamen Onion"
+          }
+        ]
+      },
+      {
+        "query_name": "Narcissus tazetta",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Narcissus+tazetta&rank=species&per_page=5",
+        "sha256": "d93c251cf928313455d9a11e3e4ca19941e9a06148f4f6a4b8af495a51715ac9",
+        "bytes": 1312,
+        "exact_active_matches": [
+          {
+            "id": 56027,
+            "name": "Narcissus tazetta",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47163,
+              47218,
+              55849,
+              924654,
+              924794,
+              53597,
+              993274,
+              993282,
+              56027
+            ],
+            "preferred_common_name": "Bunch-flowered Daffodil"
+          }
+        ]
+      },
+      {
+        "query_name": "Petasites japonicus",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Petasites+japonicus&rank=species&per_page=5",
+        "sha256": "00d98cf45f71bb7c93968292b5d2ca56c1652ef0d49cb9b8b7386c85bca5f59f",
+        "bytes": 1189,
+        "exact_active_matches": [
+          {
+            "id": 129038,
+            "name": "Petasites japonicus",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              47605,
+              47604,
+              632790,
+              568270,
+              936861,
+              55779,
+              129038
+            ],
+            "preferred_common_name": "Giant Butterbur"
+          }
+        ]
+      },
+      {
+        "query_name": "Scopolia japonica",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Scopolia+japonica&rank=species&per_page=5",
+        "sha256": "fd4c44d3117a2efd5e8b5e6963cb006fe4ec982427860ddf098ca67137c98cd6",
+        "bytes": 1221,
+        "exact_active_matches": [
+          {
+            "id": 700353,
+            "name": "Scopolia japonica",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              48515,
+              48516,
+              634936,
+              634939,
+              156124,
+              700353
+            ],
+            "preferred_common_name": null
+          }
+        ]
+      },
+      {
+        "query_name": "Portulaca oleracea",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Portulaca+oleracea&rank=species&per_page=5",
+        "sha256": "d448b5fe0c4e116b4ac6bf36ecb26eaffec1a76e6ca3d3937521d96ecc2ef7bc",
+        "bytes": 3461,
+        "exact_active_matches": [
+          {
+            "id": 58991,
+            "name": "Portulaca oleracea",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              47366,
+              47365,
+              58992,
+              1571188,
+              58991
+            ],
+            "preferred_common_name": "Common Purslane"
+          }
+        ]
+      },
+      {
+        "query_name": "Euphorbia maculata",
+        "url": "https://api.inaturalist.org/v1/taxa?q=Euphorbia+maculata&rank=species&per_page=5",
+        "sha256": "9f49cfdcdc2f7475d4fa8676bd873bb96f8ce88b132c406ffc5a6d7d0b4d0e94",
+        "bytes": 1324,
+        "exact_active_matches": [
+          {
+            "id": 58893,
+            "name": "Euphorbia maculata",
+            "rank": "species",
+            "is_active": true,
+            "ancestor_ids": [
+              48460,
+              47126,
+              211194,
+              47125,
+              47124,
+              51820,
+              51821,
+              779191,
+              1244656,
+              1244731,
+              51822,
+              792275,
+              506796,
+              58893
+            ],
+            "preferred_common_name": "Spotted spurge"
+          }
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "query_name": "Oenanthe javanica",
+        "query_taxon": {
+          "id": 359175,
+          "name": "Oenanthe javanica",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48700,
+            48699,
+            790553,
+            790586,
+            60128,
+            359175
+          ],
+          "preferred_common_name": "Java water-dropwort"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=359175&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "c017c80c05b5d2bfb789140d851bba5df862d77a22867b1930b375ecfa52f067",
+        "response_bytes": 387840,
+        "total_results": 7,
+        "sample_count": 7,
+        "sample_multi_eligible_photo_observations": 4,
+        "sample_observation_ids": [
+          390253719,
+          201642118,
+          171341825,
+          159368474,
+          129609200,
+          68911097,
+          68364405
+        ],
+        "sample_multi_photo_observation_ids": [
+          390253719,
+          171341825,
+          159368474,
+          68364405
+        ],
+        "sample_label_ranks": {
+          "species": 7
+        }
+      },
+      {
+        "query_name": "Cicuta virosa",
+        "query_taxon": {
+          "id": 160575,
+          "name": "Cicuta virosa",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48700,
+            48699,
+            790553,
+            790586,
+            60126,
+            160575
+          ],
+          "preferred_common_name": "Cowbane"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=160575&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "41717100614934dc1b35cc463710bf19794aadd691d0a6250e8a7643df454f70",
+        "response_bytes": 105915,
+        "total_results": 2,
+        "sample_count": 2,
+        "sample_multi_eligible_photo_observations": 1,
+        "sample_observation_ids": [
+          305727524,
+          305727429
+        ],
+        "sample_multi_photo_observation_ids": [
+          305727429
+        ],
+        "sample_label_ranks": {
+          "species": 2
+        }
+      },
+      {
+        "query_name": "Allium macrostemon",
+        "query_taxon": {
+          "id": 627160,
+          "name": "Allium macrostemon",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47163,
+            47218,
+            55849,
+            924653,
+            924696,
+            47357,
+            899580,
+            1080337,
+            627160
+          ],
+          "preferred_common_name": "Longstamen Onion"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=627160&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "a218fef4f69ef6b8fd759a66b72b7dd13de13d5897a55f8716c2f9e674a33445",
+        "response_bytes": 575328,
+        "total_results": 41,
+        "sample_count": 10,
+        "sample_multi_eligible_photo_observations": 4,
+        "sample_observation_ids": [
+          370235576,
+          365220870,
+          362166729,
+          362144469,
+          361947182,
+          361402011,
+          360200570,
+          359140288,
+          357382849,
+          356080331
+        ],
+        "sample_multi_photo_observation_ids": [
+          370235576,
+          365220870,
+          362144469,
+          359140288
+        ],
+        "sample_label_ranks": {
+          "species": 10
+        }
+      },
+      {
+        "query_name": "Narcissus tazetta",
+        "query_taxon": {
+          "id": 56027,
+          "name": "Narcissus tazetta",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47163,
+            47218,
+            55849,
+            924654,
+            924794,
+            53597,
+            993274,
+            993282,
+            56027
+          ],
+          "preferred_common_name": "Bunch-flowered Daffodil"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=56027&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "df15437c68f37ebaa6fd3bb9dae0e442be563625e398f3a539d35c6780038187",
+        "response_bytes": 618454,
+        "total_results": 9,
+        "sample_count": 9,
+        "sample_multi_eligible_photo_observations": 1,
+        "sample_observation_ids": [
+          400149086,
+          340922027,
+          271908148,
+          197877704,
+          197877684,
+          197151106,
+          195761938,
+          146589383,
+          1209701
+        ],
+        "sample_multi_photo_observation_ids": [
+          271908148
+        ],
+        "sample_label_ranks": {
+          "species": 8,
+          "subspecies": 1
+        }
+      },
+      {
+        "query_name": "Petasites japonicus",
+        "query_taxon": {
+          "id": 129038,
+          "name": "Petasites japonicus",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            47605,
+            47604,
+            632790,
+            568270,
+            936861,
+            55779,
+            129038
+          ],
+          "preferred_common_name": "Giant Butterbur"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=129038&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "a2cdb7bc39629db2478322ad96787f2c9552f05b05b5392648f9a563086ba1af",
+        "response_bytes": 546488,
+        "total_results": 250,
+        "sample_count": 10,
+        "sample_multi_eligible_photo_observations": 1,
+        "sample_observation_ids": [
+          400413426,
+          387432187,
+          380758802,
+          380684591,
+          380684589,
+          372436879,
+          371493667,
+          356816694,
+          353938821,
+          352676651
+        ],
+        "sample_multi_photo_observation_ids": [
+          371493667
+        ],
+        "sample_label_ranks": {
+          "species": 10
+        }
+      },
+      {
+        "query_name": "Scopolia japonica",
+        "query_taxon": {
+          "id": 700353,
+          "name": "Scopolia japonica",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48515,
+            48516,
+            634936,
+            634939,
+            156124,
+            700353
+          ],
+          "preferred_common_name": null
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=700353&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "c33affcc04dcf37d4f182bac90104d4679ece2ef27b58a047bf462c8ef65fcc4",
+        "response_bytes": 172065,
+        "total_results": 3,
+        "sample_count": 3,
+        "sample_multi_eligible_photo_observations": 3,
+        "sample_observation_ids": [
+          358548473,
+          224722334,
+          112209696
+        ],
+        "sample_multi_photo_observation_ids": [
+          358548473,
+          224722334,
+          112209696
+        ],
+        "sample_label_ranks": {
+          "species": 3
+        }
+      },
+      {
+        "query_name": "Portulaca oleracea",
+        "query_taxon": {
+          "id": 58991,
+          "name": "Portulaca oleracea",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            47366,
+            47365,
+            58992,
+            1571188,
+            58991
+          ],
+          "preferred_common_name": "Common Purslane"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=58991&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "c9eb2bc76695cec5183c29b02d3cf7ef3288bbd42a24e8e4eda48a951b2612a0",
+        "response_bytes": 446242,
+        "total_results": 55,
+        "sample_count": 10,
+        "sample_multi_eligible_photo_observations": 4,
+        "sample_observation_ids": [
+          409396081,
+          314945690,
+          314100089,
+          308587334,
+          308337713,
+          307896303,
+          307694631,
+          307616606,
+          307412862,
+          303949899
+        ],
+        "sample_multi_photo_observation_ids": [
+          314945690,
+          308587334,
+          308337713,
+          307694631
+        ],
+        "sample_label_ranks": {
+          "species": 10
+        }
+      },
+      {
+        "query_name": "Euphorbia maculata",
+        "query_taxon": {
+          "id": 58893,
+          "name": "Euphorbia maculata",
+          "rank": "species",
+          "is_active": true,
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            51820,
+            51821,
+            779191,
+            1244656,
+            1244731,
+            51822,
+            792275,
+            506796,
+            58893
+          ],
+          "preferred_common_name": "Spotted spurge"
+        },
+        "url": "https://api.inaturalist.org/v1/observations?taxon_id=58893&place_id=6737&quality_grade=research&photos=true&license=cc0%2Ccc-by&photo_license=cc0%2Ccc-by%2Ccc-by-sa&per_page=10&order_by=id&order=desc&d2=2026-12-08",
+        "retrieved_on": "2026-12-08",
+        "response_sha256": "f6897f0dbcbd2723fe3e79354cc3ce95d42ce19049c931e333796e9984770bbb",
+        "response_bytes": 584714,
+        "total_results": 175,
+        "sample_count": 10,
+        "sample_multi_eligible_photo_observations": 4,
+        "sample_observation_ids": [
+          410928284,
+          409508414,
+          408018231,
+          406887091,
+          403384507,
+          401745147,
+          400844648,
+          400104636,
+          393417537,
+          387004465
+        ],
+        "sample_multi_photo_observation_ids": [
+          406887091,
+          403384507,
+          393417537,
+          387004465
+        ],
+        "sample_label_ranks": {
+          "species": 10
+        }
+      }
+    ],
+    "actual_aggregate": {
+      "sample_observations": 61,
+      "unique_observation_ids": 61,
+      "sample_photo_records": 95,
+      "sample_license_filtered_photo_records": 95,
+      "sample_observations_with_at_least_two_license_filtered_photos": 22,
+      "observation_license_counts": {
+        "cc-by": 56,
+        "cc0": 5
+      },
+      "photo_license_counts": {
+        "cc-by": 85,
+        "cc0": 9,
+        "cc-by-sa": 1
+      },
+      "observations_with_annotations": 11,
+      "photo_metadata_fields": [
+        "attribution",
+        "flags",
+        "hidden",
+        "id",
+        "license_code",
+        "moderator_actions",
+        "original_dimensions",
+        "url"
+      ],
+      "observed_on_min": "2015-02-01",
+      "observed_on_max": "2026-10-26",
+      "claim_limit": "Bounded metadata sample, not random coverage/accuracy estimate. Photo organs and same individual not checked."
+    },
+    "starter_records": [
+      {
+        "observation_id": 390253719,
+        "uri": "https://www.inaturalist.org/observations/390253719",
+        "taxon": {
+          "id": 359175,
+          "name": "Oenanthe javanica",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48700,
+            48699,
+            790553,
+            790586,
+            60128,
+            359175
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 359175,
+        "observed_on": "2026-08-11",
+        "created_at": "2026-08-11T20:36:17+09:00",
+        "updated_at": "2026-08-11T22:42:33+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 3961850,
+        "photo_count": 2,
+        "eligible_photo_count": 2,
+        "query_name": "Oenanthe javanica",
+        "photos": [
+          {
+            "id": 714939259,
+            "license_code": "cc-by",
+            "attribution": "(c) mami_t_t, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939259/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1618
+            }
+          },
+          {
+            "id": 714939275,
+            "license_code": "cc-by",
+            "attribution": "(c) mami_t_t, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939275/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 305727429,
+        "uri": "https://www.inaturalist.org/observations/305727429",
+        "taxon": {
+          "id": 160575,
+          "name": "Cicuta virosa",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48700,
+            48699,
+            790553,
+            790586,
+            60126,
+            160575
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 160575,
+        "observed_on": "2025-08-12",
+        "created_at": "2025-08-12T18:01:45+09:00",
+        "updated_at": "2026-02-21T19:47:11+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 881785,
+        "photo_count": 3,
+        "eligible_photo_count": 3,
+        "query_name": "Cicuta virosa",
+        "photos": [
+          {
+            "id": 551269331,
+            "license_code": "cc-by",
+            "attribution": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269331/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 551269351,
+            "license_code": "cc-by",
+            "attribution": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269351/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 551269372,
+            "license_code": "cc-by",
+            "attribution": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269372/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 370235576,
+        "uri": "https://www.inaturalist.org/observations/370235576",
+        "taxon": {
+          "id": 627160,
+          "name": "Allium macrostemon",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47163,
+            47218,
+            55849,
+            924653,
+            924696,
+            47357,
+            899580,
+            1080337,
+            627160
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 627160,
+        "observed_on": "2026-06-05",
+        "created_at": "2026-06-10T13:32:12+09:00",
+        "updated_at": "2026-06-10T13:51:31+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 3660093,
+        "photo_count": 2,
+        "eligible_photo_count": 2,
+        "query_name": "Allium macrostemon",
+        "photos": [
+          {
+            "id": 676355634,
+            "license_code": "cc-by",
+            "attribution": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355634/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 676355658,
+            "license_code": "cc-by",
+            "attribution": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355658/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 271908148,
+        "uri": "https://www.inaturalist.org/observations/271908148",
+        "taxon": {
+          "id": 56027,
+          "name": "Narcissus tazetta",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47163,
+            47218,
+            55849,
+            924654,
+            924794,
+            53597,
+            993274,
+            993282,
+            56027
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 56027,
+        "observed_on": "2025-01-30",
+        "created_at": "2025-04-21T15:58:15+09:00",
+        "updated_at": "2025-07-15T10:36:18+09:00",
+        "observation_license": "cc0",
+        "observer_id": 2509876,
+        "photo_count": 3,
+        "eligible_photo_count": 3,
+        "query_name": "Narcissus tazetta",
+        "photos": [
+          {
+            "id": 489134262,
+            "license_code": "cc0",
+            "attribution": "no rights reserved",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489134262/square.jpeg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          },
+          {
+            "id": 489133819,
+            "license_code": "cc0",
+            "attribution": "no rights reserved",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133819/square.jpeg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 489133803,
+            "license_code": "cc0",
+            "attribution": "no rights reserved",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133803/square.jpeg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 371493667,
+        "uri": "https://www.inaturalist.org/observations/371493667",
+        "taxon": {
+          "id": 129038,
+          "name": "Petasites japonicus",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            47605,
+            47604,
+            632790,
+            568270,
+            936861,
+            55779,
+            129038
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 129038,
+        "observed_on": "2016-03-31",
+        "created_at": "2026-06-14T14:26:01+09:00",
+        "updated_at": "2026-06-14T17:47:46+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 3660093,
+        "photo_count": 2,
+        "eligible_photo_count": 2,
+        "query_name": "Petasites japonicus",
+        "photos": [
+          {
+            "id": 678750653,
+            "license_code": "cc-by",
+            "attribution": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750653/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 678750680,
+            "license_code": "cc-by",
+            "attribution": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750680/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 358548473,
+        "uri": "https://www.inaturalist.org/observations/358548473",
+        "taxon": {
+          "id": 700353,
+          "name": "Scopolia japonica",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            48515,
+            48516,
+            634936,
+            634939,
+            156124,
+            700353
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 700353,
+        "observed_on": "2026-05-05",
+        "created_at": "2026-05-05T17:20:24+09:00",
+        "updated_at": "2026-05-06T08:16:28+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 8413588,
+        "photo_count": 3,
+        "eligible_photo_count": 3,
+        "query_name": "Scopolia japonica",
+        "photos": [
+          {
+            "id": 654096984,
+            "license_code": "cc-by",
+            "attribution": "(c) plant 0302, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654096984/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 654097001,
+            "license_code": "cc-by",
+            "attribution": "(c) plant 0302, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097001/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          },
+          {
+            "id": 654097024,
+            "license_code": "cc-by",
+            "attribution": "(c) plant 0302, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097024/square.jpg",
+            "original_dimensions": {
+              "width": 2048,
+              "height": 1536
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 314945690,
+        "uri": "https://www.inaturalist.org/observations/314945690",
+        "taxon": {
+          "id": 58991,
+          "name": "Portulaca oleracea",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            47366,
+            47365,
+            58992,
+            1571188,
+            58991
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 58991,
+        "observed_on": "2025-09-19",
+        "created_at": "2025-09-19T13:53:28+09:00",
+        "updated_at": "2025-10-09T02:20:22+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 5473583,
+        "photo_count": 2,
+        "eligible_photo_count": 2,
+        "query_name": "Portulaca oleracea",
+        "photos": [
+          {
+            "id": 568895359,
+            "license_code": "cc-by",
+            "attribution": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895359/square.jpg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          },
+          {
+            "id": 568895368,
+            "license_code": "cc-by",
+            "attribution": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895368/square.jpg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      },
+      {
+        "observation_id": 406887091,
+        "uri": "https://www.inaturalist.org/observations/406887091",
+        "taxon": {
+          "id": 58893,
+          "name": "Euphorbia maculata",
+          "rank": "species",
+          "ancestor_ids": [
+            48460,
+            47126,
+            211194,
+            47125,
+            47124,
+            51820,
+            51821,
+            779191,
+            1244656,
+            1244731,
+            51822,
+            792275,
+            506796,
+            58893
+          ]
+        },
+        "quality_grade": "research",
+        "community_taxon_id": 58893,
+        "observed_on": "2026-10-07",
+        "created_at": "2026-10-09T07:32:29+09:00",
+        "updated_at": "2026-11-05T08:23:02+09:00",
+        "observation_license": "cc-by",
+        "observer_id": 5473583,
+        "photo_count": 2,
+        "eligible_photo_count": 2,
+        "query_name": "Euphorbia maculata",
+        "photos": [
+          {
+            "id": 747631034,
+            "license_code": "cc-by",
+            "attribution": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631034/square.jpg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          },
+          {
+            "id": 747631051,
+            "license_code": "cc-by",
+            "attribution": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631051/square.jpg",
+            "original_dimensions": {
+              "width": 1536,
+              "height": 2048
+            }
+          }
+        ],
+        "same_individual": "not_reviewed",
+        "same_capture_session": "not_reviewed",
+        "photo_organs": "not_reviewed",
+        "nonflowering_plant": "not_reviewed",
+        "mixture_status": "not_reviewed",
+        "photo_order_is_capture_order": "not_established",
+        "model_results": null,
+        "reference_label_status": "community_label_candidate_not_independently_verified",
+        "image_hidden_or_flagged_status": "not_audited_in_this_summary"
+      }
+    ],
+    "missing_or_unverified": [
+      "per_photo_organ_labels",
+      "visible_diagnostic_features",
+      "same_individual_continuity",
+      "same_capture_time",
+      "capture_order",
+      "nonflowering_stage",
+      "mixed_species_in_frame",
+      "actual_user_capture_effort",
+      "independent_reference_labels",
+      "recognizer_training_overlap",
+      "image_content_flags_and_hidden_status"
+    ],
+    "sampling_limits": [
+      "Latest observation IDs, not random sample; observed date can be old even for a new ID.",
+      "Query total_results is a count under these particular filters, not all Japanese observations.",
+      "The licence filter can match an observation with at least one matching photo; all selected photos still need their own rights check. In this returned sample all 95 photo records used the allowed codes.",
+      "Research Grade alone can be above species; preserve returned taxon rank and ID. One of 61 returned labels was a Narcissus subspecies.",
+      "An observation ID and DQA status do not establish one individual at one time.",
+      "Public photo source and a recent upload date do not prove absence from model training."
+    ],
+    "photo_resolution_note": "Saved photo URLs are square thumbnails; original_dimensions describes source metadata, not a downloaded model-input image. Obtain a permitted adequate-resolution image through the source and record actual input dimensions before feature evaluation."
+  },
+  "next_actions": [
+    {
+      "order": 1,
+      "action": "Freeze the 8 starter observation/photo IDs and attribution/licence metadata; check each chosen image is accessible, not hidden or flagged, and within the intended reuse conditions.",
+      "model_calls": 0,
+      "status": "metadata_candidate_ids_available_image_check_not_done"
+    },
+    {
+      "order": 2,
+      "action": "Review those small photo sets for same individual, feature visibility and organ/view tags. Mark unknown/ambiguous as such; keep mixed and unjudgeable cases in separate robustness cohorts. No expert approval gate is introduced.",
+      "model_calls": 0,
+      "status": "not_done"
+    },
+    {
+      "order": 3,
+      "action": "Freeze an observation-grouped development/holdout manifest, label provenance and taxonomy version. Keep all photos of an observation together; use observer grouping where possible and deduplicate actual image hashes after images are obtained.",
+      "model_calls": 0,
+      "status": "not_done"
+    },
+    {
+      "order": 4,
+      "action": "Run first-photo, fixed-second-photo, and policy-requested available-second-photo arms, sharing cached first-photo output. A policy that asks for an absent view is recorded as unavailable, not supplied with another plant or a later flower.",
+      "planned_request_ceiling_for_8_usable_observations": 24,
+      "request_count_caveat": "3 calls per observation maximum only if the app uses one provider request per arm; with multiple providers count and budget each provider separately. Cache removes identical repeats. This is a planning example, not executed."
+    },
+    {
+      "order": 5,
+      "action": "Use the parent evaluation-measures schema to compare correct/wrong/unresolved/rank-level/error transitions. Measure harmful material/food-claim links and answer coverage together. Add a separately consented, locally photographed small cohort to measure real acquisition time and nonflowering cases.",
+      "status": "not_done"
+    }
+  ],
+  "label_policy": {
+    "public_label": "reference label with stated community or weighted-vote provenance, not absolute ground truth",
+    "unknown_label": "keep available for routing/abstention evaluation; unscorable for exact species rather than automatically wrong",
+    "model_is_not_own_ground_truth": true,
+    "expert_approval_required_for_every_case": false,
+    "app_book_access_blocked_by_evaluation_status": false,
+    "photo_identification_is_consumption_approval": false
+  },
+  "protocol_input_example": {
+    "example_kind": "real_metadata_record_not_model_test",
+    "source_observation_id": 305727429,
+    "source_url": "https://www.inaturalist.org/observations/305727429",
+    "source_taxon": "Cicuta virosa",
+    "reference_label_provenance": "iNaturalist research-grade community record at retrieval; not independently checked",
+    "photo_ids": [
+      551269331,
+      551269351,
+      551269372
+    ],
+    "photo_organs": null,
+    "same_individual": null,
+    "observed_on": "2025-08-12",
+    "cohort_eligibility": "awaiting_small_image_review",
+    "first_input": null,
+    "requested_additional_view": null,
+    "provider_result": null,
+    "before_after_transition": null
+  },
+  "run_output_contract": {
+    "required_fields": [
+      "run_id",
+      "code_commit",
+      "manifest_hash",
+      "label_taxonomy_version",
+      "source_label_provenance",
+      "source_photo_ids",
+      "submitted_photo_order",
+      "same_individual_status",
+      "view_tags_and_origin",
+      "requested_view",
+      "view_available",
+      "technical_status",
+      "returned_rank",
+      "taxon_correctness",
+      "material_scope_match",
+      "food_claim_link_correctness",
+      "provider_requested_model",
+      "provider_reported_version_or_unknown",
+      "prompt_hash",
+      "configuration_hash",
+      "raw_scores",
+      "provider_calls",
+      "latency_ms",
+      "capture_time_seconds_or_not_measured"
+    ],
+    "source_photo_order_is_capture_order": false,
+    "unknown_object_cohort": "Own/new nonplant, mixed plants, fragment/processed material and out-of-target plants; not collected here. Define expected routing separately from species accuracy.",
+    "public_data_training_independence": "unknown; development/regression only unless independence evidence is obtained",
+    "accuracy_output_now": null
+  },
+  "recommendation": "Do not download the 41.8 GB archive to obtain missing pairs or same-observation pairs. Start with the recorded small public multi-photo candidates, complete the bounded image/view check, then run a cached paired comparison. The public dataset remains useful for single-image generic regression, not proof of Japanese wild-food safety.",
+  "integration_note": "研究成果を設計へ統合。実取得したのは公開メタデータのみ。画像確認・識別API評価は未実施。"
+}

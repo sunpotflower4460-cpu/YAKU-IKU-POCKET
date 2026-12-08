@@ -106,4 +106,12 @@
 
 [Pl@ntNetの校正研究](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.14486) は、全体と曖昧な画像の部分集合でスコアの意味が異なり得ることを示す。そこから現行アプリの日本の野草に対する正答率を転用しない。研究の時期・モデルと実際のAPIの版も分ける。
 
-[Pl@ntNet-300K-v2](https://zenodo.org/records/10419064) は観察ID・器官・画像の権利情報を持つ評価素材の候補だが、APIの学習データと重なる可能性がある。回帰や開発の評価と、独立した実利用評価を区別する。[公式ベンチマーク](https://github.com/plantnet/my.plantnet/blob/master/benchmark/README.md) と [画像利用の条件](https://my.plantnet.org/doc/references/using-images) を確認する。
+[Pl@ntNet-300K-v2](https://zenodo.org/records/10419064) の種CSVと画像メタデータを今回実取得した。[収載・観察単位の確認](research/2026-12-08-camera-evaluation-readiness.md) に、重要な比較対象の名称照合と実際の行数を保存している。観察ID・器官列はあるが、取得した画像CSVでは同一観察IDの複数行がなく、このCSVだけで同一観察の追加撮影比較は組めない。この公開セットの収載不足は、APIの認識対象や性能の不足を意味しない。
+
+公開データはAPIの学習と重なる可能性がある。回帰や開発の評価と、独立した実利用評価を区別する。[公式ベンチマーク](https://github.com/plantnet/my.plantnet/blob/master/benchmark/README.md) と [画像利用の条件](https://my.plantnet.org/doc/references/using-images) を確認する。代替の公開観察も、観察ID・品質ラベルだけで同一個体・同じ時点・見分けに必要な器官がそろうと仮定しない。
+
+## 3.9 集計を実装する入口
+
+[評価単位・集計の資料](research/2026-12-08-evaluation-measures.md) に、最新読取時点の記録箇所、分母、種/属科/保留/障害、追加前後の遷移を具体化した。現行の `identified` だけで種正解を数えず、返した階級を確認する。回答0件の誤り率は未定義として扱う。
+
+同梱の10観察は計算を検算する架空データであり、実画像評価ではない。保存済み写真を束ねたときの改善と、現地で案内どおりに撮れるかの改善は別に評価する。分類が正しい場合でも、部位・段階・加工が違う食情報の接続は別に検査する。

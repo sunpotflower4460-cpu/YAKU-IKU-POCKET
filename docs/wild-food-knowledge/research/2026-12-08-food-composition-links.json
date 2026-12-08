@@ -1,0 +1,1636 @@
+{
+  "schema_version": "wild-food-composition-links-research-1",
+  "document_type": "research_mapping_not_runtime_dataset",
+  "title": "野草の食知識と日本食品標準成分表の対応 — 8項目・19食品行",
+  "researched_on": "2026-12-08",
+  "scope": {
+    "existing_evidence_ids": [
+      "F01",
+      "F02",
+      "F06",
+      "F07",
+      "F17",
+      "F24",
+      "F26",
+      "F27"
+    ],
+    "knowledge_item_count": 8,
+    "food_entry_count": 19,
+    "new_species_count": 0,
+    "existing_csv_modified": false,
+    "runtime_modified": false,
+    "github_modified": false
+  },
+  "version": {
+    "official_edition": "日本食品標準成分表（八訂）増補2023年",
+    "base_edition": "日本食品標準成分表2020年版（八訂）",
+    "supplement_publication": "2023-04",
+    "errata_publication": "2026-03-27",
+    "downloaded_xlsx_update": "2026-03-27",
+    "fooddb_last_update": "2026-06-09",
+    "verified_on": "2026-12-08",
+    "source_ids": [
+      "MEXT_LANDING",
+      "MEXT_TABLE",
+      "MEXT_ERRATA",
+      "MEXT_HISTORY",
+      "FOODDB_HOME",
+      "FOODDB_HISTORY"
+    ],
+    "errata_target_check": "全10シートの対象19食品番号への直接記載は該当なし。版全体の記号・説明規約は最新資料に従う。未訂正や絶対的正確性の保証ではない",
+    "opaque_url_note": "DBのITEM_NO末尾_7から七訂版と推測しない。実際のページが示す出典版を保存する。"
+  },
+  "editorial_contract": [
+    "食品番号は先頭0を含む文字列として、版・部位・材料系列・調理状態と共に保存する。",
+    "MEXT本文・MEXT Excel・食品DBは同じ成分表に由来する資料群。独立した3試験と数えない。",
+    "成分値は成分項目ごとに単位と可食部100gの基準を持つ。別表のアミノ酸総量1gや脂質1g等の基準と混ぜない。",
+    "数値、括弧、Tr、ハイフン、注記、推計元、試料条件を分離して保存する。未測定を0にしない。",
+    "本表・DBの収載は食材資料へのリンクを支持するが、写真個体を食べてよい根拠、生食推奨、効能、毒素がない証明にはしない。",
+    "確認済みの資料対応や食文化は主張単位で公開できる。限定的な未解決や全51項目の未調査を理由に公開を一括停止しない。架空の専門家審査や測定精度を付けない。"
+  ],
+  "numeric_semantics": [
+    {
+      "symbol": "0",
+      "meaning": "一般には最小記載量の1/10未満、または不検出。ヨウ素・セレン・クロム・モリブデン・ビオチンは3/10未満。厳密な無含有と同義ではない。",
+      "qualifier": "rounded_zero_or_not_detected",
+      "source_ids": [
+        "MEXT_BODY",
+        "MEXT_QA"
+      ],
+      "locators": [
+        "PDF33頁",
+        "Q&A Q5-3"
+      ]
+    },
+    {
+      "symbol": "Tr",
+      "meaning": "最小記載量の1/10以上5/10未満。指定5成分は3/10以上5/10未満。単位・最小記載量に依存するので固定の濃度ではない。",
+      "qualifier": "trace",
+      "numeric_value": null,
+      "source_ids": [
+        "MEXT_BODY",
+        "MEXT_QA"
+      ],
+      "locators": [
+        "PDF33頁",
+        "Q&A Q5-3"
+      ]
+    },
+    {
+      "symbol": "食塩相当量の0",
+      "meaning": "例外として算出値が0.05g未満。ほかの成分の0と同じしきい値を使わない。",
+      "qualifier": "salt_equivalent_below_reporting_threshold",
+      "source_ids": [
+        "MEXT_BODY"
+      ],
+      "locators": [
+        "PDF33頁"
+      ]
+    },
+    {
+      "symbol": "-",
+      "meaning": "本表は未測定と説明。Q&Aは未測定などで公表できるデータがない意味と説明する。含まれていないという結論にはしない。",
+      "qualifier": "unavailable",
+      "numeric_value": null,
+      "source_ids": [
+        "MEXT_BODY",
+        "MEXT_QA"
+      ],
+      "locators": [
+        "PDF33頁",
+        "Q&A Q5-3"
+      ]
+    },
+    {
+      "symbol": "(0) / (Tr)",
+      "meaning": "含まれない／微量と推定した値。実測0や実測Trと区別する。",
+      "qualifier": "estimated_zero_or_trace",
+      "source_ids": [
+        "MEXT_BODY"
+      ],
+      "locators": [
+        "PDF33頁"
+      ]
+    },
+    {
+      "symbol": "(数値)",
+      "meaning": "外国成分表からの借用、レシピ計算、類似食品からの推計等を示す場合がある。具体的由来は成分項目と備考を読む。括弧を落として一律に実測値と呼ばない。",
+      "qualifier": "estimated_or_calculated_numeric",
+      "source_ids": [
+        "MEXT_BODY"
+      ],
+      "locators": [
+        "PDF33頁"
+      ]
+    },
+    {
+      "symbol": "括弧なしの数値",
+      "meaning": "表に数値があることを示す。計算で求める成分もあるため、括弧がないだけで直接分析値とは断定しない。",
+      "qualifier": "reported_numeric",
+      "source_ids": [
+        "MEXT_BODY"
+      ],
+      "locators": [
+        "PDF14–15・20–21・33頁"
+      ]
+    },
+    {
+      "symbol": "本表の利用可能炭水化物の値に付く*",
+      "meaning": "エネルギー計算に採用した成分項目を示す。推計値の一律マークではない。調理表にある脚注の*等とは文脈が異なる。",
+      "qualifier": "used_for_energy_calculation",
+      "source_ids": [
+        "MEXT_BODY"
+      ],
+      "locators": [
+        "PDF15・20–21・39頁"
+      ]
+    },
+    {
+      "symbol": "空欄・結合セル",
+      "meaning": "表レイアウトや項目構造を先に解釈する。空欄を数値0、Tr、未測定のどれかへ自動変換しない。",
+      "qualifier": "layout_or_unspecified",
+      "source_ids": [
+        "MEXT_TABLE"
+      ],
+      "locators": [
+        "6野菜類 ヘッダ1–12行、補助列R等"
+      ],
+      "inference": true
+    }
+  ],
+  "mass_semantics": {
+    "edible_basis": "食品全体または購入形態から、通常廃棄する部分を除いた可食部100g。廃棄率0%はその食品状態で廃棄部がない扱いであり、採取した全草が食べられる意味ではない。",
+    "refuse_basis": "食品全体または購入形態に対する廃棄部の質量割合。生・ゆでで既に除去済みの部分や材料の入口が異なる場合がある。",
+    "yield_definition": "重量変化率(%) = 調理後の同一試料質量 / 調理前の試料質量 × 100",
+    "weight_vs_nutrient": "重量変化率は栄養成分残存率ではない。100g対100gの成分比較だけで総量の減少率を計算しない。",
+    "worked_example": {
+      "example": "干しぜんまいを、表12と同じ材料・工程で扱うという仮定なら、20g × 630/100 = 126gが計算上の調理後質量。630%は元の6.3倍であり、630%増加とは表現しない。",
+      "is_inference": true,
+      "not_a_measured_household_yield": true,
+      "food_number": "06123"
+    },
+    "source_ids": [
+      "MEXT_BODY"
+    ],
+    "locators": [
+      "PDF14頁 (3)",
+      "PDF36–37頁 (c1)–(c5)",
+      "PDF39頁 表12注",
+      "PDF46頁 06123"
+    ]
+  },
+  "source_specific_caveats": [
+    {
+      "topic": "ツクシの終了処理",
+      "food_number": "06163",
+      "sources": [
+        {
+          "source_id": "MEXT_TABLE",
+          "locator": "6野菜類!BJ205",
+          "description": "水冷し、手搾りしたもの"
+        },
+        {
+          "source_id": "MEXT_BODY",
+          "locator": "PDF47頁 表12",
+          "description": "水冷→水切り"
+        }
+      ],
+      "resolution": "未解決。両者を別の原記述として保持し、具体的な終了処理への自動統合だけ保留。食品名・番号・ゆで状態の資料リンクは公開可。"
+    },
+    {
+      "topic": "水冷と水さらしの詳細度",
+      "food_numbers": [
+        "06121",
+        "06257",
+        "06325"
+      ],
+      "description": "Excel備考は水冷、表12工程は水さらしを記す。本文の表現を保存し、水さらしの時間や換水回数を補作しない。",
+      "source_ids": [
+        "MEXT_TABLE",
+        "MEXT_BODY"
+      ]
+    },
+    {
+      "topic": "DBの旧表番号を含む説明",
+      "description": "食品DB食品別留意点の一部は調理法を表16と呼ぶ。今回取得した2026年改訂ファイルでは該当表は第1章表12。数値や工程の引用位置は資料別に保存し、表番号だけで同一性を決めない。",
+      "source_ids": [
+        "MEXT_BODY",
+        "DB_06302",
+        "DB_06325"
+      ]
+    },
+    {
+      "topic": "アミノ酸の推計元",
+      "description": "DB06302のアミノ酸・可食部100g備考は06099しゅんぎく／生から推計、DB06325では06324生わらび／生から推計と記す。推計元はこの成分表区分に限定し、食品の全成分が同じ推計元とは書かない。アミノ酸編Excel全体は今回未読。",
+      "source_ids": [
+        "DB_06302",
+        "DB_06325"
+      ]
+    }
+  ],
+  "component_cell_examples": [
+    {
+      "evidence_id": "F01",
+      "food_number": "06301",
+      "component_code": "PROTCAA",
+      "component_name": "アミノ酸組成によるたんぱく質",
+      "reported_text": "(4.2)",
+      "numeric_magnitude_if_reported": 4.2,
+      "qualifier": "estimated_numeric",
+      "unit": "g",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!I392",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F01",
+      "food_number": "06301",
+      "component_code": "FATNLEA",
+      "component_name": "脂肪酸のトリアシルグリセロール当量",
+      "reported_text": "-",
+      "numeric_magnitude_if_reported": null,
+      "qualifier": "unavailable",
+      "unit": "g",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!K392",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F01",
+      "food_number": "06301",
+      "component_code": "CHOLE",
+      "component_name": "コレステロール",
+      "reported_text": "(0)",
+      "numeric_magnitude_if_reported": 0,
+      "qualifier": "estimated_zero",
+      "unit": "mg",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!L392",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F26",
+      "food_number": "06256",
+      "component_code": "FAT-",
+      "component_name": "脂質",
+      "reported_text": "0",
+      "numeric_magnitude_if_reported": 0,
+      "qualifier": "rounded_zero_or_not_detected",
+      "unit": "g",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!M328",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F26",
+      "food_number": "06256",
+      "component_code": "ID",
+      "component_name": "ヨウ素",
+      "reported_text": "Tr",
+      "numeric_magnitude_if_reported": null,
+      "qualifier": "trace",
+      "unit": "ug",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!AH328",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F02",
+      "food_number": "06163",
+      "component_code": "THIA",
+      "component_name": "ビタミンB1",
+      "reported_text": "Tr",
+      "numeric_magnitude_if_reported": null,
+      "qualifier": "trace",
+      "unit": "mg",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!AX205",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない"
+    },
+    {
+      "evidence_id": "F01",
+      "food_number": "06301",
+      "component_code": "CHOAVLDF-",
+      "component_name": "差引き法による利用可能炭水化物",
+      "reported_text": "1.9",
+      "numeric_magnitude_if_reported": 1.9,
+      "qualifier": "reported_numeric",
+      "unit": "g",
+      "basis": "可食部100g",
+      "source_id": "MEXT_TABLE",
+      "locator": "6野菜類!Q392",
+      "measurement_origin": "単独セルから分析・推計・計算の全由来を確定しない",
+      "energy_calculation_marker": {
+        "raw_marker": "*",
+        "locator": "6野菜類!R392",
+        "meaning": "エネルギー計算に用いた利用可能炭水化物の成分項目",
+        "source_id": "MEXT_BODY",
+        "definition_locator": "PDF15・20–21頁"
+      }
+    }
+  ],
+  "records": [
+    {
+      "evidence_id": "F01",
+      "knowledge_title": "ヨモギ",
+      "food_entry_count": 2,
+      "scientific_name_reference": {
+        "name_as_printed": "Artemisia indica var. maximowiczii",
+        "source_id": "DB_06302",
+        "source_food_number": "06302",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06301",
+          "food_group": "野菜類",
+          "official_food_name": "よもぎ　葉　生",
+          "material_family": "よもぎ",
+          "part_as_named": "葉",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "別名： もちぐさ、よもぎな\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B392",
+            "food_name_cell": "D392",
+            "refuse_cell": "E392",
+            "notes_cell": "BJ392"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06302",
+          "food_group": "野菜類",
+          "official_food_name": "よもぎ　葉　ゆで",
+          "material_family": "よもぎ",
+          "part_as_named": "葉",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "別名： もちぐさ、よもぎな\nゆでた後水冷し、手搾りしたもの\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B393",
+            "food_name_cell": "D393",
+            "refuse_cell": "E393",
+            "notes_cell": "BJ393"
+          },
+          "cooking_reference": {
+            "pdf_page": 50,
+            "weight_change_percent": 89,
+            "preparation_discard": [],
+            "post_cooking_discard": [],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水冷",
+              "手搾り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F01-composition-mapping",
+          "claim": "本文は春の若苗を草もちに利用する食文化を説明する。数値の食品名は「葉」で、餅・団子全体の分析値ではない。採集葉すべてや全ヨモギ属への測定値とも扱わない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06302"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 168頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F01-sample-origin",
+          "claim": "分析値・四訂成分表収載値を用い、ゆでには成分変化率も用いる。今回の本文から測定年・採集場所や各成分の分析由来を一律に特定できない。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 168頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "ヨモギは、葉の「生」と「ゆで」を分けた成分資料があります。草もちの食文化とあわせて、材料となる葉の資料を読むことができます。",
+      "unresolved": [
+        "食品名の葉について、全数値の試料が春の柔らかい葉のみとする明示までは確認していない",
+        "DB学名の別名・受容名の分類学的解決や既存アプリID照合は別作業",
+        "草もち、茶、乾燥粉末、精油へ06301/06302をそのまま適用しない"
+      ],
+      "proposed_csv_note": "F01の文科省記述に食品番号06301/06302と版を追加。茹で・水冷・手搾りは06302に限定し、餅・茶・粉末の数値にはしない。既存の食文化・香りの記録は維持。"
+    },
+    {
+      "evidence_id": "F02",
+      "knowledge_title": "ツクシ（スギナの胞子茎）",
+      "food_entry_count": 2,
+      "scientific_name_reference": {
+        "name_as_printed": "Equisetum arvense",
+        "source_id": "DB_06162",
+        "source_food_number": "06162",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06162",
+          "food_group": "野菜類",
+          "official_food_name": "つくし　胞子茎　生",
+          "material_family": "つくし",
+          "part_as_named": "胞子茎",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 15.0,
+          "official_notes": "廃棄部位： 基部及びはかま（葉鞘）",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B204",
+            "food_name_cell": "D204",
+            "refuse_cell": "E204",
+            "notes_cell": "BJ204"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06163",
+          "food_group": "野菜類",
+          "official_food_name": "つくし　胞子茎　ゆで",
+          "material_family": "つくし",
+          "part_as_named": "胞子茎",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "基部及びはかま（葉鞘）を除いたもの\nゆでた後水冷し、手搾りしたもの",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B205",
+            "food_name_cell": "D205",
+            "refuse_cell": "E205",
+            "notes_cell": "BJ205"
+          },
+          "cooking_reference": {
+            "pdf_page": 47,
+            "weight_change_percent": 86,
+            "preparation_discard": [
+              "基部",
+              "はかま"
+            ],
+            "post_cooking_discard": [],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水冷",
+              "水切り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し2倍",
+            "note": "本表Excel BJ205の一般成分備考は「水冷し、手搾り」。表12の「水切り」と終了処理の記載が一致しない。どちらかへの自動統合を保留する",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F02-composition-mapping",
+          "claim": "本文はスギナの胞子茎であると説明。基部とはかまを除く条件があり、緑の栄養茎やスギナ茶への値ではない。胞子の成熟度別の数値は収載名から区別できない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06162"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 150, 151頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F02-sample-origin",
+          "claim": "本文に自生品・促成栽培品の流通を記すが、採録値をすべて野生採集品の値とは断定できない。生は分析値・四訂成分表収載値、ゆでは分析値・成分変化率に基づく。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 150, 151頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "ツクシの成分資料は、スギナの胞子茎が対象です。基部やはかまを除いた材料として、「生」と「ゆで」が分けられています。",
+      "unresolved": [
+        "06163終了処理がExcel備考では手搾り、表12では水切り",
+        "胞子成熟度ごとの成分差、食味差、安全処理の定量条件はこの成分表からは決められない"
+      ],
+      "proposed_csv_note": "F02は06162/06163の2食品を対応させる。06163の終了処理の記載差を限定的な保留として追記し、ゆで食品の存在や既存の料理情報まで未確認に戻さない。"
+    },
+    {
+      "evidence_id": "F06",
+      "knowledge_title": "ノビル",
+      "food_entry_count": 1,
+      "scientific_name_reference": {
+        "name_as_printed": "Allium macrostemon",
+        "source_id": "DB_06232",
+        "source_food_number": "06232",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06232",
+          "food_group": "野菜類",
+          "official_food_name": "のびる　りん茎葉　生",
+          "material_family": "のびる",
+          "part_as_named": "りん茎葉",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 20.0,
+          "official_notes": "廃棄部位： 根\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B300",
+            "food_name_cell": "D300",
+            "refuse_cell": "E300",
+            "notes_cell": "BJ300"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F06-composition-mapping",
+          "claim": "公式英名もbulb and leavesと記す。りん茎と葉を含む食品で、球根だけの料理・球根のみを調べた官能研究とは試料範囲を分ける。今回読んだ本表には同名のゆで行を確認しない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06232"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 159頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F06-sample-origin",
+          "claim": "本文は山野に自生する野草と説明。成分値は分析値と四訂成分表収載値に基づく。りん茎と葉の混合比を今回の確認箇所から特定できない。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 159頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "ノビルには、りん茎と葉を合わせた材料の成分資料があります。球根だけを味わう料理の記録とは、対象の部位を分けて読むことができます。",
+      "unresolved": [
+        "りん茎と葉の混合比",
+        "球根のみ、葉のみ、加熱品への数値の代用は保留"
+      ],
+      "proposed_csv_note": "F06に06232「りん茎葉／生」を資料リンクとして追加。球根料理や保存鱗茎の味覚試験に成分値を直接結び付けない。"
+    },
+    {
+      "evidence_id": "F07",
+      "knowledge_title": "セリ",
+      "food_entry_count": 2,
+      "scientific_name_reference": {
+        "name_as_printed": "Oenanthe javanica",
+        "source_id": "DB_06117",
+        "source_food_number": "06117",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06117",
+          "food_group": "野菜類",
+          "official_food_name": "せり　茎葉　生",
+          "material_family": "せり",
+          "part_as_named": "茎葉",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 30.0,
+          "official_notes": "別名： かわな\n廃棄部位： 根及び株元\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B147",
+            "food_name_cell": "D147",
+            "refuse_cell": "E147",
+            "notes_cell": "BJ147"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06118",
+          "food_group": "野菜類",
+          "official_food_name": "せり　茎葉　ゆで",
+          "material_family": "せり",
+          "part_as_named": "茎葉",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 15.0,
+          "official_notes": "別名： かわな\n根を除いたもの\n廃棄部位： 株元\nゆでた後水冷し、手搾りしたもの\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B148",
+            "food_name_cell": "D148",
+            "refuse_cell": "E148",
+            "notes_cell": "BJ148"
+          },
+          "cooking_reference": {
+            "pdf_page": 45,
+            "weight_change_percent": 92,
+            "preparation_discard": [
+              "根"
+            ],
+            "post_cooking_discard": [
+              "株元"
+            ],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水冷",
+              "手搾り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F07-composition-mapping",
+          "claim": "本文は栽培品を試料としたと明記。対象は茎葉で、根を食べる地域料理の根の値ではない。生とゆででは廃棄の起点が異なり、30%と15%を同じ一株の減少率として差し引かない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06117"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 144頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F07-sample-origin",
+          "claim": "栽培品。生は分析値・四訂成分表収載値、ゆでは分析値・成分変化率に基づく。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 144頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "セリは、茎と葉を対象にした「生」と「ゆで」の成分資料があります。文科省の試料は栽培品で、根を使う料理とは材料の範囲が異なります。",
+      "unresolved": [
+        "採集した野生株そのものの測定値ではない",
+        "根を含む料理、調味した料理全体へのそのままの適用は保留"
+      ],
+      "proposed_csv_note": "F07に06117/06118、栽培品試料・茎葉の限定を追加。毒ゼリ誤認や野生採集時の既存注意を成分表で置き換えない。"
+    },
+    {
+      "evidence_id": "F17",
+      "knowledge_title": "コゴミ（クサソテツ）",
+      "food_entry_count": 1,
+      "scientific_name_reference": {
+        "name_as_printed": "Matteuccia struthiopteris",
+        "source_id": "DB_06083",
+        "source_food_number": "06083",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06083",
+          "food_group": "野菜類",
+          "official_food_name": "こごみ　若芽　生",
+          "material_family": "こごみ",
+          "part_as_named": "若芽",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "別名： くさそてつ、こごめ\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B106",
+            "food_name_cell": "D106",
+            "refuse_cell": "E106",
+            "notes_cell": "BJ106"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F17-composition-mapping",
+          "claim": "本文は食用シダのクサソテツの若芽、別名こごめ等と説明し、栽培品の分析値に基づくと明記。今回読んだ本表にはこごみのゆで行・乾燥行を確認しない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06083"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 139頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F17-sample-origin",
+          "claim": "栽培品の分析値に基づく。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 139頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "コゴミは、栽培したクサソテツの若芽を対象とした成分資料があります。乾燥した「くごみ」などの料理資料とは、材料の状態を分けて紹介できます。",
+      "unresolved": [
+        "乾燥くごみや加熱した料理への数値の代用は保留",
+        "食品名「生」は生食推奨ではなく、既存の生・加熱不足に関する注意と独立"
+      ],
+      "proposed_csv_note": "F17に06083「若芽／生」と栽培品試料の資料リンクを追加。乾燥品料理に流用せず、生食推奨にも変換しない。"
+    },
+    {
+      "evidence_id": "F24",
+      "knowledge_title": "ゼンマイ",
+      "food_entry_count": 4,
+      "scientific_name_reference": {
+        "name_as_printed": "Osmunda japonica",
+        "source_id": "DB_06122",
+        "source_food_number": "06122",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06120",
+          "food_group": "野菜類",
+          "official_food_name": "ぜんまい　生ぜんまい　若芽　生",
+          "material_family": "ぜんまい／生ぜんまい",
+          "part_as_named": "若芽",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 15.0,
+          "official_notes": "廃棄部位： 株元及び裸葉\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B150",
+            "food_name_cell": "D150",
+            "refuse_cell": "E150",
+            "notes_cell": "BJ150"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06121",
+          "food_group": "野菜類",
+          "official_food_name": "ぜんまい　生ぜんまい　若芽　ゆで",
+          "material_family": "ぜんまい／生ぜんまい",
+          "part_as_named": "若芽",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "株元及び裸葉を除いたもの\nゆでた後水冷し、水切りしたもの\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B151",
+            "food_name_cell": "D151",
+            "refuse_cell": "E151",
+            "notes_cell": "BJ151"
+          },
+          "cooking_reference": {
+            "pdf_page": 45,
+            "weight_change_percent": 100,
+            "preparation_discard": [
+              "株元",
+              "裸葉"
+            ],
+            "post_cooking_discard": [],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水さらし",
+              "水切り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06122",
+          "food_group": "野菜類",
+          "official_food_name": "ぜんまい　干しぜんまい　干し若芽　乾",
+          "material_family": "ぜんまい／干しぜんまい",
+          "part_as_named": "干し若芽",
+          "part_context": null,
+          "state_as_named": "乾",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B152",
+            "food_name_cell": "D152",
+            "refuse_cell": "E152",
+            "notes_cell": "BJ152"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06123",
+          "food_group": "野菜類",
+          "official_food_name": "ぜんまい　干しぜんまい　干し若芽　ゆで",
+          "material_family": "ぜんまい／干しぜんまい",
+          "part_as_named": "干し若芽",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B153",
+            "food_name_cell": "D153",
+            "refuse_cell": "E153",
+            "notes_cell": "BJ153"
+          },
+          "cooking_reference": {
+            "pdf_page": 46,
+            "weight_change_percent": 630,
+            "preparation_discard": [],
+            "post_cooking_discard": [],
+            "steps": [
+              "浸漬（12〜13時間）",
+              "水切り",
+              "ゆで",
+              "湯切り"
+            ],
+            "shape": "そのまま",
+            "water": "浸漬15倍・ゆで25倍（表12の食品質量基準）",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F24-composition-mapping",
+          "claim": "生ぜんまいと干しぜんまいは材料系列が別。本文の干しぜんまいは、ゆで・あく抜き後の乾燥品である。生ぜんまい／ゆでの「生ぜんまい」は材料名であり、最終状態はゆで。干し若芽／乾の英名dried, rawも未加工の生若芽を意味するとは読まない。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06122"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 145頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F24-sample-origin",
+          "claim": "生・乾は分析値と四訂成分表収載値、ゆでは分析値と成分変化率に基づく。本文は採集品と栽培品の流通を説明するが、個別値ごとの採集・栽培比率は今回未確認。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 145頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "ゼンマイは、生ぜんまいと、下処理して干した若芽で成分資料が分かれます。干しゼンマイを戻して料理するときは、干したままの材料と、戻してゆでた材料を選び分けられます。",
+      "unresolved": [
+        "あく抜きの詳細時間・薬剤・安全性の定量基準は成分表だけでは決まらない",
+        "料理資料の乾燥品が食品表の加工状態に一致するかは料理単位で確認",
+        "生若芽と戻した乾燥品は相互に代用しない"
+      ],
+      "proposed_csv_note": "F24は06122/06123を既存の乾燥品料理の参照候補とし、06120/06121を別系列として保存。食品表の加工状態と料理の材料が一致した場合にだけ成分値を結ぶ。"
+    },
+    {
+      "evidence_id": "F26",
+      "knowledge_title": "フキ・フキノトウ",
+      "food_entry_count": 4,
+      "scientific_name_reference": {
+        "name_as_printed": "Petasites japonicus",
+        "source_id": "DB_06256",
+        "source_food_number": "06256",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06256",
+          "food_group": "野菜類",
+          "official_food_name": "（ふき類）　ふき　葉柄　生",
+          "material_family": "（ふき類）／ふき",
+          "part_as_named": "葉柄",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 40.0,
+          "official_notes": "廃棄部位： 葉、表皮及び葉柄基部\n硝酸イオン： 0.2 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B328",
+            "food_name_cell": "D328",
+            "refuse_cell": "E328",
+            "notes_cell": "BJ328"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06257",
+          "food_group": "野菜類",
+          "official_food_name": "（ふき類）　ふき　葉柄　ゆで",
+          "material_family": "（ふき類）／ふき",
+          "part_as_named": "葉柄",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 10.0,
+          "official_notes": "葉及び葉柄基部を除いたもの\nゆでた後水冷し、水切りしたもの\n廃棄部位： 表皮\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B329",
+            "food_name_cell": "D329",
+            "refuse_cell": "E329",
+            "notes_cell": "BJ329"
+          },
+          "cooking_reference": {
+            "pdf_page": 48,
+            "weight_change_percent": 98,
+            "preparation_discard": [
+              "葉",
+              "葉柄基部"
+            ],
+            "post_cooking_discard": [
+              "表皮"
+            ],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水さらし",
+              "水切り"
+            ],
+            "shape": "長さ約20cm",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06258",
+          "food_group": "野菜類",
+          "official_food_name": "（ふき類）　ふきのとう　花序　生",
+          "material_family": "（ふき類）／ふきのとう",
+          "part_as_named": "花序",
+          "part_context": null,
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 2.0,
+          "official_notes": "廃棄部位： 花茎\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B330",
+            "food_name_cell": "D330",
+            "refuse_cell": "E330",
+            "notes_cell": "BJ330"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06259",
+          "food_group": "野菜類",
+          "official_food_name": "（ふき類）　ふきのとう　花序　ゆで",
+          "material_family": "（ふき類）／ふきのとう",
+          "part_as_named": "花序",
+          "part_context": null,
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "花茎を除いたもの\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B331",
+            "food_name_cell": "D331",
+            "refuse_cell": "E331",
+            "notes_cell": "BJ331"
+          },
+          "cooking_reference": {
+            "pdf_page": 48,
+            "weight_change_percent": 140,
+            "preparation_discard": [
+              "花茎"
+            ],
+            "post_cooking_discard": [],
+            "steps": [
+              "ゆで",
+              "湯切り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F26-composition-mapping",
+          "claim": "本文はふきのとうをふきの花序と説明する。葉柄と花序で4食品に分ける。ふき／生の廃棄部位は葉・表皮・葉柄基部、ゆでは葉・葉柄基部除去済みで表皮を廃棄。40%と10%は異なる材料状態を基準とする。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06256"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 162, 163頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F26-sample-origin",
+          "claim": "本文は自生と選抜された栽培種を説明。生は分析値・四訂成分表収載値、ゆでは分析値・成分変化率に基づく。各数値の栽培種・自生株構成比は未特定。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 162, 163頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "フキの葉柄とフキノトウの花序には、それぞれ「生」と「ゆで」の成分資料があります。同じ植物でも、食べる部分を選び分けて知ることができます。",
+      "unresolved": [
+        "花序の食品名だけで開花前後の細かな段階は特定しない",
+        "葉柄の官能評価を花序へ転用しない",
+        "表12のゆで工程をPA低減の十分条件や毒素ゼロの証明に使わない"
+      ],
+      "proposed_csv_note": "F26に葉柄06256/06257、花序06258/06259の対応を追加。既存の味・処理・PA資料は部位別のまま保持する。"
+    },
+    {
+      "evidence_id": "F27",
+      "knowledge_title": "ワラビ",
+      "food_entry_count": 3,
+      "scientific_name_reference": {
+        "name_as_printed": "Pteridium aquilinum",
+        "source_id": "DB_06325",
+        "source_food_number": "06325",
+        "assertion_scope": "この食品DBページに掲載された学名。分類学的受容名、異名関係、アプリの分類IDへの一致を新たに確定した意味ではない",
+        "app_taxon_id": null,
+        "app_mapping_status": "not_resolved_in_this_task"
+      },
+      "foods": [
+        {
+          "food_number": "06324",
+          "food_group": "野菜類",
+          "official_food_name": "わらび　生わらび　生",
+          "material_family": "わらび／生わらび",
+          "part_as_named": null,
+          "part_context": "DB06325の英名fiddleheadsによる若芽の文脈。和文正式名の空欄を根茎などで補完しない",
+          "state_as_named": "生",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 6.0,
+          "official_notes": "廃棄部位： 基部\n硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B418",
+            "food_name_cell": "D418",
+            "refuse_cell": "E418",
+            "notes_cell": "BJ418"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06325",
+          "food_group": "野菜類",
+          "official_food_name": "わらび　生わらび　ゆで",
+          "material_family": "わらび／生わらび",
+          "part_as_named": null,
+          "part_context": "DB06325の英名fiddleheadsによる若芽の文脈。和文正式名の空欄を根茎などで補完しない",
+          "state_as_named": "ゆで",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "基部を除いたもの\nゆでた後水冷し、水切りしたもの\n硝酸イオン： 0 g",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B419",
+            "food_name_cell": "D419",
+            "refuse_cell": "E419",
+            "notes_cell": "BJ419"
+          },
+          "cooking_reference": {
+            "pdf_page": 50,
+            "weight_change_percent": 110,
+            "preparation_discard": [
+              "基部"
+            ],
+            "post_cooking_discard": [],
+            "steps": [
+              "ゆで",
+              "湯切り",
+              "水さらし",
+              "水切り"
+            ],
+            "shape": "そのまま",
+            "water": "食品質量に対し5倍",
+            "source_id": "MEXT_BODY",
+            "locator": "第1章 表12 調理方法の概要および重量変化率表",
+            "interpretation": "成分表試料の調理条件。安全処理基準、実際の家庭料理の保証歩留まり、栄養成分残存率ではない",
+            "recipe_publication_status": "sample_method_reference_only"
+          },
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        },
+        {
+          "food_number": "06326",
+          "food_group": "野菜類",
+          "official_food_name": "わらび　干しわらび　乾",
+          "material_family": "わらび／干しわらび",
+          "part_as_named": null,
+          "part_context": "DB06325の英名fiddleheadsによる若芽の文脈。和文正式名の空欄を根茎などで補完しない",
+          "state_as_named": "乾",
+          "raw_state_is_raw_eating_recommendation": false,
+          "edible_basis": {
+            "mass": 100,
+            "unit": "g",
+            "basis": "可食部",
+            "source_id": "MEXT_BODY",
+            "locator": "PDF14頁 (3) 廃棄率及び可食部"
+          },
+          "refuse_percent": 0.0,
+          "official_notes": "硝酸イオン： Tr",
+          "cell_locator": {
+            "source_id": "MEXT_TABLE",
+            "sheet": "6野菜類",
+            "food_number_cell": "B420",
+            "food_name_cell": "D420",
+            "refuse_cell": "E420",
+            "notes_cell": "BJ420"
+          },
+          "cooking_reference": null,
+          "publication_scope": "食品表の資料対応として掲載可。写真個体の同定・食用評価・安全処理の結論を与えない"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "F27-composition-mapping",
+          "claim": "和文の正式食品名は部位を独立に明記しない。DB06325の英名fiddleheadsは若芽の文脈を示す。根茎・わらび粉へ接続しない。本文の干しわらびはゆで・あく抜き後の乾燥品で、中国産試料を用いたと説明する。",
+          "source_ids": [
+            "MEXT_TABLE",
+            "MEXT_BODY",
+            "DB_06325"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 6野菜類 PDF 171頁"
+          ],
+          "adoption": "publish_with_scope"
+        },
+        {
+          "claim_id": "F27-sample-origin",
+          "claim": "生は分析値・四訂成分表収載値、ゆでは分析値・四訂成分表収載値・成分変化率。干しわらび／乾は中国産試料の分析値および四訂成分表収載値。",
+          "source_ids": [
+            "MEXT_BODY"
+          ],
+          "locators": [
+            "第3章 食品群別留意点 PDF 171頁"
+          ],
+          "adoption": "publish_with_scope"
+        }
+      ],
+      "publishable_copy": "ワラビには、生わらびの系列と、下処理して干したワラビの成分資料があります。若芽の料理と、根茎から作るわらび粉を分けて調べることができます。",
+      "unresolved": [
+        "DB学名はPteridium aquilinumで、亜種や現在の分類整理への自動対応はしない",
+        "干しワラビの国内野生採集品そのものの値ではない",
+        "今回読んだ本表に干しわらび／ゆで行を確認しない",
+        "成分表のゆで・水さらし工程はプタキロサイドが十分低減したことの保証ではない"
+      ],
+      "proposed_csv_note": "F27に06324/06325/06326を別状態として追加。干しワラビは中国産試料を含む資料条件を保存し、あく抜き後も完全にはなくならないという既存食品安全情報を保持。"
+    }
+  ],
+  "adoption_examples": [
+    {
+      "status": "採用可",
+      "example": "ヨモギのページに「葉・ゆで／06302／可食部100g／八訂増補2023年」の資料カードを付け、原値の括弧や単位を保つ。"
+    },
+    {
+      "status": "採用可",
+      "example": "ゼンマイの材料を「生ぜんまい」「干しぜんまい」に分け、調理後の行を別に選べる資料ナビゲーションにする。"
+    },
+    {
+      "status": "限定して採用可",
+      "example": "コゴミの既存の食文化に06083の栽培品・若芽の成分資料を添える。乾燥料理の成分値欄は未対応でも食文化本文を公開できる。"
+    },
+    {
+      "status": "保留",
+      "example": "ツクシの06163を、手搾りか水切りかを決めた具体的レシピの成分計算に自動接続する。記載差が解消するまでは資料行の参照にとどめる。"
+    },
+    {
+      "status": "根拠なし",
+      "example": "食品表で生と書いてあるので、その場で撮影した植物を生で食べられると判定する。"
+    }
+  ],
+  "source_attribution": "出典：日本食品標準成分表（八訂）増補2023年（文部科学省）。2026年3月27日正誤表対応資料を2026年12月8日に確認。",
+  "publication_permission": "文科省は食品成分データの自由利用と出典表示を案内。通常の限定的な資料対応の掲載に、追加の専門家承認を一律要件にしない。",
+  "sources": [
+    {
+      "id": "MEXT_LANDING",
+      "title": "日本食品標準成分表（八訂）増補2023年",
+      "url": "https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html",
+      "accessed_scope": "本文、電子書籍・本表Excel・正誤表へのリンクを確認",
+      "source_date": "2023-04; errata 2026-03-27",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "MEXT_BODY",
+      "title": "日本食品標準成分表（八訂）増補2023年 電子書籍（第2章を除く）",
+      "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_0001.pdf",
+      "accessed_scope": "451頁のPDFを取得。対象箇所のテキストを読み、記号定義PDF33頁、表12のPDF45–48・50頁は画像も確認。全頁精読ではない",
+      "source_date": "2023; linked file revision 2026-03-27",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08",
+      "retrieved_bytes": 5267334,
+      "sha256": "d1196cc8fc5ddab1faa5e4a2b4ef9ed2ccc2ea333c9994ee79d9a49f2628f116"
+    },
+    {
+      "id": "MEXT_TABLE",
+      "title": "日本食品標準成分表（八訂）増補2023年 第2章（データ）",
+      "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_02.xlsx",
+      "accessed_scope": "Excelを取得しopenpyxlで実読。6野菜類のヘッダ・全食品名を照合し、対象19行の食品番号、食品名、廃棄率、備考を読んだ。数値の例は指定セルのみ採録",
+      "source_date": "worksheet update 2026-03-27",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08",
+      "retrieved_bytes": 1973402,
+      "sha256": "0d5a77077dd6cd91cbc2e6e317b8b218a38728c409eed452f1c10635a0d3099c"
+    },
+    {
+      "id": "MEXT_ERRATA",
+      "title": "令和8年3月27日付正誤表",
+      "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_16.xlsx",
+      "accessed_scope": "Excelの全10シートのセルを機械走査し、対象植物名および19食品番号の直接記載を照合。対象番号の該当なし。記号修正等の一般例も実読。対象外の全訂正内容を精査した意味ではない",
+      "source_date": "2026-03-27",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08",
+      "retrieved_bytes": 68693,
+      "sha256": "fb61037c7f66af0db1fb0729977913a629bc17097bc3ff7bf75217f9110acabb"
+    },
+    {
+      "id": "MEXT_QA",
+      "title": "日本食品標準成分表に関するQ&A（令和8年3月）",
+      "url": "https://www.mext.go.jp/content/20230428-mxt_kagsei-index_020.pdf",
+      "accessed_scope": "PDF本文の表紙日付、Q1-8・Q1-11・Q5-2・Q5-3など関連箇所を確認。URL中20230428を発行日と扱わない",
+      "source_date": "2026-03",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08",
+      "retrieved_bytes": 233409,
+      "sha256": "fff2cd3d2c0340adb5bfcb27a0aceb0d779c767d42aaadb73094a093c569a4ae"
+    },
+    {
+      "id": "MEXT_HISTORY",
+      "title": "日本食品標準成分表2020年版（八訂）からの公表履歴、今後の収載予定",
+      "url": "https://www.mext.go.jp/a_menu/syokuhinseibun/mext_02092.html",
+      "accessed_scope": "現行の公表履歴と更新予定欄を確認。閲覧時点で更新予定の収載値（案）等なし",
+      "source_date": null,
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "MEXT_REUSE",
+      "title": "日本食品標準成分表・資源に関する取組",
+      "url": "https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm",
+      "accessed_scope": "可食部100g、食品成分データの二次利用・出典表示の説明を確認",
+      "source_date": null,
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "FOODDB_HOME",
+      "title": "食品成分データベース",
+      "url": "https://fooddb.mext.go.jp/",
+      "accessed_scope": "最終更新日と八訂増補2023年・2026年正誤表対応の表示を確認",
+      "source_date": "last updated 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "FOODDB_HISTORY",
+      "title": "食品成分データベース 更新履歴",
+      "url": "https://fooddb.mext.go.jp/history.pl",
+      "accessed_scope": "2026-06-09に2026-03-27正誤表対応、2023-08-16に増補2023年対応と確認",
+      "source_date": "last listed update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06302",
+      "title": "食品成分データベース 食品番号06302",
+      "url": "https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=6_06302_7",
+      "accessed_scope": "食品番号・学名・一般成分備考・アミノ酸可食部100gの推計元・食品別留意点・調理方法を実読",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06162",
+      "title": "食品成分データベース 食品番号06162",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06162_7",
+      "accessed_scope": "食品名・英名fertile shoot・学名・廃棄率を実読。06163のfoodInfoページは取得できず、同食品の備考は公式Excelで確認",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06232",
+      "title": "食品成分データベース 食品番号06232",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06232_7",
+      "accessed_scope": "食品名・英名bulb and leaves・学名・廃棄率を実読",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06117",
+      "title": "食品成分データベース 食品番号06117",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06117_7&MODE=0",
+      "accessed_scope": "食品名・英名stems and leaves・学名・廃棄率を実読",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06083",
+      "title": "食品成分データベース 食品番号06083",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06083_7",
+      "accessed_scope": "食品名・英名fiddlehead・学名・廃棄率を実読",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06122",
+      "title": "食品成分データベース 食品番号06122",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06122_7",
+      "accessed_scope": "食品名・英名fiddleheads, dried, raw・学名・廃棄率を実読。英名rawから未加工の生山菜と解釈しない",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06256",
+      "title": "食品成分データベース 食品番号06256",
+      "url": "https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=6_06256_7",
+      "accessed_scope": "食品名・学名・備考・食品別留意点を実読。ふきのとうはふきの花序という本文説明も確認",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "DB_06325",
+      "title": "食品成分データベース 食品番号06325",
+      "url": "https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=6_06325_7",
+      "accessed_scope": "食品名・英名fiddleheads・学名・一般成分備考・アミノ酸可食部100gの推計元・食品別留意点・調理方法を実読",
+      "source_date": "page identifies 八訂増補2023年; database update 2026-06-09",
+      "publisher": "文部科学省",
+      "source_family": "MEXT_STFC",
+      "accessed_on": "2026-12-08"
+    }
+  ],
+  "integration_note": {
+    "destination": "docs/wild-food-knowledge/research",
+    "food_number_mapping": "この研究JSONと設計第6章で引き継ぐ。",
+    "composition_csv_proposals_applied": false,
+    "runtime_changed": false
+  }
+}
