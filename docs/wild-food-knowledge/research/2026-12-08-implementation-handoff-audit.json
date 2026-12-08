@@ -1,0 +1,763 @@
+{
+  "schema_version": "1.0",
+  "id": "implementation-handoff-audit",
+  "date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+  "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "scope": "General book, catalog index, candidate reading, detail context, persistence, consent and implementation entry point. Focused static audit; not a full repeat of the b63d3eb code audit.",
+  "status": {
+    "read_only": true,
+    "repository_files_modified": false,
+    "app_ui_exercised": false,
+    "tests_executed": false,
+    "identification_accuracy_measured": false,
+    "runtime_feature_implemented": false,
+    "new_external_food_facts_verified": false
+  },
+  "counts": {
+    "catalog_cards": 150,
+    "wild_card_ids": 79,
+    "herb_card_ids": 71,
+    "distinct_latin_strings": 149,
+    "research_csv_rows": 51,
+    "counts_are_not_food_coverage": true
+  },
+  "entry_point_recommendation": {
+    "entry": "AI_IMPLEMENTATION_PROMPT.md -> IMPLEMENTATION_HANDOFF.md -> selected task code and relevant design chapter -> relevant research records",
+    "canonical_policy": "README and current design chapters retain domain definitions; handoff dispatches implementation instead of repeating every definition.",
+    "read_only_findings_vs_future_work": true,
+    "previous_audit_base": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657"
+  },
+  "findings": [
+    {
+      "id": "HA-F01",
+      "title": "未発見・図鑑外の一般知識を読む入口は既にある",
+      "observed": "app/book/plants.tsx は発見状態や AI 同意を要求せず、profile を /plant/[id]、reading を /read/[id] へ送る。findPlantsInFieldBook は catalog profile と図鑑外 FIELD_READINGS を統合する。収集図鑑 zukan の未発見項目は別経路でヒントを開く。",
+      "implication": "ブックを再利用し、収集図鑑の全ロック撤去や第二の植物カタログを前提にしない。",
+      "source_ids": [
+        "HA-C01",
+        "HA-C02",
+        "HA-C05",
+        "HA-C06",
+        "HA-C23"
+      ]
+    },
+    {
+      "id": "HA-F02",
+      "title": "本文検索と根拠付きの味の絞込みは別の契約",
+      "observed": "searchFieldReadings は本文、材料、参照資料のラベル等を文字として検索する。findPlantsInFieldBook は名前・別名・学名を正規化し、ほとけのざで p023 と p068 を返す。現行検索は公開された同じ材料・料理の味の主張を関係照合する検索ではない。",
+      "implication": "通常検索は維持する。味フィルターは materialId/preparationId/claimId の整合する結果に限定し、別料理の語、引用資料名、否定文だけで候補を採用しない。未収載は食べられないという判定にしない。",
+      "source_ids": [
+        "HA-C02",
+        "HA-C03",
+        "HA-C04",
+        "HA-C23",
+        "HA-C24"
+      ]
+    },
+    {
+      "id": "HA-F03",
+      "title": "植物詳細の既定文脈は今回の候補ではなく最新の保存済み観察",
+      "observed": "app/plant/[id].tsx のルート引数は id のみ。用途ゲート・入手経路は plantScans[0] = latestScan に基づき、写真も過去の一致記録から選ばれる。候補モーダルの図鑑外記事リンクも観察文脈を渡していない。",
+      "implication": "候補由来の読書リンクを追加する際、一般知識の対象、今回選択中の候補、保存済み観察を明示して分ける。未保存の今回の候補の事実として過去の sourceOrigin/画像/確認状態を流用しない。これは新規接続時の静的設計リスクであり、実機で再現した不具合という意味ではない。",
+      "source_ids": [
+        "HA-C07",
+        "HA-C09"
+      ]
+    },
+    {
+      "id": "HA-F04",
+      "title": "読む・材料を選ぶ・観察を保存する・送信同意をする行為を分ける",
+      "observed": "scan.tsx saveObservation は写真1枚の永続化、recordObservation、発見/XP 更新、撮影下書きのクリア、詳細への遷移を行う。外部分類群は未特定記録の note 文字列に保存される。一般ブックは送信同意を要求しない。AI_CONSENT_VERSION は2で、旧版の同意は sanitizer により無効化される。",
+      "implication": "候補を読む callback を保存 callback から独立させる。ブックで選んだ若葉等は読書の絞込みに留め、写真の観察事実やユーザーの同意へ昇格させない。読書位置としおりの通常保存は維持できる。",
+      "source_ids": [
+        "HA-C08",
+        "HA-C09",
+        "HA-C10",
+        "HA-C11",
+        "HA-C12",
+        "HA-C20",
+        "HA-C21",
+        "HA-C26",
+        "HA-C27",
+        "HA-C28"
+      ]
+    },
+    {
+      "id": "HA-F05",
+      "title": "食知識の型は存在するが、公開条件と画面への接続は実装されていない",
+      "observed": "KnowledgeClaim/SourceRefV2 は型と基礎 validator として存在する。現在の validator は参照先実在、主張と材料の適合、公開状態などの関係を完結して検証しない。src/app の非テストを検索した範囲で新食知識の runtime consumer はない。現行 food use は GREEN に限定され、gate2 に専門家確認を必要とし、sourceRefValidation は .go.jp/.lg.jp のみを受理する。CI の語句禁止と記事 note 文言テストも残る。",
+      "implication": "最初の食知識表示と同時に関係を照合する小さな公開用変換関数を追加し、変更対象の旧テストを意味のテストへ更新する。新機能を開くために expert_verified を捏造しない。古いゲンノショウコ等の法律断定や検索要約を新しい確定根拠へ移植しない。",
+      "source_ids": [
+        "HA-C13",
+        "HA-C14",
+        "HA-C15",
+        "HA-C16",
+        "HA-C17",
+        "HA-C18",
+        "HA-C24",
+        "HA-C25",
+        "HA-C31"
+      ]
+    },
+    {
+      "id": "HA-F06",
+      "title": "150カタログ項目と調査51行は同じ単位でない",
+      "observed": "PLANTS は150カード、p79/h71、学名文字列は149種類。p005 と p009 は同じ学名だが栄養茎と胞子茎の別カードで、既存テストも写真・形態の差を保持する。調査 CSV は51行で実行時へ直接取り込まれていない。F02 は p009 の胞子茎に接続する条件、F33 は既存 ID がない条件を明記する。",
+      "implication": "51/150 を食用対応率と呼ばない。taxon/material/料理/claim/reading の関係を明示し、図鑑外の記事は仮の plantId なしで公開する。未解決の接続だけ保留し、一般記事や別材料の公開を止めない。",
+      "source_ids": [
+        "HA-C02",
+        "HA-C10",
+        "HA-C11",
+        "HA-C12",
+        "HA-C22",
+        "HA-C23",
+        "HA-R01"
+      ]
+    }
+  ],
+  "work_items": [
+    {
+      "id": "HA-W01",
+      "priority": 1,
+      "title": "少数の食知識を既存ブックで読む縦の実装",
+      "depends_on": [],
+      "scope": "2〜3個の材料・料理を選び、出典→原子的な主張→材料/料理の接続→公開用表示→既存ブック/植物詳細をつなぐ。最初の構造例は F02 の胞子茎と栄養茎の区別、F33 の図鑑外記事など。選択対象は資料内容に応じて変更できる。",
+      "code_sources": [
+        "HA-C01",
+        "HA-C02",
+        "HA-C04",
+        "HA-C05",
+        "HA-C07",
+        "HA-C13",
+        "HA-C14",
+        "HA-C15",
+        "HA-C16",
+        "HA-C17",
+        "HA-C18"
+      ],
+      "design": [
+        "01",
+        "02",
+        "04",
+        "05",
+        "06"
+      ],
+      "completion_evidence": [
+        "AI同意なし・未観察でも根拠付きの食文化/味カードと原資料の該当箇所を読める",
+        "同じ学名の別部位へ味や料理を転記しない",
+        "未解決の claim は局所保留し、公開可能な別 claim は残る",
+        "読書だけでは発見/XP/観察/AI同意を変更しない（読書位置・しおりは別）",
+        "旧 gate/ドメイン/語句テストのうち当該機能と矛盾するものを、境界が壊れる場合に落ちるテストへ変更"
+      ],
+      "existing_test_sources": [
+        "HA-C23",
+        "HA-C24",
+        "HA-C25",
+        "HA-C31"
+      ],
+      "ai_discretion": "既存 FieldReading への追加、共通カード部品、typed sidecar、型の optional 拡張、少数レコードの格納形式、claims の projection 関数の名前を選べる。新サービスや DB は不要。",
+      "localized_hold": "学名対応や材料範囲が未確定の claim の自動結合だけ保留。51行全部・画像API・新評価データ・専門家承認を待たない。"
+    },
+    {
+      "id": "HA-W02",
+      "priority": 2,
+      "title": "検索と候補からの読書を文脈付きで往復させる",
+      "depends_on": [
+        "HA-W01"
+      ],
+      "scope": "既存索引と通常検索を活かし、名称候補、材料を指定した味検索、カメラ候補の保存前読書、ブックへの復帰を実装する。selectedCandidateId と draft/observation の識別子、一般 knowledge context を取り違えない。",
+      "code_sources": [
+        "HA-C01",
+        "HA-C02",
+        "HA-C03",
+        "HA-C04",
+        "HA-C07",
+        "HA-C08",
+        "HA-C09",
+        "HA-C19"
+      ],
+      "design": [
+        "01",
+        "03",
+        "04",
+        "07"
+      ],
+      "completion_evidence": [
+        "ほとけのざは複数候補を示し、自動的に一方の料理へ決めない",
+        "低苦味等のフィルターは同一 material/preparation の公開 claim に基づく。通常全文検索のヒットと区別される",
+        "候補を切り替えて開いた記事は最新選択の対象を示すが同定確定とは表示しない",
+        "同じ植物の古い記録を事前に作っても、今回の未保存写真にその記録の入手経路を当てない",
+        "読む→戻るで写真下書き/選択候補/必要な注意が残り、保存・画像再送を勝手に行わない",
+        "図鑑外候補/属科止まり/ゼロ件には材料や食可否を仮に埋めない"
+      ],
+      "existing_test_sources": [
+        "HA-C23",
+        "HA-C24",
+        "HA-C26",
+        "HA-C27"
+      ],
+      "ai_discretion": "ルート引数、短命の context store、draft token の方式を選べる。画像データ自体を URL に載せない。戻る方式はナビゲーション実測で選ぶ。",
+      "localized_hold": "外部分類群と特定食材の確実な対応がない場合は一般検索/資料閲覧に留め、その結合だけ未解決にする。"
+    },
+    {
+      "id": "HA-W03",
+      "priority": 3,
+      "title": "観察に文脈を残す場合だけ保存形式を拡張する",
+      "depends_on": [
+        "HA-W02"
+      ],
+      "conditional": true,
+      "scope": "後日の候補再開や同じ写真群の再評価を提供する場合に限り、必要な構造化 taxon/rank/material choice provenance/review snapshot/photo references を設計する。初期の静的ブックには不要。",
+      "code_sources": [
+        "HA-C08",
+        "HA-C10",
+        "HA-C11",
+        "HA-C12",
+        "HA-C19"
+      ],
+      "design": [
+        "03",
+        "04",
+        "06"
+      ],
+      "completion_evidence": [
+        "新旧データの読込と sanitizer、削除、リセット、XP を確認する",
+        "過去の note 文字列から taxon ID・成熟段階・確認済み状態を推測しない",
+        "読書用材料選択と、ユーザーの観察メモ/写真由来の情報は由来が区別される",
+        "1枚だけ保存を維持するなら現行表示を保ち、全5枚で再評価できると表現しない",
+        "複数枚保存に変える場合は全参照の所有/失敗時 cleanup/削除を一緒に扱う"
+      ],
+      "existing_test_sources": [
+        "HA-C26",
+        "HA-C28",
+        "HA-C29",
+        "HA-C30"
+      ],
+      "ai_discretion": "現行の1枚保存を維持したまま読書を公開できる。複数枚保存と taxonomy snapshot は必要な利用体験が出た単位で追加できる。",
+      "localized_hold": "過去記録に存在しない判定写真やレビュー結果は unavailable とする。既存記録全体を無効にしない。"
+    },
+    {
+      "id": "HA-W04",
+      "priority": 4,
+      "title": "同定と追加撮影の評価を読書の公開と並行して進める",
+      "depends_on": [],
+      "scope": "第3/6章と既存カメラ調査の入力・撮影単位・由来を使い、現行の識別/品質/危険候補維持を評価する。今回の監査はサーバー判定全体の再監査ではないため、以前の写真監査と今回の専門担当の結果を併読する。",
+      "code_sources": [
+        "HA-C08",
+        "HA-C09",
+        "HA-C19",
+        "HA-C20",
+        "HA-C21",
+        "HA-C26",
+        "HA-C27"
+      ],
+      "design": [
+        "03",
+        "04",
+        "06"
+      ],
+      "completion_evidence": [
+        "机上の候補数・データセット枚数と実測の識別性能を分ける",
+        "見えていない特徴やユーザーの部位ラベルを確認済み証拠へ変換しない",
+        "候補選択後も関連する危険候補の文脈を失わない",
+        "変更した経路の評価結果と未計測の範囲を記録する"
+      ],
+      "existing_test_sources": [
+        "HA-C26",
+        "HA-C27"
+      ],
+      "ai_discretion": "候補生成を変えない読書機能を先に出せる。検証対象に必要な少数評価ケースから始め、根拠のない閾値や精度を固定しない。",
+      "localized_hold": "測定できない層だけ精度主張を保留し、既存の一般ブックを停止しない。"
+    },
+    {
+      "id": "HA-W05",
+      "priority": 5,
+      "title": "材料単位で収載を増やし更新・撤回を局所化する",
+      "depends_on": [
+        "HA-W01"
+      ],
+      "scope": "51行を材料・料理・主張・出典へ順に移す。収載、部分収載、未接続、対象外の状態を区別し、元資料の訂正が関係するカード/検索索引へ伝わるようにする。",
+      "code_sources": [
+        "HA-C02",
+        "HA-C04",
+        "HA-C05",
+        "HA-C13",
+        "HA-C14",
+        "HA-R01"
+      ],
+      "design": [
+        "02",
+        "04",
+        "05",
+        "06"
+      ],
+      "completion_evidence": [
+        "1出典の重複転載を複数の独立根拠に数えない",
+        "味の撤回は該当材料/料理/検索結果だけへ伝わる",
+        "参照切れは未収載または更新確認中として表示し、食不可へ変換しない",
+        "カタログ項目数、原資料数、材料数、公開 claim 数、外部分類群の接続数を別に集計する"
+      ],
+      "existing_test_sources": [
+        "HA-C23",
+        "HA-C24",
+        "HA-C31"
+      ],
+      "ai_discretion": "初期は同梱データと version ID、手動で実行できる検証でよい。専用バックエンド・自動収集・全件移行を最初の依存にしない。",
+      "localized_hold": "更新不能な source/claim/mapping だけ保留し、無関係な記事を維持する。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "HA-C01",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/book/plants.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/book/plants.tsx",
+      "symbols": [
+        "PlantIndexScreen"
+      ],
+      "sha256": "538b7aeb84694401c15a9866ad71d0a9fe876675f1460d7c9f7b28dd760e2e1c",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C02",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/plantFieldProfiles.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/plantFieldProfiles.ts",
+      "symbols": [
+        "findPlantsInFieldBook",
+        "getPlantFieldProfile"
+      ],
+      "sha256": "832f464fd158e537f7b363e1141e61664ab3549b57c637ddbed9e1bc73aa745e",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C03",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/(tabs)/guide.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/(tabs)/guide.tsx",
+      "symbols": [
+        "GuideScreen"
+      ],
+      "sha256": "4d1073878255aa55b2165a7bc1ad1fdff87b3fc36724bc01ae56742ef1308ddf",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C04",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/fieldGuide.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/fieldGuide.ts",
+      "symbols": [
+        "searchFieldReadings",
+        "indexReadingSections",
+        "FieldReading"
+      ],
+      "sha256": "547d43aa8d9a8096672a1534fc1c7271162321e5fc354133e38f1b6d9f599f69",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C05",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/read/[id].tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/read/[id].tsx",
+      "symbols": [
+        "ReadingScreen",
+        "ReadingArticle",
+        "generateStaticParams"
+      ],
+      "sha256": "6a69a5a7a51d3791c11df483e97f0699eb4cd4b718ea37ccb781df7b49e77963",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C06",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/(tabs)/zukan.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/(tabs)/zukan.tsx",
+      "symbols": [
+        "handlePlantPress"
+      ],
+      "sha256": "f92400db6a9646dfd9e6d3add2aa0bf33fcdb5ef02facf20864faef83d9184d2",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C07",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/plant/[id].tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/plant/[id].tsx",
+      "symbols": [
+        "latestScan",
+        "achievedGate",
+        "plantImageUri",
+        "handleSetOrigin",
+        "generateStaticParams"
+      ],
+      "sha256": "0707dd3b0287eacd19770e485fbcb7e49f79cee9b4f7efb0dbd2ac9e8d5c8c00",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C08",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "app/(tabs)/scan.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/app/(tabs)/scan.tsx",
+      "symbols": [
+        "saveObservation",
+        "selectedCandidate",
+        "photoUri",
+        "handleSelectCandidate"
+      ],
+      "sha256": "8ca4929693e8ba1fe20dd2b416d5e3a41ca4347ddcdf2aa20c67063e8492633c",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C09",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/components/ScanResultModal.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/components/ScanResultModal.tsx",
+      "symbols": [
+        "ScanResultModal",
+        "matchingReading",
+        "Props"
+      ],
+      "sha256": "b40f987295a9196b87c0e9245a1baee2533b6334d9644bff53ec2303c1c51f74",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C10",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/index.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/index.ts",
+      "symbols": [
+        "ScanRecord",
+        "UnidentifiedObservation",
+        "SavedIdentificationState"
+      ],
+      "sha256": "0ed2be0340e307075579130ccae923643aca2a5c45ff1e357bace2298d39a4e6",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C11",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/store/useGameStore.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/store/useGameStore.ts",
+      "symbols": [
+        "recordObservation",
+        "recordUnidentifiedObservation",
+        "setAiConsentGiven"
+      ],
+      "sha256": "7608281463f075482d437001ac9365cb25adcfb807af1157e215b6825ec36c66",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C12",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/store/persistSanitizer.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/store/persistSanitizer.ts",
+      "symbols": [
+        "sanitizeScanRecord",
+        "sanitizePersistedGameState"
+      ],
+      "sha256": "96b983d92427c025107a8b592f662fc35c079d71ee7cda71ff50fecc62b628d9",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C13",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/knowledgeClaim.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/knowledgeClaim.ts",
+      "symbols": [
+        "KnowledgeClaim",
+        "KnowledgeClaimContext",
+        "validateKnowledgeClaim"
+      ],
+      "sha256": "d3969a752a6dba14c1fd4e47faba4e5f754eddf968cad56141994bc47e605abe",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C14",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/sourceRef.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/sourceRef.ts",
+      "symbols": [
+        "SourceRefV2",
+        "validateSourceRefV2",
+        "upgradeLegacySourceRef"
+      ],
+      "sha256": "3c032300783aa579539b7920972a767a127434aa7ec9265abc6ae9dddee2b125",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C15",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/utils/useGate.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/utils/useGate.ts",
+      "symbols": [
+        "determineMaxGate",
+        "isUseUnlocked",
+        "requiredGateForCategory"
+      ],
+      "sha256": "bb633d509189bd43503ed1c025e312d630cf8c68afb0b31ccd940c817cd6d134",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C16",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/plantUses.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/plantUses.ts",
+      "symbols": [
+        "getPlantUses",
+        "FOOD_USE_OVERRIDE",
+        "MEDICINAL_NOT_FOOD"
+      ],
+      "sha256": "736d5dae0d7bb4f1a4038b7b37fa7be8fa4d776778e8c6b4cb321ad1e648b420",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C17",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/utils/sourceRefValidation.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/utils/sourceRefValidation.ts",
+      "symbols": [
+        "isAuthoritativeSourceUrl"
+      ],
+      "sha256": "0bfa9cd1c2ea8183ec7dc7191108a3c2b2360ba2214012bd7612ee84f2790bdd",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C18",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": ".github/workflows/ci.yml",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/.github/workflows/ci.yml",
+      "symbols": [],
+      "sha256": "944c462bc2d89c8c6fca5e942dbb359df3cf26c4799297537681293de17d62ec",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C19",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/plantIdentification.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/plantIdentification.ts",
+      "symbols": [
+        "PlantScanCandidate",
+        "TaxonIdentificationCandidate",
+        "scanCandidateId"
+      ],
+      "sha256": "fa3aeb9698be2d01783e78c0f29c6830488e4b593d668ff9c14b7356f7b2e58a",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C20",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/identifyProtocol.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/identifyProtocol.ts",
+      "symbols": [
+        "AI_CONSENT_VERSION"
+      ],
+      "sha256": "002cc093d19b2b0127eefd9ab50e969cc06341877c6064604b8ddac3a3cb9f91",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C21",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/utils/aiRecognition.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/utils/aiRecognition.ts",
+      "symbols": [
+        "scanPlant"
+      ],
+      "sha256": "edbe1bd09c17b95b059ec00fc0c877c7f4e1ae75bd58367c0b26b27ff011fa97",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C22",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/plants.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/plants.ts",
+      "symbols": [
+        "PLANTS"
+      ],
+      "sha256": "0c52faa316242302cbada386f3d74eaec2e7103b1f8890596ac43ced6e738b0f",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C23",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/__tests__/plantFieldProfiles.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/__tests__/plantFieldProfiles.test.ts",
+      "symbols": [],
+      "sha256": "91cb59d7df7fc69b22bddc9c5572ade882b9f77e5bc9f1b912f8ca307ff0fc18",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C24",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/__tests__/fieldGuide.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/__tests__/fieldGuide.test.ts",
+      "symbols": [],
+      "sha256": "2c2001aae56c1393a8750c9bfcc7fc6d11eb1c5134302acfdb89b708ee006a2f",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C25",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/data/__tests__/plantUses.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/data/__tests__/plantUses.test.ts",
+      "symbols": [],
+      "sha256": "44f3908fba05f8fb06bcb9c541de47d27efb069f10200a874734bc6b5d978390",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C26",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/__tests__/scanScreen.test.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/__tests__/scanScreen.test.tsx",
+      "symbols": [],
+      "sha256": "caa183d05ea863a92db968e5936bbec6e87ed0ce0fac3e42f77f56bc65adea8e",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C27",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/components/__tests__/ScanResultModal.test.tsx",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/components/__tests__/ScanResultModal.test.tsx",
+      "symbols": [],
+      "sha256": "68c50f7cd097abac68117db58930262bb36ebf457580915b7a7d098a16aa176a",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C28",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/store/__tests__/persistSanitizer.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/store/__tests__/persistSanitizer.test.ts",
+      "symbols": [],
+      "sha256": "1cab06467001ea92ee8a8cc78727171f9d1e60062690311a5943c7df0997e91e",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C29",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/store/__tests__/rewardIntegrity.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/store/__tests__/rewardIntegrity.test.ts",
+      "symbols": [],
+      "sha256": "4f3478a56c1a9a10ad02c004aa9fe227c37d8cab55cc8a164076fd93e9c4d47f",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C30",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/store/__tests__/deleteScanRecord.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/store/__tests__/deleteScanRecord.test.ts",
+      "symbols": [],
+      "sha256": "05556ff4add50e7488cfccb50e3062db78c0aea7a650db5be3c2a033ee259644",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C31",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "src/types/__tests__/globalPlantBrainFoundation.test.ts",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/src/types/__tests__/globalPlantBrainFoundation.test.ts",
+      "symbols": [],
+      "sha256": "c1a03511ceda24d0cde6199564cc8665946cb56ec2738f8f40a25c45f188cad9",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-C32",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "package.json",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/package.json",
+      "symbols": [],
+      "sha256": "0e8bcf55b83eb2172b5d43713a619acfe30d2dd2afc2946319d8f4249decf407",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-R01",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/docs/wild-food-knowledge/research/food-evidence-51.csv",
+      "symbols": [],
+      "sha256": "e7080713c24b0303435765ea63a9045e73e6a7ac69038369ac0dc74c569b1436",
+      "read_scope": "relevant code and associated tests; static inspection"
+    },
+    {
+      "id": "HA-R02",
+      "kind": "repository_file",
+      "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-code-integration-audit.md",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/73378cd2b7fd56ace9f5960868c238d71213ada0/docs/wild-food-knowledge/research/2026-12-08-code-integration-audit.md",
+      "symbols": [],
+      "sha256": "397e651c1327325e8acb43ceae0ef52f19d627ec5caf434f57e3d7fc4ad9b06c",
+      "read_scope": "relevant code and associated tests; static inspection"
+    }
+  ],
+  "remaining_uncertainties": [
+    "No UI run: modal behavior, return state, scroll/focus and static-export new-route behavior still need checking when implementation changes those paths.",
+    "No health/food/legal facts were newly asserted or verified; existing research is an input inventory, not new proof.",
+    "No full current server-image pipeline audit; use current camera research and focused implementation checks."
+  ]
+}

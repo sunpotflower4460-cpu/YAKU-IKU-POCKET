@@ -1,11 +1,11 @@
 {
   "date": "2026-12-08",
-  "base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+  "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
   "csv_rows": 51,
   "food_culture_rows": 43,
   "toxic_comparison_rows": 8,
   "csv_columns": 14,
-  "csv_distinct_urls_without_fragment": 168,
+  "csv_distinct_urls_without_fragment": 173,
   "real_image_evaluations": 0,
   "runtime_files_changed": false,
   "third_party_documents_redistributed": false,
@@ -16,7 +16,7 @@
     "CSVの分類ID照合は未完了。写真個体の食用評価は全行で行っていない。",
     "原資料PDF・第三者写真は再配布していない。原典URLと要約・確認範囲を保持する。",
     "履歴報告には参照先の案内を追加し、Markdownの改行・末尾空白を整えた。元ファイルのハッシュはoriginal_inputsに保持する。",
-    "最新の追加調査は味3項目・12主張、食品成分8項目・19食品行、公開カメラ評価メタデータ、架空10観察の集計設計。過去の追加調査件数はprevious_handoff_countsとfollowup_historyに保持。"
+    "最新の追加調査は食知識2項目・8主張、公開8観察19写真の素材監査、ブックと候補・観察の接続監査。画像を閲覧したことと識別性能を評価したことは別。過去の件数はfollowup_historyに保持する。"
   ],
   "original_inputs": [
     {
@@ -45,6 +45,12 @@
       "date": "2026-12-08",
       "base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
       "sha256": "126e1d8f2fcb1d5cf6aeda12a6a513b7882d77e052b4f90e0aa08af6d7656868"
+    },
+    {
+      "name": "comparison_csv_before_consolidated_handoff_followup",
+      "date": "2026-12-08",
+      "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "sha256": "e7080713c24b0303435765ea63a9045e73e6a7ac69038369ac0dc74c569b1436"
     }
   ],
   "files": [
@@ -60,8 +66,8 @@
     },
     {
       "path": "2026-12-08-camera-evaluation-readiness.md",
-      "bytes": 27938,
-      "sha256": "9b10c78d5ee0293d090e88dc9ca28ae2a6eee3c42128d7c400541f08ad6aab2b"
+      "bytes": 28270,
+      "sha256": "bcf9f8655049bb840d5fa61d087398da926a61de425cd06bc7b7dcb15fd55a9c"
     },
     {
       "path": "2026-12-08-camera-quality.md",
@@ -87,6 +93,16 @@
       "path": "2026-12-08-evaluation-measures.md",
       "bytes": 13597,
       "sha256": "4acce7ef0c3da4269178633e4e8e6d613490e1c663ae931fb5c46fe38fbd8045"
+    },
+    {
+      "path": "2026-12-08-food-book-followup.json",
+      "bytes": 32780,
+      "sha256": "2e80399d54610c3a55947c7c159e0c98f7f24a280e879de48345d2cb8518bede"
+    },
+    {
+      "path": "2026-12-08-food-book-followup.md",
+      "bytes": 9327,
+      "sha256": "f452a31e2e49d29d704e255be3dbcbba9832886d7287f2c701e16b6c4e4e1b7e"
     },
     {
       "path": "2026-12-08-food-composition-links.json",
@@ -119,6 +135,16 @@
       "sha256": "5ec7bebd3a19d74cda8965643b5cb6ed45b21e3d2bbdf9f63fcd565788b6cb70"
     },
     {
+      "path": "2026-12-08-implementation-handoff-audit.json",
+      "bytes": 36958,
+      "sha256": "3b87023dea72dd512a5ec54863173db24f993b456578e69a65f04f16e1115245"
+    },
+    {
+      "path": "2026-12-08-implementation-handoff-audit.md",
+      "bytes": 25263,
+      "sha256": "7f0f95ffb03d02586f1a52dc9700244d227a8b3db2be79bfca0575fd5e8783d4"
+    },
+    {
       "path": "2026-12-08-lookalike-evidence-audit.json",
       "bytes": 29329,
       "sha256": "c89c83b1378e1df3ca9d1896ccb21277d951d2cb25bec88113e3fd5aafabe4c8"
@@ -137,6 +163,16 @@
       "path": "2026-12-08-lookalike-observations.md",
       "bytes": 37913,
       "sha256": "7572e7e22102f308555e011af58c45b771451d07356cf10b56d950015eb0f53e"
+    },
+    {
+      "path": "2026-12-08-photo-sample-audit.json",
+      "bytes": 79922,
+      "sha256": "dc465081156ed63221821bff51f548e09e962cdb8197c3a7c0099e1a9b8f27af"
+    },
+    {
+      "path": "2026-12-08-photo-sample-audit.md",
+      "bytes": 16584,
+      "sha256": "ce5d6ca26365f516e69dd50499db33978365cdcef581cd966160eb0a96a6cde2"
     },
     {
       "path": "2026-12-08-preparation-and-texture.json",
@@ -170,13 +206,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 12808,
-      "sha256": "d06d819787ca3321436b103ddfcf0c8e04d2ca331f1a4596d11866b33298ec35"
+      "bytes": 16025,
+      "sha256": "0bcbb8c537e40a84b08305d8aa4ba5ad0cfc7c6324c004560357d0f46aa1f03d"
     },
     {
       "path": "food-evidence-51.csv",
-      "bytes": 73698,
-      "sha256": "e7080713c24b0303435765ea63a9045e73e6a7ac69038369ac0dc74c569b1436"
+      "bytes": 77092,
+      "sha256": "94f25c8a8d1b2012d9ca321b2985d1a382620a7e8e6648c9c419c84765989d5a"
     }
   ],
   "previous_handoff_counts": {
@@ -188,47 +224,42 @@
   },
   "code_audit_base_commit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
   "latest_followup": {
+    "scope": "consolidated_implementation_handoff_book_discovery_and_photo_material_audit",
     "updated_csv_rows": [
-      "F01",
-      "F02",
-      "F33"
+      "F14",
+      "F15"
     ],
-    "taste_records": 3,
-    "taste_claims": 12,
-    "food_composition_records": 8,
-    "official_food_rows": 19,
-    "component_cell_examples": 7,
-    "public_image_metadata_rows": 306087,
-    "alternative_observation_metadata": 61,
-    "alternative_photo_metadata": 95,
-    "alternative_multiple_photo_candidates": 22,
-    "real_images_viewed": 0,
+    "updated_csv_fields": 21,
+    "food_book_records": 2,
+    "food_book_claims": 8,
+    "navigation_audit_findings": 6,
+    "navigation_code_and_input_sources": 34,
+    "planned_implementation_units": 6,
+    "public_observations_with_images_viewed": 8,
+    "real_images_viewed": 19,
+    "qa_content_candidate_observations": 8,
+    "source_label_development_candidate_observations": 8,
+    "same_individual_incremental_capture_cohort_observations": 0,
     "real_image_evaluations": 0,
     "external_identification_requests": 0,
-    "synthetic_calculation_records": 10,
-    "acceptance_scenarios_total_not_implemented_tests": 43,
-    "source_entries": 45,
-    "resolved_structured_source_links": 234,
+    "acceptance_scenarios_total_not_implemented_tests": 51,
+    "source_entries": 48,
+    "resolved_structured_source_links": 100,
     "source_checks": [
       {
-        "path": "2026-12-08-taste-and-stage-followup.json",
-        "source_entries": 10,
-        "resolved_references": 104
+        "path": "2026-12-08-food-book-followup.json",
+        "source_entries": 7,
+        "resolved_references": 8
       },
       {
-        "path": "2026-12-08-food-composition-links.json",
-        "source_entries": 17,
-        "resolved_references": 122
+        "path": "2026-12-08-implementation-handoff-audit.json",
+        "source_entries": 34,
+        "resolved_references": 92
       },
       {
-        "path": "2026-12-08-camera-evaluation-readiness.json",
-        "source_entries": 15,
-        "resolved_references": 5
-      },
-      {
-        "path": "2026-12-08-evaluation-measures.json",
-        "source_entries": 3,
-        "resolved_references": 3
+        "path": "2026-12-08-photo-sample-audit.json",
+        "source_entries": 7,
+        "resolved_references": 0
       }
     ],
     "runtime_files_changed": false
@@ -282,7 +313,59 @@
       ],
       "real_image_evaluations": 0,
       "runtime_files_changed": false
+    },
+    {
+      "base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+      "scope": "taste_food_composition_and_evaluation_readiness",
+      "updated_csv_rows": [
+        "F01",
+        "F02",
+        "F33"
+      ],
+      "taste_records": 3,
+      "taste_claims": 12,
+      "food_composition_records": 8,
+      "official_food_rows": 19,
+      "component_cell_examples": 7,
+      "public_image_metadata_rows": 306087,
+      "alternative_observation_metadata": 61,
+      "alternative_photo_metadata": 95,
+      "alternative_multiple_photo_candidates": 22,
+      "real_images_viewed": 0,
+      "real_image_evaluations": 0,
+      "external_identification_requests": 0,
+      "synthetic_calculation_records": 10,
+      "acceptance_scenarios_total_not_implemented_tests": 43,
+      "source_entries": 45,
+      "resolved_structured_source_links": 234,
+      "source_checks": [
+        {
+          "path": "2026-12-08-taste-and-stage-followup.json",
+          "source_entries": 10,
+          "resolved_references": 104
+        },
+        {
+          "path": "2026-12-08-food-composition-links.json",
+          "source_entries": 17,
+          "resolved_references": 122
+        },
+        {
+          "path": "2026-12-08-camera-evaluation-readiness.json",
+          "source_entries": 15,
+          "resolved_references": 5
+        },
+        {
+          "path": "2026-12-08-evaluation-measures.json",
+          "source_entries": 3,
+          "resolved_references": 3
+        }
+      ],
+      "runtime_files_changed": false
     }
   ],
-  "latest_evaluation_read_base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45"
+  "latest_evaluation_read_base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+  "latest_navigation_read_base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "latest_photo_material_audit_base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "real_images_viewed": 19,
+  "csv_url_count_method": "Distinct HTTP(S) URLs in URL columns, excluding fragments and the explicit uncollected-source placeholder."
 }

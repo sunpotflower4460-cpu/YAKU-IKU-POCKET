@@ -12,16 +12,18 @@
 
 ## 実装AIの入口
 
-最初に [AI_IMPLEMENTATION_PROMPT.md](AI_IMPLEMENTATION_PROMPT.md) を読む。次の順で必要な設計と調査を参照する。
+最初に [AI_IMPLEMENTATION_PROMPT.md](AI_IMPLEMENTATION_PROMPT.md) を渡し、[実装AIの統合ガイド](IMPLEMENTATION_HANDOFF.md) から着手する変更を選ぶ。統合ガイドに現在地・判断の裁量・依存関係・完了の証拠を集約した。必要な設計と調査へ順にたどれる。
 
 | 文書 | 役割 |
 |---|---|
+| [IMPLEMENTATION_HANDOFF.md](IMPLEMENTATION_HANDOFF.md) | ここまでの統合整理。最初の判断、六つの着手単位、既存実装との接続、詳細資料への入口 |
 | [01_PRODUCT_EXPERIENCE.md](01_PRODUCT_EXPERIENCE.md) | カメラ、ブック、食の分類、味と注意の伝え方 |
 | [02_EVIDENCE_AND_DATA.md](02_EVIDENCE_AND_DATA.md) | 主張・部位・分類・料理条件・出典の接続、自動公開と更新 |
 | [03_AUTOMATIC_IDENTIFICATION.md](03_AUTOMATIC_IDENTIFICATION.md) | 追加撮影、危険類似種、保留、実画像評価 |
 | [04_IMPLEMENTATION_AND_ACCEPTANCE.md](04_IMPLEMENTATION_AND_ACCEPTANCE.md) | 現行コードへの接続、段階導入、受け入れ条件 |
 | [05_SOURCE_TO_PRODUCT_DECISIONS.md](05_SOURCE_TO_PRODUCT_DECISIONS.md) | 分類体系・部位・味・測定値・注意情報を、原資料から表示へつなぐ具体的な判断 |
 | [06_MATERIALS_AND_EVALUATION.md](06_MATERIALS_AND_EVALUATION.md) | 材料別の味と食品成分の表示、資料の訂正、公開評価データと小さな比較の始め方 |
+| [07_BOOK_DISCOVERY_AND_CONTEXT.md](07_BOOK_DISCOVERY_AND_CONTEXT.md) | 名前・味・料理で探すブック、複数条件、一般知識と今回の観察の区別、戻る操作 |
 | [research/README.md](research/README.md) | これまでの調査、51項目の比較表、今回の追加調査、適用上の限界 |
 
 ## 方針と裁量
@@ -56,6 +58,7 @@
 - 新しい調査では、味・部位・調理の根拠不足と、見分け方の例外を掘り下げている。最新の扱いは [調査索引](research/README.md) を参照する。
 - 追加の深掘りでは、既存分類名5件の接続、若莢・若葉・加工後の味と食感、旧来の注意7リンクの根拠、スベリヒユの追加観察案を整理した。実装AIが掲載できる部分と局所的に保留する部分を選べる具体例を第5章に追加した。
 - 続く調査では、ツクシ・ヨモギ・ハマダイコンの味の条件、8項目に対応する食品成分表の19食品行、公開評価データの実際の収載を確認した。材料別の表示と評価着手の判断を第6章に追加し、集計を確かめる架空10観察の例も保存した。
-- コードの監査基準は `b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657`。実装に着手するときは必ず最新mainと差分を確認する。
+- 今回、これまでの設計を統合ガイドへ整理し、ハハコグサ・コオニタビラコの料理別の味、公開写真候補の実画像監査、ブックと観察の接続を追加調査した。第7章で検索と閲覧の条件を具体化している。
+- 全体の旧コード監査は `b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657`、今回の入口・閲覧経路の読取は `73378cd2b7fd56ace9f5960868c238d71213ada0`。範囲を区別し、実装時に最新mainとの差分を確認する。
 
 **この設計追加では実行時のコード、判定条件、データの公開状態、同意、保存形式を変更していない。実画像による現行アプリの精度・追加撮影の効果も未測定。**

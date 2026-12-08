@@ -1,0 +1,1708 @@
+{
+  "schema_version": "1.0",
+  "title": "Round 6: source-labelled photo material readiness audit",
+  "checked_on": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "repo_baseline": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "scope": {
+    "observations": 8,
+    "photos_downloaded": 19,
+    "photos_visually_reviewed": 19,
+    "source_label_pairs": 4,
+    "sampling": "round5 starter records only; one observation per source label; not a representative sample",
+    "audit_method": "Downloaded distributed original image variant, inspected bytes/dimensions/EXIF, visually reviewed each photo; no species confirmation.",
+    "species_identification_performed": false,
+    "edibility_assessment_performed": false,
+    "model_performance_measurement_performed": false,
+    "paid_api_calls": 0,
+    "location_coordinates_in_deliverable": false
+  },
+  "summary": {
+    "license_codes": {
+      "cc-by": 16,
+      "cc0": 3
+    },
+    "photo_exif_capture_timestamp_available_count": 0,
+    "api_vs_download_dimension_match_count": 19,
+    "unique_sha256_count": 19,
+    "exact_byte_duplicate_count": 0,
+    "same_individual_and_session_benchmark_admitted_observations": 0,
+    "qa_content_candidate_observations": 8,
+    "source_label_multiimage_development_fixture_observations": 8,
+    "confirmed_nonflowering_individual_observations": 0,
+    "performance_results": null
+  },
+  "interpretation_limits": [
+    "保留は危険種・誤同定・低品質写真と断定する意味ではない。今回は目的別の評価素材条件を満たす証拠が不足した。",
+    "research gradeや複数写真という条件だけでは同一個体・同じ撮影セッション・器官構成を保証しない。",
+    "花が写らない画角と非開花個体は別のラベル。今回の抽出は非開花時の性能を評価できない。",
+    "APIのoriginal_dimensionsと配布originalバリアントの寸法は一致したが、撮影機器の未縮小原本寸法とは限らない。",
+    "19枚のSHA256はすべて異なるが、再圧縮・クロップ・撮影位置の微小な違いによる近似重複を排除した意味ではない。",
+    "個別写真のライセンスコードと帰属文字列はAPIで再確認した。ライセンスの版と写真ページ記載は全件未確認のため、外部再配布向けの確認完了とは扱わない。",
+    "同一セッションの証拠にEXIFを必須にする設計ではない。提供者の同時撮影の記録、アプリ内セッション記録、画像間の連続性などの代替根拠も使える。"
+  ],
+  "access_notes": [
+    {
+      "url": "https://www.inaturalist.org/photos/714939259",
+      "result": "normal request returned HTTP 403; no bypass",
+      "consequence": "individual photo-page license-version inspection not completed; public API and separately documented public dataset used"
+    }
+  ],
+  "evaluation_cohorts": [
+    {
+      "id": "guidance_qa",
+      "observation_count": 8,
+      "status": "content_examples_reviewed",
+      "goal_ja": "対象選択、器官可視性、ピント、追加撮影案内を検討する。",
+      "limit_ja": "種の正解や安全性を検証する評価ではない。"
+    },
+    {
+      "id": "source_label_multiimage_development",
+      "observation_count": 8,
+      "status": "input_fixtures_ready_not_executed",
+      "goal_ja": "一枚入力と公開観察内の複数枚入力を比較し、公開観察ラベルとの一致や出力変化を見る。",
+      "limit_ja": "正解種は独立検証していない。同一個体・同一時点・追加撮影の因果効果は保証しない。集計単位は観察であり、写真を独立標本として数えない。"
+    },
+    {
+      "id": "same_individual_incremental_capture",
+      "observation_count": 0,
+      "status": "not_yet_admitted",
+      "goal_ja": "同じ対象に関する追加情報の効果を比較する。",
+      "limit_ja": "不足は画像間の対象対応とセッション情報。EXIF自体を必須にはしない。"
+    }
+  ],
+  "next_small_steps": [
+    {
+      "id": "PHOTO6-N01",
+      "action_ja": "8観察をgroup_idにし、photo_id・入力順・公開source_label・未検証ラベルを固定した、外部画像を同梱しない入力manifestを作る。",
+      "executable_now": true
+    },
+    {
+      "id": "PHOTO6-N02",
+      "action_ja": "全19枚の内容注記を使い、写真追加時に何を既知とし何を尋ねるかを、案内UIの机上レビューで確認する。",
+      "executable_now": true
+    },
+    {
+      "id": "PHOTO6-N03",
+      "action_ja": "既に利用可能で権限・料金条件が整っている評価器がある場合、一枚対複数枚の公開ラベル一致比較を小さく実施し、観察単位の結果として保存する。今回は評価器を呼び出していない。",
+      "executable_now": "requires_existing_authorized_evaluator_not_created_here"
+    },
+    {
+      "id": "PHOTO6-N04",
+      "action_ja": "Scopolia公開ラベルの写真内接続、Portulaca公開ラベルの画像間で対応しそうな枝を優先し、対象領域の対応注記を作る。個体・セッションの不明は残したまま進める。",
+      "executable_now": true
+    }
+  ],
+  "design_decisions": [
+    {
+      "id": "PHOTO6-D01",
+      "decision": "写真数ではなく器官情報・対象の連続性・時間・権利の四つを別々に記録する。",
+      "rationale": "2〜3枚を持つ8観察でも、目的によって適格性が異なる。"
+    },
+    {
+      "id": "PHOTO6-D02",
+      "decision": "全体→詳細の移行中に対象を見失わないUIを優先する。",
+      "rationale": "群落、重なり、別の茎への移動が評価素材の段階から見える。"
+    },
+    {
+      "id": "PHOTO6-D03",
+      "decision": "案内QAと公開観察ラベルに対する複数写真入力の開発比較へ8観察を使い、同一個体の追加撮影効果をみる集合とは分ける。",
+      "rationale": "正解種の独立検証がなくても、器官の可視性や対象選択の問いは検討できる。"
+    },
+    {
+      "id": "PHOTO6-D04",
+      "decision": "花のない個体と、花が写っていない画像を分け、足りない季節・成長段階を追加収集する。",
+      "rationale": "今回の8観察では非開花個体の根拠がない。"
+    },
+    {
+      "id": "PHOTO6-D05",
+      "decision": "未検証の画像をランタイムやアプリの図鑑へ流用せず、URL・権利コード・hashを持つ研究manifestとして保持する。",
+      "rationale": "写真の利用目的、表示・再配布の条件と公開観察の種ラベルを混同しない。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "PHOTO6-S01",
+      "title": "iNaturalist: What are licenses? How do I use them?",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000175695",
+      "checked_on": "2026-12-08",
+      "scope": "観察データ・写真・音声のライセンスは別。個別写真のライセンスを確認する。"
+    },
+    {
+      "id": "PHOTO6-S02",
+      "title": "iNaturalist: multiple photos depicting different species",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000171680-what-do-i-do-if-the-observation-has-multiple-photos-depicting-different-species-",
+      "checked_on": "2026-12-08",
+      "scope": "同じ観察に同種の別個体や別の生活史段階、環境写真が含まれる場合がある。一観察を同一個体・同一時点の保証にしない。"
+    },
+    {
+      "id": "PHOTO6-S03",
+      "title": "iNaturalist: How I download iNaturalist photos to use for research",
+      "url": "https://help.inaturalist.org/en/support/solutions/articles/151000223300-how-i-download-inaturalist-photos-to-use-for-research-",
+      "checked_on": "2026-12-08",
+      "scope": "少数写真のサイズ選択と公開データ経由の取得案内、利用条件に従うこと。"
+    },
+    {
+      "id": "PHOTO6-S04",
+      "title": "iNaturalist Open Data official repository",
+      "url": "https://github.com/inaturalist/inaturalist-open-data",
+      "checked_on": "2026-12-08",
+      "scope": "公開画像のサイズ別バリアント、squareは75×75クロップ、originalは最大2048px、写真ごとの権利・帰属情報。"
+    },
+    {
+      "id": "PHOTO6-S05",
+      "title": "AWS Open Data Registry: iNaturalist Open Data",
+      "url": "https://registry.opendata.aws/inaturalist-open-data/",
+      "checked_on": "2026-12-08",
+      "scope": "iNaturalistが管理する公開S3データと写真ごとに異なるライセンス。"
+    },
+    {
+      "id": "PHOTO6-S06",
+      "title": "Creative Commons BY 4.0 deed",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "checked_on": "2026-12-08",
+      "scope": "一般的なBY条件の参考。各写真が4.0であることの証拠には使用していない。"
+    },
+    {
+      "id": "PHOTO6-S07",
+      "title": "Creative Commons CC0 1.0 deed",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-08",
+      "scope": "CC0の一般条件の参考。写真APIのライセンスコードと区別する。"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": 390253719,
+      "observation_url": "https://www.inaturalist.org/observations/390253719",
+      "pair_id": "P1",
+      "public_source_label": {
+        "name": "Oenanthe javanica",
+        "taxon_id": 359175,
+        "community_taxon_id": 359175,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2026-08-11",
+        "reported_time_observed_at": "2026-08-11T10:58:40+09:00",
+        "created_at": "2026-08-11T20:36:17+09:00",
+        "updated_at": "2026-08-11T22:42:33+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/390253719",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "646300bee1a09089fd3d3a32362de26e07285c888f93d9fd23ae4b26cf70e074"
+      },
+      "photos": [
+        {
+          "photo_id": 714939259,
+          "photo_page_url": "https://www.inaturalist.org/photos/714939259",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939259/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939259/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1618
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1618
+          },
+          "raw_bytes": 2452233,
+          "sha256": "c67ea87bcfb65e19541fffbfd3d31bcf1c13aa6f8080607bff0e6841f891467b",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "714939259-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) mami_t_t, some rights reserved (CC BY)",
+            "observer_login": "mami_t_t",
+            "observer_display_name": "",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flower_cluster_detail",
+            "visible_elements": [
+              "flower_cluster",
+              "partial_leaves",
+              "overlapping_stems"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "複数の白い花のまとまりと茎が画面に重なる。主題の細部にはピントの合わない部分があり、株元と葉裏は見えない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 714939275,
+          "photo_page_url": "https://www.inaturalist.org/photos/714939275",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939275/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939275/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 2597997,
+          "sha256": "8a43fda0d7e4c4b8c41e15b5989653fbbedcfdfb934dbb7dc6c55af974df031e",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "714939275-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) mami_t_t, some rights reserved (CC BY)",
+            "observer_login": "mami_t_t",
+            "observer_display_name": "",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "patch_context",
+            "visible_elements": [
+              "flower_cluster",
+              "partial_leaves",
+              "overlapping_stems"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "同様の花のまとまりをやや広く写す。周囲の葉・複数の茎が重なり、一個体の輪郭は取り出せない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "花の接写＋群落。画角は違うが新しい器官の追加が少ない。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "同じ群落らしい場面の重なりはある。一個体の株元や各花茎との連続性は確立していない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "flowers_visible_in_both_frames"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "近い構図。別ファイルであることは確認したが、同一撮影からのクロップかどうかは確定していない。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "主題が複数ある場合の対象選択",
+          "追加画像に新しい情報があるか",
+          "ピントと接写距離"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "群落全体を何度も撮らせず、対象の一本を画面内で保持し、葉と茎の接続が分かる一枚を案内する。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 305727429,
+      "observation_url": "https://www.inaturalist.org/observations/305727429",
+      "pair_id": "P1",
+      "public_source_label": {
+        "name": "Cicuta virosa",
+        "taxon_id": 160575,
+        "community_taxon_id": 160575,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2025-08-12",
+        "reported_time_observed_at": "2025-08-12T13:50:21+09:00",
+        "created_at": "2025-08-12T18:01:45+09:00",
+        "updated_at": "2026-02-21T19:47:11+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/305727429",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "e29d3c8fedd1f92f5461cf0174320ddc77ba2f3ea5e87e69848943d0f039e315"
+      },
+      "photos": [
+        {
+          "photo_id": 551269331,
+          "photo_page_url": "https://www.inaturalist.org/photos/551269331",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269331/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269331/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 1991190,
+          "sha256": "fbc96b39b44a043ca94728bbfa0f9c94cd66b4c94b3c18922571fdad76157c84",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "551269331-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "observer_login": "tokue",
+            "observer_display_name": "Yoshihiro Tokue",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flower_and_patch",
+            "visible_elements": [
+              "flower_cluster",
+              "leaves",
+              "overlapping_stems"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "白い花のまとまり、分岐した茎、葉が写る。背景の細長い葉が重なり、対象の株元まで連続して追えない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 551269351,
+          "photo_page_url": "https://www.inaturalist.org/photos/551269351",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269351/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269351/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 1753668,
+          "sha256": "0d399ecdd893a193ca0d8b33884d8ceeb06b53bcadadaab3e9f8953b89099741",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "551269351-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "observer_login": "tokue",
+            "observer_display_name": "Yoshihiro Tokue",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "leaf_detail_with_flowers",
+            "visible_elements": [
+              "leaf_surface",
+              "stem_sections",
+              "partial_flower_clusters"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "葉の面と縁の細部が見える。画面上部・右側などには花も写り、葉の接写だから非開花という扱いはできない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 551269372,
+          "photo_page_url": "https://www.inaturalist.org/photos/551269372",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269372/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269372/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 2119203,
+          "sha256": "219bf6392b66b6c7cc688aa5662970f9ee55c8c0a8e1042b0f910660ddc92cb3",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "551269372-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "observer_login": "tokue",
+            "observer_display_name": "Yoshihiro Tokue",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "patch_context",
+            "visible_elements": [
+              "leaves",
+              "flower_cluster",
+              "surrounding_vegetation"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "葉と花を含む群落の引いた写真。周囲の細長い葉も入り、どの茎を追加撮影すべきかの対象指定が必要になる例。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "花、葉の接写、群落の3画角がある。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "同じような群落は見えるが、葉の接写を特定の花茎と一個体として結ぶ根拠が不足する。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "flowers_visible_in_all_frames"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "異なる情報を含む3画角。バイト一致なし。クロップ変形までの重複判定は未実施。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "葉の接写を非開花と誤分類しない",
+          "主題と周囲の植生を分ける",
+          "花と葉の接続を案内する"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "葉の詳細は取得済みとして扱い、対象の茎を含めてその葉がどこにつくかを追加撮影する。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 370235576,
+      "observation_url": "https://www.inaturalist.org/observations/370235576",
+      "pair_id": "P2",
+      "public_source_label": {
+        "name": "Allium macrostemon",
+        "taxon_id": 627160,
+        "community_taxon_id": 627160,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2026-06-05",
+        "reported_time_observed_at": "2026-06-05T11:36:00+09:00",
+        "created_at": "2026-06-10T13:32:12+09:00",
+        "updated_at": "2026-06-10T13:51:31+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/370235576",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "a86688fdaf6cda81d0229833824bcf7258d84d87d91594c4b201e12a621b61bd"
+      },
+      "photos": [
+        {
+          "photo_id": 676355634,
+          "photo_page_url": "https://www.inaturalist.org/photos/676355634",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355634/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355634/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 1033441,
+          "sha256": "01e02b58a9d176e5670221622d371bfc1b9a14ac331259d1d4218797baaff42e",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "676355634-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "observer_login": "timur_kalininsky",
+            "observer_display_name": "Timur Kalininsky",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "reproductive_structure_detail",
+            "visible_elements": [
+              "stem_tips",
+              "bud_like_structures",
+              "dark_rounded_structures"
+            ],
+            "flower_visibility": "buds_or_reproductive_structures_visible",
+            "notes_ja": "紫色の丸い構造とつぼみ状の部分を持つ二つの茎先の接写。開いた花の有無はこの監査では確定せず、株元・葉の詳細は写らない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 676355658,
+          "photo_page_url": "https://www.inaturalist.org/photos/676355658",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355658/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355658/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 2919417,
+          "sha256": "016dc3f8e38409e54a4214c81d99c3c94e940da0e9907a28440bbabf99122aeb",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "676355658-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "observer_login": "timur_kalininsky",
+            "observer_display_name": "Timur Kalininsky",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "wide_patch",
+            "visible_elements": [
+              "small_reproductive_structures",
+              "many_overlapping_leaves",
+              "multiple_stems"
+            ],
+            "flower_visibility": "buds_or_reproductive_structures_visible",
+            "notes_ja": "様々な葉と茎がある広い草地の写真。前の写真に似た紫色の小さな構造が複数見えるが、どれを接写したかを一意には結べない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "茎先の接写＋広い草地。葉の詳細がない。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "広い写真に同様の小さな茎先が複数見えるため、接写した二つの先端を一意に対応付けられない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "buds_or_reproductive_structures_visible_not_nonflowering_confirmed"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "画角は明確に異なる。バイト一致なし。撮影セッションの同一性は不明。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "対象が小さすぎる場合の案内",
+          "茎先から葉・株元へのつながり",
+          "複数候補を一括しない"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "同じ対象を選んだまま中距離の構図を追加し、葉と茎先のつながりが分かるようにする。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 271908148,
+      "observation_url": "https://www.inaturalist.org/observations/271908148",
+      "pair_id": "P2",
+      "public_source_label": {
+        "name": "Narcissus tazetta",
+        "taxon_id": 56027,
+        "community_taxon_id": 56027,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc0",
+        "reported_observed_on": "2025-01-30",
+        "reported_time_observed_at": "2025-01-30T13:18:00+09:00",
+        "created_at": "2025-04-21T15:58:15+09:00",
+        "updated_at": "2025-07-15T10:36:18+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/271908148",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "24f8f4ac225c87a7b23043e0327a493c8380b550f528eb8056f8253a5fa2632f"
+      },
+      "photos": [
+        {
+          "photo_id": 489134262,
+          "photo_page_url": "https://www.inaturalist.org/photos/489134262",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489134262/original.jpeg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489134262/square.jpeg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 887908,
+          "sha256": "6ede9f9f935578a3d31f8549ed7a17639842e1c51e869e662ba31738c7dc075a",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "489134262-original.jpeg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc0",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "no rights reserved",
+            "observer_login": "masebrock",
+            "observer_display_name": "Mason Brock",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flower_detail",
+            "visible_elements": [
+              "open_flowers",
+              "partial_strap_like_leaves",
+              "flower_stalks"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "白と黄色の開いた花を大きく写し、細長い葉の一部も写る。複数の花茎がまとまり、個体境界・株元は見えない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 489133819,
+          "photo_page_url": "https://www.inaturalist.org/photos/489133819",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133819/original.jpeg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133819/square.jpeg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 1705898,
+          "sha256": "46d64905794bac3fb0978e471067ee438a01711de38b3a81a0261afb4d9b54b7",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "489133819-original.jpeg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc0",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "no rights reserved",
+            "observer_login": "masebrock",
+            "observer_display_name": "Mason Brock",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flowering_clump_context",
+            "visible_elements": [
+              "open_flowers",
+              "many_strap_like_leaves",
+              "surrounding_vegetation"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "開花した葉のまとまりと周辺環境。花と葉の配置は他の写真との場面対応を支えるが、まとまりの中の各個体は区別できない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 489133803,
+          "photo_page_url": "https://www.inaturalist.org/photos/489133803",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133803/original.jpeg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133803/square.jpeg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 1736021,
+          "sha256": "1be9c3e34051549e8608bb00f10c892fcf62717cd8b25402c5f15cc7f9ffd3ba",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "489133803-original.jpeg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc0",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "no rights reserved",
+            "observer_login": "masebrock",
+            "observer_display_name": "Mason Brock",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flowering_clump_context",
+            "visible_elements": [
+              "open_flowers",
+              "many_strap_like_leaves",
+              "surrounding_vegetation"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "前の引き写真に近い場面を縦位置で写す。横位置写真と情報が重なり、写真が一枚増えても新しい器官の詳細が増えるとは限らない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "花の接写＋同じまとまりに見える引き写真2枚。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "背景と花の配置が場面対応を支えるが、密な葉のまとまりの中で個体の境界は分からない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "flowers_visible_in_all_frames"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "引き写真2枚は視覚的な情報がかなり重なる。横・縦の向きは異なり、同一写真のクロップとは断定しない。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "枚数と器官情報量を区別する",
+          "全体写真の重複案内を避ける",
+          "群落・株のまとまりと個体を区別する"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "引き写真の再要求は避け、必要な場合は選んだ一本の葉と茎の接続部分を写す。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 371493667,
+      "observation_url": "https://www.inaturalist.org/observations/371493667",
+      "pair_id": "P3",
+      "public_source_label": {
+        "name": "Petasites japonicus",
+        "taxon_id": 129038,
+        "community_taxon_id": 129038,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2016-03-31",
+        "reported_time_observed_at": "2016-03-31T10:12:00+09:00",
+        "created_at": "2026-06-14T14:26:01+09:00",
+        "updated_at": "2026-06-14T17:47:46+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/371493667",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "810f4ea4711efb7d5014d155cdfe2141e8e1a0132a1b1a41e8c459b87200ce78"
+      },
+      "photos": [
+        {
+          "photo_id": 678750653,
+          "photo_page_url": "https://www.inaturalist.org/photos/678750653",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750653/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750653/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 919862,
+          "sha256": "4b4b230db3d3eb48a6bf50deb065343198f69de158561cd4c50461a061f4ea84",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "678750653-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "observer_login": "timur_kalininsky",
+            "observer_display_name": "Timur Kalininsky",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "single_shoot_top_view",
+            "visible_elements": [
+              "central_flower_like_cluster",
+              "surrounding_leaf_like_structures"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "中央の花状のまとまりと周囲の緑色の葉状部分を上から写す。主題は比較的分離している。周囲は落ち葉や枯れた植物片。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 678750680,
+          "photo_page_url": "https://www.inaturalist.org/photos/678750680",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750680/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750680/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 882230,
+          "sha256": "24b26407800067decbe88ca14e40d665c31e451ac541a910a48666c6d5942778",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "678750680-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "observer_login": "timur_kalininsky",
+            "observer_display_name": "Timur Kalininsky",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "single_shoot_oblique_view",
+            "visible_elements": [
+              "central_flower_like_cluster",
+              "surrounding_leaf_like_structures",
+              "short_stem_section"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "一つの立ち上がった芽を斜めから写す。周囲は砂礫が目立ち、縁が赤みを帯びた葉状部分がある。前の写真と同じ芽だと結べる共通標識は確認できない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "それぞれ一つの芽を写した2枚。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "地表の見え方・外側の葉状部分の形や縁が異なり、同じ芽を写したと裏付ける連続性が見つからない。別個体との断定もしない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "flower_like_clusters_visible_in_both_frames"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "見えている地表と形態が異なる。バイト一致なし。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "別の対象へ移動した可能性を保持する",
+          "一観察複数写真を同一個体へ昇格させない",
+          "観察日と投稿日を区別する"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "この2枚を追加撮影効果のペアにしない。同じ対象を見失わずに撮る手順で新しいペアを収集する。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 358548473,
+      "observation_url": "https://www.inaturalist.org/observations/358548473",
+      "pair_id": "P3",
+      "public_source_label": {
+        "name": "Scopolia japonica",
+        "taxon_id": 700353,
+        "community_taxon_id": 700353,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2026-05-05",
+        "reported_time_observed_at": "2026-05-05T10:00:23+09:00",
+        "created_at": "2026-05-05T17:20:24+09:00",
+        "updated_at": "2026-05-06T08:16:28+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/358548473",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "b12e18d5e5ef25629ee7dc6e136eaf8692a1e3b902eb9af809d6aa9e3243b810"
+      },
+      "photos": [
+        {
+          "photo_id": 654096984,
+          "photo_page_url": "https://www.inaturalist.org/photos/654096984",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654096984/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654096984/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 2544423,
+          "sha256": "b611e6c20a12031ac57bbadd0c0a1440a8f0b64facb2cc723a317d00f100b3fc",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "654096984-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "observer_login": "plant0302",
+            "observer_display_name": "plant 0302",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "leaf_surface_detail",
+            "visible_elements": [
+              "leaf_surfaces",
+              "veins",
+              "partial_stems",
+              "partially_occluded_purple_structure"
+            ],
+            "flower_visibility": "partly_visible_or_occluded",
+            "notes_ja": "葉の面・葉脈・欠損が明瞭。茎の一部、背景の小さな別の植生も見える。葉の裏表のラベルは投稿注記で確認していない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 654097001,
+          "photo_page_url": "https://www.inaturalist.org/photos/654097001",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097001/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097001/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 1784687,
+          "sha256": "e6a04e34043296d875a3971ee57e7a2efbd91e02ba48eb48ce495166ff24a698",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "654097001-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "observer_login": "plant0302",
+            "observer_display_name": "plant 0302",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "flower_leaf_stem_connection",
+            "visible_elements": [
+              "flower",
+              "leaf_surface",
+              "leaf_stalk",
+              "stem_junction"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "垂れ下がる花の接写に、葉柄と茎の接続部分も同時に入る。別々の器官を写真内の連続した構造として見せる例になる。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 654097024,
+          "photo_page_url": "https://www.inaturalist.org/photos/654097024",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097024/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097024/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 2048,
+            "height": 1536
+          },
+          "downloaded_dimensions": {
+            "width": 2048,
+            "height": 1536
+          },
+          "raw_bytes": 2134663,
+          "sha256": "85b5176efde86ccea188d30e415c24919498ba68c8edc8f560f0bc3da275662d",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "654097024-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "observer_login": "plant0302",
+            "observer_display_name": "plant 0302",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "leaf_and_stem_context",
+            "visible_elements": [
+              "leaf_surfaces",
+              "branching_stems",
+              "partly_occluded_flower"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "葉の欠損や茎の分岐と、葉に一部隠れた花が写る。3枚には似た欠損のある葉が見えるが、全写真を一個体へ一意に対応付ける注記・連続撮影根拠はない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "葉の接写、花と茎の接続、葉と茎の中距離。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "写真内では葉・茎・花の局所的なつながりが見える。写真間では似た葉の欠損があるが、一個体への一意な対応付けは本監査で確立していない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "flower_visible_in_series_no_nonflowering_individual_evidence"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "異なる部位と画角。バイト一致なし。クロップ検出は未実施。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "葉・花・茎の接続を一枚に入れる良い例",
+          "欠損した葉でも追加撮影案内を継続する",
+          "花が葉で隠れている場合"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "追加撮影案内の良い構図の候補として優先する。性能評価に使う前に、対応する枝と葉を示す画像間の対応記録を付ける。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 314945690,
+      "observation_url": "https://www.inaturalist.org/observations/314945690",
+      "pair_id": "P4",
+      "public_source_label": {
+        "name": "Portulaca oleracea",
+        "taxon_id": 58991,
+        "community_taxon_id": 58991,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2025-09-19",
+        "reported_time_observed_at": "2025-09-19T11:01:39+09:00",
+        "created_at": "2025-09-19T13:53:28+09:00",
+        "updated_at": "2025-10-09T02:20:22+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/314945690",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "7fc326a5e5df6d62c5acc49cd9434ad0229845bbdd2daac796f9f4b9e4adafe0"
+      },
+      "photos": [
+        {
+          "photo_id": 568895359,
+          "photo_page_url": "https://www.inaturalist.org/photos/568895359",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895359/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895359/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 3357717,
+          "sha256": "556a95a631d9db5b7629efb5723928d35d7e4a569980623a597938b0f2446d69",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "568895359-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "observer_login": "kishimoto_toshio",
+            "observer_display_name": "岸本年郎",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "leaf_flower_branch_detail",
+            "visible_elements": [
+              "leaf_surfaces",
+              "small_yellow_flowers",
+              "branch_junctions"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "葉・小さな黄色い花・枝の分岐を近くから写す。手前はぼけるが、葉上の水滴・欠損と周辺の石が比較の手掛かりになる。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 568895368,
+          "photo_page_url": "https://www.inaturalist.org/photos/568895368",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895368/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895368/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 4396031,
+          "sha256": "4c7476d6befbac4677abf252e038586ce92b91a4f7383dcaccf583b9d65143f6",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "568895368-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "observer_login": "kishimoto_toshio",
+            "observer_display_name": "岸本年郎",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "branching_patch_context",
+            "visible_elements": [
+              "leaf_surfaces",
+              "small_yellow_flowers",
+              "branch_junctions",
+              "overlapping_stems"
+            ],
+            "flower_visibility": "visible",
+            "notes_ja": "前の接写に対応する可能性が高い枝領域が右上に見え、背景の石・落ち葉と水滴が場面対応を支える。複数の茎が画面外へ続き、生物個体全体の境界は確立していない。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "枝葉と花の接写＋広い枝分かれ。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "接写の枝領域は広い写真の右上領域と対応する可能性が高い。水滴・葉の欠損・石・落ち葉が手掛かり。ただし複数の茎が画面外へ続き、生物個体全体の同一性は確立していない。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "small_yellow_flowers_visible_in_both_frames"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "広い写真と接写で焦点の合う範囲が異なる。バイト一致なし。元撮影のクロップ関係は未確定。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "枝領域を画角間で追う",
+          "接写と全体の対応を保つ",
+          "手前だけぼけた画像への案内"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "画像間で対応する枝領域を記録する手順の優先候補にする。同一個体・同一時刻という評価ラベルは補わず保留する。"
+      },
+      "model_results": null
+    },
+    {
+      "observation_id": 406887091,
+      "observation_url": "https://www.inaturalist.org/observations/406887091",
+      "pair_id": "P4",
+      "public_source_label": {
+        "name": "Euphorbia maculata",
+        "taxon_id": 58893,
+        "community_taxon_id": 58893,
+        "quality_grade": "research",
+        "label_status": "source_community_label_not_independently_verified",
+        "auditor_verified_species": false
+      },
+      "observation_data": {
+        "license_code": "cc-by",
+        "reported_observed_on": "2026-10-07",
+        "reported_time_observed_at": "2026-10-07T14:58:14+09:00",
+        "created_at": "2026-10-09T07:32:29+09:00",
+        "updated_at": "2026-11-05T08:23:02+09:00",
+        "per_photo_capture_time_inferred": false
+      },
+      "metadata_provenance": {
+        "url": "https://api.inaturalist.org/v1/observations/406887091",
+        "checked_on": "2026-12-08",
+        "raw_response_sha256": "5af4586e5312c4c4fa719644c895cea075dc7d090d97cf83fac1d9267ead919c"
+      },
+      "photos": [
+        {
+          "photo_id": 747631034,
+          "photo_page_url": "https://www.inaturalist.org/photos/747631034",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631034/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631034/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 4111759,
+          "sha256": "eb0c1164384299e35c920b8fa6bd0ecb7bcbff6f40cd2df275154cbff4a2c859",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "747631034-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "observer_login": "kishimoto_toshio",
+            "observer_display_name": "岸本年郎",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "overlapping_stems_context",
+            "visible_elements": [
+              "small_leaf_surfaces",
+              "red_stems",
+              "small_axillary_structures",
+              "surrounding_vegetation"
+            ],
+            "flower_visibility": "not_resolved",
+            "notes_ja": "赤みのある多数の茎と小さな葉が重なり、主題以外の植生も入る。白っぽい反射と細部の小ささがあり、花の有無を確定する接写には不足する。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        },
+        {
+          "photo_id": 747631051,
+          "photo_page_url": "https://www.inaturalist.org/photos/747631051",
+          "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631051/original.jpg",
+          "api_preview_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631051/square.jpg",
+          "variant": "original",
+          "original_dimensions_reported_by_api": {
+            "width": 1536,
+            "height": 2048
+          },
+          "downloaded_dimensions": {
+            "width": 1536,
+            "height": 2048
+          },
+          "raw_bytes": 4229265,
+          "sha256": "fd7a9cf354d8b6e328aa40039306932c854299c0dec1e4f8fbd6408dfd361653",
+          "content_type": "image/jpeg",
+          "local_copy_filename": "747631051-original.jpg",
+          "local_copy_is_scratch_only": true,
+          "downloaded_on": "2026-12-08",
+          "viewed_on": "2026-12-08",
+          "image_viewed": true,
+          "rights": {
+            "license_code": "cc-by",
+            "license_version": null,
+            "license_version_status": "not_verified_per_photo",
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "observer_login": "kishimoto_toshio",
+            "observer_display_name": "岸本年郎",
+            "attribution_is_authorship_independently_verified": false,
+            "hidden": false,
+            "flags": [],
+            "moderator_actions": [],
+            "api_checked_on": "2026-12-08",
+            "redistribution_in_repository": false
+          },
+          "capture_timestamp": {
+            "exif_field_count": 0,
+            "datetime_original": null,
+            "date_time": null,
+            "exact_photo_capture_time": null,
+            "status": "not_established"
+          },
+          "visible_content": {
+            "view_type": "overlapping_stems_context",
+            "visible_elements": [
+              "small_leaf_surfaces",
+              "red_stems",
+              "small_axillary_structures",
+              "surrounding_vegetation"
+            ],
+            "flower_visibility": "not_resolved",
+            "notes_ja": "別の位置から似た茎葉のまとまりを写す。小さな構造はあるが花・果実の区別はこの監査では行わない。葉や茎の重なりが多く、一本の連続性が不足する。",
+            "species_identification_performed": false,
+            "edibility_assessment_performed": false
+          }
+        }
+      ],
+      "material_audit": {
+        "framing_summary_ja": "どちらも細い茎と小さな葉が重なる広い構図。",
+        "same_individual": {
+          "status": "not_established",
+          "evidence_and_limit_ja": "同様の植生だが、主題の一本を決める目印と茎の連続性が不十分。"
+        },
+        "same_capture_session": {
+          "status": "not_established",
+          "reason_ja": "観察単位の時刻のみ。配布画像には写真単位の撮影EXIF日時がない。"
+        },
+        "source_photo_order_is_capture_order": "not_established",
+        "nonflowering_plant": {
+          "status": "not_confirmed",
+          "reason": "unresolved_small_structures_not_nonflowering_confirmed"
+        },
+        "byte_duplicate_within_sample": false,
+        "visual_near_duplicate_notes_ja": "似た情報を持つ二つの構図。バイト一致なし。同一撮影のクロップ関係は未確定。",
+        "crop_or_transformation_detection": "not_performed",
+        "qa_candidate_uses_ja": [
+          "見えない花を非開花と断定しない",
+          "小さすぎる細部に対する接写案内",
+          "重なった茎から対象を選ぶ"
+        ],
+        "paired_incremental_photo_benchmark_admission": "hold",
+        "source_label_multiimage_development_cohort": "ready_as_source_labelled_input_fixture",
+        "source_label_multiimage_limit_ja": "公開観察ラベルに対する出力の一致・入力枚数による挙動の変化を見る開発比較に使える。独立正解精度、同一個体の追加撮影による因果効果、可食性・安全性の証明にはしない。",
+        "qa_content_review": "usable_candidate_with_source_label_only",
+        "next_action_ja": "一本を画面中央に保ち、葉のつき方と茎の節が見える距離で一枚だけ追加する。花がない場合に花の撮影を繰り返し要求しない。"
+      },
+      "model_results": null
+    }
+  ]
+}
