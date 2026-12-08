@@ -1,0 +1,535 @@
+{
+  "schema_version": "1.0",
+  "title": "旧来の出典未確認な類似種リンクの根拠監査と追加観察案",
+  "researched_at": "2026-12-08",
+  "status": "research_draft_unvalidated",
+  "scope": {
+    "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+    "read_only_files": [
+      "src/data/safety.ts",
+      "src/data/plants.ts"
+    ],
+    "runtime_changes": 0,
+    "github_changes": 0,
+    "existing_research_changes": 0,
+    "image_evaluation_count": 0,
+    "source_scope": "公開Webから到達できた日本の行政・公的研究機関・大学著者資料を中心に閲覧。パセリと形態例外は米国行政・大学普及資料も確認。",
+    "not_exhaustive": "全自治体資料、非公開事故記録、全文未公開書籍、全学術DBを網羅していない。未発見は関係不存在・危険なし・自動除外の証明ではない。",
+    "code_base_commit": "f87ed3ebd0d4e3f9ac06de924246b2d9e224ebe0",
+    "scope_note": "個別調査時点の変更範囲。最終的な設計・資料の統合とは区別する。"
+  },
+  "current_engine_observation": "sourceUrlなしの7件もrisk()により全てhigh_riskとなる。毒性の強さ、2種の混同関係の根拠、今回の画像での支持を分離できていない。",
+  "audit_pairs": [
+    {
+      "id": "L4-A01",
+      "plant_id": "p007",
+      "plant": "ノビル",
+      "counterpart_id": "p025",
+      "counterpart": "スズラン",
+      "priority": "primary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "not_located_in_reviewed_material",
+      "sources": [
+        "L4-S03",
+        "L4-S04",
+        "L4-S06"
+      ],
+      "finding": "毒性資料は確認。長野県の相手はギョウジャニンニク。ノビルとの比較・具体的事故は今回の探索では未確認。",
+      "transfer_trap": "スズランスイセンという別名をスズランと同一視すること。",
+      "migration": "旧来の未確認編集注意として履歴に保持。ノビル候補だけを理由にスズランを画像由来候補へ追加する根拠にはしない。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A02",
+      "plant_id": "p007",
+      "plant": "ノビル",
+      "counterpart_id": "p039",
+      "counterpart": "イヌサフラン",
+      "priority": "primary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "not_located_in_reviewed_material",
+      "sources": [
+        "L4-S05",
+        "L4-S06"
+      ],
+      "finding": "葉・球根の他の比較対象と事故は確認。ノビルとの直接比較・具体的事故は今回の探索では未確認。",
+      "transfer_trap": "同じページの次段落に出るノビル、またはニンニク・タマネギとの比較をノビルへ転用すること。",
+      "migration": "毒性の根拠と関係未確認を別状態で保存。実際の画像でイヌサフラン候補が支持されれば、その候補の毒性を独立表示する。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A03",
+      "plant_id": "p008",
+      "plant": "セリ",
+      "counterpart_id": "p065",
+      "counterpart": "ドクニンジン",
+      "priority": "primary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "authored_botanical_comparison",
+      "sources": [
+        "L4-S01",
+        "L4-S02"
+      ],
+      "finding": "城西大学の著者付き記事は個々の小葉を見た場合の類似と誤認のおそれを明示。厚労省の事故相手はシャク。",
+      "transfer_trap": "セリ科という科名、シャクの事故、英名Japanese Parsleyからセリの事故と推定すること。",
+      "migration": "名指しの比較根拠ありへ更新候補。ただし行政事故根拠ありへは昇格しない。小葉だけでなく複葉全体を確認する観察案を検証キューへ。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A04",
+      "plant_id": "p010",
+      "plant": "ウド",
+      "counterpart_id": "p036",
+      "counterpart": "ハシリドコロ",
+      "priority": "primary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "not_located_in_reviewed_material",
+      "sources": [
+        "L4-S07",
+        "L4-S03"
+      ],
+      "finding": "公的本文はフキノトウ・ギボウシ等、長野県はフキ・タラノメ等を挙げる。ウドとの直接比較・具体的事故は今回未確認。",
+      "transfer_trap": "山菜全般の誤食、タラノメとの比較、フキノトウの特徴をウドへ転用すること。",
+      "migration": "未確認編集注意へ分離。plants.tsのウドとの酷似・死亡事故の断定も同じ監査対象にする。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A05",
+      "plant_id": "p015",
+      "plant": "ミツバ",
+      "counterpart_id": "p065",
+      "counterpart": "ドクニンジン",
+      "priority": "secondary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "not_located_in_reviewed_material",
+      "sources": [
+        "L4-S02",
+        "L4-S14"
+      ],
+      "finding": "今回の限定探索では2種の比較・具体的事故は未確認。新潟市には別の相手キツネノボタンとの事故と若葉比較がある。",
+      "transfer_trap": "同じセリ科であること、セリやシャクの話、キツネノボタン事故を転用すること。",
+      "migration": "旧リンクを未確認として保存。新潟市の別リンクは独立した出典付き記録の候補にするが、自動で全入力へ追加しない。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A06",
+      "plant_id": "h020",
+      "plant": "パセリ",
+      "counterpart_id": "p065",
+      "counterpart": "ドクニンジン",
+      "priority": "secondary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk",
+      "exact_relation_evidence": "foreign_agency_general_misidentification_description",
+      "sources": [
+        "L4-S08"
+      ],
+      "finding": "USDA ARSが葉のparsleyとの類似と取り違えによる中毒を説明。個々の症例情報は付いていない。",
+      "transfer_trap": "日本での年月日付き事故、全パセリ品種で等しい見分け難度、Japanese Parsleyという別植物名への展開。",
+      "migration": "国外公的説明として出典を持たせる候補。資料中の相手は英通称のみであり、h020のPetroselinum crispumとの名称対応を記録してから採用する。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    },
+    {
+      "id": "L4-A07",
+      "plant_id": "h040",
+      "plant": "ゴボウ",
+      "counterpart_id": "p050",
+      "counterpart": "ヨウシュヤマゴボウ",
+      "priority": "secondary",
+      "current_relation": "sourceUrlなしのeditorial precaution／high_risk、名称注意の本文",
+      "exact_relation_evidence": "agency_comparison_caption_with_separate_commercial_name_incident",
+      "sources": [
+        "L4-S09"
+      ],
+      "finding": "厚労省に2種の根を並べた写真キャプションがある。事故本文の食用相手は山ごぼう漬けの材料のモリアザミ。",
+      "transfer_trap": "写真の比較、形態の類似、実際の誤認事故を同義にすること。商品名ヤマゴボウをArctium lappaの種名に統合すること。",
+      "migration": "ゴボウの根との比較資料と、モリアザミ／商品名の名称誤認を別レコードへ。資料の比較写真だけからゴボウ誤認事故を主張しない。",
+      "image_evaluation_count": 0,
+      "current_input_support": "not_evaluated",
+      "automated_edibility_approval": false
+    }
+  ],
+  "new_observation_pair": {
+    "id": "L4-O01",
+    "pair": [
+      "スベリヒユ",
+      "コニシキソウ"
+    ],
+    "status": "research_draft_unvalidated",
+    "scientific_names_as_sources": {
+      "purslane": "Portulaca oleracea L.",
+      "spurge": [
+        "Chamaesyce maculata",
+        "Euphorbia maculata"
+      ],
+      "note": "NIESとNCSUの表記・旧名対応を記録。実装の採用名・taxonId照合は未実施。"
+    },
+    "relation_evidence": "research_institute_authored_comparison",
+    "sources": [
+      "L4-S10",
+      "L4-S11",
+      "L4-S12",
+      "L4-S13"
+    ],
+    "agency_incident_for_exact_pair": "not_located_in_reviewed_material",
+    "observations": [
+      {
+        "feature": "葉と茎の厚み・毛",
+        "use": "スベリヒユの滑らかな多肉質と、コニシキソウの細毛のある茎を複数箇所で比較する案。",
+        "source_ids": [
+          "L4-S10",
+          "L4-S12",
+          "L4-S13"
+        ],
+        "exception": "毛が写らないことは無毛の確認ではない。ピンぼけ・反射・縮小画像では判定しない。"
+      },
+      {
+        "feature": "葉中央の斑点",
+        "use": "明瞭に写ればコニシキソウ候補を調べる材料。",
+        "source_ids": [
+          "L4-S11"
+        ],
+        "exception": "NIESが斑点を欠く場合も明示。斑点なしで候補を消さない。"
+      },
+      {
+        "feature": "葉の付き方",
+        "use": "同じ茎の複数の節と葉柄のつながりを撮る案。",
+        "source_ids": [
+          "L4-S12",
+          "L4-S13"
+        ],
+        "exception": "スベリヒユは葉が密生すると対生に見える。1か所の葉の対だけで二択を決めない。"
+      },
+      {
+        "feature": "花",
+        "use": "既に咲いているなら黄色5弁花か小さい緑白色の花か、その株との連続性を含めて記録する。",
+        "source_ids": [
+          "L4-S12",
+          "L4-S13"
+        ],
+        "exception": "スベリヒユの花は日照時に開く記述がある。花がない・閉じているだけでは除外しない。海外資料の暦を日本の一律閾値にしない。"
+      },
+      {
+        "feature": "果実",
+        "use": "見える場合だけコニシキソウの小さい三稜の果実と伏毛を追加材料にする案。",
+        "source_ids": [
+          "L4-S11"
+        ],
+        "exception": "約1.5mmの対象。手元端末で解像しない場合に接写を繰り返させない。"
+      },
+      {
+        "feature": "茎の赤味・地を這う姿",
+        "use": "全体像の文脈として保持。",
+        "source_ids": [
+          "L4-S10",
+          "L4-S12",
+          "L4-S13"
+        ],
+        "exception": "両方で現れ得るため、それだけで区別しない。"
+      }
+    ],
+    "non_image_information": [
+      {
+        "feature": "乳白色の液",
+        "source_ids": [
+          "L4-S10",
+          "L4-S13"
+        ],
+        "handling": "資料が挙げる特徴だが、通常の非破壊写真では確認できない。ユーザーに折る・ちぎる・潰す・味見する試験を頼まない。液が写らないことを陰性所見にしない。"
+      }
+    ],
+    "candidate_photo_prompts": [
+      "同じ株の、葉が茎につく部分を数か所まとめて写せますか。近い写真では、葉の厚みと茎の表面が分かる角度が役立ちます。",
+      "その株に、すでに開いている花や小さな実がありますか。見える場合だけ、茎とのつながりも入れて撮ってください。",
+      "草が重なっているときは、採らずに、どの葉が同じ茎につながっているか分かる少し引いた写真をお願いします。"
+    ],
+    "stop_additional_photo_when": [
+      "同じ不鮮明な部位しか撮れず、必要な毛・果実などが端末の解像度で見えない。",
+      "花や果実が存在しない、または閉じていて、同じ時点の撮り増しで新たな観察が増えない。",
+      "採取済みの断片・混合束で同一個体へのつながりが復元できない。",
+      "残る差が乳液など非画像の操作に依存する。操作を求めず、未確認の観察を明記して終了する。"
+    ],
+    "product_response_proposal": "スベリヒユに似た候補があります。葉の厚みや茎の表面をもう少し比べられます。斑点が見えないだけではコニシキソウを除外できません。種類の候補を保ったまま、図鑑では両方の特徴とスベリヒユの食文化を読めます。",
+    "severity_scope": "NCSUの毒性表示はLowで、乳液による皮膚・眼・口腔への作用を記載。『毒草』の一語から既存risk()の一律high_riskや致死性表現へ自動変換しない。",
+    "image_evaluation_count": 0,
+    "current_input_support": "not_evaluated",
+    "automated_edibility_approval": false
+  },
+  "adjacent_runtime_text_audit": [
+    {
+      "file": "src/data/plants.ts",
+      "record": "p036",
+      "issue": "説明とwarningNoteがウドとの酷似およびウド・フキ等との誤認死亡事故を断定。",
+      "evidence": "今回取得した行政本文ではウドを相手とする事例を確認できていない。L4-S07の2008年例は回復。",
+      "proposal": "次の実装変更で、確認できるフキノトウ／ギボウシの比較とハシリドコロの毒性・中毒を対象に再表現する。ウドの事故を確認したようには書かない。",
+      "source_ids": [
+        "L4-S03",
+        "L4-S07"
+      ],
+      "changed": false
+    }
+  ],
+  "migration_proposal": {
+    "independent_dimensions": [
+      "taxon_toxicity_evidence",
+      "pair_relation_evidence_and_part",
+      "current_input_candidate_support"
+    ],
+    "relation_evidence_values": [
+      "agency_incident_report",
+      "agency_comparison",
+      "authored_botanical_comparison",
+      "foreign_agency_general_misidentification_description",
+      "agency_comparison_caption",
+      "commercial_name_confusion",
+      "editorial_unverified"
+    ],
+    "candidate_support_fields": [
+      "normalized_taxon_id",
+      "model_candidate_origin",
+      "visible_observations",
+      "organ_and_stage_scope",
+      "not_visible_features",
+      "contradictions",
+      "source_ids"
+    ],
+    "rules": [
+      "既存の未確認リンクは消去して安全化せず、履歴を持つeditorial_unverifiedへ分離する。",
+      "未確認リンクだけを根拠に、毒草が今回の写真に写っているかのような候補追加や自動保留をしない。",
+      "既存リンクが未確認でも、画像候補と観察で独立に支持された有毒種の情報は除外しない。",
+      "出典付き関係は、該当する部位・段階を記録した限定的な照合候補として使用する。全候補から危険リンクを再帰的に無限展開しない。",
+      "画像に写っていない特徴は不一致ではなく未観察。無限の追加撮影へ変換しない。",
+      "分類候補・食文化の知識・実物の摂食可否を同じ承認フラグにしない。専門家確認待ちを通常フローの必須出口にしない。",
+      "差し替えは図鑑の注意文、警告表示、分析判定の呼び出し箇所を一緒に追跡し、影響を評価してから実装する。"
+    ],
+    "useful_non_image_checks": [
+      "セリの事故引用へシャクの事故が誤接続されない。",
+      "USDAのparsleyからセリの英名Japanese Parsleyへ自動別名展開しない。",
+      "スズランスイセンをスズランと正規化しない。",
+      "商品名ヤマゴボウをゴボウArctium lappaの完全同義語にしない。",
+      "未確認リンクだけの入力と、独立に毒草が画像候補に現れた入力を区別する。"
+    ],
+    "evaluation_limit": "上記は設計・資料接続の確認案。識別の感度、毒草誤リンク率、留保率、追加撮影解決率の実測値はない。"
+  },
+  "exploration_log": [
+    {
+      "topic": "優先4リンク",
+      "queries": [
+        "\"ノビル\" \"スズラン\"",
+        "\"ノビル\" \"イヌサフラン\"",
+        "\"ノビル\" \"スズラン\" \"誤\"",
+        "\"ノビル\" \"イヌサフラン\" \"誤\"",
+        "\"セリ\" \"ドクニンジン\" site:go.jp OR site:lg.jp",
+        "\"セリ\" \"ドクニンジン\" \"間違\"",
+        "\"ウド\" \"ハシリドコロ\" site:go.jp OR site:lg.jp OR site:ac.jp",
+        "\"ウド\" \"ハシリドコロ\" \"誤食\""
+      ],
+      "disposition": "実際の比較・症例本文を区別。同ページの別植物、科名、一般的な山菜との比較だけでは対象リンクの支持に数えない。"
+    },
+    {
+      "topic": "残る編集リンク",
+      "queries": [
+        "\"ミツバ\" \"ドクニンジン\" site:go.jp OR site:lg.jp OR site:ac.jp",
+        "\"パセリ\" \"ドクニンジン\" site:go.jp OR site:lg.jp OR site:ac.jp",
+        "\"poison hemlock\" \"parsley\" site:usda.gov OR site:nps.gov",
+        "\"ゴボウ\" \"ヨウシュヤマゴボウ\" site:go.jp OR site:lg.jp OR site:ac.jp"
+      ],
+      "disposition": "ミツバは限定探索で未確認。パセリはUSDAの説明、ゴボウは比較キャプションと別の名称誤認事例を分離。"
+    },
+    {
+      "topic": "スベリヒユ／コニシキソウ",
+      "queries": [
+        "\"スベリヒユ\" \"コニシキソウ\" site:go.jp OR site:lg.jp OR site:ac.jp",
+        "\"コニシキソウ\" \"斑\" site:go.jp OR site:lg.jp",
+        "\"Portulaca oleracea\" leaves opposite alternate site:edu",
+        "\"Euphorbia maculata\" poisonous site:edu"
+      ],
+      "disposition": "日本の公益研究所の明示比較と公的DB・大学の形態説明を採用。日本の行政による当該2種の具体的事故は今回未確認。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "L4-S01",
+      "title": "野山の花 — 身近な山野草の食効・薬効 — セリ Oenanthe javanica",
+      "publisher": "New Food Industry／城西大学学術機関リポジトリ",
+      "author": "白瀧義明（城西大学薬学部）",
+      "date": "2021",
+      "url": "https://libir.josai.ac.jp/il/user_contents/02/G0000284repository/pdf/JOS-05470277-63(2)-172.pdf",
+      "kind": "authored_botanical_article",
+      "read_scope": "Vol.63 No.2 pp.172–174。採用箇所はpp.173–174のドクニンジンとの小葉比較・茎の記述。",
+      "supports": "セリとの明示的な形態比較。",
+      "limits": "行政の事故報告、実画像検証、食用判定試験ではない。薬効記述は採用しない。"
+    },
+    {
+      "id": "L4-S02",
+      "title": "自然毒のリスクプロファイル：ドクニンジン",
+      "publisher": "厚生労働省",
+      "author": "吉田尚利（北海道医療大学北方系生態観察園）",
+      "date": null,
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079871_00001.html",
+      "kind": "agency_risk_profile",
+      "read_scope": "形態・毒性・発生事例・間違えやすい植物。事故集計の基準日は2013-12-31。",
+      "supports": "Conium maculatumの毒性、シャクの若芽との誤認事例。",
+      "limits": "本文の事故相手はシャク。セリ・ミツバの事故として転用しない。"
+    },
+    {
+      "id": "L4-S03",
+      "title": "食べると危険！有毒植物に注意しましょう！",
+      "publisher": "長野県",
+      "date": "2024-09-04",
+      "url": "https://www.pref.nagano.lg.jp/yakuji/kenko/iryo/yakubutsu/yudoku.html",
+      "kind": "agency_comparison",
+      "read_scope": "ハシリドコロ、スイセン、スズランの各見出しと比較対象欄。",
+      "supports": "スズランの相手はギョウジャニンニク。ハシリドコロ欄はフキ、タラノメ、ハンゴンソウ、オニドコロ。",
+      "limits": "列挙は網羅的な関係一覧ではない。不掲載は関係不存在を意味しない。"
+    },
+    {
+      "id": "L4-S04",
+      "title": "スズラン",
+      "publisher": "東京都保健医療局",
+      "date": null,
+      "url": "https://www.hokeniryo1.metro.tokyo.lg.jp/shokuhin/dokusou/19.html",
+      "kind": "agency_toxicity_description",
+      "read_scope": "本文・特徴表の誤食部位と毒成分。",
+      "supports": "スズラン全草に有毒成分があること。",
+      "limits": "ノビルとの比較・事故は当該本文では確認できない。"
+    },
+    {
+      "id": "L4-S05",
+      "title": "自然毒のリスクプロファイル：イヌサフラン",
+      "publisher": "厚生労働省",
+      "author": "酒井英二（岐阜薬科大学薬草園）",
+      "date": null,
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000058791.html",
+      "kind": "agency_risk_profile",
+      "read_scope": "発生事例・中毒対策・間違えやすい植物。事故集計の基準日は2015-12-31。",
+      "supports": "葉はギボウシ・ギョウジャニンニク、球根はジャガイモ・タマネギ等との比較。",
+      "limits": "ノビルとの直接比較やノビルだと思って食べた事例は当該本文では確認できない。"
+    },
+    {
+      "id": "L4-S06",
+      "title": "食中毒予防：有毒植物による食中毒に注意しましょう！",
+      "publisher": "厚生労働省 WEBマガジン「厚生労働」",
+      "date": "2026-03-10",
+      "url": "https://www.mhlw.go.jp/stf/web_magazine/closeup/47.html",
+      "kind": "agency_outreach",
+      "read_scope": "イヌサフランの段落と、その直後のスイセン・スノーフレークの段落。",
+      "supports": "ノビルの記述はスイセン・スノーフレーク（スズランスイセン）の比較に属する。",
+      "limits": "スズランスイセンをスズランに置換しない。隣の段落の植物名に比較を継承しない。"
+    },
+    {
+      "id": "L4-S07",
+      "title": "自然毒のリスクプロファイル：ハシリドコロ",
+      "publisher": "厚生労働省",
+      "author": "磯田進（昭和大学薬用植物園）",
+      "date": null,
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079840.html",
+      "kind": "agency_risk_profile",
+      "read_scope": "形態・2008年事例・間違えやすい植物・中毒対策。",
+      "supports": "フキノトウの芽生え、ギボウシ等の柔らかい葉との比較。2008年例は採取しておひたしにした夫婦の中毒で回復。",
+      "limits": "その事例本文はウドを相手と特定しておらず、死亡事例でもない。"
+    },
+    {
+      "id": "L4-S08",
+      "title": "Poison Hemlock (Conium maculatum)",
+      "publisher": "USDA Agricultural Research Service, Poisonous Plant Research",
+      "date": null,
+      "url": "https://www.ars.usda.gov/pacific-west-area/logan-ut/poisonous-plant-research/docs/poison-hemlock-conium-maculatum/",
+      "kind": "foreign_agency_misidentification_description",
+      "read_scope": "冒頭の形態説明と、人が葉をparsleyと誤る旨の段落。",
+      "supports": "ドクニンジンの葉とparsleyの類似・誤認による中毒について明示記述。",
+      "limits": "個々の年月日付き症例や日本での事故を示す資料ではない。相手の学名・品種は未記載。家畜量を人の安全量に換算しない。"
+    },
+    {
+      "id": "L4-S09",
+      "title": "自然毒のリスクプロファイル：ヨウシュヤマゴボウ",
+      "publisher": "厚生労働省",
+      "author": "藤野廣春・杉村康司",
+      "date": null,
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000079871.html",
+      "kind": "agency_risk_profile",
+      "read_scope": "根の比較写真キャプション、症例1、間違えやすい植物。写真そのものの識別性能は評価していない。",
+      "supports": "ヨウシュヤマゴボウ／ゴボウの根を並べたキャプション。事故本文は山ごぼう漬けの材料・モリアザミとの名称誤認。",
+      "limits": "ゴボウArctium lappaとの事故だと拡張しない。煮沸による成分分解の記述を家庭調理による食用化に変換しない。"
+    },
+    {
+      "id": "L4-S10",
+      "title": "オープンデー準備しています－スベリヒユの収穫も－",
+      "publisher": "公益財団法人 園芸植物育種研究所",
+      "author": "長廣匠亮",
+      "date": "2022-06-13",
+      "url": "https://www.enken.jp/column/column6/6551",
+      "kind": "research_institute_authored_column",
+      "read_scope": "スベリヒユの外観と、似たコニシキソウへの注意の段落。",
+      "supports": "2種を名指しした比較。スベリヒユの多肉質、コニシキソウの斑点と乳白液。",
+      "limits": "行政事故報告・検証済み判定規則ではない。ちぎる観察手順はアプリへ移植しない。"
+    },
+    {
+      "id": "L4-S11",
+      "title": "コニシキソウ／侵入生物データベース",
+      "publisher": "国立環境研究所",
+      "date": null,
+      "url": "https://www.nies.go.jp/biodiversity/invasive/DB/detail/80180.html",
+      "kind": "public_research_institute_botanical_database",
+      "read_scope": "学名・シノニム・形態・繁殖期の欄。",
+      "supports": "葉の黒斑を欠く場合、約1.5mmの果実と白い伏毛。",
+      "limits": "食品安全評価ではない。資料表記Chamaesyce maculata等を現行採用名へ無検証に正規化しない。"
+    },
+    {
+      "id": "L4-S12",
+      "title": "common purslane (Portulaca oleracea)",
+      "publisher": "University of Massachusetts Amherst, UMass Extension",
+      "date": null,
+      "url": "https://www.umass.edu/agriculture-food-environment/landscape/publications-resources/weed-identification/common-purslane--portulaca-oleracea",
+      "kind": "university_extension_botanical_description",
+      "read_scope": "Stems、Leaves、Flowersの全項目。",
+      "supports": "赤味を帯び得る滑らかな多肉質茎、互生でも密生すると対生に見える葉、日照時に開く黄色5弁花。",
+      "limits": "日本での季節・開花確率や日本の撮影精度を測定した資料ではない。"
+    },
+    {
+      "id": "L4-S13",
+      "title": "Euphorbia maculata",
+      "publisher": "North Carolina Extension Gardener Plant Toolbox",
+      "date": null,
+      "url": "https://plants.ces.ncsu.edu/plants/euphorbia-maculata/",
+      "kind": "university_extension_botanical_and_toxicity_description",
+      "read_scope": "Previously known as、Description、Stem、Poisonous to Humans。",
+      "supports": "対生葉、細毛のある茎、乳白色の液、接触・摂食に関する毒性の説明。",
+      "limits": "同DBのPoison SeverityはLow。トリカブト等と同等の致死危険とは記述しない。同DBの斑点の一般記述はNIESの欠如例で補う。"
+    },
+    {
+      "id": "L4-S14",
+      "title": "キツネノボタンによる食中毒に注意しましょう",
+      "publisher": "新潟市保健所食の安全推進課",
+      "date": "2024-06-18",
+      "url": "https://www.city.niigata.lg.jp/iryo/shoku/syokuei/shokucyudokuinfo/yudokushokubutsu/kitsunenobotan.html",
+      "kind": "local_agency_incident_and_comparison",
+      "read_scope": "2024-05-15事例・間違えやすい植物・成長段階による特徴の見えにくさ。",
+      "supports": "ミツバへのキツネノボタン混入・若葉比較。",
+      "limits": "ミツバ→ドクニンジンの根拠ではない。新たな画像判定規則としては未検証。"
+    },
+    {
+      "id": "L4-S15",
+      "title": "自然毒のリスクプロファイル：タマスダレ",
+      "publisher": "厚生労働省",
+      "author": "後藤勝実・月岡淳子",
+      "date": null,
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000082089.html",
+      "kind": "agency_risk_profile",
+      "read_scope": "2006年事例と間違えやすい植物。",
+      "supports": "ノビルと間違えてタマスダレを食べた小学校の事例、葉の比較。",
+      "limits": "ノビルに関するすべての既存危険リンクが未確認という意味にはしない。"
+    }
+  ]
+}

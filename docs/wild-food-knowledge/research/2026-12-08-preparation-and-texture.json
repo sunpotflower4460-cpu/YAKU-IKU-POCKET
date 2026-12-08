@@ -1,0 +1,302 @@
+{
+  "schema_purpose": "research_handoff_not_executable_rules",
+  "date": "2026-12-08",
+  "code_base_commit": "f87ed3ebd0d4e3f9ac06de924246b2d9e224ebe0",
+  "real_image_evaluations": 0,
+  "household_preparation_tests": 0,
+  "sources": [
+    {
+      "source_id": "PT-S01",
+      "title": "和歌山県工業技術センター 令和2年度研究報告 第30号 第1報",
+      "url": "https://www.wakayama-kg.jp/pub/docs/kenhou_r2v30.pdf#page=7",
+      "publication_date": "2020年度",
+      "read_scope": "掲載頁1–3（PDFページ7–9）の方法・結果・図。本文と図の画像を確認。",
+      "source_kind": "physical_property_study",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S02",
+      "title": "和歌山県 イタドリ加工・活用マニュアル",
+      "url": "https://www.pref.wakayama.lg.jp/prefg/070100/070109/gaiyou/006/seika/pamphlet/d00157498_d/fil/Itadori_Kako.pdf",
+      "publication_date": null,
+      "read_scope": "本文頁1、3–6。PDFページ8–9は図の画像も確認。2020–2022年度事業の資料で、発行日は未確定。",
+      "source_kind": "public_processing_manual",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S03",
+      "title": "Arias-Rico et al. Study of Edible Plants: Effects of Boiling on Nutritional, Antioxidant, and Physicochemical Properties",
+      "url": "https://www.mdpi.com/2304-8158/9/5/599",
+      "publication_date": "2020-05-08",
+      "read_scope": "HTML本文の方法2.1・2.2.3、表2・5、結果3.2、著者の利用提案。",
+      "source_kind": "primary_composition_study",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S04",
+      "title": "Poeydomenge and Savage: Oxalate content of raw and cooked purslane",
+      "url": "https://www.wflpublisher.com/Abstract/745",
+      "publication_date": "2007",
+      "read_scope": "出版社の抄録と書誌のみ。購読者向けの本文は未取得。",
+      "source_kind": "abstract_only",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S05",
+      "title": "POWO: Fallopia japonica (Houtt.) Ronse Decr.",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:945906-1",
+      "publication_date": null,
+      "read_scope": "異名から受容名への直接リンク、IPNI/WCVP 2026表示。",
+      "source_kind": "taxonomic_backbone",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S06",
+      "title": "POWO: Reynoutria japonica Houtt.",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:435655-1",
+      "publication_date": null,
+      "read_scope": "受容名、異名一覧、IPNI/WCVP 2026表示。",
+      "source_kind": "taxonomic_backbone",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S07",
+      "title": "POWO: Portulaca oleracea L.",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:323270-2",
+      "publication_date": null,
+      "read_scope": "受容名と種内分類。",
+      "source_kind": "taxonomic_backbone",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S08",
+      "title": "農林水産省 ひょう干しの煮物 山形県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/hyoboshinonimono_yamagata.html",
+      "publication_date": null,
+      "read_scope": "既存比較表から食文化の出典を継承。化学研究の試料とは別に扱う。",
+      "source_kind": "public_food_culture_record",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "source_id": "PT-S09",
+      "title": "農林水産省 ひょう干し、すべりひゆの乾物",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/menu/hyobosi_suberihiyu_no_kanbutu.html",
+      "publication_date": null,
+      "read_scope": "食品概要・製造方法・食べ方。花前の利用、つぼみ時の硬さと酸味の地域説明。",
+      "source_kind": "public_food_culture_record",
+      "accessed_on": "2026-12-08"
+    }
+  ],
+  "records": [
+    {
+      "id": "PT-F09",
+      "csv_id": "F09",
+      "app_plant_id": "p019",
+      "plant": "イタドリ",
+      "taxon_link": {
+        "source_name": "Fallopia japonica",
+        "app_name": "Reynoutria japonica",
+        "relation": "synonym_under_powo_2026",
+        "source_ids": [
+          "PT-S05",
+          "PT-S06"
+        ],
+        "applies_to": "名称の接続。部位・栽培材料・加工条件は別に保持。",
+        "runtime_mapping_changed": false
+      },
+      "materials": [
+        {
+          "id": "PT-M01",
+          "part": "皮と節を除いた若芽の茎",
+          "origin": "2019年4月、和歌山県内の栽培試料",
+          "processing": "冷凍・解凍後、水浸漬の有無を比較して煮沸",
+          "source_ids": [
+            "PT-S01"
+          ]
+        },
+        {
+          "id": "PT-M02",
+          "part": "皮を剥いた若い茎",
+          "origin": "和歌山県の加工・活用資料",
+          "processing": "水さらし、塩蔵、塩抜きなど資料に示された状態を区別",
+          "source_ids": [
+            "PT-S02"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "PT-C01",
+          "kind": "food_texture_description",
+          "material_id": "PT-M02",
+          "statement": "下処理した若い茎の歯ごたえを、炒め物や煮物で楽しむ利用が紹介されている。",
+          "source_ids": [
+            "PT-S02"
+          ],
+          "display": "book_with_material_scope",
+          "not_supported": [
+            "全部位の利用",
+            "数値の嗜好順位"
+          ]
+        },
+        {
+          "id": "PT-C02",
+          "kind": "physical_property_result",
+          "material_id": "PT-M01",
+          "statement": "試験条件では、煮沸前に水浸漬した試料が、浸漬しないものと比べ、形と歯ごたえに関わる物性を保った。",
+          "source_ids": [
+            "PT-S01"
+          ],
+          "display": "research_context",
+          "not_supported": [
+            "官能試験で好まれた",
+            "家庭での安全な処理時間"
+          ]
+        },
+        {
+          "id": "PT-C03",
+          "kind": "processing_explanation",
+          "material_id": "PT-M02",
+          "statement": "下処理済み試料を水とクエン酸溶液で加熱した比較では後者で煮崩れが認められ、資料は有機酸と軟化の関係を説明する。",
+          "source_ids": [
+            "PT-S02"
+          ],
+          "display": "explanation_with_source",
+          "not_supported": [
+            "全ての有機酸が有毒",
+            "全ての危険成分を除去した"
+          ]
+        }
+      ],
+      "publication_copy": "下処理したイタドリの若い茎は、コリコリとした歯ごたえを楽しむ食材。和歌山では炒め物や煮物に使われます。",
+      "pending": [
+        "原資料の条件をそろえた家庭向け手順の採用",
+        "異なる材料・工程での食感の再現性"
+      ],
+      "specimen_food_assessment": "not_evaluated"
+    },
+    {
+      "id": "PT-F03",
+      "csv_id": "F03",
+      "app_plant_id": "p026",
+      "plant": "スベリヒユ",
+      "taxon_link": {
+        "source_name": "Portulaca oleracea L.",
+        "app_name": "Portulaca oleracea",
+        "relation": "same_species_name",
+        "source_ids": [
+          "PT-S03",
+          "PT-S07"
+        ],
+        "applies_to": "種名の接続。外国試料と日本の料理材料を同一試料にしない。",
+        "runtime_mapping_changed": false
+      },
+      "materials": [
+        {
+          "id": "PT-M03",
+          "part": "葉・茎",
+          "origin": "メキシコ・Pachucaの市場で購入した1バッチ",
+          "processing": "可食部の葉・茎を未加熱群と煮沸群へ分ける。煮沸群は試料10 gと蒸留水100 mL（質量：体積＝1:10）、5分煮沸、60秒水切り後の分析。",
+          "source_ids": [
+            "PT-S03"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "PT-C04",
+          "kind": "composition_result",
+          "material_id": "PT-M03",
+          "statement": "この試験では可溶性シュウ酸の値が減った。可溶性、不溶性、総量を区別し、乾燥重量と補正の注記を保持する。",
+          "source_ids": [
+            "PT-S03"
+          ],
+          "display": "research_context",
+          "not_supported": [
+            "シュウ酸全量が半減した",
+            "全ての家庭調理で同じ除去率",
+            "一食分の安全量",
+            "味の嗜好結果"
+          ]
+        },
+        {
+          "id": "PT-C05",
+          "kind": "food_culture_record",
+          "statement": "山形には茹でて干したスベリヒユを保存し、戻して煮物にする食文化がある。",
+          "source_ids": [
+            "PT-S08",
+            "PT-S09"
+          ],
+          "display": "book_with_regional_scope",
+          "not_supported": [
+            "研究条件の5分を郷土料理の安全時間に転用",
+            "乾燥だけで全てのシュウ酸を除去"
+          ]
+        },
+        {
+          "id": "PT-C06",
+          "kind": "regional_stage_and_taste_description",
+          "statement": "山形のひょう干しの資料では、花の咲く前に摘み、つぼみが付き始めると硬く酸味が増すと説明する。",
+          "source_ids": [
+            "PT-S09"
+          ],
+          "display": "book_with_regional_and_stage_scope",
+          "not_supported": [
+            "全国の採取暦を一律に指定",
+            "全試料の酸味の数値",
+            "生食を勧める判断"
+          ]
+        }
+      ],
+      "measurement_context": {
+        "source_id": "PT-S03",
+        "location": "Table 5, Portulaca oleracea rows",
+        "unit": "mg/100 g dry basis",
+        "uncertainty": "mean ± SE",
+        "n": 3,
+        "replication_scope": "同一バッチを分割した分析の反復。人数・地域数ではない。",
+        "processed_value_note": "可溶性固形分の損失を考慮した補正値。",
+        "values": {
+          "soluble_raw": {
+            "mean": 1045.8,
+            "se": 3.7
+          },
+          "soluble_boiled": {
+            "mean": 538.2,
+            "se": 11.1
+          },
+          "insoluble_raw": {
+            "mean": 478.3,
+            "se": 16.3
+          },
+          "insoluble_boiled": {
+            "mean": 749.9,
+            "se": 10.9
+          }
+        },
+        "no_derived_serving_limit": true,
+        "no_derived_safety_threshold": true
+      },
+      "purpose_conflict": {
+        "source_ids": [
+          "PT-S03"
+        ],
+        "measured_sample": "茹で汁を切った試料",
+        "author_suggestion_context": "栄養保持を目的とした短時間調理・茹で汁利用への言及",
+        "decision": "成分を減らす工程と汁を利用する提案を、目的と対象を確認せず一つの手順へ合成しない。"
+      },
+      "previous_source_scope": {
+        "source_id": "PT-S04",
+        "full_text_reviewed": false,
+        "decision": "新しい別論文を読んでも、2007年論文の方法は確認済みへ格上げしない。"
+      },
+      "pending": [
+        "日本のひょう干しの材料・工程に対応する測定",
+        "部位・季節・料理をそろえた国内官能評価"
+      ],
+      "specimen_food_assessment": "not_evaluated"
+    }
+  ],
+  "rights_note": "原資料の要約・事実の抜き出し・設計判断。第三者の本文、写真、PDFは含まない。",
+  "provenance_note": "PT-S01とS02の研究事業の重なりを保持する。名称資料を食味・安全性の独立根拠にしない。"
+}

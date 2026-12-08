@@ -1,0 +1,908 @@
+{
+  "title": "野草の食用資料と既存アプリ分類名の接続調査",
+  "checked_on": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "repository": {
+    "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET",
+    "head": "f87ed3ebd0d4e3f9ac06de924246b2d9e224ebe0",
+    "runtime_modified": false,
+    "csv_modified": false,
+    "inspection_files": [
+      "src/data/plants.ts",
+      "src/data/globalPlantBrain/colResolutionSnapshot.ts",
+      "src/data/globalPlantBrain/wfoResolutionSnapshot.ts",
+      "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+      "src/data/globalPlantBrain/taxonomyCrossSourceReview.ts",
+      "docs/wild-food-knowledge/research/food-evidence-51.csv"
+    ]
+  },
+  "purpose": "分類名の対応を確定できる範囲で進め、食文化の対象部位・地域・調理条件を維持する。全植物保留や新たな専門家承認は要求しない。",
+  "outcome": {
+    "names_ready_to_link": [
+      "p047",
+      "p020",
+      "p027"
+    ],
+    "source_scoped_food_links_ready": [
+      "p040",
+      "p056"
+    ],
+    "unqualified_aliases_not_supported": [
+      "Allium victorialis = Allium ochotense（分類版なし）",
+      "Hemerocallis fulva var. longituba = H. fulva var. angustifolia（分類版なし）"
+    ],
+    "count": 5
+  },
+  "source_version_notes": [
+    "既存COLは2026-09-25 XR、dataset316441、DOI10.48580/dgz9s。WFOは2026-06、DOI10.5281/zenodo.20782718、checkedAt2026-10-06。これらはrepoに保存された記録を読んだ値。",
+    "COLの現行landingページでは2026-11-20 XR、dataset317037、DOI10.48580/dgzzcを確認したが、詳細分類本文を取得できていない。旧snapshotと現行版を混ぜない。",
+    "POWOは閲覧した各ページのWCVP 2026表記を採用。サイトが引用する原書を未閲覧の場合は、原書を直接確認したことにしない。",
+    "GRINは閲覧時2026年と分類レコードVerified2002-10-22を区別。ページフッターの2025-02-24を分類判断の更新日と扱わない。"
+  ],
+  "access_limits": [
+    {
+      "resource": "YList",
+      "url": "https://ylist.info/ylist_detail_display.php?pass=1647",
+      "result": "詳細ページを取得できず。大学の参照リンクは確認したが、YList自身の分類判断を今回の検証済み根拠には含めない。"
+    },
+    {
+      "resource": "Catalogue of Life / ChecklistBank",
+      "url": "https://www.catalogueoflife.org/data/taxon/65WWJ",
+      "result": "ページ題名と現行リリースヘッダーのみ。本文/APIの照合結果は未取得。"
+    },
+    {
+      "resource": "World Flora Online live records",
+      "url": "https://list.worldfloraonline.org/wfo-0000757703",
+      "result": "現行本文取得不可。既存repoの固定snapshotを閲覧したことと区別。"
+    },
+    {
+      "resource": "IPNI grandis/japonica standalone records",
+      "url": "https://www.ipni.org/n/77440395-1",
+      "result": "IPNI単独本文未取得。対応するPOWO名前空間のページとリンクから名称IDを確認。"
+    },
+    {
+      "resource": "松岡・堀田1966",
+      "url": "https://www.jstage.jst.go.jp/article/bunruichiri/22/1-2/22_KJ00002992820/_pdf/-char/ja",
+      "result": "論文ランディングは取得不可だが原著PDF本文は取得できた。公刊年は1966年であり検索の『7か月前』等を採用しない。"
+    }
+  ],
+  "principles": [
+    "accepted/synonymは必ず採用分類体系と版の中での主張。",
+    "IPNI名前IDと受容分類概念IDを同じ意味にしない。",
+    "異名接続は地域・部位・成長段階・加工条件・個体同定を省く許可にはならない。",
+    "ブックの食文化記述は同定前の知識として掲載可能。名前の接続完了を写真の植物が食べられる判定へ自動変換しない。",
+    "未解決はその関係に限定し、確認できた食文化・味の主張まで一律に非表示にしない。"
+  ],
+  "records": [
+    {
+      "plant_id": "p056",
+      "canonical_id": "yaku:taxon:p056",
+      "japanese_name": "ノカンゾウ",
+      "evidence_csv_ids": [
+        "F20"
+      ],
+      "current_repo": {
+        "catalog_name": "Hemerocallis fulva var. angustifolia",
+        "col_accepted_id": "7M4GJ",
+        "wfo_accepted_id": "wfo-0000771104",
+        "catalog_ipni_id": "77189035-1",
+        "cross_source_review": "対象の既存conflict記録なし。既存コードの状態であり今回の再検証結果ではない。"
+      },
+      "source_names_verbatim": [
+        {
+          "source_id": "J01",
+          "name": "Hemerocallis fulva L. var. longituba (Miq.) Maxim."
+        },
+        {
+          "source_id": "J02",
+          "name": "Hemerocallis fulva L. var. disticha (Donn ex Ker Gawl.) M.Hotta"
+        },
+        {
+          "source_id": "J04",
+          "name": "Hemerocallis fulva L. var. disticha (Donn ex Ker Gawl.) M. Hotta, Hemerocallis fulva L. var. longituba auct. non (Miq.) Maxim."
+        }
+      ],
+      "relations": [
+        {
+          "from": "H. fulva var. angustifolia Baker",
+          "to": "H. fulva var. angustifolia Baker",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K01"
+          ]
+        },
+        {
+          "from": "H. fulva var. longituba (Miq.) Maxim.",
+          "to": "H. fulva var. longituba (Miq.) Maxim.",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K02"
+          ]
+        },
+        {
+          "from": "H. fulva var. longituba (Miq.) Maxim.",
+          "to": "H. fulva var. angustifolia Baker",
+          "status": "different",
+          "status_ja": "異なる分類概念",
+          "authority_scope": "POWO/WCVP 2026で別々に受容される変種。生物学的に常に全く別だとの断定ではない。",
+          "source_ids": [
+            "K01",
+            "K02"
+          ]
+        },
+        {
+          "from": "H. fulva var. longituba (Miq.) Maxim.",
+          "to": "H. fulva var. angustifolia Baker",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "Flora of China 2000、およびGRIN 427844（レコード確認2002-10-22、閲覧2026-12-08）",
+          "source_ids": [
+            "P02",
+            "G01"
+          ]
+        },
+        {
+          "from": "H. fulva var. disticha (Donn ex Ker Gawl.) Baker",
+          "to": "H. fulva var. angustifolia Baker",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K03"
+          ]
+        },
+        {
+          "from": "日本資料の var. disticha M.Hotta / var. longituba auct. non という使用概念",
+          "to": "現行POWOの正式名 var. longituba (Miq.) Maxim.",
+          "status": "unresolved",
+          "status_ja": "未解決",
+          "authority_scope": "1966年原著と京都府2015の用法を、現行POWOの正式なlongitubaへ無条件に変換できない。GRIN18862のM.Hotta原著注記は追跡経路として確認できるが著者表記を消す根拠にはしない。",
+          "source_ids": [
+            "P01",
+            "J04",
+            "G02",
+            "I01"
+          ]
+        }
+      ],
+      "connection_decision": "食文化カードは資料に基づく限定接続で進められる。longituba と angustifolia を全分類体系共通の無条件aliasにする変更だけは採用しない。",
+      "can_proceed": [
+        "J01の国内若芽・ゆで利用を、原学名と資料の対象範囲付きの記述としてp056のブックに関連付ける。GRIN/Flora of Chinaでは同一受容範囲に入ることと、POWOでは別処理であることを内側の根拠に残す。",
+        "既存参照J02にも新芽の食利用があり、別名称distichaを使うJ03とともに独立した出典付き主張として採用できる。若芽・蕾・乾燥蕾を別の主張として保持する。",
+        "同じ国立科博でもJ01はlongituba、J03はdistichaを採用する。発行元だけで表記を統一せず、ページ単位の学名を保存する。"
+      ],
+      "limited_hold": [
+        "現行POWOのlongituba ID 77188838-1をp056のangustifoliaと等価とする外部分類接続。",
+        "M.Hotta / Baker / Sweet / Donn ex Ker Gawl. の著者差を無記録で消す処理。",
+        "国内食用資料の栽培・観察個体群が現在のPOWO概念のどこまでに一致するか。資料には標本番号が示されず今回未確定。"
+      ],
+      "food_scope": {
+        "country_or_context": "日本の資料が『ノカンゾウ』として扱う食文化",
+        "part_stage": "J01は春の若芽。J02は新芽と蕾の用途を分ける。J03は乾燥つぼみを明記。",
+        "preparation": "J01はゆでて酢味噌など。味は資料による表現であり官能試験スコアではない。",
+        "do_not_transfer": [
+          "Hemerocallis属全体",
+          "海外でdaylilyとだけ記載された生花",
+          "H. citrina研究の成分結果",
+          "根の薬効",
+          "同じページに記載されたホンカンゾウやトビシマカンゾウの利用をノカンゾウの同一部位に変換"
+        ]
+      },
+      "sample_app_copy": "日本の資料では、春の若芽をゆで、酢味噌などで食べる山菜として紹介されています。",
+      "implementation_proposal": "名称の接続を資料・分類体系・版付きで保持する。ブック掲載まで一律停止せず、現物判定や外部IDの自動統合へ主張が拡張される経路だけを分離する。固定実装構造・専門家承認は追加しない。",
+      "source_ids": [
+        "K01",
+        "K02",
+        "K03",
+        "G01",
+        "G02",
+        "I01",
+        "P01",
+        "P02",
+        "J01",
+        "J02",
+        "J03",
+        "J04"
+      ]
+    },
+    {
+      "plant_id": "p040",
+      "canonical_id": "yaku:taxon:p040",
+      "japanese_name": "ギョウジャニンニク",
+      "evidence_csv_ids": [
+        "F28"
+      ],
+      "current_repo": {
+        "catalog_name": "Allium victorialis",
+        "col_accepted_id": "65WWJ",
+        "wfo_accepted_id": "wfo-0000757703",
+        "catalog_ipni_id": "529108-1",
+        "cross_source_review": "対象の既存conflict記録なし。COL/WFOの現行本文は今回未取得。"
+      },
+      "source_names_verbatim": [
+        {
+          "source_id": "J05",
+          "name": "Allium victorialis L. subsp. platyphyllum Hultén"
+        },
+        {
+          "source_id": "J07",
+          "name": "Allium victorialis ssp. platyphyllum"
+        },
+        {
+          "source_id": "J06",
+          "name": null,
+          "note": "和名のみ"
+        }
+      ],
+      "relations": [
+        {
+          "from": "Allium ochotense Prokh.",
+          "to": "Allium ochotense Prokh.",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K04"
+          ]
+        },
+        {
+          "from": "Allium victorialis subsp. platyphyllum Hultén",
+          "to": "Allium ochotense Prokh.",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K04",
+            "K05"
+          ]
+        },
+        {
+          "from": "Allium victorialis L.",
+          "to": "Allium ochotense Prokh.",
+          "status": "different",
+          "status_ja": "異なる分類概念",
+          "authority_scope": "POWO/WCVP 2026で別々に受容される種",
+          "source_ids": [
+            "K04",
+            "K06"
+          ]
+        },
+        {
+          "from": "日本資料のsubsp. platyphyllum / ochotense",
+          "to": "Allium victorialis sensu Flora of China 2000",
+          "status": "subset",
+          "status_ja": "部分集合",
+          "authority_scope": "Flora of China 2000はochotenseなどを広義victorialisの異名として包含。現在の狭義victorialisとは分類範囲が異なる。",
+          "source_ids": [
+            "P02",
+            "K04",
+            "K06"
+          ]
+        }
+      ],
+      "connection_decision": "日本のギョウジャニンニクの食文化として接続を進められる。現行POWOを使う外部接続はochotenseを候補とし、既存のvictorialis名/IDを無限定の等価関係にしない。",
+      "can_proceed": [
+        "MAFFの若い葉・茎の記録は、日本名と部位を保持してp040へ接続する。学名はMAFF単独の記載だと偽らず、J05/J07とK04/K05の対応を別々の根拠にする。",
+        "帯広市J07は学名と若芽の食文化を同ページに持つため、現在の食用記述追加を直接支える。",
+        "内部p040は維持し、日本の対象概念を確認してから外部taxonomy assertionを修正する選択肢を実装AIが採れる。"
+      ],
+      "limited_hold": [
+        "Allium victorialisという著者・地域・分類版なしの全データをA. ochotenseへ付け替える操作。",
+        "新しいCOL/WFOのA. ochotense IDを推測で埋めること。既存snapshotの保存と、未取得IDの確認タスクを分ける。"
+      ],
+      "food_scope": {
+        "country_or_context": "日本、帯広市が記すアイヌの食文化",
+        "part_stage": "MAFF:春の若い葉・茎。帯広市:若芽。熊本大学:葉・鱗茎の山菜記録。",
+        "preparation": "帯広市は汁物・おひたしの例。MAFFから個別料理条件を新たに作らない。",
+        "do_not_transfer": [
+          "欧州のA. victorialis一般",
+          "Allium属全体",
+          "熊本大学ページの薬用酒の用量・服用法",
+          "におい一致だけによる現物食用判定"
+        ]
+      },
+      "sample_app_copy": "春の若い葉や茎を食用にする山菜です。帯広市の資料には、若芽を汁物やおひたしにする食文化が紹介されています。",
+      "implementation_proposal": "catalogの旧名を誤りとして消すだけでなく、広義victorialisを使う資料の版と日本の対象概念を記録する。既存IPNI529108-1は現行POWOで別受容種なので、名称・外部ID・料理記述の範囲を同時に見直す。",
+      "source_ids": [
+        "K04",
+        "K05",
+        "K06",
+        "P02",
+        "J05",
+        "J06",
+        "J07"
+      ]
+    },
+    {
+      "plant_id": "p047",
+      "canonical_id": "yaku:taxon:p047",
+      "japanese_name": "カキドオシ",
+      "evidence_csv_ids": [
+        "F43"
+      ],
+      "current_repo": {
+        "catalog_name": "Glechoma hederacea var. grandis",
+        "preferred_name": "Glechoma grandis",
+        "col_matched_synonym_id": "5P5ZD",
+        "col_accepted_id": "3G6WD",
+        "wfo_accepted_id": "wfo-0000972869",
+        "catalog_ipni_id": null,
+        "preferred_ipni_id": "447336-1",
+        "cross_source_review": "2026-10-06の既存レビューでvar.grandisからG.grandisへ照合済み。"
+      },
+      "source_names_verbatim": [
+        {
+          "source_id": "J08",
+          "name": "Glechoma hederacea L. subsp. grandis (A.Gray) H.Hara"
+        }
+      ],
+      "relations": [
+        {
+          "from": "Glechoma grandis (A.Gray) Kuprian.",
+          "to": "Glechoma grandis (A.Gray) Kuprian.",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K07"
+          ]
+        },
+        {
+          "from": "Glechoma hederacea var. grandis (A.Gray) Kudô",
+          "to": "Glechoma grandis (A.Gray) Kuprian.",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026、同タイプ異名",
+          "source_ids": [
+            "K07",
+            "K08"
+          ]
+        },
+        {
+          "from": "Glechoma hederacea subsp. grandis (A.Gray) H.Hara",
+          "to": "Glechoma grandis (A.Gray) Kuprian.",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026、同タイプ異名",
+          "source_ids": [
+            "K07",
+            "K09"
+          ]
+        },
+        {
+          "from": "Glechoma hederacea L.",
+          "to": "Glechoma grandis (A.Gray) Kuprian.",
+          "status": "different",
+          "status_ja": "異なる分類概念",
+          "authority_scope": "POWO/WCVP 2026で別受容種",
+          "source_ids": [
+            "K07",
+            "K10"
+          ]
+        }
+      ],
+      "connection_decision": "分類名の接続は進めてよい。既存G.grandis概念へ資料subsp.grandisを結び、食用部位と調理条件を保持する。",
+      "can_proceed": [
+        "既存のvar.grandis→G.grandis対応に、資料が使うsubsp.grandisも追加して、ブックの出典を同じ内部p047へ関連付ける。",
+        "旧調査の『学名が違うため接続未了』を、資料付きの異名接続確認済みに更新する。",
+        "既存catalog名のIPNI欠損に対し、POWOで確認した名前ID77440395-1を追加候補にできる。別サービスで確認した範囲を正確に記録する。"
+      ],
+      "limited_hold": [
+        "G. hederacea L.一般の海外食利用・精油・濃縮物までの統合。"
+      ],
+      "food_scope": {
+        "country_or_context": "日本資料のカキドオシ",
+        "part_stage": "J08は乾燥葉の茶を明記。若い茎葉・花付き茎の詳しい条件は既存CSVの別資料に由来。",
+        "preparation": "出典に対応した和え物・天ぷら・乾燥葉の茶。濃縮抽出物や薬用全草の用量は別。",
+        "do_not_transfer": [
+          "海外ground ivy一般",
+          "全草の薬用量",
+          "精油",
+          "花や老化葉を含む全段階の無制限利用"
+        ]
+      },
+      "sample_app_copy": "カキドオシには和え物や天ぷら、乾燥葉をお茶にする利用の記録があります。",
+      "implementation_proposal": "既存taxonomyCrossSourceReviewを再発明せず、資料名→確認済み受容名の根拠を足す。ブックで名称差を一律の保留理由にしない。",
+      "source_ids": [
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "J08"
+      ]
+    },
+    {
+      "plant_id": "p020",
+      "canonical_id": "yaku:taxon:p020",
+      "japanese_name": "ツリガネニンジン",
+      "evidence_csv_ids": [
+        "F39"
+      ],
+      "current_repo": {
+        "catalog_name": "Adenophora triphylla",
+        "col_accepted_id": "9ZVG",
+        "wfo_accepted_id": "wfo-0000822901",
+        "catalog_ipni_id": "139531-1"
+      },
+      "source_names_verbatim": [
+        {
+          "source_id": "J09",
+          "name": "Adenophora triphylla (Thunb. ex Murray) A.DC. var.japonica (Regel) Hara"
+        }
+      ],
+      "relations": [
+        {
+          "from": "Adenophora triphylla (Thunb.) A.DC.",
+          "to": "Adenophora triphylla (Thunb.) A.DC.",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K11"
+          ]
+        },
+        {
+          "from": "Adenophora triphylla var. japonica (Regel) H.Hara",
+          "to": "Adenophora triphylla (Thunb.) A.DC.",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026、異タイプ異名",
+          "source_ids": [
+            "K11",
+            "K12"
+          ]
+        },
+        {
+          "from": "日本資料が扱うvar.japonicaの春の若芽",
+          "to": "広義のAdenophora triphylla全体の全地域・全部位",
+          "status": "subset",
+          "status_ja": "部分集合",
+          "authority_scope": "食用主張の適用範囲。名称の異名関係が食用データの全域適用を意味しない。",
+          "source_ids": [
+            "J09",
+            "K11"
+          ]
+        }
+      ],
+      "connection_decision": "既存p020への分類名接続を進めてよい。料理の範囲は国内資料の若芽のまま維持する。",
+      "can_proceed": [
+        "var.japonica資料をp020へ接続し、元の変種名と根拠を保存する。",
+        "苦味に関する資料の記述と、ゆでた若芽の料理例を掲載できる。"
+      ],
+      "limited_hold": [
+        "種全域・他の変種や同属種への食用の自動展開。",
+        "同じページに根の食用記録があることを理由に、若芽カードをそのまま根へ複製する操作。"
+      ],
+      "food_scope": {
+        "country_or_context": "日本資料のツリガネニンジン",
+        "part_stage": "春の若芽（トトキ）",
+        "preparation": "ゆでて料理。『アク出し不要』は出典の若芽に対する説明であり、生食可という意味へ転換しない。",
+        "do_not_transfer": [
+          "Adenophora属全体",
+          "海外で流通する『沙参』の基原を無確認で同じにすること",
+          "根へ同じ料理条件を転用"
+        ]
+      },
+      "sample_app_copy": "春の若芽はトトキと呼ばれる山菜。国立科学博物館は、特別な苦味がなく、ゆでて料理できると紹介しています。",
+      "implementation_proposal": "正規化接続と主張の範囲を分ける。今回本文で確認できたvar.japonicaのPOWO名前IDは77414653-1で、検索に現れた仮ID360541-4を優先しない。",
+      "source_ids": [
+        "K11",
+        "K12",
+        "J09"
+      ]
+    },
+    {
+      "plant_id": "p027",
+      "canonical_id": "yaku:taxon:p027",
+      "japanese_name": "ヨメナ",
+      "evidence_csv_ids": [
+        "F29"
+      ],
+      "current_repo": {
+        "catalog_name": "Aster yomena",
+        "col_accepted_id": "HR8K",
+        "wfo_accepted_id": "wfo-0000134015",
+        "catalog_ipni_id": "182620-1",
+        "cross_source_review": "WFO特殊処理で(Kitam.) HondaとIPNI182620-1を選択済み。著者なし同名の曖昧候補を避ける。"
+      },
+      "source_names_verbatim": [
+        {
+          "source_id": "J10",
+          "name": "Kalimeris yomena Kitam."
+        },
+        {
+          "source_id": "J11",
+          "name": "Aster yomena (Kitam.) Honda"
+        }
+      ],
+      "relations": [
+        {
+          "from": "Aster yomena (Kitam.) Honda",
+          "to": "Aster yomena (Kitam.) Honda",
+          "status": "accepted",
+          "status_ja": "受容名",
+          "authority_scope": "POWO/WCVP 2026",
+          "source_ids": [
+            "K13"
+          ]
+        },
+        {
+          "from": "Kalimeris yomena (Kitam.) Kitam.",
+          "to": "Aster yomena (Kitam.) Honda",
+          "status": "synonym",
+          "status_ja": "異名",
+          "authority_scope": "POWO/WCVP 2026、同タイプ異名",
+          "source_ids": [
+            "K13",
+            "K14"
+          ]
+        }
+      ],
+      "connection_decision": "既存p027へ接続を進めてよい。学名の属名差を残存保留にする必要はない。",
+      "can_proceed": [
+        "NMNSのKalimeris表記と福岡県のAster表記を、原表記を保って同じp027へ関連付ける。",
+        "福岡県J11は既存p027と同じ完全学名を使い、春の若芽と料理例を直接支持する。",
+        "既存WFOの著者付き選択を継承する。"
+      ],
+      "limited_hold": [
+        "ヨメナという通称からカントウヨメナ・ユウガギク・野菊全体の同一食用を推定する操作。"
+      ],
+      "food_scope": {
+        "country_or_context": "日本のヨメナ",
+        "part_stage": "春の柔らかい若芽・若葉",
+        "preparation": "出典にある菜飯、天ぷら、おひたし、和え物。香りは紹介記事の定性的記述。",
+        "do_not_transfer": [
+          "野菊全体",
+          "Aster属全体",
+          "複数の受容変種すべての全段階",
+          "植物写真の名称一致を現物確認済みに変換"
+        ]
+      },
+      "sample_app_copy": "春の柔らかい若芽は、菜飯や天ぷら、おひたしに使われてきました。資料では香りのよさも紹介されています。",
+      "implementation_proposal": "原資料のKalimeris yomena Kitam.はそのまま保存し、正規化名は別に(Kitam.) Kitam.として照合する。著者略記の不足を食文化記録の全体停止理由にしない。",
+      "source_ids": [
+        "K13",
+        "K14",
+        "J10",
+        "J11"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "K01",
+      "title": "Hemerocallis fulva var. angustifolia Baker",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77189035-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・異名・参照文献",
+      "identifier": "POWO/IPNI name 77189035-1",
+      "finding": "受容変種。var. disticha (Donn ex Ker Gawl.) Baker を異名に置く。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K02",
+      "title": "Hemerocallis fulva var. longituba (Miq.) Maxim.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77188838-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・異名・参照文献・別分類の記録",
+      "identifier": "POWO/IPNI name 77188838-1",
+      "finding": "受容変種。受容の参照は Flora of Japan IVb (2016)。別分類欄には Govaerts (2011) で angustifolia とされた履歴がある。Flora of Japan 原書は今回未閲覧。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K03",
+      "title": "Hemerocallis fulva var. disticha (Donn ex Ker Gawl.) Baker",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/77278862-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：異名の接続・命名書誌",
+      "identifier": "POWO/IPNI name 77278862-1",
+      "finding": "angustifolia の異名。Baker の組合せとして J. Bot. 12:3 (1874) と記載。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "G01",
+      "title": "Hemerocallis fulva (L.) L. var. angustifolia Baker",
+      "publisher": "USDA ARS / GRIN Taxonomy",
+      "url": "https://npgsweb.ars-grin.gov/gringlobal/taxon/taxonomydetail?id=427844",
+      "publication_or_version": "閲覧時の2026年ページ。分類レコードの Verified は2002-10-22",
+      "access_range": "HTML本文：異名・参照文献・確認日",
+      "identifier": "GRIN nomen number 427844",
+      "finding": "disticha と longituba をともに異名に置く。サイト全体更新日と分類レコード確認日を区別する。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "G02",
+      "title": "Hemerocallis fulva (L.) L. var. disticha (Sweet) Baker",
+      "publisher": "USDA ARS / GRIN Taxonomy",
+      "url": "https://npgsweb.ars-grin.gov/gringlobal/taxon/taxonomydetail?id=18862",
+      "publication_or_version": "閲覧時の2026年ページ。分類レコードの Verified は2002-10-22",
+      "access_range": "HTML本文：異名接続・文献注記",
+      "identifier": "GRIN nomen number 18862",
+      "finding": "angustifolia の異名。松岡・堀田1966 p.43の (Donn) M. Hotta 表記を、このレコードの文献注記として明示。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "I01",
+      "title": "Hemerocallis fulva var. disticha",
+      "publisher": "International Plant Names Index",
+      "url": "https://www.ipni.org/n/77278862-1",
+      "publication_or_version": "動的データベース、2026-12-08閲覧。命名書誌1874年",
+      "access_range": "HTML本文：著者・基礎異名・命名書誌",
+      "identifier": "IPNI 77278862-1",
+      "finding": "Baker の組合せと H. disticha Donn ex Ker Gawl. (1812) を結ぶ。受容分類の根拠ではなく命名情報。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "P01",
+      "title": "日本および近接地域のキスゲ属の分類 / Classification of Hemerocallis in Japan and its vicinity",
+      "publisher": "松岡通夫・堀田満 / 植物分類・地理 22(1–2):25–43",
+      "url": "https://www.jstage.jst.go.jp/article/bunruichiri/22/1-2/22_KJ00002992820/_pdf/-char/ja",
+      "publication_or_version": "1966年1月",
+      "access_range": "原著PDF本文。表題・導入および分類処理 pp.42–43 を確認。抄録のみではない。",
+      "identifier": "J-STAGE article KJ00002992820",
+      "finding": "longituba と disticha を別処理し、disticha に longituba sensu Nakai p.p., non Miq. を含める。現在の受容名をこの1966年処理だけで決めない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "P02",
+      "title": "Flora of China 24: Liliaceae",
+      "publisher": "Chinese Academy of Sciences / Missouri Botanical Garden; iPlant掲載原文",
+      "url": "https://www.iplant.cn/foc/pdf/Liliaceae.pdf",
+      "publication_or_version": "2000",
+      "access_range": "原書PDF本文。PDFの92ページ目 Hemerocallis 5c と101ページ目 Allium 1 を確認。",
+      "identifier": "Flora of China volume 24",
+      "finding": "H. fulva var. longituba を angustifolia の異名に含める。一方 Allium victorialis を広く扱い ochotense / subsp. platyphyllum を異名に含める。分類範囲の違いを示す資料であり食用根拠ではない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J01",
+      "title": "野外観察100種 ノカンゾウ",
+      "publisher": "国立科学博物館",
+      "url": "https://www.kahaku.go.jp/research/db/botany/wild_p100/summer/24_nokanzou.html",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・若芽利用・同属他植物の記述",
+      "identifier": "wild_p100/summer/24_nokanzou",
+      "finding": "資料名は H. fulva L. var. longituba (Miq.) Maxim.。春の若芽をゆでた利用を記載。後半のホンカンゾウの乾燥花などは別植物として書かれる。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J02",
+      "title": "薬草データベース ノカンゾウ",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003541.php",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・新芽/蕾の用途。薬効欄は食用根拠として採用しない。",
+      "identifier": "003541",
+      "finding": "資料名は H. fulva L. var. disticha (Donn ex Ker Gawl.) M.Hotta。新芽の天ぷら等と蕾の中華料理用途を別々に記載。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J03",
+      "title": "植物図鑑 ノカンゾウ",
+      "publisher": "国立科学博物館 筑波実験植物園",
+      "url": "https://tbg.kahaku.go.jp/recommend/illustrated/result.php?f=%E3%83%AF%E3%82%B9%E3%83%AC%E3%82%B0%E3%82%B5&mode=easy&name=%E3%83%8E%E3%82%AB%E3%83%B3%E3%82%BE%E3%82%A6&order=ruby&p=1&pn=1",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・利用",
+      "identifier": "植物図鑑 ノカンゾウ",
+      "finding": "同館の野外観察100種とは異なり var. disticha M.Hotta を採用。乾燥つぼみの保存利用を記載するが、利用欄前半の料理では部位を明示しない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J04",
+      "title": "ノカンゾウ 京都府レッドデータブック2015",
+      "publisher": "京都府",
+      "url": "https://www.pref.kyoto.jp/kankyo/rdb/bio/db/flo0608.html",
+      "publication_or_version": "2015",
+      "access_range": "HTML本文：学名・分類上の記述。現在の法的採取規制は今回の対象外。",
+      "identifier": "flo0608",
+      "finding": "var. disticha M. Hotta と var. longituba auct. non (Miq.) Maxim. を併記。ノカンゾウという和名から正式な longituba の分類概念へ直接統合できない例。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K04",
+      "title": "Allium ochotense Prokh.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:528513-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・異名・分布",
+      "identifier": "POWO/IPNI name 528513-1",
+      "finding": "受容種。Allium victorialis subsp. platyphyllum Hultén を異名に含め、日本を自然分布域に含む。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K05",
+      "title": "Allium victorialis subsp. platyphyllum Hultén",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77258889-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：異名接続・別分類の記録",
+      "identifier": "POWO/IPNI name 77258889-1",
+      "finding": "A. ochotense の異名。古い資料では A. victorialis とされた別分類も記録される。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K06",
+      "title": "Allium victorialis L.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/529108-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・自然分布域",
+      "identifier": "POWO/IPNI name 529108-1",
+      "finding": "受容種で自然分布はヨーロッパからヒマラヤ。現行POWOでは A. ochotense と別の受容種。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J05",
+      "title": "薬草データベース ギョウジャニンニク",
+      "publisher": "熊本大学薬学部薬用植物園",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/006799.php",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・葉/鱗茎の食用記録",
+      "identifier": "006799",
+      "finding": "A. victorialis L. subsp. platyphyllum Hultén。薬用酒の製法は食用カードへ持ち込まない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J06",
+      "title": "No.02 ギョウジャニンニク",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/syouan/nouan/rinsanbutsu/pdf/02gyouja.pdf",
+      "publication_or_version": "2016年5月",
+      "access_range": "PDF本文2ページ。名称・食用部位・類似有毒植物・発行月を確認。",
+      "identifier": "No.02",
+      "finding": "春の若い葉・茎を食用にする旨を記載。学名は記載しないので、分類接続をこの資料単独の記述に帰さない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J07",
+      "title": "ギョウジャニンニク",
+      "publisher": "帯広市",
+      "url": "https://www.city.obihiro.hokkaido.jp/kurashi/kouen/yasouen/1010349/1010940.html",
+      "publication_or_version": "2022-03-31更新",
+      "access_range": "HTML本文：学名・アイヌ文化における若芽利用",
+      "identifier": "ページ番号1010940",
+      "finding": "A. victorialis ssp. platyphyllum。若芽を汁物やおひたしにする食文化を記載。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K07",
+      "title": "Glechoma grandis (A.Gray) Kuprian.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:447336-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・同タイプ異名・出典年",
+      "identifier": "POWO/IPNI name 447336-1",
+      "finding": "受容種。G. hederacea var. grandis と subsp. grandis をともに同タイプ異名に置く。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K08",
+      "title": "Glechoma hederacea var. grandis (A.Gray) Kudô",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77440395-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：名称・異名接続",
+      "identifier": "POWO/IPNI name 77440395-1",
+      "finding": "G. grandis の異名。IPNI単独ページは今回取得できなかったため、IDはPOWOのIPNI名前空間で確認したものとする。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K09",
+      "title": "Glechoma hederacea subsp. grandis (A.Gray) H.Hara",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77256544-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：名称・異名接続",
+      "identifier": "POWO/IPNI name 77256544-1",
+      "finding": "G. grandis の異名。原記載書誌の巻年整合は今回検証していない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K10",
+      "title": "Glechoma hederacea L.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/447338-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・自然分布域",
+      "identifier": "POWO/IPNI name 447338-1",
+      "finding": "G. grandis と別の受容種。海外 ground ivy 情報を和名カキドオシへ自動転送しないための境界。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J08",
+      "title": "植物図鑑 カキドオシ",
+      "publisher": "国立科学博物館 筑波実験植物園",
+      "url": "https://tbg.kahaku.go.jp/recommend/illustrated/result.php?list=jname&mode=easy&name=%E3%82%AB%E3%82%AD%E3%83%89%E3%82%AA%E3%82%B7&p=1&ruby=ka",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・利用",
+      "identifier": "植物図鑑 カキドオシ",
+      "finding": "G. hederacea L. subsp. grandis (A.Gray) H.Hara。和え物・天ぷら、葉を乾燥した茶の利用を記載。若い茎葉/花の細かな指定は既存CSVの別資料に依存し、このページだけから追加しない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K11",
+      "title": "Adenophora triphylla (Thunb.) A.DC.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/139531-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・異名一覧",
+      "identifier": "POWO/IPNI name 139531-1",
+      "finding": "受容種。var. japonica を異タイプ異名として含む。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K12",
+      "title": "Adenophora triphylla var. japonica (Regel) H.Hara",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77414653-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "受容種ページの異名リンクから開いたHTML本文",
+      "identifier": "POWO/IPNI name 77414653-1",
+      "finding": "A. triphylla の異名。検索には仮ID 360541-4 も現れたが、今回実際に開けた種ページのリンク先は 77414653-1。IPNI単独ページは未取得。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J09",
+      "title": "野外観察100種 ツリガネニンジン",
+      "publisher": "国立科学博物館",
+      "url": "https://www.kahaku.go.jp/research/db/botany/wild_p100/autumn/07_turiganeninjin.html",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・若芽/根の記載",
+      "identifier": "wild_p100/autumn/07_turiganeninjin",
+      "finding": "資料は var. japonica。若芽のゆで利用と苦味に関する説明。根の食用にも言及するが、本料理カードの範囲を自動で根へ広げない。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K13",
+      "title": "Aster yomena (Kitam.) Honda",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/182620-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：受容状態・同タイプ異名・受容下位分類群",
+      "identifier": "POWO/IPNI name 182620-1",
+      "finding": "受容種。Kalimeris yomena (Kitam.) Kitam. を同タイプ異名に含む。複数の変種を包含するので個別食用主張の適用範囲は別管理。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "K14",
+      "title": "Kalimeris yomena (Kitam.) Kitam.",
+      "publisher": "Royal Botanic Gardens, Kew / POWO",
+      "url": "https://powo.science.kew.org/taxon/227181-1",
+      "publication_or_version": "WCVP 2026",
+      "access_range": "HTML本文：異名接続",
+      "identifier": "POWO/IPNI name 227181-1",
+      "finding": "Aster yomena の異名。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J10",
+      "title": "野外観察100種 ヨメナ",
+      "publisher": "国立科学博物館",
+      "url": "https://www.kahaku.go.jp/research/db/botany/wild_p100/autumn/05_yomena.html",
+      "publication_or_version": "公表・更新年月の表示なし",
+      "access_range": "HTML本文：学名・若芽・料理・香り・類似種",
+      "identifier": "wild_p100/autumn/05_yomena",
+      "finding": "原表記は Kalimeris yomena Kitam.。著者略記を原資料にない形へ改変せず、正規化された分類名と分けて保存。",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "J11",
+      "title": "ヨメナ 身近な生きもの図鑑",
+      "publisher": "福岡県 生物多様性情報総合プラットフォーム",
+      "url": "https://biodiversity.pref.fukuoka.lg.jp/futsushu/picturebook/yomena.html",
+      "publication_or_version": "ページ固有の公表・更新年月表示なし",
+      "access_range": "HTML本文：学名・春の若芽・料理・香り",
+      "identifier": "picturebook/yomena",
+      "finding": "Aster yomena (Kitam.) Honda と春の若芽の菜飯・天ぷら・おひたしが同ページに明記され、既存p027へ直接接続できる。",
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "integration_note": "個別調査時の変更範囲・提案を保持した引継ぎ資料。統合時に比較CSVの該当欄を更新したが、実行時コード・分類snapshotは変更していない。"
+}
