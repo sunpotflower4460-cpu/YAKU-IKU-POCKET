@@ -133,7 +133,7 @@
       "title": "草くう先生の話⑩ ツユクサを食膳に",
       "publisher": "高知県馬路村・広報うまじ",
       "url": "https://vill.umaji.lg.jp/wp/wp-content/uploads/2023/10/6b4adc279b5499d8b95eef693749964c.pdf#page=6",
-      "checked_body_locator": "PDF6頁・印刷p6の上段コラム「ツユクサを食膳に」／PDF1頁表紙の「63.7」",
+      "checked_body_locator": "PDF6頁・印刷p6の上段コラム「ツユクサを食膳に」／PDF1頁表紙右上の「昭和51年12月1日発行」「第六十二号」",
       "tool_refs": [
         "turn577694517search19",
         "turn526146591view2",
@@ -142,7 +142,7 @@
       ],
       "evidence_kind": "signed_historical_food_column",
       "source_lineage": {
-        "family_id": "umaji_shimazaki_tsuyukusa_1988",
+        "family_id": "umaji_shimazaki_tsuyukusa_issue62",
         "author": "島崎英夫（魚梁瀬）",
         "original_record": "村広報に掲載された署名付き食利用コラム",
         "upstream_reference": null,
@@ -152,8 +152,8 @@
       },
       "knowledge_body_checked": true,
       "image_reuse_permission_assessed": false,
-      "publication_date": "1988-07",
-      "publication_date_basis": "表紙の昭和年表記63.7。URLの2023/10は発行年月に使わない。",
+      "publication_date": "1976-12-01",
+      "publication_date_basis": "表紙右上の「昭和51年12月1日発行」「第六十二号」。URLの2023/10は発行年月に使わない。",
       "existing_51_source_reuse": false,
       "access": {
         "verification": "PDF本文は画像として確認。文字抽出は不可。",
@@ -161,7 +161,22 @@
         "pdf_bytes": 3770643,
         "sha256": "a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234",
         "raw_cache_optional": "source-cache/umaji_tsuyukusa.pdf"
-      }
+      },
+      "metadata_corrections": [
+        {
+          "id": "FX5-CORR-01",
+          "corrected_on": "2026-12-08",
+          "kind": "our_previous_metadata_reading_error_not_publisher_retraction",
+          "field": "publication_date",
+          "previous_value": "1988-07",
+          "corrected_value": "1976-12-01",
+          "basis": "同一URLを通常GETで再取得し、PDF表紙右上の昭和51年12月1日発行・第六十二号を画像で再確認。6頁の署名記事は同じ資料。",
+          "raw_document_sha256": "a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234",
+          "raw_document_bytes": 3770643,
+          "previous_source_family_alias": "umaji_shimazaki_tsuyukusa_1988",
+          "effect": "時点・帰属・表示例のみ訂正。食味研究や現在の食用安全へ昇格しない。"
+        }
+      ]
     },
     {
       "id": "FX4-S04",
@@ -453,7 +468,7 @@
               "summer",
               "autumn"
             ],
-            "context": "1988年の魚梁瀬の筆者記述",
+            "context": "1976年の魚梁瀬の筆者記述",
             "national_harvest_calendar": false
           },
           "change_kind": "additional_claim_for_new_topic"
@@ -468,7 +483,7 @@
           "body_locator": "印刷p6・上方茎と季節の説明の直後",
           "status": "source_passage_verified",
           "descriptor": "淡泊",
-          "attribution": "島崎英夫の1988年コラム",
+          "attribution": "島崎英夫の1976年コラム",
           "target_part_context": "tender_upper_stem",
           "exact_cooked_state_at_tasting": null,
           "sensory_trial": false,
@@ -528,7 +543,7 @@
         "current_commercial_availability": "not_established",
         "note": "2023版への掲載は現在の流通量・摂取状況の調査ではない。"
       },
-      "book_copy": "ツユクサは、幼葉や柔らかい茎先を茹でたおひたしなどに用いると紹介されています。農研機構の資料には花付きの茎先の天ぷらも登場します。馬路村の1988年の署名記事では、柔らかい上方の茎の味を筆者が「淡泊」と表現しています。",
+      "book_copy": "ツユクサは、幼葉や柔らかい茎先を茹でたおひたしなどに用いると紹介されています。農研機構の資料には花付きの茎先の天ぷらも登場します。馬路村の1976年の署名記事では、柔らかい上方の茎の味を筆者が「淡泊」と表現しています。",
       "local_unknowns": [
         "定量的な味・食感の官能試験",
         "各調理の秒数・水量",
@@ -1011,8 +1026,8 @@
     },
     {
       "id": "FX4-Q02",
-      "case": "FX4-S03のURLに2023/10、表紙に63.7",
-      "expected": "発行1988-07、ウェブ配置日不明。2023年の食味研究へ変換しない"
+      "case": "FX4-S03のURLに2023/10、表紙に昭和51年12月1日発行",
+      "expected": "発行1976-12-01、ウェブ配置日不明。2023年の食味研究へ変換しない"
     },
     {
       "id": "FX4-Q03",

@@ -25,3 +25,31 @@ python docs/wild-food-knowledge/reference/check_handoff.py
 現在の [統合レポート](../research/integration-check.json) は設計資料の検査であり、344件のアプリテストの再実行、植物学的な原典の再認証、正答率の測定を示すものではない。
 
 第4版の45件は [以前の実行記録](../research/decision-reference-check.json) に保持し、現行第5版の49件は [現在の実行記録](../research/2026-12-08-ui-policy-check.json) に保存する。49件には以前の45件が含まれ、独立した94件として数えない。
+
+## 第6版の更新・集計参照
+
+[知識更新](knowledge-update/README.md) は既存22仕様の構造・状態部分と追加12不変条件、計34検査。[評価集計](evaluation/README.md) は23検査。いずれも合成入力を使用し、原資料の意味抽出・植物同定・実画面の成功数ではない。UI-policyの49検査は別の表示契約である。
+
+リポジトリrootで実行する。
+
+```bash
+python docs/wild-food-knowledge/reference/knowledge-update/test_knowledge_update_reference.py \
+  --report docs/wild-food-knowledge/research/knowledge-update-check.json \
+  --spec docs/wild-food-knowledge/research/2026-12-08-knowledge-update-contract.json \
+  --design docs/wild-food-knowledge/09_KNOWLEDGE_UPDATES.md
+
+python docs/wild-food-knowledge/reference/evaluation/evaluate.py \
+  --input docs/wild-food-knowledge/reference/evaluation/synthetic-observations.json \
+  --report docs/wild-food-knowledge/research/evaluation-reference-check.json \
+  --self-check
+
+python docs/wild-food-knowledge/reference/evaluation/evaluate.py \
+  --input docs/wild-food-knowledge/reference/evaluation/synthetic-observations.json \
+  --report docs/wild-food-knowledge/research/synthetic-evaluation-report.json
+
+python docs/wild-food-knowledge/research/implementation-seed/validate_food_seed.py --repo .
+```
+
+初期seedの91検査はID・固定blobへの参照・材料と主張の範囲を確認する。4材料・18主張のstaging入力を実画面へ接続する前の整合性検査であり、原資料の意味理解や画像識別の正答数には数えない。固定コミット `cde9325` を含むcheckoutで実行する。
+
+`check_handoff.py` は第6版の実装計画・初期seed・新しい実行報告の参照とhashも確認する。資料や報告を変更した場合、研究manifestのhashを更新してから実行する。実装AIがアプリ本体を変更した後は、設計時の「runtime未変更」検査を製品の合格条件に転用せず、変更に対応するアプリ検証へ移す。

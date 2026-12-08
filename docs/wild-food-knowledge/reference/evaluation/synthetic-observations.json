@@ -1,0 +1,426 @@
+{
+  "schema": "observation-evaluation/1",
+  "origin": "synthetic_fixture",
+  "taxonomy_version": "synthetic:taxonomy:1",
+  "variants": [
+    "baseline",
+    "after"
+  ],
+  "top_k": 3,
+  "cohort_sha256": "fd0e9a819c424cf8330e0ec21148e7a35a83dd8c9077f3b874fcb4c104269bce",
+  "cohort": [
+    {
+      "observation_id": "synthetic-01",
+      "independent_unit_id": "synthetic:unit:0",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:0"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-02",
+      "independent_unit_id": "synthetic:unit:1",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:1"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-03",
+      "independent_unit_id": "synthetic:unit:2",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:2"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-04",
+      "independent_unit_id": "synthetic:unit:3",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:3"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-05",
+      "independent_unit_id": "synthetic:unit:4",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:4"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-06",
+      "independent_unit_id": "synthetic:unit:5",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:5"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-07",
+      "independent_unit_id": "synthetic:unit:6",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:6"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-08",
+      "independent_unit_id": "synthetic:unit:7",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:7"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-09",
+      "independent_unit_id": "synthetic:unit:8",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:8"
+      ],
+      "oracle_flags": {}
+    },
+    {
+      "observation_id": "synthetic-10",
+      "independent_unit_id": "synthetic:unit:9",
+      "split": "development",
+      "stratum": "ordinary",
+      "label_rank": "species",
+      "reference_species_id": "species:A",
+      "entered_run": true,
+      "followup_invited": true,
+      "hard_split_groups": [
+        "synthetic:group:9"
+      ],
+      "oracle_flags": {}
+    }
+  ],
+  "results": [
+    {
+      "observation_id": "synthetic-01",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-01",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-02",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:B",
+      "candidate_species_ids": [
+        "species:B"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-02",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-03",
+      "variant": "baseline",
+      "decision": "held",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-03",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-04",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-04",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:B",
+      "candidate_species_ids": [
+        "species:B"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-05",
+      "variant": "baseline",
+      "decision": "held",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-05",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:B",
+      "candidate_species_ids": [
+        "species:B"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-06",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:B",
+      "candidate_species_ids": [
+        "species:B"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-06",
+      "variant": "after",
+      "decision": "held",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-07",
+      "variant": "baseline",
+      "decision": "held",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-07",
+      "variant": "after",
+      "decision": "held",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-08",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-08",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-09",
+      "variant": "baseline",
+      "decision": "api_error",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-09",
+      "variant": "after",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-10",
+      "variant": "baseline",
+      "decision": "species",
+      "primary_species_id": "species:A",
+      "candidate_species_ids": [
+        "species:A"
+      ],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    },
+    {
+      "observation_id": "synthetic-10",
+      "variant": "after",
+      "decision": "api_error",
+      "primary_species_id": null,
+      "candidate_species_ids": [],
+      "taxonomy_version": "synthetic:taxonomy:1",
+      "pipeline_hash": "synthetic:policy:1",
+      "reported_provider_versions": {
+        "provider": "synthetic:version:1"
+      }
+    }
+  ],
+  "provenance": {
+    "derived_from": "../../research/2026-12-08-evaluation-measures.json",
+    "source_sha256": "d920ea090078f9f7842bb687bbca50eb272fc6084f83ff14c9d6c7c7efbfc265",
+    "preserves": "Original ten invented before/after outcomes; no real labels or photographs."
+  }
+}

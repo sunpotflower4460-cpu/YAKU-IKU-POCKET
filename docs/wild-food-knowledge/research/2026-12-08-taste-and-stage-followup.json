@@ -256,7 +256,7 @@
       "id": "TASTE5-F02-C02",
       "existing_csv_id": "F02",
       "title": "穂を除く料理と、残して味わう料理の共存",
-      "assertion": "博物館は袴と胞子嚢穂を除く料理を紹介し、大学の実作記録も穂を除いて佃煮にする。一方、愛媛の取材記録には閉じた穂を選ぶ粕漬けがあり、穂を一律に除く伝統だけではない。",
+      "assertion": "博物館は袴と胞子嚢穂を除く料理を紹介する。大学の佃煮記録には「頭の胞子とハカマ」を取るとあり、胞子嚢穂全体の除去まで断定しない。一方、愛媛の取材記録には閉じた穂を選ぶ粕漬けがあり、穂を一律に除く伝統だけではない。",
       "source_ids": [
         "TASTE5-S02",
         "TASTE5-S03",
@@ -300,7 +300,7 @@
       "id": "TASTE5-F02-C03",
       "existing_csv_id": "F02",
       "title": "佃煮で感じられた繊維の食感",
-      "assertion": "梅花女子大学の執筆者は、穂と袴を除き、ゆでてからしょうゆ・酒・みりんで調理したツクシに、苦味・えぐ味と繊維の食感を記している。",
+      "assertion": "梅花女子大学の執筆者は、袴などの下処理をし、ゆでてからしょうゆ・酒・みりんで調理したツクシに、苦味・えぐ味と繊維の食感を記している。",
       "source_ids": [
         "TASTE5-S03"
       ],
@@ -314,7 +314,7 @@
         "scientific_name_verbatim": null,
         "source_common_name": "つくし",
         "app_plant_id": "p009",
-        "part": "穂・袴を除いた胞子茎",
+        "part": "袴などを下処理した胞子茎。原文の「頭の胞子」から胞子嚢穂全体の除去までは断定しない",
         "stage": "春に庭で採取。統一した成熟度の試験ではない",
         "preparation": "下ゆで後、しょうゆ・酒・みりんで佃煮",
         "material_origin": "執筆者自宅の庭の採取物",
@@ -327,7 +327,8 @@
       "suggested_app_copy": "佃煮にしたツクシには、ほろ苦さだけでなく、繊維を感じる食感があったという調理記録もあります。",
       "limits_or_not_supported": [
         "採取88本は味覚試験88人ではない。",
-        "すべての成長段階の茎が同じ食感とは言えない。"
+        "すべての成長段階の茎が同じ食感とは言えない。",
+        "原文の「頭の胞子とハカマ」を、胞子嚢穂全体を除いたという解剖学的に狭い条件へ置き換えない。"
       ],
       "new_vs_existing_csv": "F02 の食感未確認を、出典と調理を指定した具体的な所感に更新できる。",
       "includes_reviewer_inference": false,
@@ -1049,5 +1050,32 @@
     ],
     "original_proposals_preserved_for_provenance": true,
     "runtime_changed": false
-  }
+  },
+  "corrections": [
+    {
+      "id": "B1-CORR-002",
+      "kind": "our_previous_anatomical_overinterpretation_not_publisher_retraction",
+      "corrected_on": "2026-12-08",
+      "source_id": "TASTE5-S03",
+      "affected_claim_ids": [
+        "TASTE5-F02-C02",
+        "TASTE5-F02-C03"
+      ],
+      "previous_values": {
+        "C02_assertion": "博物館は袴と胞子嚢穂を除く料理を紹介し、大学の実作記録も穂を除いて佃煮にする。一方、愛媛の取材記録には閉じた穂を選ぶ粕漬けがあり、穂を一律に除く伝統だけではない。",
+        "C03_assertion": "梅花女子大学の執筆者は、穂と袴を除き、ゆでてからしょうゆ・酒・みりんで調理したツクシに、苦味・えぐ味と繊維の食感を記している。",
+        "C03_part": "穂・袴を除いた胞子茎"
+      },
+      "source_wording": "頭の胞子とハカマ",
+      "current_interpretation": "袴などの下処理。胞子嚢穂全体の除去までは断定せず、博物館の別料理と分ける。",
+      "source_url": "https://blog.baika.ac.jp/detail/?id=952",
+      "body_locator": "下処理と佃煮の段落（取得本文L58–66）",
+      "unchanged_support": [
+        "佃煮の調理記録",
+        "調味料",
+        "執筆者の食味所感"
+      ],
+      "overlay_path": "implementation-seed/research-corrections.json"
+    }
+  ]
 }

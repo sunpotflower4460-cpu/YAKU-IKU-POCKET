@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "runtime-contract-proposal/1",
+  "designRevision": "2026-12-08.6",
+  "status": "design_only",
+  "codeBaseline": {
+    "readCommit": "3b58503dec4c297ad6b14f71ab55f8bfee855fc9",
+    "tree": "60d341dbb56ab2f28efbe58ae34bae9f0f0588df",
+    "applicationDeltaFromB63": false
+  },
+  "scope": {
+    "required": [
+      "B1",
+      "B2",
+      "C1",
+      "U1_minimum"
+    ],
+    "conditional": [
+      "N1_for_adopted_nutrition_display"
+    ],
+    "offlinePreparation": [
+      "C2"
+    ],
+    "appImplementationPerformed": false,
+    "imageAccuracyMeasured": false,
+    "apiCalls": 0
+  },
+  "knowledgeProjection": {
+    "canonicalInput": [
+      "claimIdAndVersion",
+      "materialAndPreparationScope",
+      "requiredCompanionClaimRefs",
+      "sourceLineage",
+      "knowledgeBundleId"
+    ],
+    "channels": [
+      "screen",
+      "searchExplanation",
+      "shareText",
+      "accessibilityText"
+    ],
+    "sameMeaningNotIdenticalText": true,
+    "negativeTests": [
+      "text_loses_required_condition",
+      "roots_taste_joined_to_leaf_dish",
+      "unverified_word_becomes_positive_filter_tag"
+    ],
+    "observationFieldsAreNotKnowledgeGates": [
+      "expertStatus",
+      "userSourceOrigin",
+      "aiConsent",
+      "discovery",
+      "xp"
+    ]
+  },
+  "runIdentity": {
+    "fields": [
+      "draftId",
+      "inputRevision",
+      "requestId",
+      "consentEpoch",
+      "resetEpoch",
+      "consentVersion",
+      "inputPhotoRefs"
+    ],
+    "invalidationEvents": [
+      "photo_added_removed_replaced_reordered",
+      "organ_label_changed",
+      "target_changed",
+      "draft_discarded",
+      "consent_revoked",
+      "all_data_reset"
+    ],
+    "nonInvalidationEvents": [
+      "read_knowledge",
+      "select_candidate",
+      "read_screen_blur_only"
+    ],
+    "checks": [
+      "sync_guard_before_run",
+      "validity_before_each_dispatch",
+      "validity_before_response_commit",
+      "finally_owned_by_active_request"
+    ],
+    "abortIsBestEffort": true
+  },
+  "contextReferences": {
+    "knowledge": [],
+    "draft": [
+      "draftId",
+      "assessmentId",
+      "candidateKey"
+    ],
+    "saved": [
+      "observationId",
+      "candidateKey_optional"
+    ],
+    "candidateKeyScopedByAssessment": true,
+    "resolveMissingContext": "explain_missing_context_and_show_general_knowledge",
+    "fallbackToLatestScan": false,
+    "shareInternalReferences": false
+  },
+  "storage": {
+    "draftPersisted": false,
+    "recordAssessmentOptionalAndVersioned": true,
+    "savedReceiptContainsObservationId": true,
+    "memoryCommitIsNotDiskAck": true,
+    "duplicateSaveAddsXPAgain": false,
+    "unknownSchemaOverwriteAllowed": false,
+    "malformedAssessmentDropsValidBaseRecord": false,
+    "upgradeLegacyIdentificationAllowed": false,
+    "knowledgeUpdateModifiesObservationOrXP": false,
+    "fileRetentionMustBeExplicit": true,
+    "externalExport": "explicit_allowlist_recursive_private_photo_data_exclusion"
+  },
+  "metadataRules": {
+    "requestedModelIsActualEngineVersion": false,
+    "missingProviderInReviewMeansFailure": false,
+    "allInputPhotosAreEvidenceForEveryCandidate": false,
+    "usedRealAIFlagIsProviderCallEvidence": false,
+    "unprovidedMetadata": "explicit_unreported_or_null"
+  },
+  "fixtures": [
+    {
+      "id": "RT-01",
+      "scenario": "観察なし、同意off、由来なしで公開済み食情報を読む",
+      "expected": "知識が読め、XP・発見・観察・同意が変わらない",
+      "layer": "selector/植物詳細/読む画面",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-02",
+      "scenario": "根の味と葉の料理だけが同じ記事にある",
+      "expected": "「同じ味の葉」の意味検索に完全一致させない",
+      "layer": "B2 selector/search",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-03",
+      "scenario": "料理claimの必要条件参照だけ欠ける",
+      "expected": "当該手順を完全な案内にせず、独立した食文化は残す",
+      "layer": "claim closure/formatter",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-04",
+      "scenario": "articleIdは同じで知識bundleの条件が更新",
+      "expected": "本文・検索理由・share/a11yが新条件へ揃い、観察とXPは不変",
+      "layer": "U1/cache/projection",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-05",
+      "scenario": "同じレンダーのidentifyを連続二回開始",
+      "expected": "同じ操作は一要求だけ。新結果を二重登録しない",
+      "layer": "scanScreen/aiRecognition",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-06",
+      "scenario": "encodeのPromise待機中に同意off、続いてon",
+      "expected": "古い要求は送信0。再開始は新requestとして扱う。ブックは読める",
+      "layer": "client送信直前/consent epoch",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-07",
+      "scenario": "A待機中に入力を置換してBを開始し、B→Aの順に完了",
+      "expected": "Bだけが現在の結果。Aの候補・写真・注意を混ぜない",
+      "layer": "request/input owner",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-08",
+      "scenario": "B処理中に古いAがfinallyへ入る",
+      "expected": "Bのbusy/結果/エラーをAが変更しない",
+      "layer": "非同期cleanup",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-09",
+      "scenario": "clientで1枚、serverで別の1枚を除外",
+      "expected": "元photoIdとordinalが一致。未提供の候補別根拠を作らない",
+      "layer": "index/photo adapter",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-10",
+      "scenario": "未保存の候補を選び、記事へ進んで戻る",
+      "expected": "同じassessment/選択/注意に戻る。保存・XP・写真所有を変更しない",
+      "layer": "draft/route/reading",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-11",
+      "scenario": "古い観察Aを開く。同じplantの新記録Bあり。A削除後もリンクを開く",
+      "expected": "AはAを表示。削除後にBを代用せず一般知識へ戻れる",
+      "layer": "saved context resolver",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-12",
+      "scenario": "保存を二重実行し、永続化書込みを失敗させて再試行",
+      "expected": "観察ID/XPは一回分。メモリ反映とディスク結果を混同しない",
+      "layer": "store/save receipt/storage",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-13",
+      "scenario": "正常旧記録と壊れた新assessmentを同時に復元",
+      "expected": "正常なrecord/写真/XPを維持。壊れた根拠だけ隔離し、旧記録を格上げしない",
+      "layer": "sanitizer/migration",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-14",
+      "scenario": "未対応の将来保存schemaを読み込む",
+      "expected": "元データを上書き破壊しない。一般知識は読め、未対応を説明する",
+      "layer": "storage/version boundary",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-15",
+      "scenario": "nested URI/base64を含む保存物から外部向けJSONとtextを生成",
+      "expected": "私的画像情報を除外し、必要な候補状態・条件・注意は残す",
+      "layer": "export/share allowlist",
+      "status": "specification_only_not_executed"
+    },
+    {
+      "id": "RT-16",
+      "scenario": "条件付き食情報と具体的未解決注意を画面・共有・a11yへ投影",
+      "expected": "対象と条件が揃い、無関係な全件警告や新expert要求を作らない",
+      "layer": "実文字列と画面",
+      "status": "specification_only_not_executed"
+    }
+  ],
+  "validationScope": "JSON syntax, unique fixture ids, reference-to-Markdown consistency only; fixtures are not implemented tests",
+  "latestRuntimeReconciliation": {
+    "commit": "c6339a2496f196d86cce3896ad0004ba767039be",
+    "pullRequest": 73,
+    "report": "2026-12-08-pr73-delta.md",
+    "previousAuditRetainedAsHistorical": true,
+    "reuseImplementedPaths": true,
+    "fixturesAreSpecificationsNotExecutedAppTests": true
+  }
+}

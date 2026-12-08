@@ -1,0 +1,482 @@
+{
+  "checkedAt": "2026-12-08T09:26:54.207275+00:00",
+  "status": "passed",
+  "checks": 91,
+  "passed": 91,
+  "kind": "offline_manifest_reference_and_scope_validation",
+  "uiOrIdentificationAccuracyTest": false,
+  "baselineCommit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+  "baselineTree": "60d341dbb56ab2f28efbe58ae34bae9f0f0588df",
+  "counts": {
+    "materialCards": 4,
+    "knowledgeClaims": 18,
+    "preparationRecords": 7,
+    "sourceRefs": 16,
+    "newCatalogPlants": 0,
+    "newResearchTopics": 0,
+    "productionPublishedClaims": 0,
+    "photosIncluded": 0,
+    "externalIdentificationApiCalls": 0,
+    "newExpertReviews": 0
+  },
+  "manifestSha256": "0cb06c8e245252aca6cc28698561c89ac20475244ce232da69610e26540ff286",
+  "correctionsSha256": "f03ccebcfacd2d34d1c2d3ea1e4526a8bb27b1aeb619b9e844fcf46cd2b2c426",
+  "validatorSha256": "9bdb4c05bdce752644f13d3862a909fa9958a3f720703310b2b14a70be75bb33",
+  "details": [
+    {
+      "id": "unique_id_0",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_sourceRefId_1",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_2",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_3",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_4",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_5",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_6",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_claimId_7",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "unique_id_8",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "pinned_tree",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "four_existing_topics_no_new_plants",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "declared_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "staging_not_deployed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "sources_are_resolvable",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "source_and_output_rights_separate",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "no_photos_or_expert_reviews",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c001",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c001",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c001_TASTE5-F02-C02",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c002",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c002",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c002_TASTE5-F02-C02",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c003",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c003",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c003_TASTE5-F02-C03",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c004",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c004",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c004_TASTE5-F02-C03",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c005",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c005",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c006",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c006",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c006_FX4-H01",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c007",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c007",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c007_FX4-H02",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c008",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c008",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c008_FX4-H03",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c009",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c009",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c009_FX4-K01",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c010",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c010",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c010_FX4-K02",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c011",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c011",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c011_FX4-K03",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c012",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c012",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c012_FX4-K04",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c013",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c013",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c013_FX4-K05",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c014",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c014",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c014_FX4-K06",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c015",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c015",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c015_FX4-T02",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c016",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c016",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c016_FX4-T04",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c017",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c017",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c017_FX4-T05",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "claim_refs_yaku:claim:b1-c018",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "direct_evidence_yaku:claim:b1-c018",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "research_pointer_yaku:claim:b1-c018_FX4-T06",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_docs/wild-food-knowledge/research/2026-12-08-food-expansion.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_docs/wild-food-knowledge/research/evidence-corpus-index.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_scripts/data/current-catalog-taxa.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/data/globalPlantBrain/taxonSeedRegistry.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/knowledgeClaim.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/sourceRef.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/provenance.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/rights.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/knowledgeLifecycle.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot_src/types/canonicalIds.ts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "catalog_taxa_match",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "p009_alias_p005",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "hakobe_alternative_scope",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "kuzu_dish_not_root_taste",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "tsuyukusa_taste_part_and_date",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "old_date_kept_only_as_correction_alias",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "every_claim_displayed_once",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "all_material_cards_bound",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "no_edibility_guarantee_fields",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "no_fulltext_or_photo_payload",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}
