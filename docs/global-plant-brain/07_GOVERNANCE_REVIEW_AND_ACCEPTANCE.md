@@ -1,5 +1,7 @@
 # YAKU Global Plant Brain — Governance, Review & Acceptance
 
+> **Scoped update, 2026-12-08:** 野草の食文化・味・出典付き観察支援には [新しい実装設計](../wild-food-knowledge/README.md) を適用する。この範囲では、下記の役割別承認やR4の専門家必須条件を通常の知識公開・閲覧の前提にしない。出典と対象・条件の一致、自動検査、実画像評価を用い、行っていない専門家レビューは記録しない。臨床的な効能の承認、権利者の利用許可、写真個体の安全保証まで自動化を許可する変更ではない。長期基盤全体の完成を食のブックの導入条件にしない。
+
 > Purpose: Global Plant Brainを「大量データはあるが誰も品質を説明できないシステム」にしないための運用設計。  
 > Scope: review roles, promotion gates, incident response, knowledge freshness, reproducibility, release acceptance.
 

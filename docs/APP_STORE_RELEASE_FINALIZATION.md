@@ -1,5 +1,7 @@
 > **Global Plant Brain boundary note (2026-10-06):** [global-plant-brain/00_OVERVIEW.md](./global-plant-brain/00_OVERVIEW.md) 以下に長期設計を追加していますが、初回App Store公開のP0/P1判断では引き続き本書が優先されます。Global Brain全体の完成は初回リリース条件ではありません。
 
+> **野草の食知識の方針更新（2026-12-08）:** 食文化・味・カメラ接続の今後の実装は [wild-food-knowledge/README.md](wild-food-knowledge/README.md) を正本とします。本書の観察中心の旧位置付けや用途閲覧の前提が、出典付きの食知識の公開を妨げる場合は新設計を優先します。専門家承認を通常の閲覧条件に追加しません。写真個体の安全保証をしないこと、同意・秘密・保存・署名・実機・審査の条件は維持します。設計の追加だけで新機能や公開準備が完了したとは扱わず、ストア説明は実際に配布する機能に合わせます。
+
 # App Store Release Finalization Design
 
 > Status: **ACTIVE / release source of truth**  

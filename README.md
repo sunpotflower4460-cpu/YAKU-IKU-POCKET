@@ -2,6 +2,16 @@
 
 薬育ポケット — 植物観察・見分け学習を補助する Living Field Guide。
 
+## 野草の食を知るブックとカメラ — 新しい設計
+
+野草を知らない人が、カメラから候補と見分け方を学び、食べてきた部位、味・香り・食感、料理・下処理、必要な注意まで知れる体験を設計しています。撮影なしでも食の知識を読めるブックを充実させ、自動照合と具体的な観察支援で判断の質を高めます。
+
+**この内容は2026-12-08に追加した設計・調査資料であり、機能の実装完了を示しません。**
+
+- [設計の入口と実装AIの裁量](docs/wild-food-knowledge/README.md)
+- [実装AIへの着手指示](docs/wild-food-knowledge/AI_IMPLEMENTATION_PROMPT.md)
+- [食文化・味・部位の調査と51項目の比較表](docs/wild-food-knowledge/research/README.md)
+
 ## カメラの植物判定
 
 Pl@ntNet と Claude Vision を設定でき、両方を使う場合は候補がどこまで一致するかを確認します。運用の設定は [識別パイプライン](docs/IDENTIFICATION_PIPELINE.md#実aiを使う設定) を参照してください。
@@ -24,10 +34,11 @@ Web は既定で同じサイトの API を使用し、iOS・Android は公開サ
 
 ## AI候補
 
-撮影した写真は、利用者が同意した場合のみ `/api/identify`（[server/identify.ts](server/identify.ts)）を経由して Claude に送ります。APIキーはサーバーにだけ置きます。設定する環境変数は [.env.example](.env.example) を参照してください。
+撮影した写真は、利用者が同意した場合のみ `/api/identify`（[server/identify.ts](server/identify.ts)）を経由して、サーバーに設定された Pl@ntNet・Claude に送ります。APIキーはサーバーにだけ置きます。設定する環境変数は [.env.example](.env.example) を参照してください。
 
 ## Design sources of truth
 
+- 野草の食知識・味・自動識別（2026-12-08の実装設計）: [docs/wild-food-knowledge/README.md](docs/wild-food-knowledge/README.md)
 - App Store初回リリース: [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md)
 - 公開までの残り作業: [docs/store/RELEASE_RUNBOOK.md](docs/store/RELEASE_RUNBOOK.md)
 - ストア原稿: [docs/store/APP_STORE_METADATA.md](docs/store/APP_STORE_METADATA.md)
