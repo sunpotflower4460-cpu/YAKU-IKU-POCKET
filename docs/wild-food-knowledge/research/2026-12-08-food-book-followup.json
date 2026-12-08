@@ -1,0 +1,565 @@
+{
+  "schema_version": "wild-food-food-book-followup-1",
+  "round": 6,
+  "checked_at": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "scope": {
+    "food_ids": [
+      "F14",
+      "F15"
+    ],
+    "deferred_food_ids": [
+      "F16"
+    ],
+    "repo_writes_performed": false,
+    "runtime_changes": false,
+    "image_identifications": 0,
+    "specimen_edibility_assessments": 0,
+    "purpose": "実装AIが出典・部位・調理条件を保って知識カードへ取り込める設計資料。"
+  },
+  "counts": {
+    "sources": 7,
+    "claims": 8,
+    "proposed_csv_rows": 2,
+    "proposed_csv_fields": 21,
+    "independent_sensory_studies": 0
+  },
+  "csv_input": {
+    "path": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+    "sha256": "e7080713c24b0303435765ea63a9045e73e6a7ac69038369ac0dc74c569b1436",
+    "rows": 51,
+    "columns": 14,
+    "baseline": "現行ファイルを読み、各列のbeforeを原文のまま格納。適用時には再照合する。"
+  },
+  "code_inputs": [
+    {
+      "path": "src/data/plants.ts",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "sha256": "0c52faa316242302cbada386f3d74eaec2e7103b1f8890596ac43ced6e738b0f"
+    },
+    {
+      "path": "src/data/globalPlantBrain/taxonomyCrossSourceReview.ts",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "sha256": "3c09d5819c693861101e98ca4700066236be0a3ebf8c63e76cd432d4b3919c2b"
+    },
+    {
+      "path": "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+      "commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "sha256": "1c540669292ba70b23c367e5a5119cd8ab63d8fc119ffe650b70fdc2ddbd2f9e"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "R6-FOOD-S01",
+      "title": "春の七草を探して",
+      "publisher": "環境省 近畿地方環境事務所 アクティブ・レンジャー日記",
+      "author": "戸口協子（田辺管理官事務所）",
+      "published_date": "2025-01-21",
+      "url": "https://kinki.env.go.jp/blog/2025/01/page_00168.html",
+      "source_kind": "一次の行事・自家調理記録",
+      "read_scope": "HTML 本文。行事の紹介から、筆者が持ち帰った植物を水炊きにして個別に味わった後半まで閲覧。",
+      "locator": "後半「水炊き」にした記述に続くハハコグサ／コオニタビラコの段落",
+      "limits": "同じ筆者の一回の実践記事を両植物で共有する。行事参加40人を官能評価の人数に数えない。専門家同行の記述はこの行事の条件であり、アプリの新規一律必須ゲートにしない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S02",
+      "title": "山村の食文化 二十一の膳 ヨモギの食べ方",
+      "publisher": "日本森林技術協会『森林技術』No.782",
+      "author": "杉浦孝蔵（東京農業大学名誉教授）",
+      "published_date": "2007-05",
+      "url": "https://www.jafta-library.com/pdf/msn782.pdf",
+      "source_kind": "一次の訪問・食べ比べ記録を含む寄稿",
+      "read_scope": "PDF 38・39ページ目（0始まり37・38）、印刷頁36・37をテキストとページ画像で確認。比較対象の記述は印刷頁36。雑誌全編の精読ではない。",
+      "locator": "印刷頁36、牧野著作の紹介に続く宮崎県椎葉村・龍神館での作り比べ段落、および写真②説明。記事題名・著者は印刷頁37。",
+      "limits": "同ページの歴史的著作からの引用と筆者の実食記録を分ける。記事の大半はヨモギについての調理・保存法であり、ハハコグサへ一括転用しない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S03",
+      "title": "ハハコグサの草団子",
+      "publisher": "社会福祉法人任天会 蔵持こども園",
+      "author": null,
+      "published_date": "2021-01-06",
+      "url": "https://www.nintenkai.net/kuramochi/news/%E3%83%8F%E3%83%8F%E3%82%B3%E3%82%B0%E3%82%B5%E3%81%AE%E8%8D%89%E5%9B%A3%E5%AD%90/",
+      "source_kind": "施設による一次の実践記録",
+      "read_scope": "HTML 本文の園庭の若葉採集、茹で・すりつぶし・白玉粉を使った団子づくり、出来上がりの感想まで閲覧。",
+      "locator": "本文後半、団子の色・草の香り・きな粉を組み合わせた感想",
+      "limits": "団子のもちもち感を葉そのものの物性としない。参加児童数や一人一個の配布を官能試験人数・安全摂取量に変換しない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S04",
+      "title": "ハハコグサで草餅づくり｜春の古来の味を手軽に楽しむ",
+      "publisher": "養生ふうどのブログ／クスパ",
+      "author": "松橋かなこ",
+      "published_date": "2025-05-07",
+      "url": "https://cookingschool.jp/school/fudo/blog/2259891",
+      "source_kind": "著者名のある一次の自家調理記事",
+      "read_scope": "クスパに掲載された記事本文を閲覧。庭の植物を使う経緯、若芽・茎を除く材料条件、白玉粉を使った草餅、香りの感想を確認。原ブログへのリンク先は確認できなかった。",
+      "locator": "本文「ヨモギ」と比較した香り・風味の段落、材料と作り方",
+      "limits": "記事掲載時刻は2025-05-07 9:36。ページ外枠の更新日と区別。同一著者の転載経路を独立した二資料に数えない。健康訴求・由来の通説は採用しない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S05",
+      "title": "Gnaphalium affine D.Don",
+      "publisher": "Royal Botanic Gardens, Kew, Plants of the World Online",
+      "author": null,
+      "published_date": null,
+      "url": "https://powo.science.kew.org/taxon/209057-1",
+      "source_kind": "植物分類データベース",
+      "read_scope": "分類状態、採用名への関係、Kew Names and Taxonomic Backbone 2026 の出典表示を閲覧。",
+      "locator": "ページ先頭の synonym 表示と Pseudognaphalium affine への接続",
+      "limits": "既存CSVにあるURLを再確認。食利用の調理試料を標本レベルで同定する証拠ではない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S06",
+      "title": "Lapsanastrum apogonoides (Maxim.) Pak & K.Bremer",
+      "publisher": "Royal Botanic Gardens, Kew, Plants of the World Online",
+      "author": null,
+      "published_date": null,
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981300-1",
+      "source_kind": "植物分類データベース",
+      "read_scope": "accepted species 表示と homotypic synonyms 欄、Kew Names and Taxonomic Backbone 2026 を閲覧。",
+      "locator": "ページ先頭の採用種表示、Homotypic Synonyms の Lapsana apogonoides Maxim.",
+      "limits": "既存アプリの旧学名との概念接続を裏付ける。今回 COL や WFO の外部ページを再取得したわけではない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "source_id": "R6-FOOD-S07",
+      "title": "おかやまの植物事典 コオニタビラコ／タビラコ",
+      "publisher": "重井薬用植物園",
+      "author": null,
+      "published_date": "2015-01-11",
+      "url": "https://www.shigei.or.jp/herbgarden/album/koonitabirako/album_koonitabirako.html",
+      "source_kind": "植物園による生態・文化の解説",
+      "read_scope": "HTML 本文末尾まで閲覧。水田の季節と生活史、歴史資料における呼称の留保を確認。紹介される湯浅浩史1993『植物と行事』自体は未読。",
+      "locator": "本文後半、水田の耕作暦と生活史の段落、および末尾の名称に関する段落",
+      "limits": "観察・解説資料。葉が薄い・柔らかいという形態記述を調理後の食感の試験結果に変換しない。古典の呼称だけを局所的な追加調査対象にする。",
+      "checked_at": "2026-12-08"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "R6-F14-C01",
+      "food_id": "F14",
+      "claim_kind": "sensory_first_person",
+      "statement": "環境省記事の筆者は、持ち帰ったハハコグサを水炊きで味わい、繊維を比較的強く感じたと記録する。",
+      "source_ids": [
+        "R6-FOOD-S01"
+      ],
+      "material_scope": {
+        "source_plant_name": "ハハコグサ",
+        "taxon_concept": "Pseudognaphalium affine",
+        "taxon_attribution": "和名からの知識カード接続。記事中に学名・証拠標本の記載なし。",
+        "part": "食した部位の厳密な指定なし。葉の毛への言及あり。",
+        "stage": "1月の採集。葉齢・開花段階の厳密な記載なし。",
+        "origin": "田辺市の行事で採集し持ち帰った植物",
+        "panel": "筆者自身の感想。官能試験ではない。"
+      },
+      "processing_scope": "水炊き。時間・水量・重量は未記載。",
+      "proposed_copy": "水炊きでは、やや繊維を感じたという調理記録があります。",
+      "limits": [
+        "毛が原因という筆者の推測を検証済みの機序にしない。",
+        "同じ記録から食べづらい・美味しくないという全体評価を新しく作らない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    },
+    {
+      "claim_id": "R6-F14-C02",
+      "food_id": "F14",
+      "claim_kind": "side_by_side_cooking_record",
+      "statement": "宮崎県椎葉村の龍神館で、ヨモギ餅とホウコグサ餅を作り比べた著者は、茹でた草の色・香りと、出来上がった餅の印象が非常に似ると記録。作り手はホウコグサの草に粘りがあると述べる。",
+      "source_ids": [
+        "R6-FOOD-S02"
+      ],
+      "material_scope": {
+        "source_plant_name": "ホウコグサ（本文・写真説明でハハコグサと明示）",
+        "taxon_concept": "Pseudognaphalium affine",
+        "taxon_attribution": "記事の和名対応を利用。標本・学名の記載なし。",
+        "part": "餅に使った草。部位の厳密な指定なし。",
+        "stage": "春の訪問。若葉だけとは明記されない。",
+        "origin": "宮崎県椎葉村、龍神館での調理",
+        "panel": "著者の実食と作り手・椎葉喜久子の評言。盲検・測定試験ではない。"
+      },
+      "processing_scope": "両方の草をほぼ同じように下ごしらえしたと記載。分量・加熱条件の統一の程度は未記載。",
+      "proposed_copy": "宮崎でヨモギ餅と作り比べた記録では、香りや餅の味わいがよく似ていると感じています。",
+      "limits": [
+        "粘りは作り手の感覚的評言であり、粘度の実験値ではない。",
+        "同ページで紹介された牧野著作の香りに関する説明は別の出典層。元の書籍は未読。",
+        "周辺のヨモギ用の灰汁抜き・保存・天ぷら手順をハハコグサへコピーしない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    },
+    {
+      "claim_id": "R6-F14-C03",
+      "food_id": "F14",
+      "claim_kind": "prepared_dish_sensory",
+      "statement": "蔵持こども園の記録では、園庭のハハコグサの若葉を使った白玉粉の草団子は淡い緑色で、草の香りはほのか。きな粉との組合せを好意的に記述する。",
+      "source_ids": [
+        "R6-FOOD-S03"
+      ],
+      "material_scope": {
+        "source_plant_name": "ハハコグサ",
+        "taxon_concept": "Pseudognaphalium affine",
+        "taxon_attribution": "施設の和名記録。標本確認はしていない。",
+        "part": "若葉",
+        "stage": "1月の記録。若葉と明記。",
+        "origin": "施設の園庭",
+        "panel": "施設による調理・食べた感想の記録。人数を試験規模とはしない。"
+      },
+      "processing_scope": "若葉を茹で、すりつぶして白玉粉・水と合わせ、団子として加熱。きな粉を添える。",
+      "proposed_copy": "若葉を混ぜた草団子では、淡い緑色とほのかな香りを、きな粉とともに楽しんだ記録があります。",
+      "limits": [
+        "団子のもちもち感は混合食品の感想で、葉自体の食感・粘性の証明ではない。",
+        "分量・対象年齢の摂取助言には展開しない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    },
+    {
+      "claim_id": "R6-F14-C04",
+      "food_id": "F14",
+      "claim_kind": "prepared_dish_sensory",
+      "statement": "著者名のある2025年の自家調理記事は、ハハコグサの草餅の香りをヨモギほど強くなく、穏やかな草の風味と記述する。",
+      "source_ids": [
+        "R6-FOOD-S04"
+      ],
+      "material_scope": {
+        "source_plant_name": "ハハコグサ",
+        "taxon_concept": "Pseudognaphalium affine",
+        "taxon_attribution": "記事の和名。学名・証拠標本の記載なし。",
+        "part": "若芽。材料で茎を取り除くと指定。",
+        "stage": "春の庭の植物。若芽として調理。",
+        "origin": "著者の庭",
+        "panel": "調理記事著者の感想。比較試験条件は設定されていない。"
+      },
+      "processing_scope": "若芽を処理して白玉粉の草餅に使用。詳しいレシピ本文は転載しない。",
+      "proposed_copy": "白玉粉で作る草餅では、ヨモギより穏やかな香りと感じた記録もあります。",
+      "limits": [
+        "R6-F14-C02とは試料・配合・感じた人が異なるため、どちらかを棄却したり多数決で一定の香りに決めない。",
+        "花の飾りや記事内の健康・歴史説を別の食用根拠に広げない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    },
+    {
+      "claim_id": "R6-F14-C05",
+      "food_id": "F14",
+      "claim_kind": "taxon_link",
+      "statement": "Kew は Gnaphalium affine を Pseudognaphalium affine の異名として扱う。現行 plants.ts ではハハコグサ／両学名に一致する項目を確認できなかった。",
+      "source_ids": [
+        "R6-FOOD-S05"
+      ],
+      "material_scope": {
+        "source_plant_name": "Gnaphalium affine D.Don",
+        "taxon_concept": "Pseudognaphalium affine",
+        "part": null,
+        "stage": null,
+        "existing_app_id": null
+      },
+      "processing_scope": "対象外。分類名の確認。",
+      "proposed_copy": "分類上は Pseudognaphalium affine に接続する。既存アプリIDは未検出のまま保持する。",
+      "limits": [
+        "カタログ全体に永続的に存在しないと断定せず、指定コミットの plants.ts を検索した結果として記録。",
+        "科博由来の Gnaphlium という綴りを採用名として取り込まない。"
+      ],
+      "decision": "taxonomy_mapping_ready_catalog_entry_absent"
+    },
+    {
+      "claim_id": "R6-F15-C01",
+      "food_id": "F15",
+      "claim_kind": "sensory_first_person",
+      "statement": "環境省記事の筆者はコオニタビラコを水炊きで味わい、少し苦みが強めのレタスに似るという感想と、好意的な味の評価を記録する。",
+      "source_ids": [
+        "R6-FOOD-S01"
+      ],
+      "material_scope": {
+        "source_plant_name": "コオニタビラコ",
+        "taxon_concept": "Lapsanastrum apogonoides",
+        "taxon_attribution": "和名からの知識カード接続。記事中に学名・証拠標本の記載なし。",
+        "part": "食した部位の厳密な指定なし。葉の形・薄さへの言及あり。",
+        "stage": "1月の採集。若葉だけとの厳密な指定なし。",
+        "origin": "田辺市の行事で採集し持ち帰った植物",
+        "panel": "筆者自身の感想。官能試験ではない。"
+      },
+      "processing_scope": "水炊き。時間・水量・重量は未記載。",
+      "proposed_copy": "水炊きにして、少し苦みのあるレタスのような味を楽しんだ記録があります。",
+      "limits": [
+        "苦味強度の数値、全員の好み、全季節の食味に拡張しない。",
+        "同記事で食された他種の調理・味・部位と混ぜない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    },
+    {
+      "claim_id": "R6-F15-C02",
+      "food_id": "F15",
+      "claim_kind": "taxon_link",
+      "statement": "現行 p068 の Lapsana apogonoides は、既存の分類照合ファイルで Lapsanastrum apogonoides に接続済み。Kew の採用種ページでも前者を同タイプ異名として確認した。",
+      "source_ids": [
+        "R6-FOOD-S06"
+      ],
+      "material_scope": {
+        "source_plant_name": "Lapsana apogonoides / Lapsanastrum apogonoides",
+        "taxon_concept": "Lapsanastrum apogonoides",
+        "part": null,
+        "stage": null,
+        "existing_app_id": "p068",
+        "distinct_catalog_entries": [
+          {
+            "id": "p023",
+            "name": "ホトケノザ",
+            "scientific_name": "Lamium amplexicaule"
+          },
+          {
+            "id": "p069",
+            "name": "オニタビラコ",
+            "scientific_name": "Youngia japonica"
+          }
+        ]
+      },
+      "processing_scope": "対象外。分類名の確認。",
+      "proposed_copy": "七草のホトケノザとして扱うコオニタビラコは p068 につなぐ。p023 の同名の草、p069 のオニタビラコは別項目として保つ。",
+      "limits": [
+        "同定済み写真・個体を意味しない。",
+        "今回外部確認した分類データベースは Kew。既存 COL/WFO スナップショットの存在を外部再検証と呼ばない。"
+      ],
+      "decision": "taxonomy_mapping_ready_existing_app_id"
+    },
+    {
+      "claim_id": "R6-F15-C03",
+      "food_id": "F15",
+      "claim_kind": "ecology_story",
+      "statement": "重井薬用植物園は、コオニタビラコの発芽・越冬・開花結実を、水を抜いた田や次の田植えまでの耕作暦と関係づけて解説する。",
+      "source_ids": [
+        "R6-FOOD-S07"
+      ],
+      "material_scope": {
+        "source_plant_name": "コオニタビラコ／タビラコ",
+        "taxon_concept": "Lapsanastrum apogonoides",
+        "part": "植物の生活史",
+        "stage": "稲刈り後の発芽、ロゼットでの越冬、田植え前の開花・結実として解説",
+        "origin": "岡山の植物を扱う植物園の解説",
+        "panel": null
+      },
+      "processing_scope": "調理情報ではない。",
+      "proposed_copy": "稲刈り後から次の田植えまで。田んぼの一年とつながる野草としても紹介されています。",
+      "limits": [
+        "地域・年による違いを無視して全国一律の採集月に変換しない。",
+        "解説中に引用される古典・湯浅浩史1993の原本は未読。歴史上の呼称を常に現代一種へ機械接続しない。"
+      ],
+      "decision": "knowledge_copy_with_attribution"
+    }
+  ],
+  "implementation_decisions": [
+    {
+      "decision_id": "R6-D01",
+      "rule": "食味は植物全体の単一評点にせず、部位・段階・料理・語り手を伴う記録として複数保持する。",
+      "cases": [
+        "R6-F14-C01",
+        "R6-F14-C02",
+        "R6-F14-C03",
+        "R6-F14-C04"
+      ],
+      "result": "水炊きの繊維感と草団子の楽しみを同時に表示できる。"
+    },
+    {
+      "decision_id": "R6-D02",
+      "rule": "記事内で引用される歴史書の文と、記事著者の調理・観察の文に別の出典層を付ける。",
+      "cases": [
+        "R6-FOOD-S02",
+        "R6-FOOD-S07"
+      ],
+      "result": "元の歴史書が未読でも、当該著者の現代の実食記録は採用範囲を保って利用できる。"
+    },
+    {
+      "decision_id": "R6-D03",
+      "rule": "和名から知識対象へ接続した調理記事は source_plant_name を保持し、標本で学名が確定した資料とは区別する。",
+      "cases": [
+        "R6-F14-C01",
+        "R6-F14-C02",
+        "R6-F15-C01"
+      ],
+      "result": "出典が断言していない学名・部位・段階を補って確定しない。"
+    },
+    {
+      "decision_id": "R6-D04",
+      "rule": "既存アプリの分類照合を再利用し、旧学名の文字列だけで食知識を脱落させない。",
+      "cases": [
+        "R6-F15-C02"
+      ],
+      "result": "F15 は p068 に接続。p023・p069 の知識へ食味を漏らさない。"
+    },
+    {
+      "decision_id": "R6-D05",
+      "rule": "官能試験のない体験記でも、語り手と料理を示した味・香りの文章として利用する。",
+      "cases": [
+        "R6-F14-C01",
+        "R6-F14-C03",
+        "R6-F15-C01"
+      ],
+      "result": "主観であることを理由に知識を空欄に戻さず、数値の一般評価や個体の摂取許可には変換しない。"
+    }
+  ],
+  "localized_open_questions": [
+    {
+      "topic": "F14 の料理間の香り・繊維の違い",
+      "known": "各料理の実践記録はある。",
+      "unknown": "葉齢・配合・加熱条件をそろえた比較は見つけていない。",
+      "effect": "料理別の感想は利用可能。種全体の一定の風味・繊維値は作らない。"
+    },
+    {
+      "topic": "F15 の古い「ほとけのざ」「たびらこ」の使われ方",
+      "known": "植物園の解説は古い資料で両語が併記されることを指摘。",
+      "unknown": "湯浅浩史1993とそこで用いられた古典の原本。",
+      "effect": "古典に自動で現代一種を割り当てる箇所だけを未確定とし、現代の七草・食味・p068接続は使える。"
+    },
+    {
+      "topic": "F14 の既存アプリID",
+      "known": "指定コミットの plants.ts では該当項目を検出できない。",
+      "unknown": "後続実装で追加するID・カタログ登録手順。",
+      "effect": "本提案で新IDを捏造せず、食知識側の安定キーF14を保持。"
+    }
+  ],
+  "proposed_csv_patches": [
+    {
+      "row_id": "F14",
+      "status": "applied_to_research_csv_not_runtime",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "食文化・伝承の記録",
+          "after": "食文化・伝承の記録／水炊き・草餅・草団子の一次調理と主観的食味記録"
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "若葉。",
+          "after": "既存文化資料と蔵持こども園は若葉、2025年の草餅記事は茎を除いた若芽。環境省の1月採集・水炊きと森林技術の春の餅では、食した部位・葉齢の厳密な指定はない。"
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "国立科博は、春の七草としての七草がゆと、ゆでた若葉を餅へ混ぜる「母子もち」を記録している。",
+          "after": "国立科博は、春の七草としての七草がゆと、ゆでた若葉を餅へ混ぜる「母子もち」を記録している。 追加の一次記録では、水炊き、白玉粉の草団子・草餅、宮崎県椎葉村でのヨモギ餅との作り比べが確認できる。"
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "今回確認した資料では味の記載を確認できない",
+          "after": "水炊きで繊維を比較的強く感じた筆者記録がある。若葉の白玉団子では淡い緑色とほのかな香りをきな粉と楽しむ記録。宮崎での作り比べではヨモギと茹でた草の色・香りや餅の印象が似るとし、別の若芽の草餅記事ではヨモギより穏やかな香りと記述する。いずれも料理・筆者ごとの感想。"
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "資料にあるのは粥への利用と、ゆでた若葉を餅に混ぜる方法。形態上の綿毛から調理後の食感を推定しない。",
+          "after": "粥・ゆでた若葉の母子もちに加え、水炊き、若葉を茹でてすりつぶし白玉粉に混ぜた草団子、若芽を使う草餅を区別して記録。森林技術の作り比べは両種をほぼ同様に下ごしらえしたという記述で、分量・条件の一致は未検証。同記事のヨモギ用処理・保存法は転用しない。"
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "七草の歴史は常食量の安全性の証拠ではない。科博ページの Gnaphlium は綴り脱字。Kew は Gnaphalium affine を Pseudognaphalium affine の異名とするため、原文を無校正で投入しない。",
+          "after": "七草の歴史は常食量の安全性の証拠ではない。科博ページの Gnaphlium は綴り脱字。Kew は Gnaphalium affine を Pseudognaphalium affine の異名とするため、原文を無校正で投入しない。 食味は各記事の試料・調理・筆者の範囲。葉の毛を繊維感の原因と確定せず、粉やきな粉を含む団子の物性を葉だけの性質にしない。森林技術の歴史書からの引用と著者自身の食べ比べを区別する。"
+        },
+        {
+          "column": "出典の性格",
+          "before": "博物館の行事食・伝承解説／植物分類データベース",
+          "after": "博物館の行事食・伝承解説／環境省の筆者実食記録／森林技術の訪問・比較調理記録／施設と調理者の実践記録／植物分類データベース"
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/02_hahakogusa.html",
+          "after": "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/02_hahakogusa.html\nhttps://kinki.env.go.jp/blog/2025/01/page_00168.html\nhttps://www.jafta-library.com/pdf/msn782.pdf\nhttps://www.nintenkai.net/kuramochi/news/%E3%83%8F%E3%83%8F%E3%82%B3%E3%82%B0%E3%82%B5%E3%81%AE%E8%8D%89%E5%9B%A3%E5%AD%90/\nhttps://cookingschool.jp/school/fudo/blog/2259891"
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "既存アプリID照合未了",
+          "after": "基準コミット73378cd2の plants.ts でハハコグサ／Gnaphalium affine／Pseudognaphalium affine に一致する既存項目を確認できず。Kew の Gnaphalium affine → Pseudognaphalium affine の異名関係は再確認。既存IDを推測で付与しない。"
+        },
+        {
+          "column": "閲覧確認日",
+          "before": "2026-12-07",
+          "after": "2026-12-08"
+        }
+      ],
+      "unchanged_photo_assessment": "評価していない（知識資料のみ）"
+    },
+    {
+      "row_id": "F15",
+      "status": "applied_to_research_csv_not_runtime",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "食文化・伝承の記録",
+          "after": "食文化・伝承の記録／水炊きの一次食味記録／水田の生活史の解説／既存アプリの分類接続確認"
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "若葉。",
+          "after": "既存の七草文化資料は若葉。環境省の水炊き記事は1月採集の植物で、葉の形・薄さへの言及はあるが、食した部位・葉齢の厳密な指定はない。"
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "富山県自然博物園は春の七草としての若葉利用と、七草配布のために導入された園内株を記録している。",
+          "after": "富山県自然博物園は春の七草としての若葉利用と、七草配布のために導入された園内株を記録している。 環境省の筆者は持ち帰った植物を水炊きで味わった。重井薬用植物園は稲刈りから田植えまでの田の季節と生活史の関係を解説する。"
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "今回確認した資料では味の記載を確認できない",
+          "after": "環境省記事の筆者は、水炊きで少し苦みが強めのレタスに似ると感じ、美味しかったと記録する。官能試験ではなく一人の感想。形態上の葉の薄さを調理後の柔らかさの実測値にはしない。"
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "七草としての利用は確認できるが、今回の資料から個別の下処理条件や味は補わない。",
+          "after": "七草の若葉利用に加え、水炊きという調理文脈を確認。記事にない加熱時間・分量・あく抜き条件は補わない。"
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "対象は Lapsanastrum apogonoides。三鷹市も、七草のホトケノザと現在同名のシソ科植物は別と説明する。伝承を野外個体の同定や一般野菜同等の安全性の証明にしない。",
+          "after": "対象は Lapsanastrum apogonoides。三鷹市も、七草のホトケノザと現在同名のシソ科植物は別と説明する。伝承を野外個体の同定や一般野菜同等の安全性の証明にしない。 一次食味の記録は当該の調理と筆者に限る。植物園が指摘する歴史的呼称の揺れは古典との接続だけの未解決として保持し、現代の食味記録まで一括保留にしない。引用元の湯浅浩史1993は未読。"
+        },
+        {
+          "column": "出典の性格",
+          "before": "県自然博物園の行事食・分類解説／自治体の名称混同解説",
+          "after": "県自然博物園の行事食・分類解説／自治体の名称混同解説／環境省の筆者実食記録／植物園の生態解説／植物分類データベース"
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://toyamap.or.jp/shizen/search/%E3%82%B3%E3%82%AA%E3%83%8B%E3%82%BF%E3%83%93%E3%83%A9%E3%82%B3/",
+          "after": "https://toyamap.or.jp/shizen/search/%E3%82%B3%E3%82%AA%E3%83%8B%E3%82%BF%E3%83%93%E3%83%A9%E3%82%B3/\nhttps://kinki.env.go.jp/blog/2025/01/page_00168.html\nhttps://www.shigei.or.jp/herbgarden/album/koonitabirako/album_koonitabirako.html"
+        },
+        {
+          "column": "注意・分類に関する出典URL",
+          "before": "https://www.city.mitaka.lg.jp/c_service/018/018101.html",
+          "after": "https://www.city.mitaka.lg.jp/c_service/018/018101.html\nhttps://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981300-1"
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "既存アプリID照合未了",
+          "after": "p068 コオニタビラコ。plants.ts の旧名 Lapsana apogonoides は既存 taxonomyCrossSourceReview.ts で Lapsanastrum apogonoides に接続済み。Kew の採用種・同タイプ異名も再確認。p023 Lamium amplexicaule、p069 Youngia japonica とは分離する。"
+        },
+        {
+          "column": "閲覧確認日",
+          "before": "2026-12-07",
+          "after": "2026-12-08"
+        }
+      ],
+      "unchanged_photo_assessment": "評価していない（知識資料のみ）"
+    }
+  ],
+  "validation": {
+    "json_parse": true,
+    "unique_source_ids": true,
+    "unique_claim_ids": true,
+    "claim_source_references_resolve": true,
+    "csv_before_values_match_current_input": true,
+    "source_urls_instead_of_session_refs": true,
+    "third_party_bodies_or_photos_in_deliverable": false
+  },
+  "integration_status": {
+    "research_csv_applied": true,
+    "changed_rows": [
+      "F14",
+      "F15"
+    ],
+    "changed_fields": 21,
+    "runtime_changes": false,
+    "csv_url_delimiter": "newline"
+  }
+}
