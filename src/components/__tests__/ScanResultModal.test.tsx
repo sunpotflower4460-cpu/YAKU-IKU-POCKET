@@ -327,4 +327,46 @@ describe('ScanResultModal — 現物確認チェックリスト (v3 §7.3, PR18)
     act(() => result.update(resultFor(a)));
     expect(allText(result.root).some((text) => text.includes('一致 1'))).toBe(true);
   });
+
+  describe('候補から読む往復（C1）', () => {
+    const plant = getPlantById('p009')!;
+    const element = (props: { visible: boolean; contextKey: number; onRead?: (t: unknown) => void }) => (
+      <ScanResultModal
+        visible={props.visible}
+        plant={plant}
+        isNewDiscovery={false}
+        contextKey={props.contextKey}
+        onReadCandidate={props.onRead}
+        onAddToZukan={async () => true}
+        onSaveUnidentified={async () => true}
+        onScanAgain={() => {}}
+      />
+    );
+
+    it('候補を読むボタンは、保存せずに対象の植物IDを渡す', () => {
+      const onRead = jest.fn();
+      const result = renderModal(element({ visible: true, contextKey: 1, onRead }));
+      const button = result.root.findAll((node) => typeof node.props.accessibilityLabel === 'string'
+        && node.props.accessibilityLabel.includes('を読む') && typeof node.props.onPress === 'function')[0];
+      act(() => button.props.onPress());
+      expect(onRead).toHaveBeenCalledWith({ plantId: 'p009' });
+    });
+
+    it('読書のために一時的に隠れても、同じ結果の見分けのチェックを保つ', () => {
+      const result = renderModal(element({ visible: true, contextKey: 1 }));
+      const [match] = result.root.findAll((node) => node.props.accessibilityLabel === '生育場所: 一致');
+      act(() => match.props.onPress());
+      act(() => result.update(element({ visible: false, contextKey: 1 })));
+      act(() => result.update(element({ visible: true, contextKey: 1 })));
+      expect(allText(result.root).some((text) => text.includes('一致 1'))).toBe(true);
+    });
+
+    it('新しい識別結果（別のcontextKey）では、前の結果のチェックを持ち越さない', () => {
+      const result = renderModal(element({ visible: true, contextKey: 1 }));
+      const [match] = result.root.findAll((node) => node.props.accessibilityLabel === '生育場所: 一致');
+      act(() => match.props.onPress());
+      act(() => result.update(element({ visible: true, contextKey: 2 })));
+      expect(allText(result.root).some((text) => text.includes('一致 0'))).toBe(true);
+    });
+  });
 });

@@ -60,6 +60,7 @@ export default function PlantIndexScreen() {
               </Pressable>
             )}
           </View>
+          <GuideLink href={{ pathname: '/book/food', params: query.trim() ? { q: query.trim() } : {} }} label="食のブックで味・料理を読む" />
           <Text accessibilityLiveRegion="polite" style={[styles.count, { color: colors.textSecondary }]}>
             {matches.length ? `${matches.length}件` : '該当する植物が見つかりません。別名や学名でも検索できます。'}
           </Text>

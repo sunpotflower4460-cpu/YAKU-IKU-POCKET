@@ -44,6 +44,7 @@ npm run audit:release # 公開依存の未受容high/criticalを検査
 | カメラ | `app/(tabs)/scan.tsx` | 撮影、写真確認、候補の提示 |
 | 図鑑 | `app/(tabs)/zukan.tsx` | 一覧・検索・絞り込み |
 | 記録 | `app/(tabs)/profile.tsx` | 観察記録、実績、設定（AI同意・テーマ・データ削除） |
+| （タブ外） | `app/book/food.tsx` | 食のブック。名前・味・香り・食感から、部位と出典つきの食文化の記録を読む |
 | （非表示） | `app/(tabs)/news.tsx` | `guide?view=news` へのリダイレクト |
 
 タブ外: `app/plant/[id].tsx`（植物詳細）、`app/read/[id].tsx`（読みもの）。
@@ -63,6 +64,7 @@ src/
   theme/        色・トークン・レイアウト幅・ThemeProvider
   constants/    アプリ定数、feature flags
   data/         植物・安全・用途・読みもの・ニュースのデータ
+    foodKnowledge/  食の主張・出典・検索・訂正・食品成分表の補足（実装状況: docs/wild-food-knowledge/IMPLEMENTATION_STATUS.md）
     globalPlantBrain/  長期知識基盤（分類・学名・出典）
   services/     外部分類データの解決
   store/        useGameStore と永続データの検査
