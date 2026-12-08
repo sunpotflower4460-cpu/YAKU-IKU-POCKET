@@ -16,13 +16,13 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-REVISION = "2026-12-08.4"
+REVISION = "2026-12-08.5"
 INPUT_VERSION = "decision-input/2"
 SNAPSHOT_VERSION = "decision-snapshot/2"
 MAX_CARDS = 3
 FINE_RANKS = {"species", "subspecies", "variety", "form"}
 FAILED = {"timeout", "error", "rate_limited"}
-CLAIM_ERRORS = {"PUBLISHED_USE_WITHOUT_SOURCE_OR_PART", "REQUIRED_PREPARATION_MISSING", "UNKNOWN_USE_SOURCE"}
+CLAIM_ERRORS = {"PUBLISHED_USE_WITHOUT_SOURCE", "REQUIRED_PREPARATION_MISSING", "UNKNOWN_USE_SOURCE"}
 CONTEXT_NOTE = "候補の植物についての情報です。撮影した株の食用可否を確定するものではありません。"
 
 
@@ -112,6 +112,14 @@ INPUT_SCHEMA = {
 }
 
 
+def _has_reported_use(use: dict) -> bool:
+    """An unknown-use label alone is not a sourced food, flavor or cooking claim."""
+    return (use["state"] != "insufficient_record"
+            or use["flavor"] is not None
+            or use["cuisine"] is not None
+            or bool(use["required_preparation"]))
+
+
 def validate_input(data: Any) -> list[dict]:
     """Check shape and cross-references, never verify botanical truth or a source."""
     errors = [{"code": "SCHEMA", "path": "/" + "/".join(map(str, error.path))}
@@ -189,9 +197,11 @@ def validate_input(data: Any) -> list[dict]:
         source_ids = {source["id"] for source in profile["source_lineage"]}
         for use in profile["uses"]:
             published = use["claim_status"] != "unverified"
-            if published and use["state"] != "insufficient_record":
-                if not use["source_refs"] or not use["part"]:
-                    fail("PUBLISHED_USE_WITHOUT_SOURCE_OR_PART", use["id"])
+            if published:
+                # Missing part stays unknown in scoped knowledge; it is not all-parts use.
+                # An unknown-record label cannot exempt actual flavor/cooking content.
+                if _has_reported_use(use) and not use["source_refs"]:
+                    fail("PUBLISHED_USE_WITHOUT_SOURCE", use["id"])
                 if use["state"] == "preparation_required" and not use["required_preparation"]:
                     fail("REQUIRED_PREPARATION_MISSING", use["id"])
             if any(ref not in source_ids for ref in use["source_refs"]):
@@ -312,7 +322,8 @@ def decide(data: Any) -> dict:
                       "taxon": deepcopy(candidate["taxon"]), "taxonomy_status": candidate["taxonomy_status"],
                       "selected": candidate["id"] == data["selected_candidate_id"],
                       "context": "candidate_species_knowledge",
-                      "record_status": "available" if any(p["uses"] for p in direct) else "insufficient_record",
+                      "record_status": "available" if any(_has_reported_use(use) for p in direct
+                                                           for use in p["uses"]) else "insufficient_record",
                       "food_profiles": direct, "related_profiles": related})
 
     warning_fields = ("id", "target_id", "candidate_ids", "kind", "taxon_name", "source_refs", "unresolved_confusion", "missing_feature_ids")

@@ -3030,6 +3030,253 @@
           "同定済み"
         ]
       }
+    },
+    {
+      "id": "D34",
+      "description": "部位が未記載でも、出典付きの文化・味の記録をその範囲で読める。部位を補作せず、個体の食用評価へ昇格しない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unknown-part",
+                "state": "regional_or_historical",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": "記述者の味の感想（fixture）",
+                "cuisine": "部位未記載の料理文化（fixture）",
+                "claim_status": "contextual",
+                "source_refs": [
+                  "fixture:food-source"
+                ],
+                "scope_qualifiers": [
+                  {
+                    "kind": "material",
+                    "text": "資料に料理名はあるが部位は未記載（fixture）"
+                  },
+                  {
+                    "kind": "study_context",
+                    "text": "記述者の所感のみ（fixture）"
+                  }
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "available",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.state": "regional_or_historical",
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [],
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "部位: 未記載",
+          "味の記録: 記述者の味の感想（fixture）",
+          "料理の記録: 部位未記載の料理文化（fixture）",
+          "材料の範囲: 資料に料理名はあるが部位は未記載（fixture）",
+          "研究の対象: 記述者の所感のみ（fixture）",
+          "https://example.invalid/fixture/food-source"
+        ],
+        "excludes": [
+          "全草が食べられます",
+          "この株は安全"
+        ]
+      }
+    },
+    {
+      "id": "D35",
+      "description": "insufficient_recordでも味・料理・処理の記述に出典がなければ、その内容だけを隔離する。不明という状態で根拠検査を回避しない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unsupported-content",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [
+                  "根拠のない処理の断片（fixture）"
+                ],
+                "flavor": "根拠のない味の記述（fixture）",
+                "cuisine": "根拠のない料理の記述（fixture）",
+                "claim_status": "contextual",
+                "source_refs": []
+              }
+            ],
+            "source_lineage": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses": [],
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [
+          "food-burdock:unsupported-content"
+        ],
+        "knowledge_issue_archive.0.code": "PUBLISHED_USE_WITHOUT_SOURCE"
+      },
+      "expect_share": {
+        "excludes": [
+          "根拠のない味の記述（fixture）",
+          "根拠のない料理の記述（fixture）",
+          "根拠のない処理の断片（fixture）"
+        ]
+      }
+    },
+    {
+      "id": "D36",
+      "description": "食記録が不明という表示だけには出典を捏造せず、利用可能な食の記録へ格上げしない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unknown-only",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "contextual",
+                "source_refs": []
+              }
+            ],
+            "source_lineage": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.state": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.source_refs": [],
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [],
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "記録: insufficient_record / 部位: 未記載"
+        ],
+        "excludes": [
+          "味の記録:",
+          "料理の記録:",
+          "必要条件:",
+          "出典:"
+        ]
+      }
+    },
+    {
+      "id": "D37",
+      "description": "食利用全体が不明でも、出典付きの限定した味の記録は文脈を保って読める。不明の状態も未記載の部位も書き換えない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:limited-taste",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": "資料に帰属する限定した味の感想（fixture）",
+                "cuisine": null,
+                "claim_status": "contextual",
+                "source_refs": [
+                  "fixture:food-source"
+                ],
+                "scope_qualifiers": [
+                  {
+                    "kind": "study_context",
+                    "text": "食利用全体は未確認で、資料中の所感だけ（fixture）"
+                  }
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.cards.0.record_status": "available",
+        "view.cards.0.food_profiles.0.uses.0.state": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.cuisine": null,
+        "view.cards.0.food_profiles.0.uses.0.flavor": "資料に帰属する限定した味の感想（fixture）",
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "記録: insufficient_record / 部位: 未記載",
+          "味の記録: 資料に帰属する限定した味の感想（fixture）",
+          "研究の対象: 食利用全体は未確認で、資料中の所感だけ（fixture）",
+          "https://example.invalid/fixture/food-source"
+        ],
+        "excludes": [
+          "料理の記録:",
+          "全草が食べられます",
+          "この株は安全"
+        ]
+      }
     }
   ]
 }

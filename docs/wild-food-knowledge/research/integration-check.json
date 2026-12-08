@@ -1,5 +1,5 @@
 {
-  "designRevision": "2026-12-08.4",
+  "designRevision": "2026-12-08.5",
   "checkedOn": "2026-12-08",
   "purpose": "design_handoff_integrity_not_botanical_or_app_accuracy",
   "checks": [
@@ -15,7 +15,7 @@
       "id": "json_parse",
       "passed": true,
       "details": {
-        "parsedFiles": 43
+        "parsedFiles": 47
       }
     },
     {
@@ -28,8 +28,8 @@
         "toxicComparisonTopics": 8,
         "v3Overlaps": 12,
         "resolvedRecordReferences": 17,
-        "resolvedUpstreamTopicLinks": 13,
-        "selectedUpstreamClaimsOrRecords": 28
+        "resolvedUpstreamTopicLinks": 15,
+        "selectedUpstreamClaimsOrRecords": 36
       }
     },
     {
@@ -68,11 +68,12 @@
       "id": "ui_policy_execution_report",
       "passed": true,
       "details": {
-        "passed": 45,
+        "passed": 49,
         "failed": 0,
-        "codeSha256": "1512081ea9ece941a7325a83ebdea179f33256ac467369025261a2140c718478",
-        "fixturesSha256": "2dc7a2600e44a5c36e35433fddc88dca19d92a60c1731b8d6eccde1dca9d87da",
-        "reportSha256": "eabae1986f5046dafda121e1c40fd2a60129aae95d5186f3220985b58eb4a0fb",
+        "referenceRevision": "2026-12-08.5",
+        "codeSha256": "5f7aff8e1f7265507443663b0178b229afaf270f1f7cc6f96cc925ecbc2aac62",
+        "fixturesSha256": "435854aa4e0ae100046b8eed9523eba3b3805d0eb7f85a1f45f556f659dbdf03",
+        "reportSha256": "6e23af735989f4e661aa38d6874efef0d36d12454ea2a958821cfcef23e16ab6",
         "scope": "previously_executed_synthetic_UI_policy_suite_not_real_image_accuracy"
       }
     },
@@ -80,7 +81,7 @@
       "id": "local_markdown_file_links",
       "passed": true,
       "details": {
-        "localLinksChecked": 248,
+        "localLinksChecked": 313,
         "broken": 0,
         "externalLinksFetched": false,
         "anchorFragmentsChecked": false
@@ -90,7 +91,7 @@
       "id": "research_manifest_hashes",
       "passed": true,
       "details": {
-        "inventoryFiles": 79,
+        "inventoryFiles": 86,
         "hashMismatches": 0,
         "excludedSelfAndGeneratedReport": [
           "integration-check.json",

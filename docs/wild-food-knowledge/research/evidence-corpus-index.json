@@ -12,8 +12,9 @@
     "v4RecheckedBaselineTopics": 3,
     "newTopicsOutsideBaseline": 2,
     "totalIndexTopics": 53,
-    "upstreamSupplementTopicLinks": 13,
-    "upstreamCompositionFoodNumbers": 19
+    "upstreamSupplementTopicLinks": 15,
+    "upstreamCompositionFoodNumbers": 19,
+    "implementationReadyFollowupClaims": 8
   },
   "namespaces": {
     "pr64_pr65_v3_food": {
@@ -38,6 +39,11 @@
       "path": "2026-12-08-food-composition-links.json",
       "sourcesAreLocalToThisFile": true,
       "collection": "records"
+    },
+    "implementation_ready_food_followup": {
+      "path": "2026-12-08-food-followup.json",
+      "sourcesAreLocalToThisFile": true,
+      "collection": "claims"
     }
   },
   "rules": [
@@ -46,7 +52,8 @@
     "後続資料は同じ対象・主張の範囲だけを追補する。新しい日付だけで全主張を上書きしない。",
     "catalogCandidateIdsは既存IDの接続候補。分類概念・材料・個体の安全性を一括承認しない。",
     "旧51行CSVは保存し、X01/X02を含む追加調査への索引を別に持つ。",
-    "上流の味・段階3テーマ、食ブック2テーマ、食品成分8テーマ/19食品番号は既存F行の追補。新しい種や食承認数へ加えない。"
+    "上流の味・段階3テーマ、食ブック2テーマ、食品成分8テーマ/19食品番号は既存F行の追補。新しい種や食承認数へ加えない。",
+    "ギシギシ・ツルナの8主張は既存F16/F41の追補。学名未記載の料理記事を種固有の味へ自動結合しない。"
   ],
   "entries": [
     {
@@ -426,7 +433,25 @@
         "path": "food-evidence-51.csv",
         "rowId": "F16"
       },
-      "supplements": []
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "implementation_ready_food_followup",
+          "path": "2026-12-08-food-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "food_id",
+            "value": "F16"
+          },
+          "selectedIdField": "id",
+          "selectedIds": [
+            "R7-FOOD-C01",
+            "R7-FOOD-C02",
+            "R7-FOOD-C03"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
     },
     {
       "indexId": "F17",
@@ -783,7 +808,27 @@
         "path": "food-evidence-51.csv",
         "rowId": "F41"
       },
-      "supplements": []
+      "supplements": [],
+      "upstreamResearchReferences": [
+        {
+          "namespace": "implementation_ready_food_followup",
+          "path": "2026-12-08-food-followup.json",
+          "selector": {
+            "collection": "claims",
+            "field": "food_id",
+            "value": "F41"
+          },
+          "selectedIdField": "id",
+          "selectedIds": [
+            "R7-FOOD-C04",
+            "R7-FOOD-C05",
+            "R7-FOOD-C06",
+            "R7-FOOD-C07",
+            "R7-FOOD-C08"
+          ],
+          "role": "scope_specific_existing_topic_supplement"
+        }
+      ]
     },
     {
       "indexId": "F42",

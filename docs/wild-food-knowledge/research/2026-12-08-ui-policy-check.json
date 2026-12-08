@@ -1,0 +1,214 @@
+{
+  "reference_revision": "2026-12-08.5",
+  "purpose": "offline_UI_policy_contract_only",
+  "image_identification_accuracy": null,
+  "real_image_observations": 0,
+  "api_calls": 0,
+  "fixture_count": 37,
+  "metamorphic_count": 9,
+  "negative_control_count": 3,
+  "passed": 49,
+  "failed": 0,
+  "acceptance": [
+    {
+      "id": "D01",
+      "passed": true
+    },
+    {
+      "id": "D02",
+      "passed": true
+    },
+    {
+      "id": "D03",
+      "passed": true
+    },
+    {
+      "id": "D04",
+      "passed": true
+    },
+    {
+      "id": "D05",
+      "passed": true
+    },
+    {
+      "id": "D06",
+      "passed": true
+    },
+    {
+      "id": "D07",
+      "passed": true
+    },
+    {
+      "id": "D08",
+      "passed": true
+    },
+    {
+      "id": "D09",
+      "passed": true
+    },
+    {
+      "id": "D10",
+      "passed": true
+    },
+    {
+      "id": "D11",
+      "passed": true
+    },
+    {
+      "id": "D12",
+      "passed": true
+    },
+    {
+      "id": "D13",
+      "passed": true
+    },
+    {
+      "id": "D14",
+      "passed": true
+    },
+    {
+      "id": "D15",
+      "passed": true
+    },
+    {
+      "id": "D16",
+      "passed": true
+    },
+    {
+      "id": "D17",
+      "passed": true
+    },
+    {
+      "id": "D18",
+      "passed": true
+    },
+    {
+      "id": "D19",
+      "passed": true
+    },
+    {
+      "id": "D20",
+      "passed": true
+    },
+    {
+      "id": "D21",
+      "passed": true
+    },
+    {
+      "id": "D22",
+      "passed": true
+    },
+    {
+      "id": "D23",
+      "passed": true
+    },
+    {
+      "id": "D24",
+      "passed": true
+    },
+    {
+      "id": "D25",
+      "passed": true
+    },
+    {
+      "id": "D26",
+      "passed": true
+    },
+    {
+      "id": "D27",
+      "passed": true
+    },
+    {
+      "id": "D28",
+      "passed": true
+    },
+    {
+      "id": "D29",
+      "passed": true
+    },
+    {
+      "id": "D30",
+      "passed": true
+    },
+    {
+      "id": "D31",
+      "passed": true
+    },
+    {
+      "id": "D32",
+      "passed": true
+    },
+    {
+      "id": "D33",
+      "passed": true
+    },
+    {
+      "id": "D34",
+      "passed": true
+    },
+    {
+      "id": "D35",
+      "passed": true
+    },
+    {
+      "id": "D36",
+      "passed": true
+    },
+    {
+      "id": "D37",
+      "passed": true
+    }
+  ],
+  "metamorphic": [
+    {
+      "id": "M01_candidate_input_order_is_not_rank",
+      "passed": true
+    },
+    {
+      "id": "M02_optional_next_photo_does_not_hold",
+      "passed": true
+    },
+    {
+      "id": "M03_raw_score_is_not_UI_probability",
+      "passed": true
+    },
+    {
+      "id": "M04_candidate_selection_preserves_risk",
+      "passed": true
+    },
+    {
+      "id": "M05_unverified_hazard_does_not_become_toxicity",
+      "passed": true
+    },
+    {
+      "id": "M06_snapshot_tampering_is_detected",
+      "passed": true
+    },
+    {
+      "id": "M07_sixth_photo_is_not_silently_accepted",
+      "passed": true
+    },
+    {
+      "id": "M08_unknown_schema_version_is_rejected",
+      "passed": true
+    },
+    {
+      "id": "M09_source_scope_change_updates_text_without_identity_change",
+      "passed": true
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "N01_always_hold_is_rejected",
+      "passed": true
+    },
+    {
+      "id": "N02_always_warn_is_rejected",
+      "passed": true
+    },
+    {
+      "id": "N03_shared_text_scope_loss_is_rejected",
+      "passed": true
+    }
+  ]
+}

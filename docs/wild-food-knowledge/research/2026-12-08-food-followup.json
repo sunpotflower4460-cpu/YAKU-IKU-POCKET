@@ -1,0 +1,433 @@
+{
+  "schema_version": "wild-food-followup-1",
+  "round": 7,
+  "checked_at": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "status": {
+    "research_design_only": true,
+    "repo_modified_by_this_audit": false,
+    "runtime_changes": false,
+    "photo_identifications": 0,
+    "specimen_edibility_evaluations": 0
+  },
+  "counts": {
+    "food_records": 2,
+    "sources": 6,
+    "claims": 8,
+    "csv_patch_rows": 2,
+    "csv_patch_fields": 20,
+    "new_sensory_experiments_confirmed": 0
+  },
+  "csv_input": {
+    "path": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+    "sha256": "94f25c8a8d1b2012d9ca321b2985d1a382620a7e8e6648c9c419c84765989d5a",
+    "rows": 51,
+    "columns": 14
+  },
+  "code_inputs": [
+    {
+      "path": "src/data/plants.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "0c52faa316242302cbada386f3d74eaec2e7103b1f8890596ac43ced6e738b0f"
+    },
+    {
+      "path": "src/data/plantFieldProfiles.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "832f464fd158e537f7b363e1141e61664ab3549b57c637ddbed9e1bc73aa745e"
+    }
+  ],
+  "sources": [
+    {
+      "id": "R7-FOOD-S01",
+      "title": "ギシギシ",
+      "publisher": "鹿児島県薬剤師会",
+      "url": "https://kpanews.sakura.ne.jp/kayaku-renew/1974",
+      "published_date": "2020-01-20",
+      "updated_date": "2023-03-09",
+      "kind": "学名を伴う団体の植物・食利用解説",
+      "read_scope": "学名欄と説明文を再閲覧。既存CSVの根拠。",
+      "locator": "学名 Rumex japonicus Houtt. と説明文の若芽・若葉・若茎部分",
+      "limits": "薬用の根・根茎と食利用の若い部分を分離する。新しい実験や処理後の安全量を確認した資料ではない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "R7-FOOD-S02",
+      "title": "ただの雑草じゃない！春の味覚「ギシギシ」を食べよう",
+      "publisher": "テレビ岩手 テレいわ屋",
+      "author": "イグチ アイコ",
+      "url": "https://teleiwaya.tvi.jp/article/lifestyle_17738835203711440",
+      "published_date": "2026-03-19",
+      "kind": "著者自身の採取・家庭調理記録",
+      "read_scope": "初回取得本文の冒頭から「我が家では至ってシンプルにお浸しで食べることが多い」までを閲覧。後半食感段落は検索結果に現れたが、本文の追加取得はエラー・通常HTTP取得403で読めなかった。",
+      "locator": "「ギシギシを採ろう」「下処理の仕方」「おすすめの食べ方」冒頭",
+      "limits": "今回の採用は若芽のおひたしを家庭で用いる記録まで。検索要約だけにある食感、著者が未食とする料理、薬効、安全な処理時間は採用しない。学名・標本記載は閲覧範囲にない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "R7-FOOD-S03",
+      "title": "やっかいな雑草「ギシギシ」とは？牧場で抜き取り→最後はピクルスにして食べちゃいました！",
+      "publisher": "テレビ山口 / TBS NEWS DIG",
+      "url": "https://newsdig.tbs.co.jp/articles/-/2724797?page=4",
+      "published_date": "2026-06-13",
+      "kind": "現地の調理と参加者の感想を取材した一次報道",
+      "read_scope": "第4ページの若芽ピクルス・ホットドッグ・参加者発言・調理者の説明を閲覧。第3ページも確認。第1・2ページの取得は本文が欠け、記事全体を精読したとは扱わない。",
+      "locator": "第4ページ「もう一品がギシギシのピクルス」以降",
+      "limits": "学名は閲覧本文にない。独立した官能試験ではない。調味・ソーセージと一緒の料理への評価を植物単体の酸味や一般の好評率へ変換しない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "R7-FOOD-S04",
+      "title": "「賀茂十一野菜」ツルナの収穫方法と収量性",
+      "publisher": "静岡県農林技術研究所 伊豆研究センター 栽培育種科",
+      "authors": [
+        "山際豊",
+        "杉山泰昭"
+      ],
+      "url": "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/058/831/08-tsurunasyuukaku.pdf",
+      "publication_date": null,
+      "research_period": "2011–2013年度",
+      "kind": "県の栽培研究成果報告",
+      "read_scope": "PDF全2ページをテキスト・画像で確認。食味は1ページ成果7、硬化は成果3、暦は成果1〜2、研究期間は2ページ下部。",
+      "locator": "PDF1ページ［成果の内容・特徴］1〜3・7、PDF2ページ［その他］",
+      "limits": "研究の中心は栽培・収量。食味の人数・採点法・統計を記載していない。学名・品種・証拠標本はこの2ページに記載なし。20cmの記述は栽培下の収穫品質の説明。図の誤差線の種類は未記載なので推測しない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "R7-FOOD-S05",
+      "title": "ツルナ",
+      "publisher": "熊本大学薬学部薬用植物園 植物データベース",
+      "url": "https://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003637.php",
+      "publication_date": null,
+      "kind": "大学植物園の分類・利用解説",
+      "read_scope": "名称・学名・英名・分布・植物解説・用途の食利用部分を再確認。",
+      "locator": "学名欄、英名 New Zealand spinach、用途末尾",
+      "limits": "薬効・常食の医療的説明は採用しない。学名の根拠を、別報告の全栽培試料の独立同定証拠へ昇格させない。",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "R7-FOOD-S06",
+      "title": "おいしい たのしい 喜界島 — 喜界島の自然・食用野草図鑑",
+      "publisher": "喜界町",
+      "url": "https://www.town.kikai.lg.jp/fukushi/kanko-iju/tokusanhin/documents/9-oishiitanoshiikikaijima-shizen.pdf#page=4",
+      "publication_date": null,
+      "kind": "自治体の地域食文化資料",
+      "read_scope": "PDF4ページ目、印刷頁68のツルナ欄をテキストで再確認。全16ページの精読ではない。",
+      "locator": "印刷頁68「ツルナ」欄",
+      "limits": "冬〜春の旬と日差しが強い時期の葉の硬化は喜界島の文脈。全国の野生植物や栽培品の収穫期を一律に決める資料ではない。",
+      "checked_at": "2026-12-08"
+    }
+  ],
+  "claims": [
+    {
+      "id": "R7-FOOD-C01",
+      "food_id": "F16",
+      "kind": "taxon_material_link",
+      "source_ids": [
+        "R7-FOOD-S01"
+      ],
+      "source_material": "Rumex japonicus、薄皮に包まれた若芽・若葉・若茎",
+      "catalog_id": "p028",
+      "claim": "薬剤師会が明記する学名は基準コードp028と一致する。若芽の食利用を根の薬用から分けて接続できる。",
+      "proposed_display": "若芽のぬめりを楽しむ食利用が紹介されています。",
+      "limits": "本資料に基づく主張の接続。別種のRumexや学名未記載の料理記録へ自動で拡大しない。",
+      "publication_scope": "一般の食知識。写真個体の食用評価を含まない。"
+    },
+    {
+      "id": "R7-FOOD-C02",
+      "food_id": "F16",
+      "kind": "first_person_food_practice",
+      "source_ids": [
+        "R7-FOOD-S02"
+      ],
+      "source_material": "筆者がギシギシと呼ぶ鞘に包まれた未展開の若芽",
+      "catalog_id": null,
+      "claim": "筆者は若芽を下処理し、家庭ではおひたしにすることが多いと記す。",
+      "proposed_display": "若芽を家庭でおひたしにする調理記録があります。",
+      "limits": "料理記録として掲載可能。種レベルの味タグへ直結しない。原文の処理時間を安全閾値へ変換しない。本文を再取得できなかった後半の食感は採用しない。",
+      "publication_scope": "資料中の呼び名・料理の読みもの。学名の自動確定を伴わない。"
+    },
+    {
+      "id": "R7-FOOD-C03",
+      "food_id": "F16",
+      "kind": "reported_subjective_dish_taste",
+      "source_ids": [
+        "R7-FOOD-S03"
+      ],
+      "source_material": "取材記事でギシギシと呼ばれる若芽、和風ピクルス、ソーセージ入りホットドッグ",
+      "catalog_id": null,
+      "claim": "若芽ピクルスを添えたホットドッグに、参加者が酸味や相性を好む感想を述べた。",
+      "proposed_display": "若芽のピクルスをホットドッグと合わせ、酸味を楽しんだ取材記録もあります。",
+      "limits": "料理全体の主観的な感想。植物単体の味、一般人口の好み、子どもへの推奨量、伝統の継続年数を証明しない。",
+      "publication_scope": "地域の新しい食の実践記事。学名未記載を明示。"
+    },
+    {
+      "id": "R7-FOOD-C04",
+      "food_id": "F41",
+      "kind": "cultivation_report_taste_description",
+      "source_ids": [
+        "R7-FOOD-S04"
+      ],
+      "source_material": "伊豆地域で栽培研究したツルナの収穫物、炒め・揚げ調理",
+      "catalog_id": null,
+      "claim": "県の栽培研究報告は食味をホウレンソウにたとえ、炒め・揚げで苦味が抑えられると解説する。",
+      "proposed_display": "伊豆の栽培研究資料では、ホウレンソウに似た味と紹介され、炒め物や揚げ物の食べやすさに触れています。",
+      "limits": "官能試験の人数・尺度・統計は未記載。苦味の数値や全条件での嗜好優劣は作らない。",
+      "publication_scope": "資料の対象を添えた味・料理の知識。"
+    },
+    {
+      "id": "R7-FOOD-C05",
+      "food_id": "F41",
+      "kind": "material_quality_and_stage",
+      "source_ids": [
+        "R7-FOOD-S04"
+      ],
+      "source_material": "研究対象の伸長した側枝、花芽と茎の硬化",
+      "catalog_id": null,
+      "claim": "側枝の伸長と花芽・茎の硬化に応じて収穫品質を管理している。報告の20cmはこの栽培条件での目安。",
+      "proposed_display": "育った茎は硬くなるため、栽培では若い側枝を収穫する管理が紹介されています。",
+      "limits": "「食用に適さなくなる」を有毒化・摂取禁止へ変換しない。20cm未満を写真個体の安全保証や全国共通の採取条件にしない。",
+      "publication_scope": "部位・段階と食感の読みもの。"
+    },
+    {
+      "id": "R7-FOOD-C06",
+      "food_id": "F41",
+      "kind": "cultivation_calendar",
+      "source_ids": [
+        "R7-FOOD-S04"
+      ],
+      "source_material": "8月播種・9月定植などを指定した伊豆の栽培体系",
+      "catalog_id": null,
+      "claim": "条件を整えた栽培では長期間の収穫を扱い、寒い時期と暑さ・乾燥の時期の生育低下を記す。",
+      "proposed_display": "伊豆では、海辺の野草を地域の野菜として育てる研究が行われています。",
+      "limits": "野生植物の旬、全国での通年採取、近隣で採れることを保証しない。",
+      "publication_scope": "地域の野菜化・栽培文化の読みもの。"
+    },
+    {
+      "id": "R7-FOOD-C07",
+      "food_id": "F41",
+      "kind": "regional_season_and_material",
+      "source_ids": [
+        "R7-FOOD-S06"
+      ],
+      "source_material": "喜界島の若葉と柔らかい茎先",
+      "catalog_id": null,
+      "claim": "喜界島資料は冬〜春の旬と日差しが強い時期の葉の硬化を記す。",
+      "proposed_display": "喜界島では、若葉と柔らかい茎先を使う食文化が紹介されています。",
+      "limits": "栽培体系の長い収穫期間と、島の旬を単純な矛盾として処理しない。地域・栽培/自生・部位を保持する。",
+      "publication_scope": "既存資料の適用範囲を再確認。"
+    },
+    {
+      "id": "R7-FOOD-C08",
+      "food_id": "F41",
+      "kind": "name_and_catalog_scope",
+      "source_ids": [
+        "R7-FOOD-S05"
+      ],
+      "source_material": "ツルナ Tetragonia tetragonoides (Pall.) Kuntze",
+      "catalog_id": null,
+      "claim": "大学植物園はツルナの学名と New Zealand spinach の英名を記載する。基準カタログに該当IDは見つからなかった。",
+      "proposed_display": "熊本大学の植物資料では、ツルナの学名は Tetragonia tetragonoides、英名は New Zealand spinach とされています。",
+      "limits": "味の類似からホウレンソウの分類ID・食品成分値・生食条件を流用しない。記事としての知識掲載は既存IDの追加を待たない。",
+      "publication_scope": "名称の読みもの・図鑑外記事。"
+    }
+  ],
+  "implementation_decisions": [
+    {
+      "id": "R7-FOOD-D01",
+      "source_ids": [
+        "R7-FOOD-S04"
+      ],
+      "decision": "品質低下・好み・毒性を別にする。収穫物が硬くなるという記述を食用禁止へ変換しない。元資料の数値を残す場合も用途をラベル付けする。"
+    },
+    {
+      "id": "R7-FOOD-D02",
+      "source_ids": [
+        "R7-FOOD-S03"
+      ],
+      "decision": "料理全体の感想を植物単体へ分解しない。材料・調味・一緒に食べた料理・語り手を付け、味フィルターはその対象範囲に限定する。"
+    },
+    {
+      "id": "R7-FOOD-D03",
+      "source_ids": [
+        "R7-FOOD-S04",
+        "R7-FOOD-S05"
+      ],
+      "decision": "味の類似と分類の同一性を分ける。spinachという英名やホウレンソウに似るとの表現から分類IDや成分値を流用しない。"
+    },
+    {
+      "id": "R7-FOOD-D04",
+      "source_ids": [
+        "R7-FOOD-S04",
+        "R7-FOOD-S06"
+      ],
+      "decision": "自生の旬と栽培の収穫暦は条件を分けて共存させる。全国の採取推奨月へ一つに潰さない。"
+    },
+    {
+      "id": "R7-FOOD-D05",
+      "source_ids": [
+        "R7-FOOD-S01",
+        "R7-FOOD-S02",
+        "R7-FOOD-S03"
+      ],
+      "decision": "学名がある主張を既存IDへ接続し、学名がない料理記録は呼び名と地域・料理を保った記事として掲載できる。未確認の自動接続だけを保留する。"
+    },
+    {
+      "id": "R7-FOOD-D06",
+      "source_ids": [
+        "R7-FOOD-S02"
+      ],
+      "decision": "本文を再取得できない箇所は検索要約で埋めず、読めた範囲だけを使う。取得失敗は読めた主張全体の撤回と扱わない。"
+    }
+  ],
+  "localized_open_questions": [
+    {
+      "food_id": "F16",
+      "question": "現地取材・署名記事で扱う材料の学名、調味と植物が感想へ寄与した範囲。",
+      "does_not_block": "呼び名・料理・語り手を添えた実践記事と、S01の学名付き一般知識。"
+    },
+    {
+      "food_id": "F41",
+      "question": "静岡県の食味説明の評価者・試料・調理条件、栽培材料の詳細な分類・品種。",
+      "does_not_block": "研究資料の説明としての味、収穫品質、地域での野菜化の記事。"
+    },
+    {
+      "food_id": "F41",
+      "question": "特定類似有毒種との直接の原資料、家庭処理後の残存量。",
+      "does_not_block": "既存の料理・部位の一般知識。未確認情報を無毒化手順で補完しない。"
+    }
+  ],
+  "proposed_csv_patches": [
+    {
+      "row_id": "F16",
+      "status": "applied_to_research_csv_only_not_runtime",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "食利用解説・試食・研究の記録",
+          "after": "食利用解説／若芽の家庭調理記録／若芽ピクルスの現地取材と主観的食味／既存分類IDへの接続確認"
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "薄皮に包まれた若芽、若葉、若い茎。",
+          "after": "薄皮に包まれた若芽、若葉、若い茎。追加の家庭調理記事は鞘に包まれた未展開の若芽、取材記事のピクルスも若い芽。薬用の根・根茎とは分ける。"
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "鹿児島県薬剤師会は若芽の食利用を解説している。特定地域で継承される料理名や年代付きの食文化記録は今回未確認。",
+          "after": "鹿児島県薬剤師会は若芽の食利用を解説。2026年の署名記事には家庭での若芽のおひたし、テレビ山口の現地取材には若芽の和風ピクルスをホットドッグに添えた実践がある。地域料理の継承年代は今回未確認。"
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "薬剤師会は若芽のぬめり、若葉・若茎の酸味を記載する。",
+          "after": "薬剤師会は若芽のぬめり、若葉・若茎の酸味を記載する。若芽ピクルスとホットドッグの取材では、参加者が酸味や組み合わせを好む感想を述べた。調味・付け合わせを含む料理の評価であり、植物単体の味や一般の嗜好率にはしない。"
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "薬剤師会は若葉・若茎の加熱と水さらしに触れるが、家庭処理後の安全条件を検証した資料としては扱わない。",
+          "after": "既存の加熱・水さらしの解説に加え、若芽のおひたしとピクルスという料理文脈を確認。記事の処理時間や採取量を家庭処理後の安全条件へ変換しない。"
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "対象は Rumex japonicus。地域料理の継承、処理後の成分残存量、安全な量は未確認。具体的な毒抜き手順や常食の勧めは追加せず、別種のスイバ属の情報で空欄を埋めない。",
+          "after": "学名を明記する薬剤師会資料は Rumex japonicus としてp028へ接続可能。追加2記事は閲覧本文に学名がなく、資料中の呼び名と料理の記録として保持する。ピクルスの酸味を植物固有の酸味の独立測定にせず、味を同定手段にしない。地域料理の継承年代、処理後の成分残存量、安全な量は未確認。具体的な毒抜き手順や常食の勧めは追加せず、別種のスイバ属の情報で空欄を埋めない。"
+        },
+        {
+          "column": "出典の性格",
+          "before": "薬剤師会の食利用・注意点・分類解説",
+          "after": "薬剤師会の分類・食利用解説／署名付きの家庭調理記録（本文の一部のみ採用）／放送局による調理実践と参加者発言の一次取材"
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://kpanews.sakura.ne.jp/kayaku-renew/1974",
+          "after": "https://kpanews.sakura.ne.jp/kayaku-renew/1974\nhttps://teleiwaya.tvi.jp/article/lifestyle_17738835203711440\nhttps://newsdig.tbs.co.jp/articles/-/2724797?page=4"
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "既存アプリID照合未了",
+          "after": "p028 ギシギシ／Rumex japonicus。薬剤師会が明記する学名と一致する資料の若芽・若葉・若茎の主張を接続。追加の学名未記載の料理記録は、別種を含まないとの独立確認なしにp028の種別味タグへ自動結合しない。"
+        },
+        {
+          "column": "閲覧確認日",
+          "before": "2026-12-07",
+          "after": "2026-12-08"
+        }
+      ],
+      "unchanged_photo_assessment": "評価していない（知識資料のみ）"
+    },
+    {
+      "row_id": "F41",
+      "status": "applied_to_research_csv_only_not_runtime",
+      "changes": [
+        {
+          "column": "今回確認した記録の種類",
+          "before": "部位・料理を伴う地域の食利用記録あり",
+          "after": "地域の部位・料理を伴う食利用記録／県の栽培研究における味・収穫品質・栽培暦の説明"
+        },
+        {
+          "column": "対象の部位・段階",
+          "before": "若葉と柔らかい茎先",
+          "after": "若葉と柔らかい茎先。静岡県の研究では伸長中の側枝を収穫対象とし、花芽を持って硬化した茎と区別する。"
+        },
+        {
+          "column": "食利用または対照情報",
+          "before": "熊本大学は野菜としての栽培と、おひたし・和え物・汁の実の利用を紹介。喜界町資料には炒め物なども掲載。",
+          "after": "熊本大学は野菜としての栽培と、おひたし・和え物・汁の実の利用を紹介。喜界町資料には炒め物なども掲載。 静岡県は伊豆の自生植物を「賀茂十一野菜」として利用推進し、2011〜2013年度に収穫方法と収量を研究した。"
+        },
+        {
+          "column": "味・香り・食感",
+          "before": "今回採用した資料ではおいしさの順位や具体的な甘味評価は未確認。喜界町は時期による葉の硬化と、人による喉の違和感に言及。",
+          "after": "静岡県の栽培研究報告はホウレンソウに似た食味と、炒め・揚げで苦味が抑えられるとの解説を記す。官能試験の人数・尺度・統計は未記載。喜界町の季節による葉の硬化や喉の違和感の記述は、その文脈を保持する。"
+        },
+        {
+          "column": "処理に関する資料の文脈",
+          "before": "喜界町の食文化資料は茹でて水に取る使い方を記載。原因物質や処理による除去率・安全量はこの資料では示さない。",
+          "after": "喜界町は茹でて水に取る利用、静岡県は炒め・揚げの食味面を説明する。工程の目的と資料対象を分け、苦味の低下を毒性成分の除去率や安全量へ変換しない。"
+        },
+        {
+          "column": "適用範囲・未確認事項",
+          "before": "喜界島の旬『冬〜春』を全国一律の季節にしない。苦味や刺激の有無を食用同定のための味見テストに転用しない。 類似種について：特定毒草との対照は未収集。",
+          "after": "喜界島の旬と、播種・定植・管理を指定した伊豆の長い収穫期間は別の条件。静岡県の側枝20cmの説明は茎の硬化と収穫品質の目安で、有毒化の境界や未満なら安全という判定にしない。味のたとえからホウレンソウの分類・食品成分・生食条件を流用しない。特定毒草との対照は今回未収集。苦味や刺激の有無を食用同定のための味見テストに転用しない。"
+        },
+        {
+          "column": "出典の性格",
+          "before": "地域の野草食文化・部位・調理解説／分類・食利用解説。医療効能は採用しない",
+          "after": "自治体の地域食文化・部位・調理解説／大学植物園の分類・食利用解説／県の栽培研究成果。官能試験の数値や医療効能は採用しない"
+        },
+        {
+          "column": "食文化・味の出典URL",
+          "before": "https://www.town.kikai.lg.jp/fukushi/kanko-iju/tokusanhin/documents/9-oishiitanoshiikikaijima-shizen.pdf#page=4\nhttps://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003637.php",
+          "after": "https://www.town.kikai.lg.jp/fukushi/kanko-iju/tokusanhin/documents/9-oishiitanoshiikikaijima-shizen.pdf#page=4\nhttps://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003637.php\nhttps://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/058/831/08-tsurunasyuukaku.pdf"
+        },
+        {
+          "column": "注意・分類に関する出典URL",
+          "before": "https://www.town.kikai.lg.jp/fukushi/kanko-iju/tokusanhin/documents/9-oishiitanoshiikikaijima-shizen.pdf#page=4\nhttps://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003637.php",
+          "after": "https://www.town.kikai.lg.jp/fukushi/kanko-iju/tokusanhin/documents/9-oishiitanoshiikikaijima-shizen.pdf#page=4\nhttps://www.pharm.kumamoto-u.ac.jp/yakusodb/detail/003637.php\nhttps://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/058/831/08-tsurunasyuukaku.pdf"
+        },
+        {
+          "column": "アプリ分類IDとの照合",
+          "before": "Tetragonia tetragonoides (Pall.) Kuntze（熊本大学）。ホウレンソウに似た英名・流通名があっても、ホウレンソウとは別植物。",
+          "after": "Tetragonia tetragonoides (Pall.) Kuntze（熊本大学）。基準コミットa3c8c216の plants.ts にツルナ／Tetragonia の該当項目を確認できず、図鑑外の記事として扱える。静岡県の2ページ報告は学名・品種を記載しないため、資料対象と分類の読み替えを区別する。"
+        }
+      ],
+      "unchanged_photo_assessment": "評価していない（知識資料のみ）"
+    }
+  ],
+  "validation": {
+    "json_parse": true,
+    "source_references_resolve": true,
+    "csv_before_from_base_commit": true,
+    "url_delimiter": "newline",
+    "third_party_documents_or_images_redistributed": false
+  },
+  "integration_status": {
+    "applied_to": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+    "changed_rows": [
+      "F16",
+      "F41"
+    ],
+    "changed_fields": 20,
+    "runtime_files_changed": false,
+    "note": "表示案C08は英名・分類の出典に限定し、CSVの味見同定禁止と既存の適用範囲を維持した。"
+  }
+}

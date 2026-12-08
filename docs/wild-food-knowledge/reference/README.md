@@ -11,15 +11,17 @@
 ```bash
 python docs/wild-food-knowledge/reference/ui-policy/decision_reference.py \
   --fixtures docs/wild-food-knowledge/reference/ui-policy/decision-fixtures.json \
-  --report docs/wild-food-knowledge/research/decision-reference-check.json
+  --report docs/wild-food-knowledge/research/2026-12-08-ui-policy-check.json
 
 python docs/wild-food-knowledge/reference/check_handoff.py
 ```
 
-最初のコマンドは33受入・9境界検査・3失敗検出の計45検査。後のコマンドは原本ハッシュ、JSON、索引・出典参照、取得写真とクレジット、ローカルリンク、直前の参照実行レポート、アプリ本体が変更されていない範囲を確認する。外部サイトの再取得や画像の再同定は行わない。
+最初のコマンドは37受入・9境界検査・3失敗検出の計49検査。後のコマンドは原本ハッシュ、JSON、索引・出典参照、取得写真とクレジット、ローカルリンク、直前の参照実行レポート、アプリ本体が変更されていない範囲を確認する。外部サイトの再取得や画像の再同定は行わない。
 
 `check_handoff.py`のコードとfixtureのハッシュは、ローカルの実行レポートを引き渡すための記録である。ハッシュだけで実行や内容の真実性を証明する仕組みではない。このチェックの基準commitは今回の設計統合に固定しているため、実アプリの実装後には変更範囲に合う検証へ置き換える。
 
 [v3保存版](../research/pr64-pr65-v3/README.md) の原本を編集・上書きせずに検証する。v3には合成データで集計処理を確かめる`field_eval_offline.py`もあるが、実API runnerではない。実評価へ接続するときは、保留中の候補一覧を主回答として数えない第10章の定義に合わせてadapterを作る。
 
 現在の [統合レポート](../research/integration-check.json) は設計資料の検査であり、344件のアプリテストの再実行、植物学的な原典の再認証、正答率の測定を示すものではない。
+
+第4版の45件は [以前の実行記録](../research/decision-reference-check.json) に保持し、現行第5版の49件は [現在の実行記録](../research/2026-12-08-ui-policy-check.json) に保存する。49件には以前の45件が含まれ、独立した94件として数えない。

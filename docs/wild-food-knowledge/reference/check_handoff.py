@@ -99,7 +99,7 @@ def main():
         assert counts == {'pr64_pr65_v3_food': 13, 'food_expansion_v4': 4}
         assert overlap == 12 and len(baseline) == 51
         assert sum(e['kind'] == 'toxic_comparison' for e in entries) == 8
-        assert upstream_links == 13 and upstream_selected_records == 28
+        assert upstream_links == 15 and upstream_selected_records == 36
         return {'topics': 53, 'baselineRows': 51, 'foodCultureTopics': 45,
                 'toxicComparisonTopics': 8, 'v3Overlaps': overlap, 'resolvedRecordReferences': 17,
                 'resolvedUpstreamTopicLinks': upstream_links,
@@ -168,17 +168,24 @@ def main():
     check('photo_bytes_credit_and_recorded_label_trace', photographs)
 
     def ui_report():
-        report = read_json(RESEARCH / 'decision-reference-check.json')
-        assert report['reference_revision'] == '2026-12-08.4'
-        assert (report['fixture_count'], report['metamorphic_count'], report['negative_control_count']) == (33, 9, 3)
-        assert (report['passed'], report['failed']) == (45, 0)
+        report = read_json(RESEARCH / '2026-12-08-ui-policy-check.json')
+        code = (DOC / 'reference/ui-policy/decision_reference.py').read_text()
+        revision = re.search(r'^REVISION = \"([^\"]+)\"$', code, re.M).group(1)
+        fixtures = read_json(DOC / 'reference/ui-policy/decision-fixtures.json')
+        expected_cases = [case['id'] for case in fixtures['cases']]
+        expected_total = len(expected_cases) + 9 + 3
+        assert report['reference_revision'] == revision
+        assert (report['fixture_count'], report['metamorphic_count'], report['negative_control_count']) == (len(expected_cases), 9, 3)
+        assert [case['id'] for case in report['acceptance']] == expected_cases
+        assert (report['passed'], report['failed']) == (expected_total, 0)
         assert report['api_calls'] == 0 and report['real_image_observations'] == 0
         assert report['image_identification_accuracy'] is None
-        assert len(report['acceptance']) + len(report['metamorphic']) + len(report['negative_controls']) == 45
-        return {'passed': 45, 'failed': 0,
+        assert len(report['acceptance']) + len(report['metamorphic']) + len(report['negative_controls']) == expected_total
+        assert all(item['passed'] for group in ['acceptance', 'metamorphic', 'negative_controls'] for item in report[group])
+        return {'passed': expected_total, 'failed': 0, 'referenceRevision': revision,
                 'codeSha256': sha256(DOC / 'reference/ui-policy/decision_reference.py'),
                 'fixturesSha256': sha256(DOC / 'reference/ui-policy/decision-fixtures.json'),
-                'reportSha256': sha256(RESEARCH / 'decision-reference-check.json'),
+                'reportSha256': sha256(RESEARCH / '2026-12-08-ui-policy-check.json'),
                 'scope': 'previously_executed_synthetic_UI_policy_suite_not_real_image_accuracy'}
     check('ui_policy_execution_report', ui_report)
 
@@ -229,7 +236,7 @@ def main():
     check('runtime_scope', runtime_unchanged)
 
     report = {
-        'designRevision': '2026-12-08.4', 'checkedOn': '2026-12-08',
+        'designRevision': '2026-12-08.5', 'checkedOn': '2026-12-08',
         'purpose': 'design_handoff_integrity_not_botanical_or_app_accuracy',
         'checks': checks, 'passedGroups': sum(c['passed'] for c in checks),
         'failedGroups': sum(not c['passed'] for c in checks),
