@@ -2,6 +2,8 @@
 
 # 知識スキーマ（KNOWLEDGE_SCHEMA）
 
+> **食知識の設計追加（2026-12-08）:** 現在のコードと `KnowledgeClaim` / `SourceRefV2` を土台に、[食の対象・部位・条件・出典](wild-food-knowledge/02_EVIDENCE_AND_DATA.md) を接続する。以下には過去の導入時点の説明も含まれるため、実装時は [最新監査の基準と移行](wild-food-knowledge/04_IMPLEMENTATION_AND_ACCEPTANCE.md) および最新コードを確認する。
+
 > 統合仕様書 §10 準拠。PlantDefinitionはPR11で実装済み。Observationの全面移行は今後（PR13）。
 
 ## 先行導入済み（PR6, `src/types/observation.ts`）

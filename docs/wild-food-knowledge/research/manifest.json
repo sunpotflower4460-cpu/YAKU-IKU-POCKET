@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-08",
+  "base_commit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+  "csv_rows": 51,
+  "food_culture_rows": 43,
+  "toxic_comparison_rows": 8,
+  "csv_columns": 14,
+  "csv_distinct_urls_without_fragment": 128,
+  "followup_claims": 25,
+  "followup_source_entries": 16,
+  "lookalike_groups": 8,
+  "lookalike_source_entries": 18,
+  "resolved_structured_source_links": 73,
+  "real_image_evaluations": 0,
+  "runtime_files_changed": false,
+  "third_party_documents_redistributed": false,
+  "status": "design_and_research_handoff_not_runtime_data",
+  "notes": [
+    "URLや資料エントリの数は独立した研究数ではない。",
+    "過去の報告は調査時点の内容を保持し、現在の比較CSVと追加調査で更新する。",
+    "CSVの分類ID照合は未完了。写真個体の食用評価は全行で行っていない。",
+    "原資料PDF・第三者写真は再配布していない。原典URLと要約・確認範囲を保持する。",
+    "履歴報告には参照先の案内を追加し、Markdownの改行・末尾空白を整えた。元ファイルのハッシュはoriginal_inputsに保持する。"
+  ],
+  "original_inputs": [
+    {
+      "name": "initial_research_report",
+      "date": "2026-12-07",
+      "sha256": "432e298a554c27f195ddfa7df49549b2cf15ff8513e3b358bdc7776833b58763"
+    },
+    {
+      "name": "deepening_report_before_followup",
+      "date": "2026-12-08",
+      "sha256": "f87448f7b76aedcbce6cbc622ffb388fb76b2dbc119014ba96a2ec17b9899f36"
+    },
+    {
+      "name": "comparison_csv_before_followup",
+      "date": "2026-12-08",
+      "sha256": "1c2f7ae782e035d9eecd1ef04eb767fd1b02e7918209468b6eaa60a14055f4f3"
+    }
+  ],
+  "files": [
+    {
+      "path": "2026-12-07-initial-research.md",
+      "bytes": 28379,
+      "sha256": "5f3902dda298f1f8147bb7f417baaabe5f37d5f64f0d5cfc873941bf3311474e"
+    },
+    {
+      "path": "2026-12-08-camera-quality.md",
+      "bytes": 21399,
+      "sha256": "80a9639034ca87ccf2df385a342724bfa335511fdba72c6502d0f937f27a23cc"
+    },
+    {
+      "path": "2026-12-08-code-integration-audit.md",
+      "bytes": 37945,
+      "sha256": "397e651c1327325e8acb43ceae0ef52f19d627ec5caf434f57e3d7fc4ad9b06c"
+    },
+    {
+      "path": "2026-12-08-deepening.md",
+      "bytes": 56266,
+      "sha256": "4fc704a6cc2b3e44f612b80a0c8b508997100b3337691cdc3062b69b2d2ae19c"
+    },
+    {
+      "path": "2026-12-08-food-evidence-gaps.json",
+      "bytes": 42147,
+      "sha256": "bb8dfcdc1fd269e84184d9aaa01cc8118ba28b71ad598af32f5da543b7dbfbf0"
+    },
+    {
+      "path": "2026-12-08-food-evidence-gaps.md",
+      "bytes": 31726,
+      "sha256": "4af218f92c5267a09ecf08cfb32bb905156848c263e9ce39556f1bb777aaec52"
+    },
+    {
+      "path": "2026-12-08-lookalike-observations.json",
+      "bytes": 35454,
+      "sha256": "e206f698f7b0f7af1d566f8cdd3ec9534800d2ad47e16ede18e260b759b04128"
+    },
+    {
+      "path": "2026-12-08-lookalike-observations.md",
+      "bytes": 37913,
+      "sha256": "7572e7e22102f308555e011af58c45b771451d07356cf10b56d950015eb0f53e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6961,
+      "sha256": "06db8617baf15f74db628da9d72e2463838d24be5ca075e0865063a6e1762d77"
+    },
+    {
+      "path": "food-evidence-51.csv",
+      "bytes": 63830,
+      "sha256": "45875f5e66bc5adaca602dd20be74f4fe6efda8833b9168cb2d9b9c0b5a19e55"
+    }
+  ]
+}

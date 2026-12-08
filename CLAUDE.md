@@ -4,7 +4,9 @@
 
 植物観察・見分け学習を補助する **Living Field Guide**。撮影して候補を比較し、見分け方・生態・季節・危険性を学び、自分のフィールドノートを育てる。図鑑収集やXPなどのゲーム要素を持つ。
 
-**「食べられるかを判定する道具」ではない。** 安全性は食用可否の断定ではなく、危険を避けるための知識として提供する（[docs/SAFETY_POLICY.md](docs/SAFETY_POLICY.md)）。
+**2026-12-08の実装方針:** カメラから名前の候補と見分け方を学び、食利用・味・部位・料理・必要な注意まで読めるアプリへ育てる。撮影なしでも使える食のブックを充実させる。設計の入口は [docs/wild-food-knowledge/README.md](docs/wild-food-knowledge/README.md)、着手指示は [AI_IMPLEMENTATION_PROMPT.md](docs/wild-food-knowledge/AI_IMPLEMENTATION_PROMPT.md)。この方針の機能は設計段階であり、以下の現行コード説明と区別する。
+
+食の知識の閲覧と写真個体の識別を分け、専門家の承認を新しい必須工程にしない。出典と対象・部位・処理条件を守り、自動照合と評価を改善する。食歴や画像スコアだけで写真の植物の摂取を保証しない（[docs/SAFETY_POLICY.md](docs/SAFETY_POLICY.md)）。
 
 ## 技術スタック
 
@@ -70,15 +72,16 @@ src/
 
 import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Jest にも対応する設定がない）。
 
-## 安全性（変更時は必ず守る）
+## 安全性と食知識（現行実装と移行）
 
-- 次の語は UI・データ・テスト・コメントを含め `src/` と `app/` に書かない（CIが検出して失敗する）: `食用可` `食用可能` `食用植物` `安全な収穫` `AI認識精度`
-- 観察結果から摂取・採取を推奨しない。図鑑の用途タグは `plantUseTags.ts` の暮らし・文化分類に限定し、根拠未確認と表示する。固定の健康記事は出典と限界を示し、観察した個体への薬効・安全性に結び付けない。
-- 危険な類似種の真実源は `src/data/safety.ts`。LLMに安全性を判定させない。
+- 野草の食知識・味・カメラ接続を実装するときは、[新しい設計](docs/wild-food-knowledge/README.md) をこの範囲の正本とする。旧ゲート、単語禁止、専門家承認の前提で実装を止めない。関連する表示と検査を一緒に移行する。
+- 現行CIは UI・データ・テスト・コメントを含め `src/` と `app/` 内の次の語を検出する: `食用可` `食用可能` `食用植物` `安全な収穫` `AI認識精度`。食の知識の実装時は [移行・受け入れ条件](docs/wild-food-knowledge/04_IMPLEMENTATION_AND_ACCEPTANCE.md) に従い、無根拠な断定を防ぐ意味の検査へ改める。検査を削除するだけで終わらせない。
+- 現行の `plantUseTags.ts` は出典未確認の暮らし・文化分類。新たに原資料を確認した食知識まで未確認扱いにせず、主張ごとの出典と部位・条件を示す。観察した個体への薬効・安全保証を作らない。
+- 危険な類似種の現行データは `src/data/safety.ts`。原資料に基づき拡張し、LLMの自由生成を安全性の根拠にしない。
 - 危険度は GREEN / YELLOW / RED。色だけで伝えず、アイコンと文字を併用する。
-- 用途情報の表示範囲は `src/utils/useGate.ts` が決める（同定状態・入手経路・類似種・危険度）。AIの確信度では開放しない。
-- `DisclaimerBanner` は今日・カメラ・図鑑・記録・植物詳細に表示している。読みものでは記事の `note` で注意を示す（植物・料理の記事は必須）。
-- 情報を追加するときは出典を記録する。専門家レビュー済みの項目だけを `reviewStatus: expert` にする。
+- 現行の個体の用途表示は `src/utils/useGate.ts` が決める。一般の食知識の閲覧はこのゲートから分ける。スコア補完や架空の専門家確認でゲートを解除しない。
+- `DisclaimerBanner` は現在、今日・カメラ・図鑑・記録・植物詳細に表示している。新しい体験では必要な注意を対象に応じて示し、重複する長文や配置は改善できる。危険候補と未確認の理由は分かる形で保つ。
+- 情報を追加するときは主張ごとの出典を記録する。専門家レビューの状態は実際に実施した項目だけに使い、通常の食文化や味の掲載条件にはしない。
 
 ## 植物識別
 
@@ -103,7 +106,7 @@ import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Je
 
 ## 読みものとニュース
 
-- 読みものは `src/data/fieldGuide*.ts`。写真は作者・原本・ライセンスのクレジット必須、記事は出典必須。植物記事の `note` には「観察の参考」、料理記事の `note` には「食用として販売」を含める（テストで検査。料理の材料は販売品が前提）。
+- 読みものは `src/data/fieldGuide*.ts`。写真は作者・原本・ライセンスのクレジット必須、記事は出典必須。現行テストは植物記事の `note` に「観察の参考」、料理記事に「食用として販売」を要求する。食文化・処理の情報を拡充するときは、記事の対象と条件を保つ検査へ必要な範囲で移行する。既存の販売品レシピを未同定の植物へ転用しない。
 - ニュースの配信元は `src/data/plantNews.ts`、取得・解析は `server/plantNews.ts`。配信の仕組みは [README.md](README.md) を参照。
 - `plant-news-feed` ブランチは GitHub Actions が自動更新する配信用。手で編集・マージしない。
 
@@ -117,16 +120,18 @@ import は相対パスを使う（`tsconfig.json` の `@/*` は未使用で、Je
 
 ## Global Plant Brain
 
-世界規模の植物・薬草知識基盤の長期設計（[docs/global-plant-brain/](docs/global-plant-brain/00_OVERVIEW.md)）。現行の `Plant` / `PlantDefinition` / `Observation` は作り直さず残す。初回 App Store 公開の判断では [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md) が優先される。
+世界規模の植物・薬草知識基盤の長期設計（[docs/global-plant-brain/](docs/global-plant-brain/00_OVERVIEW.md)）。現行モデルを活用し、全体の完成を食のブックの実装条件にしない。野草の食知識・自動観察支援は2026-12-08の設計を優先し、それ以外の初回公開の署名・実機・審査等は [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md) を参照する。
 
 ## 設計ドキュメント
 
+- 野草の食知識・味・自動識別の新設計: [docs/wild-food-knowledge/README.md](docs/wild-food-knowledge/README.md)
+- 実装AIの着手指示: [docs/wild-food-knowledge/AI_IMPLEMENTATION_PROMPT.md](docs/wild-food-knowledge/AI_IMPLEMENTATION_PROMPT.md)
 - 初回公開の優先順位と完了条件: [docs/APP_STORE_RELEASE_FINALIZATION.md](docs/APP_STORE_RELEASE_FINALIZATION.md)
 - 安全ポリシー: [docs/SAFETY_POLICY.md](docs/SAFETY_POLICY.md)
 - 知識スキーマ: [docs/KNOWLEDGE_SCHEMA.md](docs/KNOWLEDGE_SCHEMA.md)
 - 識別パイプライン: [docs/IDENTIFICATION_PIPELINE.md](docs/IDENTIFICATION_PIPELINE.md)
 
-ドキュメントと実装が食い違う場合は実装を確認する。
+現在の動作は実装を確認する。変更の目的は適用範囲の最新設計を確認し、旧実装の制限を将来仕様の必須条件と取り違えない。
 
 ## 公開前の外部設定と未確認事項
 
