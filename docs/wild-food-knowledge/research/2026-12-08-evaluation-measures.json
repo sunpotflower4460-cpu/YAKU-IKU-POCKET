@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "research_date": "2026-12-08",
+  "status": "evaluation_design_and_synthetic_examples_not_measured_accuracy",
+  "code_base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+  "real_images_evaluated": 0,
+  "external_identification_requests": 0,
+  "source_ids": [
+    "EM-S01",
+    "EM-S02",
+    "EM-S03"
+  ],
+  "sources": [
+    {
+      "id": "EM-S01",
+      "title": "Selective Classification for Deep Neural Networks",
+      "authors": [
+        "Yonatan Geifman",
+        "Ran El-Yaniv"
+      ],
+      "year": 2017,
+      "url": "https://proceedings.neurips.cc/paper/2017/file/4a8423d5e91fda00bb7e46540e2b0cf1-Paper.pdf",
+      "access_scope": "PDF本文、Section 2–3の選択的リスクとcoverageの定義・式。CIFAR/ImageNetの性能を本アプリへ転用しない。",
+      "supports": [
+        "answered_subset_error_and_coverage_are_distinct"
+      ]
+    },
+    {
+      "id": "EM-S02",
+      "title": "Hierarchical Selective Classification",
+      "authors": [
+        "Shani Goren",
+        "Ido Galil",
+        "Ran El-Yaniv"
+      ],
+      "year": 2024,
+      "doi": "10.52202/079017-3526",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/c8b100b376a7b338c84801b699935098-Paper-Conference.pdf",
+      "access_scope": "PDF本文、Section 2–3の階層的正しさと予測の具体性の区別、Section 4の保証に必要な条件。付録の証明は再検証していない。",
+      "supports": [
+        "ancestor_correctness_is_not_species_correctness",
+        "calibration_guarantees_have_assumptions"
+      ]
+    },
+    {
+      "id": "EM-S03",
+      "title": "NIST/SEMATECH e-Handbook 7.2.4.1 Confidence intervals",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+      "access_scope": "HTML本文、少数失敗時の二項分布に基づく区間の式と片側/両側の区別。",
+      "supports": [
+        "small_sample_uncertainty",
+        "exact_binomial_interval"
+      ]
+    }
+  ],
+  "code_inputs": [
+    {
+      "path": "server/plantIdentification.ts",
+      "sha256": "8aecd72a846f99d63089b1f7fe1be9bd096c7356998d10f44ca5581fd3f989c2"
+    },
+    {
+      "path": "server/visionProviders.ts",
+      "sha256": "66cf03e1066576b55c4215cbb328243461441fb727c24257c17cc2bb61227e45"
+    },
+    {
+      "path": "server/identify.ts",
+      "sha256": "13c198188c9f71de8ad1e75a7ad6bfff4aa711b583f5ddc6d6be71c87d1269c2"
+    },
+    {
+      "path": "server/identificationPhotos.ts",
+      "sha256": "cdf1c60d32ca330899335d437053436eeb26a43eb3ee00ae7aad91d7fb894395"
+    },
+    {
+      "path": "src/types/plantIdentification.ts",
+      "sha256": "fa3aeb9698be2d01783e78c0f29c6830488e4b593d668ff9c14b7356f7b2e58a"
+    },
+    {
+      "path": "src/types/observation.ts",
+      "sha256": "c2904bcaeb230dbf5c8a48161c1b3979adb399fde15e82228e8ad5dfee516e95"
+    },
+    {
+      "path": "src/types/knowledgeClaim.ts",
+      "sha256": "d3969a752a6dba14c1fd4e47faba4e5f754eddf968cad56141994bc47e605abe"
+    }
+  ],
+  "cohort_rules": {
+    "unit": "observation_with_verified_label_provenance",
+    "group_all_photos_of_observation": true,
+    "species_metrics_include_quality_and_service_failures_in_total": true,
+    "nonplants_mixed_subjects_and_unlabelled_in_separate_cohorts": true,
+    "ambiguous_taxonomy_label": "unscorable_for_exact_species_until_resolved_not_wrong_by_default",
+    "empty_answer_set_error_rate": null,
+    "not_a_safety_probability": true,
+    "species_prediction_scoring": "第一候補を一観察につき一件で採点。正解の候補集合保持率は別指標。回答に含める状態・階級・丸め方を事前固定。"
+  },
+  "outcome_dimensions": [
+    "technical_status",
+    "taxon_rank",
+    "taxon_correctness",
+    "material_scope_match",
+    "food_claim_link_correctness",
+    "caution_basis",
+    "additional_capture_burden"
+  ],
+  "proposed_run_fields": [
+    "run_id",
+    "code_commit",
+    "dataset_version",
+    "dataset_hash",
+    "label_taxonomy_version",
+    "split_manifest_hash",
+    "configuration_hash",
+    "prompt_hash",
+    "provider_requested_model",
+    "provider_reported_version_or_unknown",
+    "observation_id",
+    "source_record_id",
+    "source_label_and_provenance",
+    "original_photo_ids",
+    "submitted_photo_ids",
+    "submitted_photo_order",
+    "requested_view",
+    "available_views",
+    "raw_provider_scores",
+    "normalized_taxon_ids",
+    "returned_rank",
+    "product_outcome",
+    "exclusion_reasons",
+    "provider_calls",
+    "latency_ms",
+    "food_claim_ids",
+    "material_scope_match"
+  ],
+  "synthetic_fixture": {
+    "is_synthetic": true,
+    "intended_use": "集計実装の検算。実API応答、写真分類、食品安全性の試験結果ではない。",
+    "records": [
+      {
+        "observation_id": "synthetic-01",
+        "data_origin": "synthetic_calculation_example",
+        "before": "correct",
+        "after": "correct"
+      },
+      {
+        "observation_id": "synthetic-02",
+        "data_origin": "synthetic_calculation_example",
+        "before": "wrong",
+        "after": "correct"
+      },
+      {
+        "observation_id": "synthetic-03",
+        "data_origin": "synthetic_calculation_example",
+        "before": "unresolved",
+        "after": "correct"
+      },
+      {
+        "observation_id": "synthetic-04",
+        "data_origin": "synthetic_calculation_example",
+        "before": "correct",
+        "after": "wrong"
+      },
+      {
+        "observation_id": "synthetic-05",
+        "data_origin": "synthetic_calculation_example",
+        "before": "unresolved",
+        "after": "wrong"
+      },
+      {
+        "observation_id": "synthetic-06",
+        "data_origin": "synthetic_calculation_example",
+        "before": "wrong",
+        "after": "unresolved"
+      },
+      {
+        "observation_id": "synthetic-07",
+        "data_origin": "synthetic_calculation_example",
+        "before": "unresolved",
+        "after": "unresolved"
+      },
+      {
+        "observation_id": "synthetic-08",
+        "data_origin": "synthetic_calculation_example",
+        "before": "correct",
+        "after": "correct"
+      },
+      {
+        "observation_id": "synthetic-09",
+        "data_origin": "synthetic_calculation_example",
+        "before": "service_error",
+        "after": "correct"
+      },
+      {
+        "observation_id": "synthetic-10",
+        "data_origin": "synthetic_calculation_example",
+        "before": "correct",
+        "after": "service_error"
+      }
+    ],
+    "expected_before": {
+      "eligible_observations": 10,
+      "correct": 4,
+      "wrong": 2,
+      "unresolved": 3,
+      "service_error": 1,
+      "species_answers": 6,
+      "species_answer_coverage": 0.6,
+      "correct_species_yield": 0.4,
+      "selective_error_rate": 0.3333333333333333
+    },
+    "expected_after": {
+      "eligible_observations": 10,
+      "correct": 5,
+      "wrong": 2,
+      "unresolved": 2,
+      "service_error": 1,
+      "species_answers": 7,
+      "species_answer_coverage": 0.7,
+      "correct_species_yield": 0.5,
+      "selective_error_rate": 0.2857142857142857
+    },
+    "expected_transition_counts": {
+      "correct": {
+        "correct": 2,
+        "wrong": 1,
+        "unresolved": 0,
+        "service_error": 1
+      },
+      "wrong": {
+        "correct": 1,
+        "wrong": 0,
+        "unresolved": 1,
+        "service_error": 0
+      },
+      "unresolved": {
+        "correct": 1,
+        "wrong": 1,
+        "unresolved": 1,
+        "service_error": 0
+      },
+      "service_error": {
+        "correct": 1,
+        "wrong": 0,
+        "unresolved": 0,
+        "service_error": 0
+      }
+    },
+    "expected_observations_with_new_wrong_answer": 2,
+    "expected_wrong_to_correct": 1,
+    "expected_unresolved_to_correct": 1,
+    "expected_service_error_to_correct": 1,
+    "expected_correct_to_service_error": 1,
+    "interpretation": "回答率と集計上の誤り率が改善しても、新たな誤答2件が発生する例。平均のみで改善を採用しない。"
+  },
+  "zero_error_calculation": {
+    "is_illustrative": true,
+    "assumptions": "同一の固定方針について、独立で共通の失敗確率を持つ評価単位。調整や繰り返し選択から独立した評価。",
+    "alpha": 0.05,
+    "one_sided_upper_bound_formula": "1 - alpha ** (1 / n)",
+    "examples": [
+      {
+        "n": 10,
+        "observed_errors": 0,
+        "upper_bound": 0.2588655508930523
+      },
+      {
+        "n": 50,
+        "observed_errors": 0,
+        "upper_bound": 0.058155079116972264
+      },
+      {
+        "n": 100,
+        "observed_errors": 0,
+        "upper_bound": 0.029513049607039932
+      },
+      {
+        "n": 300,
+        "observed_errors": 0,
+        "upper_bound": 0.00993608194445772
+      }
+    ],
+    "n_zero_result": null,
+    "does_not_define_required_sample_size": true,
+    "does_not_guarantee_food_safety": true
+  }
+}
