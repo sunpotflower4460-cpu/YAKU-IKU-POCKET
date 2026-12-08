@@ -1,0 +1,633 @@
+{
+  "schema_version": "1.0",
+  "title": "野草食材の原資料追跡 第4回：F13種子と若莢、F05ナズナ、F10ハコベ",
+  "researched_on": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "status": "research_handoff_only",
+  "scope": {
+    "baseline": "PR67 / main f87ed3e 後の food-evidence-51.csv を読み取り参照",
+    "records": [
+      "F13",
+      "F05",
+      "F10"
+    ],
+    "runtime_changed": false,
+    "existing_csv_changed": false,
+    "github_changed": false,
+    "direct_identification_or_consumption_assessment": false,
+    "publication_principle": "出典にある料理・味・部位の限定した主張は知識ブックへ採用できる。成熟種子など未解決の主張だけを保留し、項目全体や若葉・若莢の食文化を非公開にしない。"
+  },
+  "sources": [
+    {
+      "id": "R4-S01",
+      "title": "カラスノエンドウ（烏野豌豆）の話",
+      "author": "豊島秀麿（緑花文化士）",
+      "publisher": "一般財団法人 公園財団",
+      "publication_date": "2025-05",
+      "url": "https://www.midori-hanabunka.jp/midori?term=m9094",
+      "access": "公開HTML本文確認",
+      "locator": "冒頭段落、末尾掲載月",
+      "role": "若い茎先の料理解説／牧野図鑑への二次参照",
+      "limits": "図鑑の版・発行年・頁・種子の成熟状態・処理条件は記載されていない。sativaから過去の食用・飼料栽培を推測する部分は筆者の推論。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S02",
+      "title": "牧野新日本植物図鑑",
+      "author": "牧野富太郎 著、前川文夫・原寛・津山尚 編",
+      "publisher": "北隆館（書誌提供：国立国会図書館）",
+      "publication_date": "1966",
+      "edition": "13版",
+      "extent": "1060, 77p 図版",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000001080756",
+      "identifiers": {
+        "ndl_bib_id": "000001080756",
+        "ndl_pid": "1381608"
+      },
+      "access": "書誌のみ確認。デジタル本文は国立国会図書館館内限定公開",
+      "locator": "NDL書誌の出版事項・公開範囲",
+      "role": "元図鑑の探索候補",
+      "limits": "当該植物の頁・本文は未読。この版を公園財団の引用版と特定していない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S03",
+      "title": "牧野新日本植物図鑑 改訂増補",
+      "author": "牧野富太郎 著、小野幹雄ほか 編",
+      "publisher": "北隆館（書誌提供：国立国会図書館）",
+      "publication_date": "1989-07",
+      "edition": "改訂増補",
+      "extent": "1453p",
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000039-I13647523",
+      "identifiers": {
+        "ndl_bib_id": "000002013294",
+        "ndl_pid": "13647523"
+      },
+      "access": "書誌のみ確認。デジタル本文は国立国会図書館館内限定公開",
+      "locator": "NDL書誌の出版事項・公開範囲",
+      "role": "元図鑑の探索候補",
+      "limits": "当該植物の頁・本文は未読。この版を公園財団の引用版と特定していない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S04",
+      "title": "Vicia angustifolia L.",
+      "publisher": "Royal Botanic Gardens, Kew / Plants of the World Online",
+      "publication_date": null,
+      "version_note": "ページの分類バックボーンは2026。閲覧日現在の扱い",
+      "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30108541-2",
+      "access": "公開HTML本文確認",
+      "locator": "This name is a synonym of の欄",
+      "role": "分類名の異名関係",
+      "limits": "分類名の対応であって、研究試料の品種・採集地・化学成分・安全性が同じことの証明ではない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S05",
+      "title": "Vicia sativa subsp. nigra Ehrh.",
+      "publisher": "Royal Botanic Gardens, Kew / Plants of the World Online",
+      "publication_date": null,
+      "version_note": "ページの分類バックボーンは2026。閲覧日現在の扱い",
+      "url": "https://powo.science.kew.org/taxon/60467411-2",
+      "access": "公開HTML本文確認",
+      "locator": "accepted subspecies、parent species、synonyms",
+      "role": "亜種の採用名と範囲",
+      "limits": "V. sativaという広い記述だけの種子試料を、この亜種に自動対応させない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S06",
+      "title": "ヤハズエンドウ｜身近な生きもの図鑑",
+      "publisher": "福岡県 環境部 自然環境課",
+      "publication_date": null,
+      "date_note": "個別記事の公開・更新日記載なし。フッターの2021は公開年として採用しない",
+      "url": "https://biodiversity.pref.fukuoka.lg.jp/futsushu/picturebook/yahazuendou.html",
+      "access": "公開HTML本文確認",
+      "locator": "名前・学名、その他",
+      "role": "学名付きの食利用・成熟段階別食感の解説",
+      "limits": "官能試験ではない。若莢と膨らんだ莢の食感の違いを、毒性の違いに読み替えない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S07",
+      "title": "Neurotoxins in a Vetch Food: Stability to Cooking and Removal of γ-Glutamyl-β-cyanoalanine and β-Cyanoalanine and Acute Toxicity from Common Vetch (Vicia sativa L.) Legumes",
+      "author": "Ressler C.; Tatake J. G.; Kaizer E.; Putnam D. H.",
+      "publisher": "American Chemical Society / Journal of Agricultural and Food Chemistry 45(1):189–194",
+      "publication_date": "1997",
+      "doi": "10.1021/jf9603745",
+      "original_url": "https://pubs.acs.org/doi/10.1021/jf9603745",
+      "url": "https://agris.fao.org/search/en/providers/122535/records/65dfd9180f3e94b9e5dcd76b",
+      "access": "原著の要旨をFAO AGRIS（データ提供US National Agricultural Library）で確認。論文全文未取得",
+      "locator": "AGRIS著者要旨",
+      "role": "種子加工と特定成分・ヒナ試験を扱う原著",
+      "limits": "試料の由来・亜種・品種、全工程、定量限界、人での安全条件を要旨から確定できない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S08",
+      "title": "Effect of Instant Controlled Pressure-Drop (DIC), Cooking and Germination on Non-Nutritional Factors of Common Vetch (Vicia sativa spp.)",
+      "author": "Hernandez-Aguirre A. I.; Téllez-Pérez C.; San Martín-Azócar A.; Cardador-Martínez A.",
+      "publisher": "Molecules / MDPI, 25(1):151",
+      "publication_date": "2019-12-30",
+      "issue_date": "2020-01",
+      "doi": "10.3390/molecules25010151",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6982807/",
+      "original_url": "https://doi.org/10.3390/molecules25010151",
+      "access": "公開原著全文確認（主に3.1–3.3、4を精読）",
+      "locator": "3.1 Seeds; 3.2 Treatments; 3.3 Evaluation; 4 Conclusions",
+      "role": "メキシコ提供種子・粉砕物の加工と成分分析",
+      "limits": "測定した6成分群の低減を人の総合的な食用安全性に読み替えない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S09",
+      "title": "ナズナ（草在40–41）",
+      "publisher": "国土交通省 北海道開発局 帯広開発建設部の公開資料",
+      "publication_date": null,
+      "date_note": "個別PDFに発行年の記載を確認できず。検索結果の推定日付を使わない",
+      "url": "https://www.hkd.mlit.go.jp/ob/tisui/kds/pamphlet/ikimono/pdf/ctll1r0000004u8knazuna.pdf",
+      "alternate_url": "https://www.hkd.mlit.go.jp/ob/tisui/kds/pamphlet/ikimono/pdf/ctll1r0000004ufdnazuna.pdf",
+      "access": "公開PDF本文・草在41の画像を確認",
+      "locator": "PDF2頁／印刷頁 草在41『興味深い話』",
+      "role": "若芽・葉の味と調理利用を紹介する公的な植物解説",
+      "limits": "参照図書を挙げた解説で、統制された官能試験ではない。薬用全草の記述や『配慮事項 特になし』を食品安全性へ流用しない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S10",
+      "title": "あさぎり町食生活改善推進員協議会レシピ集",
+      "publisher": "あさぎり町食生活改善推進員協議会・あさぎり町役場健康推進課",
+      "publication_date": null,
+      "date_note": "PDFに発行年月を確認できず。2018年3月24日の講演会・試食会、2019年2月4日の研修会を収録",
+      "url": "https://www.town.asagiri.lg.jp/kiji0034089/3_4089_3_dl_q_44390_filelib_e17d49ecfe1ba58bb694c187b1644bef.pdf",
+      "access": "公開PDF本文とp26の原ページ画像、製作欄を確認",
+      "locator": "PDF14頁／印刷頁26『ハコベ』『ハコベのごま和え』、PDF17頁製作欄",
+      "role": "地域の料理実践資料と味・食感の記述",
+      "attribution_note": "熊本大学薬学部との取組の章。個々の料理を大学の安全性認証や統制官能試験と表示しない",
+      "limits": "ハコベ欄と料理欄の記述を分ける。採取部位・生育段階・調理秒数・料理の総量は明記されていない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S11",
+      "title": "第80回 森林研究所の散歩道（クマザサ、ハコベ編）",
+      "publisher": "岡山県 農林水産総合センター森林研究所",
+      "publication_date": "2023-05-31",
+      "date_kind": "更新日",
+      "url": "https://www.pref.okayama.lg.jp/page/855090.html",
+      "access": "公開HTML本文再確認",
+      "locator": "ハコベの解説段落",
+      "role": "茎葉の柔らかさ・おひたし利用",
+      "limits": "茎の長さの植物解説を推奨収穫サイズにしない。あさぎりレシピの採取部位・時期をこの別資料で補完したことにしない。",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "R4-S12",
+      "title": "ハコベ（コハコベ）",
+      "author": "高松 智・磯田 進",
+      "publisher": "公益社団法人 日本薬学会",
+      "publication_date": null,
+      "url": "https://www.pharm.or.jp/flowers/post_6.html",
+      "access": "公開HTML本文再確認",
+      "locator": "学名見出し、ハコベ通称に関する第2段落",
+      "role": "和名・学名の対応と通称の幅",
+      "limits": "薬用茎葉の採取時期・乾燥法を料理用条件に転記しない。",
+      "accessed_on": "2026-12-08"
+    }
+  ],
+  "records": [
+    {
+      "existing_id": "F13",
+      "name": "カラスノエンドウ（ヤハズエンドウ）",
+      "progress": "若莢の段階と食感を追加。V. angustifolia L. と V. sativa subsp. nigra の分類名の対応を確認。成熟種子の食用条件は未確定だが、保留理由を原典・試料・測定項目別に具体化",
+      "taxonomy": {
+        "original_names": [
+          {
+            "source_id": "R4-S01",
+            "name": "Vicia sativa"
+          },
+          {
+            "source_id": "R4-S06",
+            "name": "Vicia sativa L. subsp. nigra (L.) Ehrh."
+          },
+          {
+            "source_id": "R4-S04",
+            "name": "Vicia angustifolia L."
+          },
+          {
+            "source_id": "R4-S05",
+            "name": "Vicia sativa subsp. nigra Ehrh."
+          }
+        ],
+        "resolved_relation": "POWOではVicia angustifolia L.はVicia sativa subsp. nigraの異名",
+        "unresolved_relation": "広義Vicia sativaだけで記載された海外種子試料を、日本の野生ヤハズエンドウ亜種・個体群に対応できない",
+        "implementation_note": "sourceTaxonLabelを原表記のまま保持し、acceptedTaxonRefと同義関係を別に持つ。p029全体への種子主張自動継承はしない。"
+      },
+      "claims": [
+        {
+          "id": "R4-F13-C01",
+          "kind": "food_culture",
+          "source_ids": [
+            "R4-S06"
+          ],
+          "taxon": "資料記載のヤハズエンドウ V. sativa subsp. nigra",
+          "part": [
+            "若芽",
+            "莢"
+          ],
+          "stage": "若いさや／膨らむ前",
+          "preparation": "莢の天ぷらの文脈。若芽の個別処理条件はこのページにない",
+          "statement": "福岡県は若芽・莢の食利用を紹介し、天ぷらには未膨張の扁平な若莢を選ぶ文脈を示す",
+          "limits": [
+            "若莢に入った小さな未熟種子と、取り出した成熟乾燥種子は別の材料",
+            "原文にない茹で時間や摂取量を加えない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F13-C02",
+          "kind": "texture",
+          "source_ids": [
+            "R4-S06"
+          ],
+          "taxon": "資料記載のヤハズエンドウ V. sativa subsp. nigra",
+          "part": [
+            "莢"
+          ],
+          "stage": "膨らんだ莢と未膨張の若莢の比較",
+          "preparation": "野草の天ぷらの解説",
+          "statement": "膨らんだ莢は硬くて食べにくいとの公的解説を確認",
+          "limits": [
+            "硬さを毒性や安全性の指標にしない",
+            "甘味・豆の風味・数値の嗜好評価は確認していない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F13-C03",
+          "kind": "taxonomy",
+          "source_ids": [
+            "R4-S04",
+            "R4-S05",
+            "R4-S06"
+          ],
+          "taxon": "Vicia angustifolia L. ↔ Vicia sativa subsp. nigra",
+          "part": null,
+          "stage": null,
+          "preparation": null,
+          "statement": "現在のPOWO分類に基づき、旧名と亜種名の関係を明示できる",
+          "limits": [
+            "学名の異名関係は食材試料の同一性・成分同等性ではない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F13-C04",
+          "kind": "source_trace",
+          "source_ids": [
+            "R4-S01",
+            "R4-S02",
+            "R4-S03"
+          ],
+          "taxon": "コラム表記Vicia sativa。元図鑑の当該項目は未読",
+          "part": [
+            "種子"
+          ],
+          "stage": "コラムに成熟度の記載なし",
+          "preparation": "コラムに記載なし",
+          "statement": "公園財団コラムは牧野新日本植物図鑑の種子食用記載を紹介している",
+          "limits": [
+            "原典の版・頁・本文を未確認",
+            "原典確認済みの食歴として扱わない",
+            "sativaの語義から推測した栽培用途を確定的な歴史に変えない"
+          ],
+          "publishability": "editorial_source_note_only",
+          "held_claim": "日本のカラスノエンドウの成熟・乾燥種子を食べるための部位・加工条件が確定している"
+        },
+        {
+          "id": "R4-F13-C05",
+          "kind": "research_processing",
+          "source_ids": [
+            "R4-S07"
+          ],
+          "taxon": "common vetch Vicia sativa L.; 亜種・品種・産地は閲覧要旨では未確認",
+          "part": [
+            "種子",
+            "脱皮・分割種子",
+            "無傷の種子"
+          ],
+          "stage": "種子試料。具体的成熟度・収穫段階は要旨では未確認",
+          "preparation": "煮汁交換・洗浄／室温浸漬。全文の工程条件未取得",
+          "statement": "原著要旨は加熱で成分が残る種子試料と、煮汁交換・洗浄による測定成分低減、脱皮分割の有無による浸漬効果差を報告",
+          "measured": [
+            "γ-glutamyl-β-cyanoalanine",
+            "β-cyanoalanine"
+          ],
+          "biological_endpoint": "ヒナの体重減少・死亡に関する試験。人の臨床試験ではない",
+          "limits": [
+            "全文未読につき完全な処理手順・検出限界・試料同定を確定できない",
+            "測定成分の不検出を全成分ゼロや家庭調理の安全保証に置換しない",
+            "若葉・若莢に同じ成分状態があるとは推定しない"
+          ],
+          "publishability": "research_note_only_not_recipe"
+        },
+        {
+          "id": "R4-F13-C06",
+          "kind": "research_assay_scope",
+          "source_ids": [
+            "R4-S08"
+          ],
+          "taxon": "Vicia sativa; 試料提供はTecnológico de MonterreyのCampo Agropecuario Experimental（Querétaro, Mexico）。亜種・品種・標本番号は方法欄で確認できない",
+          "part": [
+            "保存種子",
+            "粉砕種子"
+          ],
+          "stage": "暗所・乾燥条件で保存された種子。採種時の成熟度は明記なし",
+          "preparation": "水への浸漬後の煮沸、発芽、または粉砕試料への専用装置DIC処理",
+          "statement": "2019年公開原著は6成分群の加工変化を測定しているが、BCA類や人の食用安全性を検証していない",
+          "measured": [
+            "総フェノール",
+            "フラボノイド",
+            "縮合型タンニン",
+            "フィチン酸IP6",
+            "ラフィノース",
+            "スタキオース"
+          ],
+          "not_measured_or_not_reported_in_methods_results": [
+            "β-cyanoalanine",
+            "γ-glutamyl-β-cyanoalanine",
+            "青酸配糖体の定量",
+            "人への摂食試験"
+          ],
+          "experimental_conditions_note": "Cooking群は25℃・12時間浸漬後に水交換し45/60/90/120分煮沸。DIC群は粉砕種子100gを専用装置で処理。いずれも研究記録で家庭向け手順ではない",
+          "limits": [
+            "DICを家庭の圧力鍋や丸のままの豆の処理に置換しない",
+            "一部成分低減からBCA類の除去や人の安全を補完しない",
+            "NNFとされた成分群をすべて一律の毒と表示しない"
+          ],
+          "publishability": "research_note_only_not_recipe"
+        }
+      ],
+      "book_trace": {
+        "cited_title": "牧野新日本植物図鑑",
+        "cited_edition_identified": false,
+        "cited_page_identified": false,
+        "original_entry_read": false,
+        "candidate_source_ids": [
+          "R4-S02",
+          "R4-S03"
+        ],
+        "next_required_evidence": [
+          "公園財団が使用した実際の版・発行年",
+          "当該植物の項目名・頁と種子利用記述の前後の限定",
+          "原典で人用・飼料の区別、成熟度、加工法が指定されているか"
+        ],
+        "decision": "二次参照を追跡メモとして残し、原典の種子食用条件は未確認のままとする"
+      },
+      "publishable_copy": "若芽や若いさやを料理する記録があります。福岡県の解説では、さやが膨らむと硬くなりやすく、天ぷらにはまだ扁平な若いさやを使うことが紹介されています。",
+      "complementary_copy": "若葉・若いさやの料理と、成熟して乾燥した豆の料理は、資料を分けて確認しています。",
+      "retain_existing_claims": [
+        "姫路植物園資料の部位別食利用",
+        "越尾2000の開花前若葉を茹でて使う料理・開花後若莢の天ぷらや炒め物"
+      ],
+      "hold_claims": [
+        "日本の野生ヤハズエンドウ成熟種子に対応した、家庭で再現できる食用の処理基準",
+        "海外Vicia sativa種子の研究結果を全亜種・全個体にそのまま適用する主張",
+        "学名sativaのみを証拠に、古くから人の主食だったとする主張",
+        "味・嗜好の点数や『膨らんだ豆は毒』という主張"
+      ],
+      "proposed_csv_patch": {
+        "今回確認した記録の種類": "部位・段階別の食利用／若莢の食感／種子の原典追跡／原著の試料・測定範囲の監査",
+        "味・香り・食感": "福岡県は膨らんだ莢が硬く食べにくいと説明し、天ぷらには未膨張の扁平な若莢を挙げる。甘味・豆の風味・嗜好点数は未確認。",
+        "処理に関する資料の文脈": "既存の開花前若葉を茹でた料理と若莢の天ぷら・炒め物を保持。成熟種子については海外Vicia sativaの加工研究を追跡したが、日本の野生亜種に対応する家庭調理の処理基準は未確定。",
+        "適用範囲・未確認事項": "POWOでVicia angustifolia L.とV. sativa subsp. nigraの異名関係を確認。広義V. sativa種子試料の亜種・品種・産地差は別途保持。牧野図鑑は候補版の書誌のみで、引用版・頁・本文は未確認。1997原著は要旨のみ、2019原著はBCA類を測定対象に含めない。",
+        "アプリ分類IDとの照合": "既存p029はVicia sativa。資料のV. angustifolia L.はPOWOでV. sativa subsp. nigraの異名。亜種への対応は一段確認できたが、種レベルのカタログと海外種子試料を同一の食品条件へ統合しない。",
+        "閲覧確認日": "2026-12-08",
+        "出典の性格": "公的・大学の食利用解説／福岡県の段階別食感解説／分類データベース／図鑑への二次参照と書誌／1997年種子研究の要旨・2019年公開の種子加工原著"
+      },
+      "csv_url_append": {
+        "食文化・味の出典URL": [
+          "https://biodiversity.pref.fukuoka.lg.jp/futsushu/picturebook/yahazuendou.html"
+        ],
+        "注意・分類に関する出典URL": [
+          "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30108541-2",
+          "https://powo.science.kew.org/taxon/60467411-2",
+          "https://ndlsearch.ndl.go.jp/books/R100000002-I000001080756",
+          "https://ndlsearch.ndl.go.jp/books/R100000039-I13647523",
+          "https://agris.fao.org/search/en/providers/122535/records/65dfd9180f3e94b9e5dcd76b",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC6982807/"
+        ]
+      }
+    },
+    {
+      "existing_id": "F05",
+      "name": "ナズナ",
+      "progress": "若芽・葉の味の比較と、茹でて使う料理例を公的資料で具体化",
+      "taxon": {
+        "source_label": "Capsella bursa-pastoris",
+        "source_ids": [
+          "R4-S09"
+        ]
+      },
+      "claims": [
+        {
+          "id": "R4-F05-C01",
+          "kind": "taste_descriptor",
+          "source_ids": [
+            "R4-S09"
+          ],
+          "taxon": "Capsella bursa-pastoris",
+          "part": [
+            "若芽",
+            "葉"
+          ],
+          "stage": "若芽・食用葉の説明。葉すべての成熟段階への適用はしない",
+          "preparation": "複数料理を紹介する植物解説。特定調理試験の結果ではない",
+          "statement": "国交省帯広の公開植物資料は、ナズナの若芽・葉の味をダイコンの葉にたとえている",
+          "limits": [
+            "似た味との記述から辛味・苦味の強さを算出しない",
+            "万人の好みや無毒性は示さない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F05-C02",
+          "kind": "preparation_culture",
+          "source_ids": [
+            "R4-S09"
+          ],
+          "taxon": "Capsella bursa-pastoris",
+          "part": [
+            "若芽",
+            "葉"
+          ],
+          "stage": "食用利用の若芽・葉",
+          "preparation": "天ぷら、または短く茹でて卵とじ・おひたし・和え物・混ぜご飯",
+          "statement": "公開資料は、若芽・葉を天ぷらや茹でて使う料理へ展開する例を紹介する",
+          "limits": [
+            "『生のまま天ぷら』は加熱前の状態で、生食の推薦ではない",
+            "『アクがない』という解説は毒性分析や下処理不要の一般保証ではない",
+            "具体的な秒数・水量・常食量は記載されていない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        }
+      ],
+      "publishable_copy": "若芽や葉は、ダイコンの葉に似た味と紹介されています。七草がゆのほか、さっと茹でておひたしや卵とじ、混ぜご飯にする料理もあります。",
+      "hold_claims": [
+        "『アクがない』を根拠にした全草・全成長段階の安全表示",
+        "辛味・苦味・甘味の点数",
+        "果実を付けた薬用全草と、料理用の若芽・葉の同一視"
+      ],
+      "proposed_csv_patch": {
+        "対象の部位・段階": "既存の花茎が伸びる前の若い根出葉に加え、国交省帯広資料は若芽・葉の食利用を記載。資料ごとの段階を保持。",
+        "食利用または対照情報": "福岡県の根出葉の七草がゆに加え、国交省帯広の植物資料は若芽・葉の天ぷら、茹でた卵とじ・おひたし・和え物・混ぜご飯を紹介。",
+        "味・香り・食感": "国交省帯広の植物解説では若芽・葉の味をダイコンの葉にたとえる。苦味・辛味の強さや嗜好点数は未確認。",
+        "処理に関する資料の文脈": "若芽・葉をさっと茹でて使う料理例を確認。天ぷらの『生のまま』は揚げる前の状態。秒数・水量・摂取量は補わない。",
+        "適用範囲・未確認事項": "食用の若芽・葉を開花結実後の全草へ拡張しない。薬用全草や『配慮事項 特になし』を食品安全の判定に使わない。ダイコン葉に似るとの記述から辛味等を推定しない。",
+        "出典の性格": "自治体・国交省公開の植物解説と料理・行事食の紹介。官能試験ではない。",
+        "閲覧確認日": "2026-12-08"
+      },
+      "csv_url_append": {
+        "食文化・味の出典URL": [
+          "https://www.hkd.mlit.go.jp/ob/tisui/kds/pamphlet/ikimono/pdf/ctll1r0000004u8knazuna.pdf"
+        ]
+      }
+    },
+    {
+      "existing_id": "F10",
+      "name": "ハコベ／コハコベ・ミドリハコベ資料",
+      "progress": "地域のレシピ原文で、名前の範囲、味・歯ごたえの記述、茹でた後に炒める料理例を確認",
+      "taxon": {
+        "recipe_names": [
+          "コハコベ",
+          "ミドリハコベ"
+        ],
+        "recipe_latin_names_stated": false,
+        "name_mapping": [
+          {
+            "japanese": "コハコベ",
+            "latin": "Stellaria media",
+            "source_id": "R4-S12"
+          },
+          {
+            "japanese": "ミドリハコベ",
+            "latin": "Stellaria neglecta",
+            "source_id": "R4-S12"
+          }
+        ],
+        "limit": "薬学会は通称にウシハコベも挙げるが、あさぎりの当該料理はコハコベ・ミドリハコベのみを指定。その他の『ハコベ』へ自動拡張しない。"
+      },
+      "claims": [
+        {
+          "id": "R4-F10-C01",
+          "kind": "food_culture",
+          "source_ids": [
+            "R4-S10"
+          ],
+          "taxon": "材料名コハコベ・ミドリハコベ",
+          "part": [
+            "レシピでは『ハコベ』と記載。葉・茎の切り分けは未記載"
+          ],
+          "stage": "採取時期・生育段階未記載",
+          "preparation": "短く茹で、刻み、油で炒め、ごま調味料・乾燥小エビを合わせる料理例",
+          "statement": "町の食生活改善資料は、両種を材料とするハコベのごま和えを掲載",
+          "limits": [
+            "他資料からこのレシピの採取部位・段階を補ったことにしない",
+            "短い茹で時間の具体的秒数を作らない",
+            "薬草の歯磨き利用や薬効の説明は食品の効果として扱わない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F10-C02",
+          "kind": "taste_texture_descriptor",
+          "source_ids": [
+            "R4-S10"
+          ],
+          "taxon": "紹介欄にコハコベ・ミドリハコベと記載",
+          "part": [
+            "材料としてのハコベ。記述に部位指定なし"
+          ],
+          "stage": "未記載",
+          "preparation": "ごま和えのレシピが併載。味の説明自体は植物紹介欄にあり、厳密な試食条件は未記載",
+          "statement": "同資料の紹介欄には、癖の少なさと歯ごたえを楽しめる旨の記述がある",
+          "limits": [
+            "この食感が全調理・全成長段階に維持されるとはしない",
+            "柔らかいという岡山資料と、歯ごたえのあるという町の表現を矛盾と断定しない",
+            "ごま・小エビの旨味を植物自体の旨味と評価しない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F10-C03",
+          "kind": "part_texture",
+          "source_ids": [
+            "R4-S11"
+          ],
+          "taxon": "岡山資料のハコベ／コハコベ",
+          "part": [
+            "茎",
+            "葉"
+          ],
+          "stage": "植物の説明で食用段階は細かく指定されない",
+          "preparation": "おひたし",
+          "statement": "既存の茎葉の柔らかさとおひたしの記録を再確認",
+          "limits": [
+            "記載された草丈を採取推奨サイズと読み替えない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        },
+        {
+          "id": "R4-F10-C04",
+          "kind": "taxonomy_name_scope",
+          "source_ids": [
+            "R4-S10",
+            "R4-S12"
+          ],
+          "taxon": "レシピが指定する2種の和名と学会解説の学名の対応",
+          "part": null,
+          "stage": null,
+          "preparation": null,
+          "statement": "コハコベをStellaria media、ミドリハコベをS. neglectaとして資料別に紐付けできる",
+          "limits": [
+            "料理資料自体に学名・標本があるかのように表示しない",
+            "通称ハコベの全範囲に料理を継承しない"
+          ],
+          "publishability": "knowledge_book_scoped"
+        }
+      ],
+      "publishable_copy": "あさぎり町のレシピ集には、コハコベやミドリハコベをさっと茹で、炒めてごまと小エビを合わせる料理が登場します。同じ資料では、癖の少なさとシャキシャキした歯ごたえが紹介されています。",
+      "hold_claims": [
+        "あさぎりのレシピで使った葉・茎の範囲と採取段階の断定",
+        "全ハコベ類への一括適用",
+        "植物そのものの甘味・旨味の点数",
+        "春の七草・鳥の餌・薬用歴だけを根拠にした全草安全"
+      ],
+      "proposed_csv_patch": {
+        "対象植物・食材": "ハコベ／コハコベ・ミドリハコベ資料",
+        "今回確認した記録の種類": "食文化・伝承の記録／地域の料理実践／条件付きの味・食感",
+        "対象の部位・段階": "岡山資料は茎葉。あさぎり町レシピはコハコベ・ミドリハコベの材料名を指定するが、部位の切り分け・採取段階は未記載。",
+        "食利用または対照情報": "既存の七草・おひたしに加え、あさぎり町のレシピ集はコハコベ・ミドリハコベのごま和えを紹介。",
+        "味・香り・食感": "岡山資料は茎葉の柔らかさを記載。あさぎり資料の植物紹介欄は癖の少なさとシャキシャキした歯ごたえを記す。試食条件・甘味・植物自体の旨味・嗜好点数は未確認。",
+        "処理に関する資料の文脈": "あさぎりの料理例は、短く茹でて刻んだ材料を油で炒め、ごま調味料と乾燥小エビを合わせる。秒数・総量・採取段階は補わない。",
+        "適用範囲・未確認事項": "通称ハコベは複数種を含む。あさぎりの料理対象はコハコベ・ミドリハコベで、薬学会の和名学名対応と別々に保存する。茎葉の部位は岡山資料、あさぎり料理の部位・生育段階は未記載という違いを残す。",
+        "出典の性格": "県研究所の植物解説／町・食生活改善推進員協議会の実践レシピ／学会の名称解説。統制された官能試験ではない。",
+        "閲覧確認日": "2026-12-08"
+      },
+      "csv_url_append": {
+        "食文化・味の出典URL": [
+          "https://www.town.asagiri.lg.jp/kiji0034089/3_4089_3_dl_q_44390_filelib_e17d49ecfe1ba58bb694c187b1644bef.pdf#page=14"
+        ]
+      }
+    }
+  ],
+  "deferred_optional_item": {
+    "existing_id": "F11",
+    "name": "ユキノシタ",
+    "reason": "今回はF05とF10の2項目を具体化し、F11への更新提案は行わない。国立科学博物館の別ページで葉の天ぷら・茹で利用、環境省の2018-04-29イベント取材で天ぷらを好評とした例は確認したが、既存の味の条件を大きく更新する官能・部位条件ではない。",
+    "urls": [
+      "https://www.kahaku.go.jp/research/db/botany/wild_p100/spring/18_yukinosita.html",
+      "https://goodlifeaward.env.go.jp/report/276/"
+    ]
+  },
+  "integration_note": "個別調査時の変更範囲・提案を保持した引継ぎ資料。統合時に比較CSVの該当欄を更新したが、実行時コード・分類snapshotは変更していない。 統合レビューでF13の出典の性格を追加した。"
+}
