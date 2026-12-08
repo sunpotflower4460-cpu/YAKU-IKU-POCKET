@@ -1,0 +1,199 @@
+{
+  "designRevision": "2026-12-08.4",
+  "integrationBaseCommit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "historicalCodeReviewCommit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+  "v3Archive": {
+    "files": [
+      {
+        "path": "research/pr64-pr65-v3/README.md",
+        "sha256": "60d82144464dc8db187518bff14d7402447a19a749bd3835b06c41f1f99a9a2e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/SHA256SUMS.txt",
+        "sha256": "a96585e0e8618446c912b5c3275a07a1a50ed93a46abfaf9ae684c8598bbdf35"
+      },
+      {
+        "path": "research/pr64-pr65-v3/YAKU_IKU_POCKET_AUTOMATIC_FOOD_GUIDE_DESIGN_2026-12-08.md",
+        "sha256": "42997a9cc96d7f933abc0c7bc4c871bbfd928a9b5898b62eb78cdfb9756d4eb6"
+      },
+      {
+        "path": "research/pr64-pr65-v3/YAKU_IKU_POCKET_CODEX_AUTOMATIC_FOOD_GUIDE_2026-12-08.md",
+        "sha256": "3baaaa885289782fa7b281498fadd682ed3ed8719757b88e65c3bc873af4b595"
+      },
+      {
+        "path": "research/pr64-pr65-v3/automatic-evaluation-plan.json",
+        "sha256": "565f6efb09d6a27ef6c1b86ddf5acc168eab5ff04cde26350500de248caf942a"
+      },
+      {
+        "path": "research/pr64-pr65-v3/benchmark-observation.schema.json",
+        "sha256": "07f4737370b1e83a197adf1df631431ec15dbef16f1e5e50729623977c57cc1e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/catalog-food-scope-audit.json",
+        "sha256": "8ee59ce78aacaafef07ee727970a292b683cb3cec533d681d1c50e8a5c932f14"
+      },
+      {
+        "path": "research/pr64-pr65-v3/cost-plan.csv",
+        "sha256": "d1232b241c46f893cc637e793b094300c25da687b35f9c63f355f76e2d30b53e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evaluation-result.template.json",
+        "sha256": "593c71bdf3945657f8a79d2c31c2901971b7b9255340fb20f80beb74b9abbddd"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/artifact-check.json",
+        "sha256": "74801cdaa700776ce9e598ae6d9130f7752504a95f972f5f16cb7aa06b1e4019"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/decision-reference-check.json",
+        "sha256": "7a2001ae9550c524a4b57426f571b71d2ce5974dd2b602a5a0ef7ff88d78b6f6"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/design-change-log.json",
+        "sha256": "f0ba3284aa478877cdaee5c20231cf4f6f657252977846ee4a704564a543d47a"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/design-v3-change-log.json",
+        "sha256": "9e23e669299e271d39a4324b8d422c602d56bd7f8d159ad27b9b93d254e63d62"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/field-confusion-artifact-check.json",
+        "sha256": "e4ff55a439cc576f702c53fae5468666a35b970f2cbdb860c31558c4e9b2960c"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/field-evaluation-checks.json",
+        "sha256": "92c5af9dae5befef724790ce2a063f42bb992ab18b70ccf1eca74be2b901af11"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/food-evidence-change-log.json",
+        "sha256": "67b4879486650851e9876b8765f73d887ca2b0d4b429e485fe83aa0b7e685760"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/food-evidence-v3-change-log.json",
+        "sha256": "67e398b6293785a5e7e0a15ef33e95affb37c717241626c27ae0ba9e524402f6"
+      },
+      {
+        "path": "research/pr64-pr65-v3/evidence/repository-state.json",
+        "sha256": "767d49a15548b9dfefa981f6941238b48ce572e889712c59fc64cdd5fba7b9f3"
+      },
+      {
+        "path": "research/pr64-pr65-v3/field-confusion-cases.json",
+        "sha256": "a22b510c3350901531ed4ebad04375535ff4287509a1f43cf2f6f210939e5e4e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/field-confusion-research.md",
+        "sha256": "732f7c519298f9d5929c70ca159bd7bf679982387dd370b536ecc3fdb01a5615"
+      },
+      {
+        "path": "research/pr64-pr65-v3/field-evaluation-extension.json",
+        "sha256": "7db21344146bb2d3f01068af375586f1a6c46789366a00247cb1abd554281e67"
+      },
+      {
+        "path": "research/pr64-pr65-v3/field_evaluation_extension.md",
+        "sha256": "c8fadd5ab04ef6f44e8e2104fad758145affc9be8856f8c890b8ca7e17529799"
+      },
+      {
+        "path": "research/pr64-pr65-v3/food_evidence.json",
+        "sha256": "15a1f19ad17d0698ad5ca8f49870ca399e3b080b8a0e1ac7c10949d9a662330c"
+      },
+      {
+        "path": "research/pr64-pr65-v3/food_evidence.md",
+        "sha256": "6fca6b153e1daf4be6f56c35395ed5df409082053cc48715e7b6bca931d3b090"
+      },
+      {
+        "path": "research/pr64-pr65-v3/implementation-decision-contract.json",
+        "sha256": "5573bc10ce135447b6533b20d22060b9984a325f764b0233cb88b50d4bbd059b"
+      },
+      {
+        "path": "research/pr64-pr65-v3/knowledge-transformation-cases.json",
+        "sha256": "a2ff77ef758ad61c592b94b5064ce4b414b6c2cb3e26d5eaea6e252f12dbb03e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/photo-metadata-examples.json",
+        "sha256": "876aa38de10346bfa7d1839970db2a9b6d1b3ad7bbc12839d24d3a696258512f"
+      },
+      {
+        "path": "research/pr64-pr65-v3/photo-probe/README.md",
+        "sha256": "1fe0332b17d3c769e25dacfcb0251608af41f57633425ff5c93584307bb0dc46"
+      },
+      {
+        "path": "research/pr64-pr65-v3/photo-probe/download-audit.json",
+        "sha256": "8348700efab66b4c1b9a53c1fd0a955964a6d52145eb94fdb5136a22e83e404e"
+      },
+      {
+        "path": "research/pr64-pr65-v3/photo-probe/media-probe-001.jpg",
+        "sha256": "764ef2cfbd3964e6778ad2378181590de5ed8cfdf4574b98f91352cdb80d5692"
+      },
+      {
+        "path": "research/pr64-pr65-v3/photo-probe/media-probe-002.jpg",
+        "sha256": "9843a97fc5040887a5ce9d9613867bc01cd59be6ad48b660c53658bc7ec1c5d9"
+      },
+      {
+        "path": "research/pr64-pr65-v3/reference/decision-fixtures.json",
+        "sha256": "3f3351c239b2abe315cc42c09905496a9f6bb98e241927157f884e7900e651eb"
+      },
+      {
+        "path": "research/pr64-pr65-v3/reference/decision_reference.py",
+        "sha256": "e71635541a9b84d6aeb535b195bc4c22629e6b1151f1f6a86b9a456a424fb01f"
+      },
+      {
+        "path": "research/pr64-pr65-v3/reference/decision_reference_notes.md",
+        "sha256": "542c4973b975093c1054129cfa085429bfc3a8a3308ae57e32c610b5273e7770"
+      },
+      {
+        "path": "research/pr64-pr65-v3/reference/field_eval_offline.py",
+        "sha256": "1e355429da14c4fe56dc15e3cea4c697ed215c88cfe97fcb56839a8a6f1ec2b7"
+      }
+    ],
+    "originalSha256Manifest": "pr64-pr65-v3/SHA256SUMS.txt",
+    "copiedByteIdentically": true,
+    "pycacheExcluded": true
+  },
+  "newInputs": [
+    {
+      "name": "food-expansion.md",
+      "sha256": "cb10a8d10b32e64103a8789c0db74eb5614ff8edced9026f3a6a81a0e934a425"
+    },
+    {
+      "name": "food-expansion.json",
+      "sha256": "4fa24e2c86dfd18e2eb3dc0fc81e5acf983ed07420b228a44ad01c8595c75544"
+    },
+    {
+      "name": "knowledge-update-contract.md",
+      "sha256": "fd5f0ce2057c83dc81b6f78d2069d701e93cbc4d2f16b76f0d9cf36ab41153fe"
+    },
+    {
+      "name": "knowledge-update-contract.json",
+      "sha256": "444aeaee6f5e66bad4f8d44c46bdecd53a4b34cf1aec31dca98bd7efb3d7e1c6"
+    },
+    {
+      "name": "integration-boundaries.md",
+      "sha256": "70f869584ce141b9454f058c09b83601d127eb39429d0568261bd9b7e48bad20"
+    },
+    {
+      "name": "reference/decision_reference.py",
+      "sha256": "1512081ea9ece941a7325a83ebdea179f33256ac467369025261a2140c718478"
+    },
+    {
+      "name": "reference/decision-fixtures.json",
+      "sha256": "2dc7a2600e44a5c36e35433fddc88dca19d92a60c1731b8d6eccde1dca9d87da"
+    },
+    {
+      "name": "reference/decision_reference_notes.md",
+      "sha256": "13df5c351c631c2aa7b488d2d1b3c9f48b77f7c0f66ff81a1bf420cdec9d6309"
+    }
+  ],
+  "adaptations": [
+    "現行設計へのリンクと実行パスを調整した。",
+    "依存関係の返値を「指定対象に直接依存する主張ID」と明確にした。",
+    "設計資料のリポジトリ内配置とアプリ本体の未変更を区別した。",
+    "統合中のmain更新を取り込み、既存第6/7章・WF-33〜51・統合ガイドを保持した。追加の詳細は第8〜10章、追加条件はWF-52〜56へ整理。"
+  ],
+  "imageIdentificationApiCalls": 0,
+  "runtimeFilesChanged": false,
+  "initialIntegrationBaseCommit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+  "includedUpstreamPullRequests": [
+    69,
+    70
+  ]
+}

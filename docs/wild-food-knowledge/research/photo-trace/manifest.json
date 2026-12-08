@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "photo-trace-example/1",
+  "reviewedOn": "2026-12-08",
+  "status": "source_and_media_trace_examples_not_accuracy_results",
+  "counts": {
+    "downloadedImages": 2,
+    "distinctObservations": 2,
+    "distinctSourceTaxa": 1,
+    "totalBytes": 1849096,
+    "lockedBenchmarkObservations": 0,
+    "imageIdentificationApiCalls": 0
+  },
+  "identityRules": [
+    "Commons, iNaturalist, GBIFの同じ観察へのリンクは独立した三つの同定根拠ではない。",
+    "Research Gradeだけで種ラベルを採用せず、階級・写真ID・現行同定履歴・異論を追う。",
+    "各観察の現行同定2件は投稿者1件と別利用者1件。専門家2名による独立確認と表現しない。",
+    "visionフラグがfalseでもAI不使用や他者からの独立を証明しない。trueの履歴も消さない。",
+    "同じ観察内の未取得写真を、取得枚数や独立評価数に加算しない。",
+    "第三者画像の権利と外部APIのデータ利用条件は別に確認する。"
+  ],
+  "documentation": [
+    "https://help.inaturalist.org/en/support/solutions/articles/151000169936-what-is-the-data-quality-assessment-and-how-do-observations-qualify-to-become-research-grade-",
+    "https://creativecommons.org/licenses/by/4.0/"
+  ],
+  "entries": [
+    {
+      "id": "trace-001",
+      "file": "trace-001.jpg",
+      "fileBytes": 1406748,
+      "sha256": "ba37be8d41c16f3b8643b985af5198dfabf3271b37ef82b3ef5a1e743aea85a8",
+      "sourceSha1": "3afee0af74cf0e9cbb6908fafeb0f3aaf900b015",
+      "sourceSha1Matches": true,
+      "dimensions": [
+        2048,
+        1536
+      ],
+      "downloadedAt": "2026-12-08T08:08:40.688944+00:00",
+      "imageEdits": [],
+      "credit": {
+        "title": "Oenanthe javanica iNat-71346052-1.jpg",
+        "creator": "chiuluan",
+        "creatorUrl": "https://www.inaturalist.org/people/chiuluan",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oenanthe_javanica_iNat-71346052-1.jpg",
+        "licenseName": "Creative Commons Attribution 4.0 International",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "画素の変更なし。保管ファイル名のみ変更。",
+        "copyrightNotice": "(c) chiuluan, some rights reserved (CC BY)"
+      },
+      "commons": {
+        "pageId": 192107731,
+        "revisionId": 1301833779,
+        "revisionAt": "2026-11-16T07:47:32Z",
+        "rawImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/47/Oenanthe_javanica_iNat-71346052-1.jpg",
+        "licenseReviewIsIdentityReview": false
+      },
+      "observation": {
+        "provider": "iNaturalist",
+        "id": 71346052,
+        "url": "https://www.inaturalist.org/observations/71346052",
+        "photoId": 116186272,
+        "photoUrl": "https://www.inaturalist.org/photos/116186272",
+        "exactPhotoMemberConfirmed": true,
+        "observationMediaCount": 6,
+        "downloadedMediaCount": 1,
+        "observedOn": "2021-03-16",
+        "countryFromSource": "Taiwan",
+        "qualityGradeFromSource": "research",
+        "captiveFromSource": false,
+        "observationLicenseCode": "cc-by",
+        "photoLicenseCode": "cc-by",
+        "taxonId": 359175,
+        "scientificNameFromSource": "Oenanthe javanica",
+        "rankFromSource": "species",
+        "communityTaxonId": 359175,
+        "currentIdentificationRecords": [
+          {
+            "identificationId": 159751956,
+            "taxonId": 359175,
+            "scientificNameFromSource": "Oenanthe javanica",
+            "rankFromSource": "species",
+            "current": true,
+            "createdAt": "2021-03-16T04:45:17+00:00",
+            "observerRecord": true,
+            "visionFlagFromSource": false,
+            "disagreementFlagFromSource": null
+          },
+          {
+            "identificationId": 166812738,
+            "taxonId": 359175,
+            "scientificNameFromSource": "Oenanthe javanica",
+            "rankFromSource": "species",
+            "current": true,
+            "createdAt": "2021-04-20T09:17:05+00:00",
+            "observerRecord": false,
+            "visionFlagFromSource": false,
+            "disagreementFlagFromSource": false
+          }
+        ]
+      },
+      "metadataEvidence": [
+        {
+          "url": "https://api.inaturalist.org/v1/observations/71346052",
+          "status": 200,
+          "retrieved_at": "2026-12-08T08:06:56.922532+00:00",
+          "sha256": "946a5882da1e2e8f6998e31a56a4ffa57ebbe3e9e240e67b058178d2b02a417e"
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo%7Crevisions&iiprop=url%7Csize%7Csha1%7Cextmetadata&rvprop=ids%7Ctimestamp&titles=File%3AOenanthe_javanica_iNat-71346052-1.jpg",
+          "status": 200,
+          "retrieved_at": "2026-12-08T08:07:04.049152+00:00",
+          "sha256": "fdbfb732a68509836484ac741eac18ce345810fd43659faf78e7a98e153c67a1"
+        }
+      ],
+      "pixelInspection": {
+        "inspectedOn": "2026-12-08",
+        "method": "AI-assisted visual inspection of downloaded original via image viewer",
+        "visibleContent": "白い小花の集まりと緑の葉・茎。植物全体と根は画面に収まっていない。",
+        "backgroundVegetationPresent": true,
+        "individualConnectionAcrossAllVisibleLeaves": "not_established",
+        "visibleTaxonTextOverlayDetected": false,
+        "independentSpeciesIdentificationPerformed": false,
+        "limitations": "植物学的な再同定、複数株の同一性証明、食用判断は行っていない。"
+      },
+      "evaluationAdmission": {
+        "role": "traceable_label_candidate_for_development_ingestion",
+        "candidateLabelTier": "B_existing_observation_identification_history",
+        "labelTierIsExpertCertification": false,
+        "independenceOfIdentificationsEstablished": false,
+        "expertReviewCommissioned": false,
+        "lockedBenchmark": false,
+        "splitGroup": "inaturalist:observation:71346052",
+        "splitAssignment": null,
+        "taxonomyConceptMappingToApp": "not_executed",
+        "preprocessingAndBlindInputCheck": "not_executed",
+        "trainingOverlap": "unknown_public_image",
+        "imageIdentificationApiCalls": 0,
+        "prediction": null,
+        "correctness": null
+      }
+    },
+    {
+      "id": "trace-002",
+      "file": "trace-002.jpg",
+      "fileBytes": 442348,
+      "sha256": "2d64755b1bfe0de7317aff6ea659a3ced0635d499dfe8119091fd36d60c8a82a",
+      "sourceSha1": "ca3549e603baa053f0d37bb585ac395ed1724986",
+      "sourceSha1Matches": true,
+      "dimensions": [
+        2048,
+        1367
+      ],
+      "downloadedAt": "2026-12-08T08:08:47.019610+00:00",
+      "imageEdits": [],
+      "credit": {
+        "title": "Oenanthe javanica iNat-153293280-4.jpg",
+        "creator": "Yung-Lun Lin",
+        "creatorUrl": "https://www.inaturalist.org/people/yunglunlin",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oenanthe_javanica_iNat-153293280-4.jpg",
+        "licenseName": "Creative Commons Attribution 4.0 International",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "画素の変更なし。保管ファイル名のみ変更。",
+        "copyrightNotice": "(c) Yung-Lun Lin, some rights reserved (CC BY)"
+      },
+      "commons": {
+        "pageId": 192109083,
+        "revisionId": 1214977520,
+        "revisionAt": "2026-05-16T13:56:45Z",
+        "rawImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Oenanthe_javanica_iNat-153293280-4.jpg",
+        "licenseReviewIsIdentityReview": false
+      },
+      "observation": {
+        "provider": "iNaturalist",
+        "id": 153293280,
+        "url": "https://www.inaturalist.org/observations/153293280",
+        "photoId": 264832650,
+        "photoUrl": "https://www.inaturalist.org/photos/264832650",
+        "exactPhotoMemberConfirmed": true,
+        "observationMediaCount": 5,
+        "downloadedMediaCount": 1,
+        "observedOn": "2023-04-03",
+        "countryFromSource": "Taiwan",
+        "qualityGradeFromSource": "research",
+        "captiveFromSource": false,
+        "observationLicenseCode": "cc-by",
+        "photoLicenseCode": "cc-by",
+        "taxonId": 359175,
+        "scientificNameFromSource": "Oenanthe javanica",
+        "rankFromSource": "species",
+        "communityTaxonId": 359175,
+        "currentIdentificationRecords": [
+          {
+            "identificationId": 346569788,
+            "taxonId": 359175,
+            "scientificNameFromSource": "Oenanthe javanica",
+            "rankFromSource": "species",
+            "current": true,
+            "createdAt": "2023-04-03T14:48:13+08:00",
+            "observerRecord": false,
+            "visionFlagFromSource": false,
+            "disagreementFlagFromSource": false
+          },
+          {
+            "identificationId": 346563983,
+            "taxonId": 359175,
+            "scientificNameFromSource": "Oenanthe javanica",
+            "rankFromSource": "species",
+            "current": true,
+            "createdAt": "2023-04-03T14:04:27+08:00",
+            "observerRecord": true,
+            "visionFlagFromSource": true,
+            "disagreementFlagFromSource": null
+          }
+        ]
+      },
+      "metadataEvidence": [
+        {
+          "url": "https://api.inaturalist.org/v1/observations/153293280",
+          "status": 200,
+          "retrieved_at": "2026-12-08T08:06:56.834468+00:00",
+          "sha256": "20576422194366d7ddcc6ef3710f143d917f2b757018a0c5040d75814362fc91"
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo%7Crevisions&iiprop=url%7Csize%7Csha1%7Cextmetadata&rvprop=ids%7Ctimestamp&titles=File%3AOenanthe_javanica_iNat-153293280-4.jpg",
+          "status": 200,
+          "retrieved_at": "2026-12-08T08:07:04.053216+00:00",
+          "sha256": "11c2b253760cd3bf45cb766a0a77309af29befce74295c13a60ff1f7f508be3a"
+        }
+      ],
+      "pixelInspection": {
+        "inspectedOn": "2026-12-08",
+        "method": "AI-assisted visual inspection of downloaded original via image viewer",
+        "visibleContent": "白い小花の集まりと緑の葉・茎。植物全体と根は画面に収まっていない。",
+        "backgroundVegetationPresent": true,
+        "individualConnectionAcrossAllVisibleLeaves": "not_established",
+        "visibleTaxonTextOverlayDetected": false,
+        "independentSpeciesIdentificationPerformed": false,
+        "limitations": "植物学的な再同定、複数株の同一性証明、食用判断は行っていない。"
+      },
+      "evaluationAdmission": {
+        "role": "traceable_label_candidate_for_development_ingestion",
+        "candidateLabelTier": "B_existing_observation_identification_history",
+        "labelTierIsExpertCertification": false,
+        "independenceOfIdentificationsEstablished": false,
+        "expertReviewCommissioned": false,
+        "lockedBenchmark": false,
+        "splitGroup": "inaturalist:observation:153293280",
+        "splitAssignment": null,
+        "taxonomyConceptMappingToApp": "not_executed",
+        "preprocessingAndBlindInputCheck": "not_executed",
+        "trainingOverlap": "unknown_public_image",
+        "imageIdentificationApiCalls": 0,
+        "prediction": null,
+        "correctness": null
+      }
+    }
+  ]
+}

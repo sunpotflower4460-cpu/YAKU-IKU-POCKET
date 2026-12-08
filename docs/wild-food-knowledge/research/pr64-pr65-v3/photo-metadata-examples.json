@@ -1,0 +1,735 @@
+{
+  "schema_version": "metadata-probe-manifest-1",
+  "purpose": "Observed public metadata examples for collector and validation design, not an approved image benchmark",
+  "run_scope": {
+    "public_metadata_only": false,
+    "plant_image_bytes_downloaded": 8205129,
+    "paid_identification_api_calls": 0,
+    "expert_determination_requests": 0,
+    "image_based_identification_accuracy_measured": false,
+    "images_downloaded": 2,
+    "images_visually_reviewed": 2,
+    "benchmark_images_admitted": 0,
+    "image_transformations_performed": 0
+  },
+  "asset_count": 10,
+  "assets": [
+    {
+      "asset_id": "commons:20014589:afccd505efcaf38d649c943b740fa4020bab5799",
+      "prior_candidate_id": "C001",
+      "provider": "wikimedia_commons",
+      "record_page_id": "20014589",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Allium_tuberosum_-_Copenhagen_Botanical_Garden_-_DSC07676.JPG",
+      "source_metadata_revision": "1281497143",
+      "source_metadata_revision_time": "2026-09-29T04:21:05Z",
+      "source_image_upload_time": "2012-06-24T13:33:41Z",
+      "source_reported_image_sha1": "afccd505efcaf38d649c943b740fa4020bab5799",
+      "image_content_sha256": "764ef2cfbd3964e6778ad2378181590de5ed8cfdf4574b98f91352cdb80d5692",
+      "image_bytes_fetched": true,
+      "source_reported_size": 5050813,
+      "source_reported_width": 4320,
+      "source_reported_height": 3240,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC0",
+        "raw_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "normalized_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "version": "1.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "false",
+        "copyrighted_raw": "True",
+        "artist_display": "Daderot",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Allium tuberosum",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "pixel_observations_recorded_not_identity_validation",
+      "benchmark_admission": "not_admitted",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe.json",
+        "sha256": "957589700f640fb0f09734d0a95028220c54b1efa64b621148fa90775f786fd2",
+        "cache_written_at_utc": "2026-12-08T06:48:37.036481+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [],
+      "benchmark_nonadmission_reasons": [
+        "species name text visible in model input",
+        "independent reference determination and target-instance linkage not established"
+      ],
+      "local_asset_path": "photo-probe/media-probe-001.jpg",
+      "ingestion_audit_candidate_id": "C001"
+    },
+    {
+      "asset_id": "commons:90160767:010de3c2f52ed6f45b70dbec40edc862ab0cf0df",
+      "prior_candidate_id": "C003",
+      "provider": "wikimedia_commons",
+      "record_page_id": "90160767",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Colchicum_autumnale_(fruit).jpg",
+      "source_metadata_revision": "1129365095",
+      "source_metadata_revision_time": "2025-12-11T18:34:14Z",
+      "source_image_upload_time": "2020-05-13T20:13:28Z",
+      "source_reported_image_sha1": "010de3c2f52ed6f45b70dbec40edc862ab0cf0df",
+      "image_content_sha256": "9843a97fc5040887a5ce9d9613867bc01cd59be6ad48b660c53658bc7ec1c5d9",
+      "image_bytes_fetched": true,
+      "source_reported_size": 3154316,
+      "source_reported_width": 3024,
+      "source_reported_height": 4032,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC0",
+        "raw_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "normalized_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "version": "1.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "false",
+        "copyrighted_raw": "True",
+        "artist_display": "Nefronus",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Colchicum autumnale",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "pixel_observations_recorded_not_identity_validation",
+      "benchmark_admission": "not_admitted",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe.json",
+        "sha256": "957589700f640fb0f09734d0a95028220c54b1efa64b621148fa90775f786fd2",
+        "cache_written_at_utc": "2026-12-08T06:48:37.036481+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [],
+      "benchmark_nonadmission_reasons": [
+        "uploader taxon label not independently substantiated",
+        "fruit close-up does not establish a young-shoot/leaf-only field reference",
+        "target-instance boundaries incomplete"
+      ],
+      "local_asset_path": "photo-probe/media-probe-002.jpg",
+      "ingestion_audit_candidate_id": "C003"
+    },
+    {
+      "asset_id": "commons:151565210:575cbeadc2e245148cdc21dcb36aaf24d2bddc96",
+      "prior_candidate_id": "NEW_DOKUDAMI",
+      "provider": "wikimedia_commons",
+      "record_page_id": "151565210",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Houttuynia_cordata_-_Kew_Gardens,_London_-_DSC03268.jpg",
+      "source_metadata_revision": "1143349242",
+      "source_metadata_revision_time": "2026-01-07T00:55:51Z",
+      "source_image_upload_time": "2024-08-17T20:01:16Z",
+      "source_reported_image_sha1": "575cbeadc2e245148cdc21dcb36aaf24d2bddc96",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_size": 6568267,
+      "source_reported_width": 5472,
+      "source_reported_height": 3648,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC0",
+        "raw_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "normalized_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "version": "1.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "false",
+        "copyrighted_raw": "True",
+        "artist_display": "Daderot",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Houttuynia cordata",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe.json",
+        "sha256": "957589700f640fb0f09734d0a95028220c54b1efa64b621148fa90775f786fd2",
+        "cache_written_at_utc": "2026-12-08T06:48:37.036481+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": []
+    },
+    {
+      "asset_id": "commons:5683192:a27875c268a8cb10494779951a2d289a563bcdf0",
+      "prior_candidate_id": "C004",
+      "provider": "wikimedia_commons",
+      "record_page_id": "5683192",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Narcissus-tazetta-001.jpg",
+      "source_metadata_revision": "1247058475",
+      "source_metadata_revision_time": "2026-07-12T21:58:26Z",
+      "source_image_upload_time": "2009-01-10T13:52:08Z",
+      "source_reported_image_sha1": "a27875c268a8cb10494779951a2d289a563bcdf0",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_size": 4774306,
+      "source_reported_width": 3648,
+      "source_reported_height": 2736,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC BY-SA 4.0",
+        "raw_uri": "https://creativecommons.org/licenses/by-sa/4.0",
+        "normalized_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "version": "4.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "true",
+        "copyrighted_raw": "True",
+        "artist_display": "MathKnight",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance",
+          "show_creator_credit",
+          "link_license",
+          "mark_modifications",
+          "preserve_selected_sharealike_terms_when_sharing_adaptations"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Narcissus tazetta",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe_2.json",
+        "sha256": "2c3109ccd543cfe584b801474f95892e9c55f307fced71bf8a06fb543870d2f1",
+        "cache_written_at_utc": "2026-12-08T06:50:47.183896+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [
+        "File page lists multiple alternative license grants; selected CC BY-SA 4.0 is one permitted option."
+      ]
+    },
+    {
+      "asset_id": "commons:32534020:24457075a74e459d09268343f3eaafa5ca825094",
+      "prior_candidate_id": "NEW_SERI",
+      "provider": "wikimedia_commons",
+      "record_page_id": "32534020",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Oenanthe_javanica.JPG",
+      "source_metadata_revision": "1307618776",
+      "source_metadata_revision_time": "2026-11-27T21:27:00Z",
+      "source_image_upload_time": "2014-05-03T09:52:50Z",
+      "source_reported_image_sha1": "24457075a74e459d09268343f3eaafa5ca825094",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_size": 1681657,
+      "source_reported_width": 2028,
+      "source_reported_height": 1584,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC BY-SA 3.0",
+        "raw_uri": "https://creativecommons.org/licenses/by-sa/3.0",
+        "normalized_uri": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "version": "3.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "true",
+        "copyrighted_raw": "True",
+        "artist_display": "Eric Chan W.C.",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance",
+          "show_creator_credit",
+          "link_license",
+          "mark_modifications",
+          "preserve_selected_sharealike_terms_when_sharing_adaptations"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Oenanthe javanica",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe_2.json",
+        "sha256": "2c3109ccd543cfe584b801474f95892e9c55f307fced71bf8a06fb543870d2f1",
+        "cache_written_at_utc": "2026-12-08T06:50:47.183896+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [
+        "Description includes health-related content; not transferred to food/medical evidence."
+      ]
+    },
+    {
+      "asset_id": "commons:138289443:e95b7a6c4f4e1efe5389bdd554e46fe2c1d3e123",
+      "prior_candidate_id": "C002",
+      "provider": "wikimedia_commons",
+      "record_page_id": "138289443",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Allium_tuberosum,_2023-09-29,_Beechview,_02.jpg",
+      "source_metadata_revision": "968599372",
+      "source_metadata_revision_time": "2024-12-10T17:52:33Z",
+      "source_image_upload_time": "2023-09-29T23:31:00Z",
+      "source_reported_image_sha1": "e95b7a6c4f4e1efe5389bdd554e46fe2c1d3e123",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_size": 2084699,
+      "source_reported_width": 4320,
+      "source_reported_height": 3240,
+      "source_reported_mime": "image/jpeg",
+      "license": {
+        "raw_code": "CC0",
+        "raw_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "normalized_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "version": "1.0",
+        "scope": "this_media_asset",
+        "basis": "Commons individual file imageinfo.extmetadata + file page",
+        "attribution_required_raw": "false",
+        "copyrighted_raw": "True",
+        "artist_display": "Cbaile19",
+        "credit_display": "Own work",
+        "restrictions_raw": "",
+        "selected_option": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "status": "compatible_with_declared_license_terms",
+        "required_actions": [
+          "keep_source_and_license_provenance"
+        ],
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Allium tuberosum",
+        "taxon_rank_as_provided": "species",
+        "provenance_class": "uploader_file_description",
+        "independent_determination_record_id": null,
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "institutional_location_is_not_accession_evidence": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "commons_metadata_probe_2.json",
+        "sha256": "2c3109ccd543cfe584b801474f95892e9c55f307fced71bf8a06fb543870d2f1",
+        "cache_written_at_utc": "2026-12-08T06:50:47.183896+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": []
+    },
+    {
+      "asset_id": "inat:photo:8560562",
+      "provider": "inaturalist",
+      "observation_id": "6740957",
+      "photo_id": "8560562",
+      "source_page_url": "https://www.inaturalist.org/photos/8560562",
+      "observation_url": "https://www.inaturalist.org/observations/6740957",
+      "observation_license_code": "cc-by-nc",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_width": 1600,
+      "source_reported_height": 1200,
+      "license": {
+        "raw_code": "cc-by",
+        "raw_uri": null,
+        "normalized_uri": null,
+        "version": null,
+        "scope": "this_media_asset",
+        "basis": "photo.license_code in current public observation API response",
+        "attribution_display": "(c) Marco Mussita, some rights reserved (CC BY)",
+        "status": "license_family_compatible_version_unresolved",
+        "version_resolution_status": "individual photo HTML returned HTTP 403; no bypass attempted",
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Houttuynia cordata",
+        "taxon_rank_as_provided": "species",
+        "taxon_id": "157642",
+        "community_taxon_id": "157642",
+        "quality_grade": "research",
+        "provenance_class": "community_observation_taxon",
+        "raw_counters": {
+          "identifications_count": 3,
+          "num_identification_agreements": 3,
+          "num_identification_disagreements": 0
+        },
+        "identification_records": [
+          {
+            "id": "13918186",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "improving",
+            "is_observer_identification": true,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T01:25:02-10:00"
+          },
+          {
+            "id": "13918562",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T02:02:31-10:00"
+          },
+          {
+            "id": "13920380",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T03:30:06-10:00"
+          },
+          {
+            "id": "688098106",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": false,
+            "created_at": "2025-08-26T13:32:50-10:00"
+          }
+        ],
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "research_grade_is_not_species_certification": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "inat_observation_probe.json",
+        "sha256": "ac69446ceb303cae4397c1add3dedc2773e1ac727d73c2ec00d36b659e5a3d86",
+        "cache_written_at_utc": "2026-12-08T06:50:55.439715+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [
+        "Only observation.photos are assets of this observation; nested taxon.default_photo must not be assigned to this observation.",
+        "Observation NC and photo BY are distinct scopes. A photo license does not authorize republishing all observation metadata.",
+        "Raw identification counters are preserved separately from the identification array; no vote-derived probability is computed."
+      ]
+    },
+    {
+      "asset_id": "inat:photo:8560583",
+      "provider": "inaturalist",
+      "observation_id": "6740957",
+      "photo_id": "8560583",
+      "source_page_url": "https://www.inaturalist.org/photos/8560583",
+      "observation_url": "https://www.inaturalist.org/observations/6740957",
+      "observation_license_code": "cc-by-nc",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_width": 1600,
+      "source_reported_height": 1200,
+      "license": {
+        "raw_code": "cc-by",
+        "raw_uri": null,
+        "normalized_uri": null,
+        "version": null,
+        "scope": "this_media_asset",
+        "basis": "photo.license_code in current public observation API response",
+        "attribution_display": "(c) Marco Mussita, some rights reserved (CC BY)",
+        "status": "license_family_compatible_version_unresolved",
+        "version_resolution_status": "individual photo HTML returned HTTP 403; no bypass attempted",
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Houttuynia cordata",
+        "taxon_rank_as_provided": "species",
+        "taxon_id": "157642",
+        "community_taxon_id": "157642",
+        "quality_grade": "research",
+        "provenance_class": "community_observation_taxon",
+        "raw_counters": {
+          "identifications_count": 3,
+          "num_identification_agreements": 3,
+          "num_identification_disagreements": 0
+        },
+        "identification_records": [
+          {
+            "id": "13918186",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "improving",
+            "is_observer_identification": true,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T01:25:02-10:00"
+          },
+          {
+            "id": "13918562",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T02:02:31-10:00"
+          },
+          {
+            "id": "13920380",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T03:30:06-10:00"
+          },
+          {
+            "id": "688098106",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": false,
+            "created_at": "2025-08-26T13:32:50-10:00"
+          }
+        ],
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "research_grade_is_not_species_certification": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "inat_observation_probe.json",
+        "sha256": "ac69446ceb303cae4397c1add3dedc2773e1ac727d73c2ec00d36b659e5a3d86",
+        "cache_written_at_utc": "2026-12-08T06:50:55.439715+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [
+        "Only observation.photos are assets of this observation; nested taxon.default_photo must not be assigned to this observation.",
+        "Observation NC and photo BY are distinct scopes. A photo license does not authorize republishing all observation metadata.",
+        "Raw identification counters are preserved separately from the identification array; no vote-derived probability is computed."
+      ]
+    },
+    {
+      "asset_id": "inat:photo:8560584",
+      "provider": "inaturalist",
+      "observation_id": "6740957",
+      "photo_id": "8560584",
+      "source_page_url": "https://www.inaturalist.org/photos/8560584",
+      "observation_url": "https://www.inaturalist.org/observations/6740957",
+      "observation_license_code": "cc-by-nc",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "source_reported_width": 1600,
+      "source_reported_height": 1200,
+      "license": {
+        "raw_code": "cc-by",
+        "raw_uri": null,
+        "normalized_uri": null,
+        "version": null,
+        "scope": "this_media_asset",
+        "basis": "photo.license_code in current public observation API response",
+        "attribution_display": "(c) Marco Mussita, some rights reserved (CC BY)",
+        "status": "license_family_compatible_version_unresolved",
+        "version_resolution_status": "individual photo HTML returned HTTP 403; no bypass attempted",
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Houttuynia cordata",
+        "taxon_rank_as_provided": "species",
+        "taxon_id": "157642",
+        "community_taxon_id": "157642",
+        "quality_grade": "research",
+        "provenance_class": "community_observation_taxon",
+        "raw_counters": {
+          "identifications_count": 3,
+          "num_identification_agreements": 3,
+          "num_identification_disagreements": 0
+        },
+        "identification_records": [
+          {
+            "id": "13918186",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "improving",
+            "is_observer_identification": true,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T01:25:02-10:00"
+          },
+          {
+            "id": "13918562",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T02:02:31-10:00"
+          },
+          {
+            "id": "13920380",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": null,
+            "created_at": "2017-06-21T03:30:06-10:00"
+          },
+          {
+            "id": "688098106",
+            "taxon_id": "157642",
+            "rank": "species",
+            "name": "Houttuynia cordata",
+            "current": true,
+            "category": "supporting",
+            "is_observer_identification": false,
+            "vision_flag": false,
+            "disagreement": false,
+            "created_at": "2025-08-26T13:32:50-10:00"
+          }
+        ],
+        "taxon_concept_mapping_status": "not_executed",
+        "identification_accuracy": "not_measured",
+        "research_grade_is_not_species_certification": true
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "snapshot": {
+        "cache_file": "inat_observation_probe.json",
+        "sha256": "ac69446ceb303cae4397c1add3dedc2773e1ac727d73c2ec00d36b659e5a3d86",
+        "cache_written_at_utc": "2026-12-08T06:50:55.439715+00:00",
+        "redistribution": "not_included; internal research snapshot only"
+      },
+      "notes": [
+        "Only observation.photos are assets of this observation; nested taxon.default_photo must not be assigned to this observation.",
+        "Observation NC and photo BY are distinct scopes. A photo license does not authorize republishing all observation metadata.",
+        "Raw identification counters are preserved separately from the identification array; no vote-derived probability is computed."
+      ]
+    },
+    {
+      "asset_id": "unt:ark67531:metapth1725823",
+      "prior_candidate_id": "C005",
+      "provider": "unt_portal_to_texas_history",
+      "source_page_url": "https://texashistory.unt.edu/ark:/67531/metapth1725823/",
+      "iiif_manifest_url": "https://texashistory.unt.edu/ark:/67531/metapth1725823/manifest/",
+      "license_evidence_url": "https://texashistory.unt.edu/ark:/67531/metapth1725823/citation/",
+      "image_content_sha256": null,
+      "image_bytes_fetched": false,
+      "license": {
+        "raw_code": "by",
+        "raw_uri": "https://texashistory.unt.edu/terms-of-use/",
+        "normalized_uri": null,
+        "version": null,
+        "scope": "media license assertion on item citation; IIIF manifest license target is generic terms",
+        "basis": "Item citation page and IIIF v2 manifest retrieved through web text tools",
+        "attribution_display": "Sherwin John Carlquist; Botanical Research Institute of Texas; The Portal to Texas History",
+        "status": "license_family_compatible_version_unresolved",
+        "version_resolution_status": "Citation page explicitly cautions its linked latest license version may not be the actual grant version",
+        "third_party_processor_compatibility": "not_evaluated",
+        "rights_holder_ownership_independently_verified": false
+      },
+      "label": {
+        "scientific_name_as_provided": "Veratrum",
+        "taxon_rank_as_provided": "genus",
+        "provenance_class": "institutional_photograph_catalog",
+        "photograph_archive_accession": "BRIT-A-AR003-008-02-062",
+        "voucher_specimen_accession": null,
+        "independent_species_determination_record_id": null,
+        "identification_accuracy": "not_measured",
+        "taxon_concept_mapping_status": "not_executed"
+      },
+      "diagnostic_feature_coverage": "not_inspected",
+      "benchmark_admission": "not_yet_evaluated",
+      "notes": [
+        "Photograph archive accession is not a plant voucher accession. Genus label cannot become a species benchmark label.",
+        "Metadata-only text inspection; no local raw IIIF snapshot was saved in this probe."
+      ]
+    }
+  ],
+  "limitations": [
+    "A declared individual-image license is evidence of a reusable grant, not independent proof of ownership.",
+    "No per-photo iNaturalist license version was inferred from a short license code.",
+    "Raw source caches are internal research material; this manifest contains selected provenance facts and links.",
+    "Two CC0 assets were downloaded and visually inspected for ingestion issues. No source taxon label was independently confirmed; neither image is admitted to recognition accuracy evaluation. The other eight assets remain metadata-only."
+  ],
+  "designRevision": "2026-12-08.3",
+  "ingestion_audit": "photo-probe/download-audit.json"
+}

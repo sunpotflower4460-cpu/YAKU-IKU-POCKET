@@ -1,0 +1,190 @@
+{
+  "designRevision": "2026-12-08.3",
+  "repositoryCommit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+  "method": "Read existing plants.ts and reviewed source scopes; no external taxonomic matching executed.",
+  "doesNotRequireExpertGate": true,
+  "records": [
+    {
+      "foodRecordId": "food_seiyou_tanpopo",
+      "catalogCandidates": [
+        {
+          "plantId": "p001",
+          "name": "タンポポ",
+          "nameLatin": "Taraxacum officinale"
+        }
+      ],
+      "linkStatus": "catalog_common_name_broader_than_record",
+      "note": "セイヨウタンポポの記録。全タンポポや野生葉へ軟白栽培葉の味を継承しない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_yomogi",
+      "catalogCandidates": [
+        {
+          "plantId": "p002",
+          "name": "ヨモギ",
+          "nameLatin": "Artemisia princeps"
+        }
+      ],
+      "linkStatus": "catalog_link_candidate",
+      "note": "資料の地域・若葉の範囲を保持。現場比較用の熊本大学資料はArtemisia indica var. maximowiczii、現行p002はArtemisia princepsという表記差がある。同義語か別の分類範囲かを文字列だけで確定せず、field-confusion-cases.jsonのFC03とともに採用分類体系で照合する。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_suberihiyu",
+      "catalogCandidates": [
+        {
+          "plantId": "p026",
+          "name": "スベリヒユ",
+          "nameLatin": "Portulaca oleracea"
+        }
+      ],
+      "linkStatus": "catalog_link_candidate",
+      "note": "観賞用品種への継承なし。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_tsukushi",
+      "catalogCandidates": [
+        {
+          "plantId": "p005",
+          "name": "スギナ",
+          "nameLatin": "Equisetum arvense"
+        },
+        {
+          "plantId": "p009",
+          "name": "ツクシ",
+          "nameLatin": "Equisetum arvense"
+        }
+      ],
+      "linkStatus": "same_catalog_scientific_name_two_life_form_cards",
+      "note": "胞子茎と栄養茎は別part/stage。二つのカードを別種として正答数に数えない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_seri",
+      "catalogCandidates": [
+        {
+          "plantId": "p008",
+          "name": "セリ",
+          "nameLatin": "Oenanthe javanica"
+        }
+      ],
+      "linkStatus": "cultivated_product_scope",
+      "note": "仙台せりの栽培産品条件を保持。根の記録を野生の根へ一般化しない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_nobiru",
+      "catalogCandidates": [
+        {
+          "plantId": "p007",
+          "name": "ノビル",
+          "nameLatin": "Allium macrostemon"
+        }
+      ],
+      "linkStatus": "catalog_link_candidate",
+      "note": "地域料理と研究試料の条件は別。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_dokudami",
+      "catalogCandidates": [
+        {
+          "plantId": "p003",
+          "name": "ドクダミ",
+          "nameLatin": "Houttuynia cordata"
+        }
+      ],
+      "linkStatus": "catalog_link_candidate",
+      "note": "葉と根茎、臭気処理と味の評価を別にする。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_yukinoshita",
+      "catalogCandidates": [],
+      "linkStatus": "catalog_absent",
+      "note": "図鑑外の知識として読める。存在しないplantIdを作らず、追加時に分類体系と照合。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_fuki",
+      "catalogCandidates": [
+        {
+          "plantId": "p011",
+          "name": "フキ",
+          "nameLatin": "Petasites japonicus"
+        }
+      ],
+      "linkStatus": "part_stage_required",
+      "note": "葉柄と花穂を別の食用文脈として保持。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_ashitaba",
+      "catalogCandidates": [
+        {
+          "plantId": "h039",
+          "name": "アシタバ",
+          "nameLatin": "Angelica keiskei"
+        }
+      ],
+      "linkStatus": "catalog_link_candidate",
+      "note": "既存h039を使う。新しい野草IDを重複作成しない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_itadori",
+      "catalogCandidates": [
+        {
+          "plantId": "p019",
+          "name": "イタドリ",
+          "nameLatin": "Reynoutria japonica"
+        }
+      ],
+      "linkStatus": "source_name_and_catalog_literal_match",
+      "note": "R. japonicaの表記が対応。外部分類体系のID確定は別。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_karasunoendou",
+      "catalogCandidates": [
+        {
+          "plantId": "p029",
+          "name": "カラスノエンドウ",
+          "nameLatin": "Vicia sativa"
+        }
+      ],
+      "linkStatus": "source_subspecies_narrower_than_catalog",
+      "note": "資料V. sativa subsp. nigra、catalog V. sativa。related_scopeカードで読めるが親種の全域へ食用属性を複写しない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    },
+    {
+      "foodRecordId": "food_warabi",
+      "catalogCandidates": [
+        {
+          "plantId": "p012",
+          "name": "ワラビ",
+          "nameLatin": "Pteridium aquilinum"
+        }
+      ],
+      "linkStatus": "regional_taxon_scope",
+      "note": "日本の料理記録を世界のP. aquilinum複合群へ展開しない。",
+      "automaticSameTaxonApproval": false,
+      "externalTaxonId": null
+    }
+  ],
+  "semanticRule": "Link for reading can be offered with record scope. Applying an edible claim to another taxon/part/stage requires an explicit supported mapping; matching display text alone is insufficient."
+}

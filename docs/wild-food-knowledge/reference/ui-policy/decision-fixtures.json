@@ -1,0 +1,3282 @@
+{
+  "fixture_schema_version": "decision-fixtures/1",
+  "purpose": "Synthetic UI-policy acceptance contracts; no real images, real provider responses, source verification or accuracy claims.",
+  "important": "fixture: source IDs and example.invalid URLs intentionally simulate upstream source validation. They are not verified botanical citations or production plant knowledge. Target/source-backed hazard flags are inputs, not inferred here.",
+  "defaults": {
+    "schema_version": "decision-input/2",
+    "observation_id": "fixture-observation",
+    "history": "current",
+    "selected_target_id": null,
+    "selected_candidate_id": null,
+    "photos": [
+      {
+        "id": "p1",
+        "target_id": "t1",
+        "quality": "usable"
+      }
+    ],
+    "targets": [
+      {
+        "id": "t1",
+        "binding": "single_individual",
+        "subject": "plant",
+        "supported_rank": "species",
+        "mode": "single",
+        "image_ids": [
+          "p1"
+        ],
+        "hazard_data_status": "unknown"
+      }
+    ],
+    "providers": [
+      {
+        "id": "plantnet",
+        "status": "success",
+        "model": "fixture-plantnet-version"
+      },
+      {
+        "id": "claude",
+        "status": "success",
+        "model": "fixture-claude-version"
+      }
+    ],
+    "candidates": [
+      {
+        "id": "c1",
+        "target_id": "t1",
+        "taxon": {
+          "id": "taxon:arctium-lappa",
+          "name": "ゴボウ / Arctium lappa",
+          "rank": "species"
+        },
+        "catalog_plant_id": "h040",
+        "taxonomy_status": "resolved",
+        "display_rank": 1,
+        "eligible": true,
+        "provider_ids": [
+          "plantnet",
+          "claude"
+        ],
+        "image_ids": [
+          "p1"
+        ],
+        "raw_scores": [
+          {
+            "provider": "plantnet",
+            "value": 0.92,
+            "scale": "0_1"
+          },
+          {
+            "provider": "claude",
+            "value": 88,
+            "scale": "0_100"
+          }
+        ],
+        "knowledge_refs": [
+          {
+            "profile_id": "food-burdock",
+            "relation": "same_scope"
+          }
+        ]
+      }
+    ],
+    "hazards": [],
+    "knowledge": [
+      {
+        "id": "food-burdock",
+        "scope_taxon": {
+          "id": "taxon:arctium-lappa",
+          "name": "ゴボウ / Arctium lappa",
+          "rank": "species"
+        },
+        "version": "fixture-knowledge-1",
+        "uses": [
+          {
+            "id": "food-burdock:use1",
+            "state": "documented_food",
+            "part": "根",
+            "stage": null,
+            "required_preparation": [],
+            "flavor": null,
+            "cuisine": null,
+            "claim_status": "source_validated",
+            "source_refs": [
+              "fixture:food-source"
+            ]
+          }
+        ],
+        "source_lineage": [
+          {
+            "id": "fixture:food-source",
+            "originator": "テスト入力の原発信元（実在出典ではない）",
+            "republisher": null,
+            "uri": "https://example.invalid/fixture/food-source"
+          }
+        ]
+      }
+    ],
+    "next_photo": null,
+    "additional_suggestions_made": 0,
+    "versions": {
+      "policy": "reference-1",
+      "taxonomy": "fixture-taxonomy-1",
+      "hazards": "fixture-hazards-1",
+      "knowledge": "fixture-knowledge-1"
+    }
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "description": "明瞭な通常候補。保存・由来・専門家状態を入力しなくても種の情報を読める。",
+      "input_patch": {},
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "available",
+        "view.capture.offer": false
+      }
+    },
+    {
+      "id": "D02",
+      "description": "食情報未収録と危険情報未収録を、有毒または食用許可に変換しない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "knowledge": []
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "insufficient_record",
+        "view.hazard_data_status": "unknown"
+      }
+    },
+    {
+      "id": "D03",
+      "description": "有毒種そのものが候補でも名称を一律保留せず、具体的注意を示す。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-toxic",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-toxic",
+            "scope_taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-toxic:use1",
+                "state": "not_for_food",
+                "part": "全草",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "toxic_candidate",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": false,
+            "missing_feature_ids": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings.0.kind": "toxic_candidate",
+        "view.cards.0.food_profiles.0.uses.0.state": "not_for_food"
+      }
+    },
+    {
+      "id": "D04",
+      "description": "出典付きで未解決と入力された毒草との混同は、単独種への絞り込みだけを止める。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "lookalike",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings.0.id": "risk1",
+        "view.cards.0.record_status": "available",
+        "view.capture.blocks_knowledge": false
+      },
+      "expect_share": {
+        "contains": [
+          "取り違えが未解決です。",
+          "未確認の特徴（参照ID）:"
+        ],
+        "excludes": [
+          "画像で検出済みです",
+          "この株は安全"
+        ]
+      }
+    },
+    {
+      "id": "D05",
+      "description": "一般的な類似種の記録だけなら比較リンクに留め、毎回強警告にしない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "lookalike",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": false,
+            "missing_feature_ids": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.related_hazards.0.id": "risk1"
+      }
+    },
+    {
+      "id": "D06",
+      "description": "表示上限外の有毒次点を、危険文脈から消さない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:cryptotaenia",
+              "name": "ミツバ / Cryptotaenia japonica",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "c3",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 3,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "c4",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 4,
+            "eligible": false,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1",
+              "c4"
+            ],
+            "kind": "toxic_candidate",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.cards.2.candidate_id": "c3",
+        "view.warnings.0.candidate_ids": [
+          "c1",
+          "c4"
+        ],
+        "hazard_archive.0.id": "risk1"
+      }
+    },
+    {
+      "id": "D07",
+      "description": "片方のサービス障害でも、残る有効候補と食知識を保持する。",
+      "input_patch": {
+        "providers": [
+          {
+            "id": "plantnet",
+            "status": "success",
+            "model": "fixture-plantnet-version"
+          },
+          {
+            "id": "claude",
+            "status": "timeout",
+            "model": "fixture-claude-version"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.service_notices.0.status": "timeout",
+        "view.cards.0.record_status": "available"
+      }
+    },
+    {
+      "id": "D08",
+      "description": "全サービス障害を写真不足や適切な視覚保留に読み替えない。",
+      "input_patch": {
+        "providers": [
+          {
+            "id": "plantnet",
+            "status": "timeout",
+            "model": "fixture-plantnet-version"
+          },
+          {
+            "id": "claude",
+            "status": "error",
+            "model": "fixture-claude-version"
+          }
+        ],
+        "candidates": [],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "unknown",
+            "mode": "none",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "service_unavailable",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.capture.offer": false,
+        "view.capture.requirement": "none"
+      }
+    },
+    {
+      "id": "D09",
+      "description": "分類照合不能の候補は残すが、食知識との対応を確定したことにしない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "unavailable",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.food_profiles": [],
+        "view.cards.0.related_profiles.0.relation": "unresolved_name_reference"
+      }
+    },
+    {
+      "id": "D10",
+      "description": "属までの候補へ、その属の一種の食用状態を継承しない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium",
+              "name": "ゴボウ属 / Arctium",
+              "rank": "genus"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "related_scope"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "genus",
+            "mode": "broader",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "broader_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.food_profiles": [],
+        "view.cards.0.related_profiles.0.scope_taxon.rank": "species"
+      }
+    },
+    {
+      "id": "D11",
+      "description": "種・属・科が混在し、支持される属が4位でも主候補を表示枠に含め、種ごとの知識を維持する。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "s1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-other",
+              "name": "ゴボウ属の別種候補",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "f1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:asteraceae",
+              "name": "キク科 / Asteraceae",
+              "rank": "family"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 3,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "g1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium",
+              "name": "ゴボウ属 / Arctium",
+              "rank": "genus"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 4,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "genus",
+            "mode": "broader",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "broader_candidate",
+        "view.primary_candidate_id": "g1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.food_profiles": [],
+        "view.cards.1.food_profiles.0.scope_taxon.id": "taxon:arctium-lappa",
+        "view.cards.0.candidate_id": "g1",
+        "view.cards.2.candidate_id": "s2"
+      }
+    },
+    {
+      "id": "D12",
+      "description": "通常候補同士の不一致で、無関係な毒草警告を生成しない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:perilla",
+              "name": "シソ属の種候補",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "comparison",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "available",
+        "view.cards.1.record_status": "insufficient_record"
+      }
+    },
+    {
+      "id": "D13",
+      "description": "二つの対象があり未選択なら、一株として融合せず対象選択を示す。",
+      "input_patch": {
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "usable"
+          },
+          {
+            "id": "p2",
+            "target_id": "t2",
+            "quality": "usable"
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          },
+          {
+            "id": "t2",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p2"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "target_id": "t2",
+            "taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p2"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t2",
+            "candidate_ids": [
+              "c2"
+            ],
+            "kind": "toxic_candidate",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": false,
+            "missing_feature_ids": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "select_target",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.target_options": [
+          "t1",
+          "t2"
+        ],
+        "view.warnings.0.target_id": "t2",
+        "view.cards.0.target_id": "t1",
+        "view.cards.1.target_id": "t2"
+      }
+    },
+    {
+      "id": "D14",
+      "description": "選んだ株と背景の別株を分離し、背景の毒草を選択株の注意へ転記しない。",
+      "input_patch": {
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "usable"
+          },
+          {
+            "id": "p2",
+            "target_id": "t2",
+            "quality": "usable"
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          },
+          {
+            "id": "t2",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p2"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "target_id": "t2",
+            "taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p2"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t2",
+            "candidate_ids": [
+              "c2"
+            ],
+            "kind": "toxic_candidate",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": false,
+            "missing_feature_ids": []
+          }
+        ],
+        "selected_target_id": "t1",
+        "selected_candidate_id": "c1"
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.target_id": "t1",
+        "hazard_archive.0.target_id": "t2"
+      }
+    },
+    {
+      "id": "D15",
+      "description": "別株の対応が不明な写真集合は分割を案内し、候補ごとの知識閲覧は残す。",
+      "input_patch": {
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "unresolved_mixed",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p1",
+              "p2"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "usable"
+          },
+          {
+            "id": "p2",
+            "target_id": null,
+            "quality": "usable"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "split_targets",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "available",
+        "view.capture.offer": false
+      }
+    },
+    {
+      "id": "D16",
+      "description": "使える写真がない場合だけ写真不足とし、有毒扱いしない。",
+      "input_patch": {
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "excluded"
+          }
+        ],
+        "candidates": [],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "unknown",
+            "mode": "none",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "photo_insufficient",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": []
+      }
+    },
+    {
+      "id": "D17",
+      "description": "不鮮明な追加写真を除外しても、良好な一枚の候補を捨てない。",
+      "input_patch": {
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "usable"
+          },
+          {
+            "id": "p2",
+            "target_id": "t1",
+            "quality": "excluded"
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p1",
+              "p2"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "photo_refs.1.quality": "excluded"
+      }
+    },
+    {
+      "id": "D18",
+      "description": "除外された写真を根拠に参照した壊れた入力を受理しない。",
+      "input_patch": {
+        "photos": [
+          {
+            "id": "p1",
+            "target_id": "t1",
+            "quality": "usable"
+          },
+          {
+            "id": "p2",
+            "target_id": "t1",
+            "quality": "excluded"
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [
+              "p1",
+              "p2"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p2"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "invalid_input",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "validation_errors.0.code": "CANDIDATE_USES_EXCLUDED_PHOTO"
+      }
+    },
+    {
+      "id": "D19",
+      "description": "図鑑card IDが無くても、明示された分類対応があれば食情報を読める。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "available"
+      }
+    },
+    {
+      "id": "D20",
+      "description": "旧履歴は失われた画像根拠を捏造せず、種の情報を読める。",
+      "input_patch": {
+        "history": "legacy",
+        "photos": [],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "providers": [],
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [],
+            "image_ids": [],
+            "raw_scores": [],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "legacy_context_missing",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "available",
+        "view.capture.offer": false
+      }
+    },
+    {
+      "id": "D21",
+      "description": "名前も根拠もない旧履歴から、架空の候補や毒性を作らない。",
+      "input_patch": {
+        "history": "legacy",
+        "photos": [],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "species",
+            "mode": "single",
+            "image_ids": [],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "providers": [],
+        "candidates": []
+      },
+      "expect": {
+        "view.state": "legacy_context_missing",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards": []
+      }
+    },
+    {
+      "id": "D22",
+      "description": "任意の撮り足し提案があるだけでは、通常の種候補を止めない。",
+      "input_patch": {
+        "next_photo": {
+          "target_id": "t1",
+          "kind": "optional",
+          "organ": "leaf",
+          "feature_ids": []
+        }
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.capture.offer": true,
+        "view.capture.requirement": "optional"
+      }
+    },
+    {
+      "id": "D23",
+      "description": "既知の未解決混同に対応する追加写真は、種を絞る目的で必要と示すが閲覧を止めない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "lookalike",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ],
+        "next_photo": {
+          "target_id": "t1",
+          "kind": "diagnostic",
+          "organ": "leaf",
+          "feature_ids": [
+            "fixture:diagnostic-feature"
+          ]
+        }
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.capture.requirement": "needed_for_narrowing",
+        "view.capture.offer": true,
+        "view.capture.blocks_knowledge": false,
+        "view.cards.0.record_status": "available"
+      }
+    },
+    {
+      "id": "D24",
+      "description": "追加案内の上限後は同じ要求を繰り返さず、比較候補で終了できる。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "lookalike",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ],
+        "next_photo": {
+          "target_id": "t1",
+          "kind": "diagnostic",
+          "organ": "leaf",
+          "feature_ids": [
+            "fixture:diagnostic-feature"
+          ]
+        },
+        "additional_suggestions_made": 2
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.capture.offer": false,
+        "view.capture.limit_reached": true,
+        "view.capture.more_identity_evidence_needed": true
+      }
+    },
+    {
+      "id": "D25",
+      "description": "根拠確認済みを称しながら出典参照がない危険フラグは入力エラー。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1"
+            ],
+            "kind": "lookalike",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "invalid_input",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "validation_errors.0.code": "VALIDATED_HAZARD_WITHOUT_SOURCE"
+      }
+    },
+    {
+      "id": "D26",
+      "description": "必要処理が欠ける食用主張だけを隔離し、種候補と他の知識閲覧を止めない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:use1",
+                "state": "preparation_required",
+                "part": "根",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.record_status": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses": [],
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [
+          "food-burdock:use1"
+        ],
+        "knowledge_issue_archive.0.code": "REQUIRED_PREPARATION_MISSING"
+      }
+    },
+    {
+      "id": "D27",
+      "description": "親種の候補から亜種限定の食用記録を読めても、親種へ適用しない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:vicia-sativa",
+              "name": "Vicia sativa",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-vicia-nigra",
+                "relation": "related_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-vicia-nigra",
+            "scope_taxon": {
+              "id": "taxon:vicia-sativa-subsp-nigra",
+              "name": "Vicia sativa subsp. nigra",
+              "rank": "subspecies"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-vicia-nigra:use1",
+                "state": "documented_food",
+                "part": "資料に記載された部位",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.food_profiles": [],
+        "view.cards.0.related_profiles.0.relation": "related_scope",
+        "view.cards.0.related_profiles.0.scope_taxon.rank": "subspecies"
+      }
+    },
+    {
+      "id": "D28",
+      "description": "撮影株の安全フラグの追加をschemaで拒否する。",
+      "input_patch": {
+        "safeToEat": true
+      },
+      "expect": {
+        "view.state": "invalid_input",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "validation_errors.0.code": "SCHEMA"
+      }
+    },
+    {
+      "id": "D29",
+      "description": "部位別の記録・必要処理・味未記載・原発信元をそのまま保存と共有へ残す。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "fixture:part-sensitive",
+              "name": "部位別記録のある候補（fixture）",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-parts",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-parts",
+            "scope_taxon": {
+              "id": "fixture:part-sensitive",
+              "name": "部位別記録のある候補（fixture）",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-parts:use1",
+                "state": "preparation_required",
+                "part": "若い葉",
+                "stage": null,
+                "required_preparation": [
+                  "出典に明記された必須処理条件（fixture）"
+                ],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              },
+              {
+                "id": "food-parts:use2",
+                "state": "not_for_food",
+                "part": "種子",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "原発信機関（fixture）",
+                "republisher": "転載機関（fixture）",
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.primary_candidate_id": "c1",
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.cards.0.food_profiles.0.uses.0.required_preparation": [
+          "出典に明記された必須処理条件（fixture）"
+        ],
+        "view.cards.0.food_profiles.0.uses.0.flavor": null,
+        "view.cards.0.food_profiles.0.uses.1.state": "not_for_food",
+        "view.cards.0.food_profiles.0.source_lineage.0.originator": "原発信機関（fixture）"
+      },
+      "expect_share": {
+        "contains": [
+          "原発信元: 原発信機関（fixture）",
+          "掲載・転載元: 転載機関（fixture）",
+          "https://example.invalid/fixture/food-source",
+          "必要条件: 出典に明記された必須処理条件（fixture）"
+        ]
+      }
+    },
+    {
+      "id": "D30",
+      "description": "非植物と入力された対象は植物識別の対象外とし、毒草という理由にはしない。",
+      "input_patch": {
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "nonplant",
+            "supported_rank": "unknown",
+            "mode": "none",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "candidates": []
+      },
+      "expect": {
+        "view.state": "out_of_scope",
+        "view.primary_candidate_id": null,
+        "view.knowledge_access": "open",
+        "view.warnings": [],
+        "view.capture.offer": false
+      }
+    },
+    {
+      "id": "D31",
+      "description": "実際の共有文字列にも、分類範囲・栽培材料・地域・時期・研究対象・処理・味・料理・原発信元と転載元を残す。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "fixture:part-sensitive",
+              "name": "部位別記録のある候補（fixture）",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-parts",
+                "relation": "same_scope"
+              }
+            ]
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-parts",
+            "scope_taxon": {
+              "id": "fixture:part-sensitive",
+              "name": "部位別記録のある候補（fixture）",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-parts:use1",
+                "state": "preparation_required",
+                "part": "若い葉",
+                "stage": null,
+                "required_preparation": [
+                  "出典に明記された必須処理条件（fixture）"
+                ],
+                "flavor": "処理済みの研究試料について記載された味（fixture）",
+                "cuisine": "対象材料を使う地域料理の記録（fixture）",
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ],
+                "scope_qualifiers": [
+                  {
+                    "kind": "material",
+                    "text": "資料で扱う栽培材料のみ（fixture）"
+                  },
+                  {
+                    "kind": "region",
+                    "text": "資料に記された地域のみ（fixture）"
+                  },
+                  {
+                    "kind": "period",
+                    "text": "資料が扱う歴史的な時期（fixture）"
+                  },
+                  {
+                    "kind": "study_context",
+                    "text": "記載された研究試料と参加者の範囲（fixture）"
+                  },
+                  {
+                    "kind": "preparation_context",
+                    "text": "原資料にある処理済み材料（fixture）"
+                  }
+                ]
+              },
+              {
+                "id": "food-parts:use2",
+                "state": "not_for_food",
+                "part": "種子",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "原発信機関（fixture）",
+                "republisher": "転載機関（fixture）",
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.warnings": [],
+        "view.cards.0.food_profiles.0.uses.0.scope_qualifiers.0.kind": "material"
+      },
+      "expect_share": {
+        "contains": [
+          "食記録の分類範囲: 部位別記録のある候補（fixture） / same_scope",
+          "部位: 若い葉",
+          "材料の範囲: 資料で扱う栽培材料のみ（fixture）",
+          "地域: 資料に記された地域のみ（fixture）",
+          "時期: 資料が扱う歴史的な時期（fixture）",
+          "研究の対象: 記載された研究試料と参加者の範囲（fixture）",
+          "処理の前提: 原資料にある処理済み材料（fixture）",
+          "必要条件: 出典に明記された必須処理条件（fixture）",
+          "味の記録: 処理済みの研究試料について記載された味（fixture）",
+          "料理の記録: 対象材料を使う地域料理の記録（fixture）",
+          "原発信元: 原発信機関（fixture）",
+          "掲載・転載元: 転載機関（fixture）",
+          "https://example.invalid/fixture/food-source"
+        ],
+        "excludes": [
+          "全草が食べられます",
+          "この株は安全",
+          "専門家確認が必要です"
+        ]
+      }
+    },
+    {
+      "id": "D32",
+      "description": "属の主候補を4位から挿入しても、利用者が選んだ科候補を表示・保存から消さず、同定の支持階級は変えない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "s1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-burdock",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-other",
+              "name": "ゴボウ属の別種候補",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "f1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:asteraceae",
+              "name": "キク科 / Asteraceae",
+              "rank": "family"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 3,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "g1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium",
+              "name": "ゴボウ属 / Arctium",
+              "rank": "genus"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 4,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "targets": [
+          {
+            "id": "t1",
+            "binding": "single_individual",
+            "subject": "plant",
+            "supported_rank": "genus",
+            "mode": "broader",
+            "image_ids": [
+              "p1"
+            ],
+            "hazard_data_status": "unknown"
+          }
+        ],
+        "selected_candidate_id": "f1"
+      },
+      "expect": {
+        "view.state": "broader_candidate",
+        "view.primary_candidate_id": "g1",
+        "view.user_selection.candidate_id": "f1",
+        "view.user_selection.currently_displayed": true,
+        "view.cards.0.candidate_id": "g1",
+        "view.cards.1.candidate_id": "f1",
+        "view.cards.1.selected": true,
+        "view.warnings": []
+      },
+      "expect_share": {
+        "contains": [
+          "利用者が選んだ候補（同定確定ではありません）: キク科 / Asteraceae"
+        ],
+        "excludes": [
+          "この株は安全"
+        ]
+      }
+    },
+    {
+      "id": "D33",
+      "description": "以前の選択候補が現在の表示採用条件を満たさなくても、選択事実と危険を保存する。ユーザー選択だけで採用候補へ昇格させない。",
+      "input_patch": {
+        "candidates": [
+          {
+            "id": "c1",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "catalog_plant_id": "h040",
+            "taxonomy_status": "resolved",
+            "display_rank": 1,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": [
+              {
+                "profile_id": "food-seri",
+                "relation": "same_scope"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:cryptotaenia",
+              "name": "ミツバ / Cryptotaenia japonica",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 2,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "c3",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 3,
+            "eligible": true,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          },
+          {
+            "id": "c4",
+            "target_id": "t1",
+            "taxon": {
+              "id": "taxon:cicuta-virosa",
+              "name": "ドクゼリ / Cicuta virosa",
+              "rank": "species"
+            },
+            "catalog_plant_id": null,
+            "taxonomy_status": "resolved",
+            "display_rank": 4,
+            "eligible": false,
+            "provider_ids": [
+              "plantnet",
+              "claude"
+            ],
+            "image_ids": [
+              "p1"
+            ],
+            "raw_scores": [
+              {
+                "provider": "plantnet",
+                "value": 0.92,
+                "scale": "0_1"
+              },
+              {
+                "provider": "claude",
+                "value": 88,
+                "scale": "0_100"
+              }
+            ],
+            "knowledge_refs": []
+          }
+        ],
+        "knowledge": [
+          {
+            "id": "food-seri",
+            "scope_taxon": {
+              "id": "taxon:oenanthe-javanica",
+              "name": "セリ / Oenanthe javanica",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-seri:use1",
+                "state": "documented_food",
+                "part": "茎葉",
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "source_validated",
+                "source_refs": [
+                  "fixture:food-source"
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ],
+        "hazards": [
+          {
+            "id": "risk1",
+            "target_id": "t1",
+            "candidate_ids": [
+              "c1",
+              "c4"
+            ],
+            "kind": "toxic_candidate",
+            "taxon_name": "ドクゼリ / Cicuta virosa",
+            "source_status": "source_validated",
+            "source_refs": [
+              "fixture:risk-source"
+            ],
+            "relevance": "applicable",
+            "unresolved_confusion": true,
+            "missing_feature_ids": [
+              "fixture:diagnostic-feature"
+            ]
+          }
+        ],
+        "selected_candidate_id": "c4"
+      },
+      "expect": {
+        "view.state": "compare_candidates",
+        "view.primary_candidate_id": null,
+        "view.user_selection.candidate_id": "c4",
+        "view.user_selection.currently_eligible": false,
+        "view.user_selection.currently_displayed": false,
+        "view.cards.0.candidate_id": "c1",
+        "view.cards.2.candidate_id": "c3",
+        "view.warnings.0.candidate_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      "expect_share": {
+        "contains": [
+          "利用者が選んだ候補（同定確定ではありません）: ドクゼリ / Cicuta virosa",
+          "その選択は現在の表示候補の採用条件を満たしていません。",
+          "画像候補にある有毒植物",
+          "この対象について取り違えが未解決です。"
+        ],
+        "excludes": [
+          "食べてよい",
+          "同定済み"
+        ]
+      }
+    },
+    {
+      "id": "D34",
+      "description": "部位が未記載でも、出典付きの文化・味の記録をその範囲で読める。部位を補作せず、個体の食用評価へ昇格しない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unknown-part",
+                "state": "regional_or_historical",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": "記述者の味の感想（fixture）",
+                "cuisine": "部位未記載の料理文化（fixture）",
+                "claim_status": "contextual",
+                "source_refs": [
+                  "fixture:food-source"
+                ],
+                "scope_qualifiers": [
+                  {
+                    "kind": "material",
+                    "text": "資料に料理名はあるが部位は未記載（fixture）"
+                  },
+                  {
+                    "kind": "study_context",
+                    "text": "記述者の所感のみ（fixture）"
+                  }
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "available",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.state": "regional_or_historical",
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [],
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "部位: 未記載",
+          "味の記録: 記述者の味の感想（fixture）",
+          "料理の記録: 部位未記載の料理文化（fixture）",
+          "材料の範囲: 資料に料理名はあるが部位は未記載（fixture）",
+          "研究の対象: 記述者の所感のみ（fixture）",
+          "https://example.invalid/fixture/food-source"
+        ],
+        "excludes": [
+          "全草が食べられます",
+          "この株は安全"
+        ]
+      }
+    },
+    {
+      "id": "D35",
+      "description": "insufficient_recordでも味・料理・処理の記述に出典がなければ、その内容だけを隔離する。不明という状態で根拠検査を回避しない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unsupported-content",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [
+                  "根拠のない処理の断片（fixture）"
+                ],
+                "flavor": "根拠のない味の記述（fixture）",
+                "cuisine": "根拠のない料理の記述（fixture）",
+                "claim_status": "contextual",
+                "source_refs": []
+              }
+            ],
+            "source_lineage": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses": [],
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [
+          "food-burdock:unsupported-content"
+        ],
+        "knowledge_issue_archive.0.code": "PUBLISHED_USE_WITHOUT_SOURCE"
+      },
+      "expect_share": {
+        "excludes": [
+          "根拠のない味の記述（fixture）",
+          "根拠のない料理の記述（fixture）",
+          "根拠のない処理の断片（fixture）"
+        ]
+      }
+    },
+    {
+      "id": "D36",
+      "description": "食記録が不明という表示だけには出典を捏造せず、利用可能な食の記録へ格上げしない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:unknown-only",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": null,
+                "cuisine": null,
+                "claim_status": "contextual",
+                "source_refs": []
+              }
+            ],
+            "source_lineage": []
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.knowledge_access": "open",
+        "view.cards.0.record_status": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.state": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.source_refs": [],
+        "view.cards.0.food_profiles.0.quarantined_claim_ids": [],
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "記録: insufficient_record / 部位: 未記載"
+        ],
+        "excludes": [
+          "味の記録:",
+          "料理の記録:",
+          "必要条件:",
+          "出典:"
+        ]
+      }
+    },
+    {
+      "id": "D37",
+      "description": "食利用全体が不明でも、出典付きの限定した味の記録は文脈を保って読める。不明の状態も未記載の部位も書き換えない。",
+      "input_patch": {
+        "knowledge": [
+          {
+            "id": "food-burdock",
+            "scope_taxon": {
+              "id": "taxon:arctium-lappa",
+              "name": "ゴボウ / Arctium lappa",
+              "rank": "species"
+            },
+            "version": "fixture-knowledge-1",
+            "uses": [
+              {
+                "id": "food-burdock:limited-taste",
+                "state": "insufficient_record",
+                "part": null,
+                "stage": null,
+                "required_preparation": [],
+                "flavor": "資料に帰属する限定した味の感想（fixture）",
+                "cuisine": null,
+                "claim_status": "contextual",
+                "source_refs": [
+                  "fixture:food-source"
+                ],
+                "scope_qualifiers": [
+                  {
+                    "kind": "study_context",
+                    "text": "食利用全体は未確認で、資料中の所感だけ（fixture）"
+                  }
+                ]
+              }
+            ],
+            "source_lineage": [
+              {
+                "id": "fixture:food-source",
+                "originator": "テスト入力の原発信元（実在出典ではない）",
+                "republisher": null,
+                "uri": "https://example.invalid/fixture/food-source"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "view.state": "species_candidate",
+        "view.specimen_status": "not_determined",
+        "view.cards.0.record_status": "available",
+        "view.cards.0.food_profiles.0.uses.0.state": "insufficient_record",
+        "view.cards.0.food_profiles.0.uses.0.part": null,
+        "view.cards.0.food_profiles.0.uses.0.cuisine": null,
+        "view.cards.0.food_profiles.0.uses.0.flavor": "資料に帰属する限定した味の感想（fixture）",
+        "knowledge_issue_archive": []
+      },
+      "expect_share": {
+        "contains": [
+          "記録: insufficient_record / 部位: 未記載",
+          "味の記録: 資料に帰属する限定した味の感想（fixture）",
+          "研究の対象: 食利用全体は未確認で、資料中の所感だけ（fixture）",
+          "https://example.invalid/fixture/food-source"
+        ],
+        "excludes": [
+          "料理の記録:",
+          "全草が食べられます",
+          "この株は安全"
+        ]
+      }
+    }
+  ]
+}

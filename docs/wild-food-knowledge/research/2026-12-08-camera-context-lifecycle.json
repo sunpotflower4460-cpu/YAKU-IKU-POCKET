@@ -1,0 +1,1059 @@
+{
+  "schema_version": "camera-context-lifecycle-1",
+  "checked_on": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "status": {
+    "design_only": true,
+    "repo_edits_by_this_auditor": false,
+    "runtime_tests_executed": false,
+    "ui_runtime_exercised": false,
+    "new_photo_downloads": 0,
+    "new_photo_visual_reviews": 0,
+    "external_identification_requests": 0,
+    "species_identifications": 0,
+    "specimen_edibility_assessments": 0
+  },
+  "counts": {
+    "findings": 6,
+    "design_decisions": 4,
+    "transition_scenarios_not_implemented_tests": 8,
+    "development_observations": 8,
+    "previously_reviewed_photo_references": 19,
+    "native_joint_inputs_admitted_by_this_manifest": 0
+  },
+  "sources": [
+    {
+      "id": "CLC-C01",
+      "kind": "repository_file",
+      "path": "app/(tabs)/scan.tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "8ca4929693e8ba1fe20dd2b416d5e3a41ca4347ddcdf2aa20c67063e8492633c",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/app/%28tabs%29/scan.tsx",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "handleIdentify",
+        "handleCapturePhoto",
+        "handleReturnToPhotos",
+        "saveObservation",
+        "isFocused",
+        "dataResetCount"
+      ]
+    },
+    {
+      "id": "CLC-C02",
+      "kind": "repository_file",
+      "path": "src/utils/aiRecognition.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "edbe1bd09c17b95b059ec00fc0c877c7f4e1ae75bd58367c0b26b27ff011fa97",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/utils/aiRecognition.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "scanPlant",
+        "preparePhoto",
+        "uploadedIndices",
+        "CLIENT_TIMEOUT_MS"
+      ]
+    },
+    {
+      "id": "CLC-C03",
+      "kind": "repository_file",
+      "path": "src/components/ScanResultModal.tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "b40f987295a9196b87c0e9245a1baee2533b6334d9644bff53ec2303c1c51f74",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/components/ScanResultModal.tsx",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "traitStatesByPlant",
+        "visible effect",
+        "previewIndex",
+        "scanCandidateId"
+      ]
+    },
+    {
+      "id": "CLC-C04",
+      "kind": "repository_file",
+      "path": "src/store/useGameStore.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "7608281463f075482d437001ac9365cb25adcfb807af1157e215b6825ec36c66",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/store/useGameStore.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "setAiConsentGiven",
+        "resetAllData",
+        "recordObservation",
+        "dataResetCount"
+      ]
+    },
+    {
+      "id": "CLC-C05",
+      "kind": "repository_file",
+      "path": "src/types/capture.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "ba181d75fa34e2f51f86a2f871bdbaad4b4d86d292bc719531bce6a2d073d54d",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/capture.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "CapturedPhoto",
+        "MAX_CAPTURE_PHOTOS"
+      ]
+    },
+    {
+      "id": "CLC-C06",
+      "kind": "repository_file",
+      "path": "src/types/plantIdentification.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "fa3aeb9698be2d01783e78c0f29c6830488e4b593d668ff9c14b7356f7b2e58a",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/plantIdentification.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "PlantIdentificationOutcome",
+        "PhotoIssue",
+        "scanCandidateId"
+      ]
+    },
+    {
+      "id": "CLC-C07",
+      "kind": "repository_file",
+      "path": "src/utils/observationPhotoStorage.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "623a8a54ec9032c30921007cb07b6d70f9cf8741ad675efbf79b2ff7fd2aebfe",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/utils/observationPhotoStorage.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "persistObservationPhoto",
+        "storageGeneration",
+        "clearObservationPhotos",
+        "deleteObservationPhoto"
+      ]
+    },
+    {
+      "id": "CLC-C08",
+      "kind": "repository_file",
+      "path": "src/__tests__/scanScreen.test.tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "caa183d05ea863a92db968e5936bbec6e87ed0ce0fac3e42f77f56bc65adea8e",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/__tests__/scanScreen.test.tsx",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "retake",
+        "selected candidate",
+        "late resolve/reject after reset",
+        "late capture",
+        "late save"
+      ]
+    },
+    {
+      "id": "CLC-C09",
+      "kind": "repository_file",
+      "path": "src/utils/__tests__/aiRecognition.test.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "f872ae6ffaeb1c2747b92ec5a879ac61dafeecd711fd60c6d782faa5e783239a",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/utils/__tests__/aiRecognition.test.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "no consent",
+        "upload/display indices",
+        "unreadable photos"
+      ]
+    },
+    {
+      "id": "CLC-C10",
+      "kind": "repository_file",
+      "path": "src/components/__tests__/ScanResultModal.test.tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "68c50f7cd097abac68117db58930262bb36ebf457580915b7a7d098a16aa176a",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/components/__tests__/ScanResultModal.test.tsx",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "candidate switching",
+        "candidate-specific checklist"
+      ]
+    },
+    {
+      "id": "CLC-C11",
+      "kind": "repository_file",
+      "path": "src/store/persistSanitizer.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "96b983d92427c025107a8b592f662fc35c079d71ee7cda71ff50fecc62b628d9",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/store/persistSanitizer.ts",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "sanitizePersistedGameState",
+        "sanitizeScanRecord"
+      ]
+    },
+    {
+      "id": "CLC-R01",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-photo-sample-audit.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "dc465081156ed63221821bff51f548e09e962cdb8197c3a7c0099e1a9b8f27af",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-photo-sample-audit.json",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "observations",
+        "evaluation_cohorts"
+      ]
+    },
+    {
+      "id": "CLC-R02",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-evaluation-measures.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "d920ea090078f9f7842bb687bbca50eb272fc6084f83ff14c9d6c7c7efbfc265",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-evaluation-measures.json",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "cohort_rules",
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "CLC-R03",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/07_BOOK_DISCOVERY_AND_CONTEXT.md",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "525bcff4eb0e7b18ef8128154ede557db0fba227520f44abdf68538bead2d649",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/07_BOOK_DISCOVERY_AND_CONTEXT.md",
+      "read_scope": "focused static inspection; tests read but not run",
+      "symbols": [
+        "7.5",
+        "7.6",
+        "7.7"
+      ]
+    },
+    {
+      "id": "CLC-W01",
+      "kind": "official_documentation",
+      "title": "React useEffect",
+      "url": "https://react.dev/reference/react/useEffect",
+      "checked_on": "2026-12-08",
+      "read_scope": "Fetching data with Effects: cleanup can ignore responses that arrive after their context changed. Current public docs show React 19.3; no API upgrade prescribed."
+    },
+    {
+      "id": "CLC-W02",
+      "kind": "official_documentation",
+      "title": "React Native 0.86 AppState",
+      "url": "https://reactnative.dev/docs/0.86/appstate",
+      "checked_on": "2026-12-08",
+      "read_scope": "Foreground/background states and change/focus/blur; Android blur need not change AppState. Version matches repository major/minor."
+    },
+    {
+      "id": "CLC-W03",
+      "kind": "official_documentation",
+      "title": "Pl@ntNet single-species identification",
+      "url": "https://my.plantnet.org/doc/api/identify",
+      "checked_on": "2026-12-08",
+      "read_scope": "A request identifies one plant; multiple images must represent the same individual; input image and organ ordering must correspond. No provider called."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CLC-F01",
+      "classification": "existing_guard",
+      "title_ja": "全データ削除後の遅い応答を受け入れない処理がある",
+      "detail_ja": "撮影・識別・保存でdataResetCountを開始時に取り、await後に照合する。識別resolve/reject、撮影、保存コピーの遅延を扱う既存テストもある。ファイル保存側には別のstorageGenerationがある。",
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C04",
+        "CLC-C07",
+        "CLC-C08"
+      ]
+    },
+    {
+      "id": "CLC-F02",
+      "classification": "existing_guard",
+      "title_ja": "撮り直しと写真番号の対応を保持している",
+      "detail_ja": "撮影成功までは元写真を保持し、置換時は新photo IDと元のorganを使う。画像送信から除外した後のprovider indexはuploadedIndicesで元の番号へ戻す。通常の撮影・識別操作はscanState等でロックするため、現在すべての撮り直しが並行できるとは扱わない。",
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C02",
+        "CLC-C05",
+        "CLC-C08",
+        "CLC-C09"
+      ]
+    },
+    {
+      "id": "CLC-F03",
+      "classification": "static_integration_risk_not_reproduced",
+      "title_ja": "同意と中断はリクエスト開始後の連続した状態として渡されていない",
+      "detail_ja": "scanPlantはbooleanの同意値を入口で確認し、画像の非同期準備後にfetchする。呼出元のAbortSignalや現在の同意・下書き版を受け取らない。AbortControllerは内部タイムアウト用。setAiConsentGivenはdataResetCountを変えない。送信開始前の撤回と応答採用時の有効性を追加設計で結ぶ必要がある。",
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C02",
+        "CLC-C04",
+        "CLC-C09"
+      ]
+    },
+    {
+      "id": "CLC-F04",
+      "classification": "static_integration_risk_not_reproduced",
+      "title_ja": "ブックへ一時移動するだけでもモーダル内のチェックが初期化される経路がある",
+      "detail_ja": "scan側は結果モーダルのvisibleにisFocusedを掛ける。ScanResultModalはvisible=falseで候補別traitStates、説明の開閉、previewIndexを初期化する。候補切替時のチェック分離は既存だが、読書退避と観察終了を同じ条件でリセットしない接続が必要。",
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C03",
+        "CLC-C10",
+        "CLC-R03"
+      ]
+    },
+    {
+      "id": "CLC-F05",
+      "classification": "current_scope_boundary",
+      "title_ja": "未保存の写真群は画面内stateであり再起動復元の契約はない",
+      "detail_ja": "CapturedPhotoはid/uri/dimensions/organ。scanの下書き・候補・写真群はuseState、カメラとモーダルはfocusに応じて非表示。AppStateによる写真群の耐久化・復元は本画面にない。saveObservationで保存するのは使用可能な1写真。原写真群保存やプロセス終了後復帰を現在完了済みとしない。",
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C05",
+        "CLC-C07",
+        "CLC-C11",
+        "CLC-W02"
+      ]
+    },
+    {
+      "id": "CLC-F06",
+      "classification": "evaluation_contract_boundary",
+      "title_ja": "公開観察の束とAPIの複数画像入力条件を分ける",
+      "detail_ja": "前回監査の8観察19写真は公開ラベル付き開発素材であり、同一個体追加撮影効果の集合として採用済みは0。Pl@ntNetの複数画像要求は同一個体を条件にする。QA、単画像、観察単位のオフライン集約、条件を満たすネイティブ複数入力を別に記録する。",
+      "source_ids": [
+        "CLC-R01",
+        "CLC-R02",
+        "CLC-W03"
+      ]
+    }
+  ],
+  "design_decisions": [
+    {
+      "id": "CLC-D01",
+      "priority": 1,
+      "title_ja": "下書き・入力版・リクエスト・候補選択を別の参照として扱う",
+      "meaning_ja": "draftIdは現在の観察、inputRevisionは写真追加/削除/置換/並び替え/organ変更、requestIdは一回の識別、selectedCandidateIdは読む対象。名称や型は例であり同等の最小構成でよい。",
+      "implementation_discretion_ja": "既存stateとref、小さなreducer、短命storeのどれでもよい。全データを永続化する前提にしない。dispatch前と応答採用前に有効性を確認し、キャンセル可能な処理は中断、キャンセル不能な完了は無視する。",
+      "invariants_ja": [
+        "写真とorganの固定した入力snapshotを作り、元photo ID→送信index→応答indexの対応を保持する。",
+        "候補を読む選択だけでinputRevisionを上げたり画像を再送しない。新しい対象・入力変更では古いresultを現在の写真の結果にしない。",
+        "同意撤回・全データ削除・明示的終了時は今後の送信を止め、未完了応答の現在結果への採用を無効化する。すでに送信済みのデータが取り消せたとは表示しない。",
+        "完了済みの候補履歴と一般知識は、将来の写真送信の同意とは区別する。撤回だけで既存記録やブックを消さない。"
+      ],
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C02",
+        "CLC-C04",
+        "CLC-C06",
+        "CLC-W01"
+      ]
+    },
+    {
+      "id": "CLC-D02",
+      "priority": 1,
+      "title_ja": "読書への一時退避と観察終了を別のイベントにする",
+      "meaning_ja": "同じ観察で戻った際は候補選択、写真順、比較チェック、必要な注意を維持する。モーダルのvisible=falseを下書き削除の理由にしない。",
+      "implementation_discretion_ja": "チェックを親へ持ち上げるか、短命の観察文脈へ置く。チェックはdraft + 対象/入力の版 + candidateに属させ、一般記事で選んだ部位を写真の観察済み事実にしない。写真追加後も対象が同じで根拠が残るユーザー観察は来歴付きで保てる。対象変更・削除写真に依存するチェックは再確認へ戻す。",
+      "invariants_ja": [
+        "単なる背景化や画面focusの喪失を、新しい対象への切替と同一視しない。",
+        "候補IDがもう存在しないときは別の先頭候補へ黙って読み替えない。一般記事を読めるまま、今回の候補の参照が失われたことを示す。",
+        "戻るだけでAI送信・保存・発見・XPを実行しない。読書位置やしおりの保存は別。"
+      ],
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C03",
+        "CLC-C10",
+        "CLC-R03",
+        "CLC-W02"
+      ]
+    },
+    {
+      "id": "CLC-D03",
+      "priority": 2,
+      "title_ja": "最初は同一セッションの復帰を保証し、再起動復元は必要な場合だけ拡張する",
+      "meaning_ja": "短いブック往復をまず完成させる。プロセス終了後の下書き復元は、写真の耐久保存とsanitizer移行を実装した場合だけ提供する。",
+      "implementation_discretion_ja": "原写真が失われた場合は該当写真だけを利用不可にし、読める一般知識と残る写真を維持する。対象と同意を再確認しないまま復帰時に自動再送しない。",
+      "invariants_ja": [
+        "アプリ背景化/復帰とルート遷移は別のイベントとして確認する。",
+        "写真URIの存在と所有元を確かめ、削除は観察または下書きが所有する写真に限定する。",
+        "保存が1枚だけなら、写真群と完全な識別snapshotが保存済みだと表示しない。複数枚保存を導入する時点で原子的な保存・削除・容量・復元を検証する。"
+      ],
+      "source_ids": [
+        "CLC-C01",
+        "CLC-C05",
+        "CLC-C07",
+        "CLC-C11",
+        "CLC-W02"
+      ]
+    },
+    {
+      "id": "CLC-D04",
+      "priority": 2,
+      "title_ja": "現物19枚から固定した開発入力を作り、提供元の条件と評価の主張を一致させる",
+      "meaning_ja": "このJSONのevaluation_fixtureは前回監査の8観察19写真への参照を固定する設計用manifest。画像取得やモデル実行はこの分担では行わない。",
+      "implementation_discretion_ja": "公開観察の既存配列順を実験順として固定し、撮影順とは表示しない。まずQAと単画像を選べる。観察単位の出力集約はその方式・版を記録。ネイティブ複数画像は利用する提供元の入力条件を満たすグループだけを採用する。",
+      "invariants_ja": [
+        "同一対象の採用根拠は視覚的な接続・記述・撮影セッション等から選べる。EXIF、株全体の根の連結、専門家を一律必須にしない。",
+        "今回すでに素材を見て案内を考えた8観察は開発用。後から同じ素材を未使用のholdoutとして報告しない。",
+        "同じ観察や近似画像を調整側と評価側へ分割しない。学習への利用有無が分からない公開写真を学習非重複と断定しない。",
+        "モデル出力はモデルの別出力を正解ラベルに使わず、公開ラベルへの一致として記録する。種と属/科を分ける。",
+        "APIが未設定なら、参照解決・入力順・除外index・遅延/障害の模擬応答を検証できる。識別精度は未測定として別に残す。"
+      ],
+      "source_ids": [
+        "CLC-R01",
+        "CLC-R02",
+        "CLC-W03"
+      ]
+    }
+  ],
+  "transition_scenarios": [
+    {
+      "id": "CLC-T01",
+      "event_ja": "同じ観察からブックを開いて戻る",
+      "expected_ja": "下書きと候補・有効なチェックを維持。再送・保存はしない。",
+      "related_decision_ids": [
+        "CLC-D02"
+      ]
+    },
+    {
+      "id": "CLC-T02",
+      "event_ja": "写真の追加・削除・置換・organ変更",
+      "expected_ja": "入力版を更新し、旧結果と新しい写真を混ぜない。元写真は撮り直し成功まで残す。",
+      "related_decision_ids": [
+        "CLC-D01"
+      ]
+    },
+    {
+      "id": "CLC-T03",
+      "event_ja": "候補だけを切り替える",
+      "expected_ja": "読む候補を更新し、チェックは候補ごとに分離。画像再送はしない。",
+      "related_decision_ids": [
+        "CLC-D01",
+        "CLC-D02"
+      ]
+    },
+    {
+      "id": "CLC-T04",
+      "event_ja": "画像の非同期準備中に同意を撤回する",
+      "expected_ja": "新しいfetchを開始しない。準備済みデータを送信しない。一般知識は読める。",
+      "related_decision_ids": [
+        "CLC-D01"
+      ]
+    },
+    {
+      "id": "CLC-T05",
+      "event_ja": "送信後に同意撤回・対象変更・終了をし、旧応答が到着する",
+      "expected_ja": "キャンセル可能な処理は中断し、旧応答を現在結果にしない。送信済みデータを取り消せたと誤記しない。",
+      "related_decision_ids": [
+        "CLC-D01"
+      ]
+    },
+    {
+      "id": "CLC-T06",
+      "event_ja": "全データ削除の後に撮影・コピー・識別が完了する",
+      "expected_ja": "既存世代ガードを保持し、古い写真・記録・結果を復活させない。",
+      "related_decision_ids": [
+        "CLC-D01",
+        "CLC-D03"
+      ]
+    },
+    {
+      "id": "CLC-T07",
+      "event_ja": "背景化から戻るが同じ下書きが生存する",
+      "expected_ja": "カメラのreadyを待ち、同じ文脈を再表示。表示を戻すだけで自動送信しない。",
+      "related_decision_ids": [
+        "CLC-D02",
+        "CLC-D03"
+      ]
+    },
+    {
+      "id": "CLC-T08",
+      "event_ja": "再起動やキャッシュ削除で下書き写真が失われる",
+      "expected_ja": "失われた部分を知らせ、別の過去観察で補完しない。記事と残る有効な情報は維持。",
+      "related_decision_ids": [
+        "CLC-D03"
+      ]
+    }
+  ],
+  "evaluation_fixture": {
+    "status": "fixed_reference_manifest_not_executed",
+    "source_id": "CLC-R01",
+    "source_sha256": "dc465081156ed63221821bff51f548e09e962cdb8197c3a7c0099e1a9b8f27af",
+    "grouping": "one public observation per group; not one photo per independent specimen",
+    "input_order_is_capture_order": false,
+    "reference_label_is_independently_verified": false,
+    "independent_holdout": false,
+    "photos_redistributed": false,
+    "groups": [
+      {
+        "group_id": "inat-observation-390253719",
+        "observation_id": 390253719,
+        "observation_url": "https://www.inaturalist.org/observations/390253719",
+        "source_pointer": "/observations/0",
+        "reference_label": {
+          "name": "Oenanthe javanica",
+          "taxon_id": 359175,
+          "community_taxon_id": 359175,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          714939259
+        ],
+        "per_photo_inputs": [
+          [
+            714939259
+          ],
+          [
+            714939275
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          714939259,
+          714939275
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 714939259,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939259/original.jpg",
+            "sha256": "c67ea87bcfb65e19541fffbfd3d31bcf1c13aa6f8080607bff0e6841f891467b",
+            "dimensions": {
+              "width": 2048,
+              "height": 1618
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) mami_t_t, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 714939275,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/714939275/original.jpg",
+            "sha256": "8a43fda0d7e4c4b8c41e15b5989653fbbedcfdfb934dbb7dc6c55af974df031e",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) mami_t_t, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-305727429",
+        "observation_id": 305727429,
+        "observation_url": "https://www.inaturalist.org/observations/305727429",
+        "source_pointer": "/observations/1",
+        "reference_label": {
+          "name": "Cicuta virosa",
+          "taxon_id": 160575,
+          "community_taxon_id": 160575,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          551269331
+        ],
+        "per_photo_inputs": [
+          [
+            551269331
+          ],
+          [
+            551269351
+          ],
+          [
+            551269372
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          551269331,
+          551269351,
+          551269372
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 551269331,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269331/original.jpg",
+            "sha256": "fbc96b39b44a043ca94728bbfa0f9c94cd66b4c94b3c18922571fdad76157c84",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 551269351,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269351/original.jpg",
+            "sha256": "0d399ecdd893a193ca0d8b33884d8ceeb06b53bcadadaab3e9f8953b89099741",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 551269372,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/551269372/original.jpg",
+            "sha256": "219bf6392b66b6c7cc688aa5662970f9ee55c8c0a8e1042b0f910660ddc92cb3",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Yoshihiro Tokue, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-370235576",
+        "observation_id": 370235576,
+        "observation_url": "https://www.inaturalist.org/observations/370235576",
+        "source_pointer": "/observations/2",
+        "reference_label": {
+          "name": "Allium macrostemon",
+          "taxon_id": 627160,
+          "community_taxon_id": 627160,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          676355634
+        ],
+        "per_photo_inputs": [
+          [
+            676355634
+          ],
+          [
+            676355658
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          676355634,
+          676355658
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 676355634,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355634/original.jpg",
+            "sha256": "01e02b58a9d176e5670221622d371bfc1b9a14ac331259d1d4218797baaff42e",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 676355658,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/676355658/original.jpg",
+            "sha256": "016dc3f8e38409e54a4214c81d99c3c94e940da0e9907a28440bbabf99122aeb",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-271908148",
+        "observation_id": 271908148,
+        "observation_url": "https://www.inaturalist.org/observations/271908148",
+        "source_pointer": "/observations/3",
+        "reference_label": {
+          "name": "Narcissus tazetta",
+          "taxon_id": 56027,
+          "community_taxon_id": 56027,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          489134262
+        ],
+        "per_photo_inputs": [
+          [
+            489134262
+          ],
+          [
+            489133819
+          ],
+          [
+            489133803
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          489134262,
+          489133819,
+          489133803
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 489134262,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489134262/original.jpeg",
+            "sha256": "6ede9f9f935578a3d31f8549ed7a17639842e1c51e869e662ba31738c7dc075a",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc0",
+            "license_version": null,
+            "attribution_from_api": "no rights reserved",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 489133819,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133819/original.jpeg",
+            "sha256": "46d64905794bac3fb0978e471067ee438a01711de38b3a81a0261afb4d9b54b7",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc0",
+            "license_version": null,
+            "attribution_from_api": "no rights reserved",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 489133803,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/489133803/original.jpeg",
+            "sha256": "1be9c3e34051549e8608bb00f10c892fcf62717cd8b25402c5f15cc7f9ffd3ba",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc0",
+            "license_version": null,
+            "attribution_from_api": "no rights reserved",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-371493667",
+        "observation_id": 371493667,
+        "observation_url": "https://www.inaturalist.org/observations/371493667",
+        "source_pointer": "/observations/4",
+        "reference_label": {
+          "name": "Petasites japonicus",
+          "taxon_id": 129038,
+          "community_taxon_id": 129038,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          678750653
+        ],
+        "per_photo_inputs": [
+          [
+            678750653
+          ],
+          [
+            678750680
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          678750653,
+          678750680
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 678750653,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750653/original.jpg",
+            "sha256": "4b4b230db3d3eb48a6bf50deb065343198f69de158561cd4c50461a061f4ea84",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 678750680,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/678750680/original.jpg",
+            "sha256": "24b26407800067decbe88ca14e40d665c31e451ac541a910a48666c6d5942778",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) Timur Kalininsky, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-358548473",
+        "observation_id": 358548473,
+        "observation_url": "https://www.inaturalist.org/observations/358548473",
+        "source_pointer": "/observations/5",
+        "reference_label": {
+          "name": "Scopolia japonica",
+          "taxon_id": 700353,
+          "community_taxon_id": 700353,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          654096984
+        ],
+        "per_photo_inputs": [
+          [
+            654096984
+          ],
+          [
+            654097001
+          ],
+          [
+            654097024
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          654096984,
+          654097001,
+          654097024
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 654096984,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654096984/original.jpg",
+            "sha256": "b611e6c20a12031ac57bbadd0c0a1440a8f0b64facb2cc723a317d00f100b3fc",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 654097001,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097001/original.jpg",
+            "sha256": "e6a04e34043296d875a3971ee57e7a2efbd91e02ba48eb48ce495166ff24a698",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 654097024,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654097024/original.jpg",
+            "sha256": "85b5176efde86ccea188d30e415c24919498ba68c8edc8f560f0bc3da275662d",
+            "dimensions": {
+              "width": 2048,
+              "height": 1536
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) plant 0302, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-314945690",
+        "observation_id": 314945690,
+        "observation_url": "https://www.inaturalist.org/observations/314945690",
+        "source_pointer": "/observations/6",
+        "reference_label": {
+          "name": "Portulaca oleracea",
+          "taxon_id": 58991,
+          "community_taxon_id": 58991,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          568895359
+        ],
+        "per_photo_inputs": [
+          [
+            568895359
+          ],
+          [
+            568895368
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          568895359,
+          568895368
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 568895359,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895359/original.jpg",
+            "sha256": "556a95a631d9db5b7629efb5723928d35d7e4a569980623a597938b0f2446d69",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 568895368,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/568895368/original.jpg",
+            "sha256": "4c7476d6befbac4677abf252e038586ce92b91a4f7383dcaccf583b9d65143f6",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      },
+      {
+        "group_id": "inat-observation-406887091",
+        "observation_id": 406887091,
+        "observation_url": "https://www.inaturalist.org/observations/406887091",
+        "source_pointer": "/observations/7",
+        "reference_label": {
+          "name": "Euphorbia maculata",
+          "taxon_id": 58893,
+          "community_taxon_id": 58893,
+          "quality_grade": "research",
+          "label_status": "source_community_label_not_independently_verified",
+          "auditor_verified_species": false
+        },
+        "split": "development",
+        "order_basis": "order in the previous audit; fixed for experiment, not claimed capture order",
+        "single_reference_input": [
+          747631034
+        ],
+        "per_photo_inputs": [
+          [
+            747631034
+          ],
+          [
+            747631051
+          ]
+        ],
+        "native_joint_candidate_photo_ids": [
+          747631034,
+          747631051
+        ],
+        "native_joint_admission": "not_admitted_by_this_manifest; establish applicable provider input conditions before joint submission",
+        "same_individual_incremental_capture_result": null,
+        "photos": [
+          {
+            "photo_id": 747631034,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631034/original.jpg",
+            "sha256": "eb0c1164384299e35c920b8fa6bd0ecb7bcbff6f40cd2df275154cbff4a2c859",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          },
+          {
+            "photo_id": 747631051,
+            "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747631051/original.jpg",
+            "sha256": "fd7a9cf354d8b6e328aa40039306932c854299c0dec1e4f8fbd6408dfd361653",
+            "dimensions": {
+              "width": 1536,
+              "height": 2048
+            },
+            "license_code": "cc-by",
+            "license_version": null,
+            "attribution_from_api": "(c) 岸本年郎, some rights reserved (CC BY)",
+            "image_bytes_included": false
+          }
+        ],
+        "model_result": null
+      }
+    ],
+    "minimum_run_record": [
+      "run_id",
+      "protocol_version",
+      "input_manifest_hash",
+      "group_id",
+      "input_mode: single_reference | single_per_photo | observation_aggregation | native_joint",
+      "ordered_original_photo_ids",
+      "ordered_sent_photo_ids_and_transform",
+      "excluded_photo_ids_and_reasons",
+      "provider/model/config/version",
+      "response_status",
+      "returned_taxon_id_and_rank",
+      "reference_label_status",
+      "reference_label_agreement",
+      "latency_and_error",
+      "request_admission_reason",
+      "result_not_species_truth"
+    ],
+    "no_api_fallback": [
+      "validate reference and input hashes",
+      "exercise original-to-sent index mapping with mocked exclusions",
+      "reorder deferred mock responses to verify stale-context rejection",
+      "walk through guidance and book return with preserved draft/check state",
+      "report identification performance as unmeasured"
+    ]
+  },
+  "validation_scope": "JSON parse, source/decision references and base input hashes only. No claims of dynamic race reproduction or measured identification accuracy."
+}

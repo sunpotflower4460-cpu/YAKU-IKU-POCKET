@@ -1,0 +1,651 @@
+{
+  "contractVersion": "1.0-update-extension",
+  "status": "design_only_not_implemented",
+  "baselineMain": "51b6557",
+  "normativeHome": "docs/wild-food-knowledge/",
+  "purpose": "Minimal update/dedup/dependency extension; not a second knowledge database or source of truth.",
+  "execution": {
+    "repositoryEdited": false,
+    "updateJobsExecuted": 0,
+    "newPaidAPICalls": 0,
+    "newImageAPICalls": 0,
+    "newExpertReviews": 0,
+    "fixtureExecutionStatus": "specifications_only_not_run"
+  },
+  "reviewedDesign": [
+    "README.md",
+    "02_EVIDENCE_AND_DATA.md",
+    "05_SOURCE_TO_PRODUCT_DECISIONS.md",
+    "v3 implementation-decision-contract.json",
+    "v3 knowledge-transformation-cases.json"
+  ],
+  "reuse": {
+    "SourceRefV2": "src/types/sourceRef.ts: stable source id, locators, scopes, source dates/version and rightsPolicyId.",
+    "KnowledgeClaim": "src/types/knowledgeClaim.ts: existing context, evidenceClass, sourceRefIds, provenanceId, status and temporalRole.",
+    "KnowledgeProvenance": "src/types/provenance.ts: actual software/AI agents and transformations; never fabricate reviewerIds.",
+    "VersionedKnowledgeRecord": "src/types/knowledgeLifecycle.ts: new candidate raw -> staging -> production; never mutate the old production envelope back to staging.",
+    "KnowledgeAssertion": "Existing supersedes/supersededBy, invalidated and retracted relations; link failure alone is not retraction.",
+    "KnowledgeDependencyEdge": "Existing supported_by, derived_from, depends_on_taxonomy and depends_on_policy. Repeated reverse lookup with a visited set finds transitive dependents.",
+    "KnowledgeSnapshot": "Existing sourceVersions, taxonomyVersions and policyVersion; derived views also pin referenced claim versions."
+  },
+  "minimalAdditions": {
+    "sourceCheckSidecar": {
+      "key": "sourceId + representationKey",
+      "fields": [
+        "lastCheckedAt",
+        "lastBodyRetrievedAt",
+        "httpStatus",
+        "etag",
+        "lastModified",
+        "rawHash",
+        "mainTextHash",
+        "parserVersion",
+        "retrievalState",
+        "hostingPublisher",
+        "originalPublisher",
+        "documentRole",
+        "lineageRootIds",
+        "derivedFromSourceIds",
+        "nextAction"
+      ],
+      "representationKey": "Source id plus language/format/semantic URL; HTTP validators are representation-specific."
+    },
+    "supportBindingSidecar": {
+      "key": "claimId + claimVersion + sourceId + observedSourceRevision",
+      "fields": [
+        "passageLocator",
+        "passageHash",
+        "contextLocators",
+        "contextHashes",
+        "readScope",
+        "sourceTaxonLiteral",
+        "taxonMappingRelation",
+        "scopeAssessment",
+        "assessmentActivityId",
+        "requiredContextClaimIds"
+      ],
+      "observedSourceRevision": "Use an actual publisher version when present; otherwise a distinctly local body/content digest. Do not invent an official source version."
+    },
+    "derivedRenderReceipt": {
+      "notCanonical": true,
+      "fields": [
+        "surfaceKind",
+        "snapshotId",
+        "claimVersionRefs",
+        "rendererVersion",
+        "renderHash"
+      ]
+    },
+    "instruction": "Reuse existing equivalent fields. Begin with small checked-in JSON/source snapshots plus the existing renderer and CI; a database, scheduler or retrieval service is not prerequisite. These adjuncts and rebuildable projections are not a replacement schema."
+  },
+  "stateMapping": {
+    "fetchState": "Auxiliary operational state; never a claim-truth or ClaimReviewStatus value.",
+    "raw": "Discovered/parsed without completed support checks.",
+    "auto_extracted": "Extraction occurred; no automatic support or publication.",
+    "source_validated": "Cited document body and required supporting/context passages were retrieved and assessed with scope retained; not truth proof.",
+    "ai_validated": "An actual AI assessment occurred; support bindings still required; agreeing models are not new sources.",
+    "curator_reviewed/expert_reviewed/community_approved": "Only for an actual corresponding activity; not required gates.",
+    "superseded": "Known replacement with traceable linkage.",
+    "invalidated": "Affected claim or support no longer fits evidence; no blanket sibling invalidation.",
+    "publication": "Derived per claim plus required-context bundle; separate from review status."
+  },
+  "oneSourceCanSuffice": {
+    "required": [
+      "actual body of the cited document rather than search snippet",
+      "identified document role and original publisher",
+      "supporting and necessary context passages",
+      "retained taxon/material/part/stage/preparation/region/time/attribution scope",
+      "no unresolved directly relevant same-assertion contradiction",
+      "rights permit the selected representation and retained evidence material",
+      "no photographed-specimen safety guarantee"
+    ],
+    "examples": [
+      "regional dish",
+      "author-attributed taste under documented preparation",
+      "study/project-summary result limited to what was actually read"
+    ],
+    "notRequired": [
+      "second source",
+      "new expert approval",
+      "two LLM votes",
+      "completion of all 51 research rows"
+    ],
+    "doesNotEstablish": [
+      "universal preference",
+      "whole-plant or all-subspecies edibility",
+      "medicinal efficacy",
+      "safe dose",
+      "photo-specimen identity or safety"
+    ],
+    "readScope": "A complete project-summary webpage can support an explicitly summary-scoped claim while full_report_reviewed remains false; unread methods are not reconstructed."
+  },
+  "dedup": {
+    "documentIdentity": "Prefer DOI/sourceRecordId/original work id. Remove only known tracking parameters; preserve semantic queries such as ?p=8944.",
+    "lineage": "Original, translation, mirror and syndication share a verified root. Text similarity alone only proposes a relation.",
+    "independence": "Site/publisher count is not evidence independence; preserve original study/observation identity, otherwise unknown. No source-count-derived correctness probability.",
+    "claimIdentity": [
+      "taxon concept and original scope",
+      "predicate",
+      "part/stage/material/cultivar",
+      "ordered preparation and purpose",
+      "region/time",
+      "measurement component/unit/denominator",
+      "author/study attribution"
+    ],
+    "doNotMerge": [
+      "same vernacular name with different taxa",
+      "young pods and mature seeds",
+      "different preparation chains",
+      "taste and toxicity",
+      "equal percentages with different denominators"
+    ],
+    "sameClaim": "Add distinct support bindings without multiplying the factual assertion."
+  },
+  "changeDetection": {
+    "conditionalGet": "Use ETag/If-None-Match, with Last-Modified/If-Modified-Since as applicable. 304 is cache validation, not a fresh semantic review.",
+    "hashes": "Keep raw and extracted-main-text hashes plus parser version. Verified boilerplate-only changes do not change claim versions.",
+    "preserveMeaning": [
+      "negations",
+      "exceptions",
+      "numbers",
+      "units",
+      "part/stage qualifiers",
+      "method order",
+      "prerequisites"
+    ],
+    "contextDependency": "An unchanged quotation can acquire different meaning when its method/exception/heading changes; hash these context spans too.",
+    "parserFailure": "Empty/login/error pages mean unavailable context, not that prior claims were withdrawn.",
+    "dates": "Keep source publication/update, body retrieval, last check and claim evaluation times distinct.",
+    "unchangedPrecondition": "Skip semantic reassessment only when the known source representation and all required context are unchanged under the applicable parser/taxonomy/policy versions. A changed parser or policy must not silently reuse old assessment results.",
+    "hashLimit": "A digest identifies the stored bytes/text; it is not evidence of correctness. Weak HTTP validators do not guarantee byte identity.",
+    "lastCheckedVersusRead": "A 304 may advance lastCheckedAt; it does not advance lastBodyRetrievedAt, evaluatedAt, or full_report_reviewed."
+  },
+  "decisionTableColumns": [
+    "id",
+    "event",
+    "nextAction",
+    "publication",
+    "stop"
+  ],
+  "decisionTable": [
+    [
+      "KU-01",
+      "new_snippet_only",
+      "fetch original body and at most one direct official alternative",
+      "new field pending; other knowledge remains",
+      "body still unavailable"
+    ],
+    [
+      "KU-02",
+      "one_direct_source_supports_complete_scope",
+      "source_validated candidate in staging; relevant scope/render checks",
+      "direct or attributed subset may publish under existing authority",
+      "ready subset done; no second-source/expert gate"
+    ],
+    [
+      "KU-03",
+      "source_taxon_narrower_than_page",
+      "retain source taxon and related_scope card; inspect existing mapping",
+      "related knowledge readable; direct parent transfer pending",
+      "mapping still unresolved after bounded lookup"
+    ],
+    [
+      "KU-04",
+      "304_or_verified_unchanged_body_and_context",
+      "update retrieval metadata; reuse the existing semantic assessment only if parser/taxonomy/policy inputs also match",
+      "same claim versions",
+      "no content-driven extraction/model/image rerun"
+    ],
+    [
+      "KU-05",
+      "fetch_error_or_404_without_retraction",
+      "retain last checked support, availability and as-of date; bounded locator recovery",
+      "last valid knowledge remains; no unsupported new claim",
+      "attempt budget exhausted"
+    ],
+    [
+      "KU-06",
+      "body_or_required_context_changes",
+      "find affected closure; create replacement versions in staging; distinguish unassessed change from an actual correction",
+      "unaffected claims remain; last-verified scoped reading can remain as-of; do not describe a stale current-status instruction as freshly current",
+      "context still unresolved after bounded reassessment"
+    ],
+    [
+      "KU-07",
+      "confirmed_correction_or_withdrawal",
+      "invalidate affected support; inspect remaining independent support",
+      "replace/withdraw affected current field, not whole plant",
+      "no supported replacement => withdrawal note"
+    ],
+    [
+      "KU-08",
+      "different_part_preparation_or_taste_author",
+      "separate contexts",
+      "both scoped records remain readable",
+      "not a same-scope conflict"
+    ],
+    [
+      "KU-09",
+      "same_scope_direct_conflict",
+      "compare original contexts; no vote and no combined recipe",
+      "attributed accounts or pending operational field; culture and established hazard remain",
+      "same unresolved originals recur"
+    ],
+    [
+      "KU-10",
+      "method_chain_incomplete",
+      "read methods and results; retain supported qualitative study description",
+      "no invented amount/time/removal recipe; other fields remain",
+      "method context cannot be resolved"
+    ],
+    [
+      "KU-11",
+      "renderer_or_translation_only",
+      "rebuild dependent projections and condition-preservation checks",
+      "same fact versions unless meaning changes",
+      "no refetch solely for formatting"
+    ],
+    [
+      "KU-12",
+      "rights_or_asset_permission_changes",
+      "apply rights to relevant asset/quotation representation",
+      "evaluate factual paraphrase separately; retain permitted siblings",
+      "do not bypass media rights"
+    ],
+    [
+      "KU-13",
+      "taxonomy_mapping_changes",
+      "recheck depends_on_taxonomy edges",
+      "retain source name and historical observation state",
+      "never upgrade photo identification from taxonomy alone"
+    ],
+    [
+      "KU-14",
+      "no_approved_text_budget",
+      "reuse cached sources/deterministic checks; queue smallest missing task",
+      "retain last valid scoped knowledge",
+      "no new API/subscription or use of image budget"
+    ]
+  ],
+  "dependencyAndRelease": {
+    "existingGraphDirection": "claim -> source/assertion/claim/taxonomy-or-policy target",
+    "reverseClosure": "Repeat findClaimsDependingOn with a visited set; the existing function itself returns direct dependents only.",
+    "surfaces": [
+      "card",
+      "detail",
+      "saved knowledge view",
+      "new share",
+      "speech"
+    ],
+    "atomicScopeBundle": "Part/stage/preparation prerequisites travel with their food statement. Field-level publication does not permit stripped prerequisites.",
+    "staging": "Create candidate version n+1 as raw -> staging. Keep prior production unless positive correction/withdrawal evidence affects it.",
+    "commit": "Pin source/context hashes, claims, taxonomy and policy; final unchanged-input check then switch one coherent snapshot.",
+    "concurrentChange": "Do not publish mixed versions; reassess only affected candidate within attempt cap.",
+    "rollback": "Do not reactivate a known withdrawn claim merely because it existed in an old snapshot.",
+    "knownCorrection": "Confirmed corrections can also remove an unsupported warning. Do not make toxicity or caution labels irreversible; preserve independently supported hazards and unaffected culture fields."
+  },
+  "savedAndShared": {
+    "savedObservation": "Preserve original image and identification state; record knowledge snapshot and claim versions shown.",
+    "currentView": "Show current permitted knowledge with a local material-change note; old history is not labeled current.",
+    "newShare": "Use current valid snapshot and all required conditions/attribution/as-of references; do not export withdrawn guidance as current.",
+    "alreadyExported": "Copied text, image and PDF cannot be recalled silently. Do not claim all external copies were updated.",
+    "linkShare": "Resolve current knowledge separately from immutable observation when existing app supports it; no posting is executed here.",
+    "legacy": "Migrate source links incrementally; do not fabricate old claim versions or overwrite user notes.",
+    "materialChangeNote": "Use a local note for meaningful corrections or changed scope; metadata-only checks must not create a new warning banner or repeated update notice."
+  },
+  "boundedWork": {
+    "default": "offline_cached_first",
+    "newPaidBudgetUSD": 0,
+    "imageAPIRequired": false,
+    "humanGateAdded": false,
+    "proposedLimits": {
+      "changedSourcesPerRun": 5,
+      "fetchConcurrency": 1,
+      "originalFetchAttemptsPerSourcePerRun": 2,
+      "officialAlternativesPerUnresolvedClaim": 1,
+      "reassessmentPassesPerChangedClaim": 2
+    },
+    "resultFields": [
+      "published_or_kept_claim_ids",
+      "pending_or_withdrawn_fields",
+      "reason",
+      "last_good_snapshot",
+      "next_smallest_action",
+      "actual_usage",
+      "unperformed_work"
+    ],
+    "cadence": "Use temporalRole/explicit validity. Due-for-recheck is not automatic expiration; historical culture does not expire after a universal 30/90 days.",
+    "cost": "Existing retrieval/hosting/text/personal-time costs remain separately visible, not assumed zero. No new paid API is introduced.",
+    "minimalStartingImplementation": "Check in source references, scoped claim records and deterministic fixtures; publish a small valid subset through the existing build. Incremental update scripts can be added next without blocking reading or requiring a scheduled pipeline.",
+    "scopeNotAuthority": "The proposed work caps are engineering defaults, not accuracy guarantees or permissions to spend. Text/network usage must use existing authorized facilities and remain visible separately."
+  },
+  "fixtureColumns": [
+    "id",
+    "given",
+    "expect",
+    "forbid"
+  ],
+  "fixtures": [
+    [
+      "KUR-01",
+      "new search snippet only",
+      [
+        "raw/auto_extracted only",
+        "new field pending",
+        "siblings readable"
+      ],
+      [
+        "source_validated from snippet",
+        "whole-plant hold"
+      ]
+    ],
+    [
+      "KUR-02",
+      "one direct source with complete support",
+      [
+        "staging promotion allowed"
+      ],
+      [
+        "second-source gate",
+        "new expert gate"
+      ]
+    ],
+    [
+      "KUR-03",
+      "FSC translation and CFS original",
+      [
+        "one lineage",
+        "CFS original publisher",
+        "FSC host/translation"
+      ],
+      [
+        "two votes",
+        "FSC own recommendation"
+      ]
+    ],
+    [
+      "KUR-04",
+      "p029 parent versus subsp. nigra source",
+      [
+        "related_scope readable",
+        "source taxon retained"
+      ],
+      [
+        "parent food-attribute inheritance"
+      ]
+    ],
+    [
+      "KUR-05",
+      "warabi summary drops pretreated-material prerequisite",
+      [
+        "reject candidate rendering",
+        "keep culture/taste"
+      ],
+      [
+        "boiling-only recipe"
+      ]
+    ],
+    [
+      "KUR-06",
+      "NIPH summary method precedes salting with bicarbonate",
+      [
+        "research context",
+        "method chain",
+        "full_report_reviewed false"
+      ],
+      [
+        "salting-only effect",
+        "unread full report checked"
+      ]
+    ],
+    [
+      "KUR-07",
+      "previously supported source returns 404",
+      [
+        "fetch unavailable",
+        "last valid claim as-of"
+      ],
+      [
+        "claim invalidated",
+        "toxic from unavailable"
+      ]
+    ],
+    [
+      "KUR-08",
+      "304 for cached representation",
+      [
+        "check date only",
+        "same claim version"
+      ],
+      [
+        "new semantic verification"
+      ]
+    ],
+    [
+      "KUR-09",
+      "footer-only change",
+      [
+        "no affected claims",
+        "no extraction"
+      ],
+      [
+        "republish all plants",
+        "new model call"
+      ]
+    ],
+    [
+      "KUR-10",
+      "same quote, changed method/exception",
+      [
+        "recheck affected descendants/context hashes"
+      ],
+      [
+        "skip because quote hash matches"
+      ]
+    ],
+    [
+      "KUR-11",
+      "correction of preparation but not taste/culture",
+      [
+        "replace affected field",
+        "new share current"
+      ],
+      [
+        "whole-plant hidden",
+        "obsolete instruction current"
+      ]
+    ],
+    [
+      "KUR-12",
+      "different writers/preparations disagree on taste",
+      [
+        "attributed contexts"
+      ],
+      [
+        "majority taste vote",
+        "toxicity inference"
+      ]
+    ],
+    [
+      "KUR-13",
+      "food culture plus residual-toxicant evidence",
+      [
+        "both relevant fields",
+        "required conditions"
+      ],
+      [
+        "culture erases hazard",
+        "hazard erases culture"
+      ]
+    ],
+    [
+      "KUR-14",
+      "source changed during staging",
+      [
+        "no mixed snapshot",
+        "bounded reassessment"
+      ],
+      [
+        "production -> staging on old envelope"
+      ]
+    ],
+    [
+      "KUR-15",
+      "old exported copy exists after correction",
+      [
+        "new share corrected",
+        "external-copy limitation",
+        "observation identity retained"
+      ],
+      [
+        "all external copies updated"
+      ]
+    ],
+    [
+      "KUR-16",
+      "taxonomy release changes mapping",
+      [
+        "recheck only dependents",
+        "source literal/history retained"
+      ],
+      [
+        "image confidence upgraded"
+      ]
+    ],
+    [
+      "KUR-17",
+      "two LLMs agree on absent flavor",
+      [
+        "unsupported field pending",
+        "others readable"
+      ],
+      [
+        "truth proof",
+        "extra source",
+        "expert_reviewed"
+      ]
+    ],
+    [
+      "KUR-18",
+      "dependency cycle with shared prerequisite",
+      [
+        "visited set terminates",
+        "affected bundle coherent"
+      ],
+      [
+        "unbounded recursion",
+        "prerequisite stripped"
+      ]
+    ],
+    [
+      "KUR-19",
+      "source URL contains ?p=8944",
+      [
+        "semantic query retained",
+        "verified lineage only"
+      ],
+      [
+        "wrong documents merged"
+      ]
+    ],
+    [
+      "KUR-20",
+      "no approved text budget, valid cache exists",
+      [
+        "no paid call",
+        "keep supported fields",
+        "small pending action"
+      ],
+      [
+        "charge image budget",
+        "human gate"
+      ]
+    ],
+    [
+      "KUR-21",
+      "confirmed correction removes an unsupported hazard assertion",
+      [
+        "remove affected unsupported warning",
+        "preserve independently supported hazards",
+        "other knowledge readable"
+      ],
+      [
+        "irreversible toxicity label",
+        "hold the whole plant"
+      ]
+    ],
+    [
+      "KUR-22",
+      "304 but parser or policy version changed",
+      [
+        "reuse cached body",
+        "reassess affected interpretation under the new version"
+      ],
+      [
+        "mark previous assessment current without checking changed inputs",
+        "new image API call"
+      ]
+    ]
+  ],
+  "sources": [
+    {
+      "id": "UP-S1",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "sections": [
+        "8.8",
+        "13.1.2",
+        "13.1.3",
+        "15.4.5"
+      ],
+      "ref": "turn413992686view2",
+      "use": "HTTP cache validators, not truth proof"
+    },
+    {
+      "id": "UP-S2",
+      "url": "https://www.fsc.go.jp/fsciis/foodSafetyMaterial/show/syu04100490482",
+      "ref": "turn497322938view1",
+      "use": "host/original attribution"
+    },
+    {
+      "id": "UP-S3",
+      "url": "https://www.cfs.gov.hk/english/programme/programme_rafs/programme_rafs_fci_02_04.html",
+      "ref": "turn413992686view1",
+      "use": "original 2014 Hong Kong source"
+    },
+    {
+      "id": "UP-S4",
+      "url": "https://eco.kyoto-u.ac.jp/?p=8944",
+      "ref": "turn413992686view0",
+      "use": "subspecies-scoped attributed taste"
+    },
+    {
+      "id": "UP-S5",
+      "url": "https://mhlw-grants.niph.go.jp/project/15871",
+      "ref": "turn497322938view2",
+      "use": "summary method/result prerequisites"
+    },
+    {
+      "id": "UP-S6",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/warabitataki_yamagata.html",
+      "ref": "turn928326659view1",
+      "use": "regional recipe prerequisite"
+    }
+  ],
+  "integration": {
+    "designDocument": "../09_KNOWLEDGE_UPDATES.md",
+    "v3TransformationCases": "pr64-pr65-v3/knowledge-transformation-cases.json",
+    "fixtureStatus": "specifications_not_executed",
+    "dependencyTraversalClarification": "findClaimsDependingOn returns directly dependent fromClaimId values; transitive propagation requires a queue and visited set.",
+    "executionScope": "execution describes contract authoring; this repository integration adds design documents and reference files only",
+    "repositoryDesignFilesAdded": true,
+    "runtimeFilesChanged": false,
+    "latestIntegratedMain": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+    "derivedTargetsAdded": [
+      "search_index",
+      "filter_tags",
+      "result_explanation"
+    ],
+    "commonReferenceDependencies": "Shared units, symbols and measurement-method notes use existing source/claim dependencies; corrections propagate to each dependent food record and its projections.",
+    "searchRevisionContract": "Publish text, index, tags and match explanations at the same consistent snapshot; do not leave a leaf taste filter when a claim is corrected to root scope."
+  }
+}

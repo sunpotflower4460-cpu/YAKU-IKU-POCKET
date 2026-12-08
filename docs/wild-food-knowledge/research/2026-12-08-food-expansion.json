@@ -1,0 +1,1053 @@
+{
+  "schema_version": "1.0",
+  "title": "第4版補足：食のブック4項目の追加・再構造化",
+  "checked_at_utc": "2026-12-08T08:14:04.021210+00:00",
+  "status": "research_and_structuring_only_not_runtime_food_adjudication",
+  "baseline": {
+    "repository_snapshot": "food-guide-design-v4",
+    "commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+    "previous_structured_food_records": 13,
+    "repository_food_research_rows": 51,
+    "existing_research_file": "docs/wild-food-knowledge/research/food-evidence-51.csv",
+    "existing_research_files_checked": [
+      "2026-12-08-food-materials-followup.md",
+      "2026-12-08-food-materials-followup.json",
+      "2026-12-08-food-evidence-gaps.md",
+      "2026-12-08-preparation-and-texture.md",
+      "2026-12-08-taxon-food-links.md"
+    ],
+    "catalog_files_checked": [
+      "src/data/plants.ts",
+      "scripts/data/current-catalog-taxa.json",
+      "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts",
+      "src/data/globalPlantBrain/taxonomyCrossSourceReview.ts"
+    ]
+  },
+  "counting": {
+    "research_records_in_this_file": 4,
+    "new_plant_topic_relative_to_existing_51": 1,
+    "rechecked_existing_51_topics": 3,
+    "runtime_catalog_plant_additions": 0,
+    "new_topics_relative_to_previous_13": 4,
+    "newly_published_or_integrated_food_records": 0,
+    "source_records": 9,
+    "source_urls_already_in_existing_51_or_followup": 6,
+    "source_urls_not_in_checked_existing_research": 3,
+    "claim_records": 24,
+    "note": "4つすべてを新発見と数えない。資料URLの数を独立した実証数へ変換しない。"
+  },
+  "rules": [
+    "資料が確認できた食用部位・料理・味を主張単位で読めるようにする。未確定の一属性で項目全体を非表示にしない。",
+    "資料に記載された知識と、撮影した現物の同定・摂取可能性を分離する。食用・薬用の安全性を画像識別だけで保証しない。",
+    "公的ドメイン、転載先、筆者・提供元、原本の根拠を別フィールドに置き、参照数の水増しを避ける。",
+    "未知はnot_statedやnullで保持する。未収集の有毒対照は不存在の証拠ではなく、毒性を創作する理由でもない。",
+    "資料写真の利用許諾は本調査の食知識の裏付けと別。今回新規の植物写真を取得・外部識別APIに送信していない。",
+    "新規専門家判定・実API課金・実地摂取試験は行っていない。専門家承認を公開の一律条件にしていない。"
+  ],
+  "integration_contract": {
+    "mode": "append_supplement_preserve_baseline",
+    "existing_51_csv_rows_to_overwrite": [],
+    "stable_crosswalk_keys": [
+      "existing_51_record_id",
+      "catalog_mapping.plant_id",
+      "catalog_mapping.taxon_id"
+    ],
+    "claim_change_tracking": "各claim.change_kindは、新テーマの追記か既存主張の再確認・再構造化かを区別する。",
+    "deduplicate_sources_by": "URLからfragmentを除いた原資料URLとsource_lineage.family_idを併用",
+    "note": "この追補は既存51行CSVや13記録の全面置換ではない。新規の主張ID数を新発見・独立検証数へ読み替えない。"
+  },
+  "sources": [
+    {
+      "id": "FX4-S01",
+      "title": "つゆくさ",
+      "publisher": "広島大学附属福山中・高等学校の公式ドメイン掲載教材",
+      "url": "https://fukuyama.hiroshima-u.ac.jp/fsm/data/37tsuyukusa.html",
+      "checked_body_locator": "学名欄／万葉歌・染料の説明の後にある幼葉の食利用の一文（web抽出L1、L6）",
+      "tool_refs": [
+        "turn741564393view0"
+      ],
+      "evidence_kind": "institutional_educational_plant_description",
+      "source_lineage": {
+        "family_id": "hiroshima_fukuyama_fsm_tsuyukusa",
+        "host_is_original_educational_page": true,
+        "author_in_checked_page": null,
+        "upstream_food_reference": null,
+        "independent_observation_or_trial_reported": false,
+        "note": "公式ドメインの教材本文を確認。食品安全研究・同校での調理実験を意味しない。トップページの検証画面は突破せず、個別教材の公開本文のみ利用。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": null,
+      "existing_51_source_reuse": false
+    },
+    {
+      "id": "FX4-S02",
+      "title": "農村の草花 冬のオンライン一般公開2023版：ツユクサ",
+      "publisher": "農研機構 農村工学研究部門",
+      "url": "https://www.naro.go.jp/event/files/naro_winter2023-nousonnokusabana-tsujo02.pdf#page=3",
+      "checked_body_locator": "PDF3頁の左側・印刷p7「人との関わり合い」「類似種」、学名見出し。PDF61頁・印刷p124に版名・発行機関",
+      "tool_refs": [
+        "turn577694517search22",
+        "turn311975659search4",
+        "turn311975659search5"
+      ],
+      "evidence_kind": "institutional_educational_compilation",
+      "source_lineage": {
+        "family_id": "naro_nouson_no_kusabana_tsuyukusa",
+        "republication_chain": [
+          "農村工学研究部門のメールマガジン・農村の草花",
+          "2023版合冊PDF"
+        ],
+        "original_article_issue": null,
+        "original_article_author": null,
+        "independent_observation_or_trial_reported": false,
+        "note": "合冊と単体記事を独立した実証として加算しない。原号・著者は今回未確認。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": "2023",
+      "existing_51_source_reuse": false,
+      "access": {
+        "web_open": "internal_error",
+        "direct_public_http_get": 200,
+        "pdf_bytes": 37104304,
+        "sha256": "e9dc15b0a962e0d20d1ae38950710f888257a96948b36e4bf4cbbba1692d403f",
+        "verification": "公式URLのPDFを通常のHTTP GETで取得し、印刷p7を画像表示して確認。抽出文字に文字化けあり。",
+        "raw_cache_optional": "source-cache/naro_tsuyukusa.pdf"
+      },
+      "extraction_corrections": [
+        {
+          "search_text": "花付きの紫色",
+          "page_image_text": "花付きの茎先",
+          "impact": "花の色を食用部位として誤構造化しない"
+        },
+        {
+          "search_text": "塩ゆでとつまみ",
+          "page_image_text": "塩ひとつまみ",
+          "impact": "検索抜粋を調理原文として保存しない"
+        }
+      ]
+    },
+    {
+      "id": "FX4-S03",
+      "title": "草くう先生の話⑩ ツユクサを食膳に",
+      "publisher": "高知県馬路村・広報うまじ",
+      "url": "https://vill.umaji.lg.jp/wp/wp-content/uploads/2023/10/6b4adc279b5499d8b95eef693749964c.pdf#page=6",
+      "checked_body_locator": "PDF6頁・印刷p6の上段コラム「ツユクサを食膳に」／PDF1頁表紙の「63.7」",
+      "tool_refs": [
+        "turn577694517search19",
+        "turn526146591view2",
+        "turn864855193view2",
+        "turn864855193view3"
+      ],
+      "evidence_kind": "signed_historical_food_column",
+      "source_lineage": {
+        "family_id": "umaji_shimazaki_tsuyukusa_1988",
+        "author": "島崎英夫（魚梁瀬）",
+        "original_record": "村広報に掲載された署名付き食利用コラム",
+        "upstream_reference": null,
+        "sample_size": null,
+        "sensory_method": null,
+        "note": "筆者の記述の一次掲載資料。村による官能研究や食品安全認証とはしない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": "1988-07",
+      "publication_date_basis": "表紙の昭和年表記63.7。URLの2023/10は発行年月に使わない。",
+      "existing_51_source_reuse": false,
+      "access": {
+        "verification": "PDF本文は画像として確認。文字抽出は不可。",
+        "direct_public_http_get": 200,
+        "pdf_bytes": 3770643,
+        "sha256": "a89987677bd8a263fde57c382128a441c9e0a1d74131ba9747f5336ab60ac234",
+        "raw_cache_optional": "source-cache/umaji_tsuyukusa.pdf"
+      }
+    },
+    {
+      "id": "FX4-S04",
+      "title": "あさぎり町食生活改善推進員協議会レシピ集",
+      "publisher": "あさぎり町食生活改善推進員協議会・あさぎり町役場健康推進課",
+      "url": "https://www.town.asagiri.lg.jp/kiji0034089/3_4089_3_dl_q_44390_filelib_e17d49ecfe1ba58bb694c187b1644bef.pdf#page=14",
+      "checked_body_locator": "PDF14頁・印刷p26「ハコベ」「ハコベのごま和え」、PDF17頁製作欄",
+      "tool_refs": [
+        "turn437369783view0",
+        "turn146543985view1",
+        "turn146543985view6",
+        "turn864855193view1"
+      ],
+      "evidence_kind": "local_recipe_and_activity_record",
+      "source_lineage": {
+        "family_id": "asagiri_shokkai_recipe_hakobe",
+        "existing_source_alias": "R4-S10",
+        "activity_context": "熊本大学薬学部との取組み／薬草・野草講演会及び試食会（2018年3月24日）を紹介する章",
+        "production": "あさぎり町食生活改善推進員協議会・町健康推進課",
+        "note": "大学協力の記載はあるが、料理の大学認証や統制官能研究へ昇格しない。町PDFとそれを紹介するページは同系統。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": null,
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F10"
+      ]
+    },
+    {
+      "id": "FX4-S05",
+      "title": "ハコベ（コハコベ）",
+      "publisher": "公益社団法人 日本薬学会",
+      "url": "https://www.pharm.or.jp/flowers/post_6.html",
+      "checked_body_locator": "学名見出し、本文第2段落の通称の範囲、末尾署名・参考図書（web抽出L68、L78–95）",
+      "tool_refs": [
+        "turn864855193view0"
+      ],
+      "evidence_kind": "signed_institutional_name_description",
+      "source_lineage": {
+        "family_id": "pharm_hakobe_post6",
+        "existing_source_alias": "R4-S12",
+        "authors": [
+          "高松智",
+          "磯田進"
+        ],
+        "upstream_reference_status": "ページの参考図書は確認したが、個別文との対応・原著頁は未確認",
+        "note": "通称と学名の対応の補助。薬用採取時期・乾燥方法を料理の条件に転用しない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": null,
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F10"
+      ]
+    },
+    {
+      "id": "FX4-S06",
+      "title": "第80回 森林研究所の散歩道（クマザサ、ハコベ編）",
+      "publisher": "岡山県 農林水産総合センター森林研究所",
+      "url": "https://www.pref.okayama.lg.jp/page/855090.html",
+      "checked_body_locator": "ハコベ本文と直下の出典欄（web抽出L151–158）",
+      "tool_refs": [
+        "turn146543985view3"
+      ],
+      "evidence_kind": "institutional_description_with_explicit_book_sources",
+      "source_lineage": {
+        "family_id": "okayama_hakobe_books_1983_1997",
+        "existing_source_alias": "R4-S11",
+        "upstream_references": [
+          {
+            "reference": "林（1983）日本の野草、山と渓谷社、p519",
+            "original_page_checked": false
+          },
+          {
+            "reference": "長岡（1997）野の花・街の花、講談社、p16",
+            "original_page_checked": false
+          }
+        ],
+        "note": "森林研究所掲載の解説本文を確認。原図鑑を独立して再確認したことにはしない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": "2023-05-31",
+      "publication_date_kind": "page_updated_date",
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F10"
+      ]
+    },
+    {
+      "id": "FX4-S07",
+      "title": "吉野本葛、葛餅｜にっぽん伝統食図鑑",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/menu/yosino_honkuzu.html",
+      "checked_body_locator": "食品概要、歴史・文化、製造方法、主な食べ方。アレンジレシピ提供元は末尾",
+      "tool_refs": [
+        "turn741564393view1",
+        "turn437369783view3",
+        "turn437369783view4"
+      ],
+      "evidence_kind": "official_food_culture_and_manufacturing_description",
+      "source_lineage": {
+        "family_id": "maff_yoshino_kuzu_culture",
+        "existing_record_id": "F12",
+        "body_attribution": "農林水産省の伝統食品解説",
+        "separate_recipe_provider": "株式会社森野吉野葛本舗（くず湯のアレンジレシピ）",
+        "note": "本文・末尾のくず湯レシピ・画像の提供元を混同しない。姉妹の郷土料理ページとの独立性は立証していない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": null,
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F12"
+      ]
+    },
+    {
+      "id": "FX4-S08",
+      "title": "葛餅 奈良県｜うちの郷土料理",
+      "publisher": "農林水産省",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/kuzu_mochi_nara.html",
+      "checked_body_locator": "歴史・由来、食習の機会や時季、飲食方法、材料・作り方、レシピ提供元名（web抽出L300–353）",
+      "tool_refs": [
+        "turn146543985view0"
+      ],
+      "evidence_kind": "official_food_culture_page_with_attributed_recipe",
+      "source_lineage": {
+        "family_id": "maff_yoshino_kuzu_culture",
+        "existing_record_id": "F12",
+        "body_attribution": "農林水産省の奈良県郷土料理紹介",
+        "recipe_provider": "株式会社井上天極堂",
+        "note": "食品概要は編集記事、具体的レシピは提供元名を保持。別URLというだけで2独立根拠と数えない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": null,
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F12"
+      ]
+    },
+    {
+      "id": "FX4-S09",
+      "title": "沖縄の山菜類データベース：オオバコ",
+      "publisher": "沖縄県農林水産部 森林管理課",
+      "url": "https://www.pref.okinawa.jp/_res/projects/default_project/_page_/001/010/864/sansaidb1.pdf#page=15",
+      "checked_body_locator": "PDF15頁・印刷p12／No.12の学名・食用部位・季節・調理・食味・流通・参考文献欄。PDF2頁はじめに",
+      "tool_refs": [
+        "turn741564393view3",
+        "turn437369783view6",
+        "turn146543985view5"
+      ],
+      "evidence_kind": "public_regional_resource_compilation",
+      "source_lineage": {
+        "family_id": "okinawa_sansai_2018_plantago",
+        "existing_record_id": "F31",
+        "project": "沖縄県山菜の恵み地域資源活用事業（平成27～29年度）",
+        "basis": "調査結果等・調査時点の既存文献等の情報を集成",
+        "upstream_food_references_listed_on_page": [
+          {
+            "reference": "樋口純一郎（2011）ヤンバルの森の山菜たち",
+            "original_page_checked": false
+          },
+          {
+            "reference": "やんばる野草食文化研究会（2003）やんばるの野山や海辺の野草―楽しい野草探しと美味しい野草料理の作り方―",
+            "original_page_checked": false
+          },
+          {
+            "reference": "佐竹・黒柳・正山・和仁（2016）機能性食品の基原植物辞典―食薬区分（非医）：写真で見る形態と食経験―",
+            "original_page_checked": false
+          }
+        ],
+        "claim_to_upstream_page_mapping": "not_stated",
+        "note": "同頁には薬用・成分等の参考文献もある。どの本が味を立証するかを推測しない。独立官能試験ではない。"
+      },
+      "knowledge_body_checked": true,
+      "image_reuse_permission_assessed": false,
+      "publication_date": "2018-04",
+      "existing_51_source_reuse": true,
+      "existing_record_ids": [
+        "F31"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "FX4-TSUYUKUSA",
+      "proposed_food_record_id": "food_tsuyukusa",
+      "display_name_ja": "ツユクサ",
+      "baseline_relation": {
+        "existing_13_record_id": null,
+        "existing_51_record_id": null,
+        "novelty": "new_to_checked_51_research_catalog",
+        "runtime_catalog_plant_already_exists": true
+      },
+      "catalog_mapping": {
+        "snapshot_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+        "plant_id": "p053",
+        "taxon_id": "yaku:taxon:p053",
+        "catalog_scientific_name": "Commelina communis",
+        "catalog_rank": "species",
+        "source_scientific_names": [
+          {
+            "source_id": "FX4-S01",
+            "value": "Commelina communis L."
+          },
+          {
+            "source_id": "FX4-S02",
+            "value": "Commelina communis"
+          },
+          {
+            "source_id": "FX4-S03",
+            "value": "Commelina communis L."
+          }
+        ],
+        "link_kind": "scientific_name_matches_catalog_species",
+        "scope_note": "学名の対応を確認。原写真の個体同定・食材標本の再同定を行った意味ではない。類似種欄の種へ食利用を伝播しない。"
+      },
+      "claims": [
+        {
+          "id": "FX4-T01",
+          "kind": "food_part_and_cooking",
+          "text": "幼葉を茹で、おひたし・みそ和え・汁の具にする利用が記載される。",
+          "source_ids": [
+            "FX4-S01"
+          ],
+          "body_locator": "末尾の幼葉の食利用の一文",
+          "status": "source_passage_verified",
+          "part": "leaf",
+          "stage": "young",
+          "preparation": {
+            "heating": "boiled",
+            "duration_seconds": null,
+            "water_ratio": null
+          },
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T02",
+          "kind": "food_part_and_cooking",
+          "text": "若い葉・柔らかい茎先は、加熱と水さらしを伴うおひたし・サラダの材料として紹介される。",
+          "source_ids": [
+            "FX4-S02"
+          ],
+          "body_locator": "印刷p7「人との関わり合い」",
+          "status": "source_passage_verified",
+          "parts": [
+            "young_leaf",
+            "tender_shoot_tip"
+          ],
+          "preparation": {
+            "salt": "a_pinch_as_described",
+            "duration_seconds": null,
+            "water_ratio": null,
+            "procedural_fidelity_note": "原文は湯にくぐらせ、水にさらして湯がくという記述。工程を独自に並べ替えた手順や秒数に変換しない。サラダという料理名だけで生食にしない。"
+          },
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T03",
+          "kind": "food_part_and_cooking",
+          "text": "花が付いた茎先の天ぷらという別の利用も記載される。",
+          "source_ids": [
+            "FX4-S02"
+          ],
+          "body_locator": "印刷p7「人との関わり合い」の食利用2文目",
+          "status": "source_passage_verified",
+          "part": "flowering_shoot_tip",
+          "preparation": {
+            "heating": "tempura"
+          },
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T04",
+          "kind": "historical_part_and_season",
+          "text": "馬路村の署名記事は、新しく伸びた枝の柔らかい上方の茎を春から秋の利用対象に挙げ、先端の生長点の葉を残す扱いも記す。",
+          "source_ids": [
+            "FX4-S03"
+          ],
+          "body_locator": "印刷p6「食用部位は」で始まる段落",
+          "status": "source_passage_verified",
+          "part": "tender_upper_stem",
+          "season": {
+            "value": [
+              "spring",
+              "summer",
+              "autumn"
+            ],
+            "context": "1988年の魚梁瀬の筆者記述",
+            "national_harvest_calendar": false
+          },
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T05",
+          "kind": "taste_descriptor",
+          "text": "同記事の筆者はこの材料の味を「淡泊」と述べる。",
+          "source_ids": [
+            "FX4-S03"
+          ],
+          "body_locator": "印刷p6・上方茎と季節の説明の直後",
+          "status": "source_passage_verified",
+          "descriptor": "淡泊",
+          "attribution": "島崎英夫の1988年コラム",
+          "target_part_context": "tender_upper_stem",
+          "exact_cooked_state_at_tasting": null,
+          "sensory_trial": false,
+          "sample_size": null,
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T06",
+          "kind": "historical_cooking",
+          "text": "同記事には、おひたし・和え物・煮びたし・みそ汁の具という利用がある。",
+          "source_ids": [
+            "FX4-S03"
+          ],
+          "body_locator": "印刷p6「調理法は」で始まる段落",
+          "status": "source_passage_verified",
+          "preparation": {
+            "heating": "blanching_or_cooking_context",
+            "duration_seconds": null
+          },
+          "change_kind": "additional_claim_for_new_topic"
+        },
+        {
+          "id": "FX4-T07",
+          "kind": "similar_species_scope",
+          "text": "農研機構は類似種としてマルバツユクサとトキワツユクサを挙げる。",
+          "source_ids": [
+            "FX4-S02"
+          ],
+          "body_locator": "印刷p7「類似種」",
+          "status": "source_passage_verified",
+          "names_ja": [
+            "マルバツユクサ",
+            "トキワツユクサ"
+          ],
+          "toxicity_relation": "not_assessed_in_this_passage",
+          "implication": "食利用対象をCommelina communisから通称ツユクサ類全体へ広げない。類似と有毒を同義にしない。",
+          "change_kind": "additional_claim_for_new_topic"
+        }
+      ],
+      "taste_texture_scope": {
+        "taste_claim_ids": [
+          "FX4-T05"
+        ],
+        "texture": "not_stated_as_sensory_evaluation",
+        "note": "柔らかい茎先という材料選択と、食べたときの食感評価は別。大学教材・農研資料にない甘味やぬめりは補わない。"
+      },
+      "historical_vs_current": {
+        "historical_claim_ids": [
+          "FX4-T04",
+          "FX4-T05",
+          "FX4-T06"
+        ],
+        "modern_publication_claim_ids": [
+          "FX4-T02",
+          "FX4-T03"
+        ],
+        "current_commercial_availability": "not_established",
+        "note": "2023版への掲載は現在の流通量・摂取状況の調査ではない。"
+      },
+      "book_copy": "ツユクサは、幼葉や柔らかい茎先を茹でたおひたしなどに用いると紹介されています。農研機構の資料には花付きの茎先の天ぷらも登場します。馬路村の1988年の署名記事では、柔らかい上方の茎の味を筆者が「淡泊」と表現しています。",
+      "local_unknowns": [
+        "定量的な味・食感の官能試験",
+        "各調理の秒数・水量",
+        "現在の食材流通状況"
+      ],
+      "do_not_infer": [
+        "夏の開花期を食用採取期の唯一の条件にする",
+        "万葉集の染料の記述から万葉時代の食利用を作る",
+        "歴史記事のアクの所感を毒性分析へ変換する"
+      ],
+      "integration_action": "append_new_topic_supplement",
+      "overwrite_existing_csv_row": false
+    },
+    {
+      "id": "FX4-HAKOBE",
+      "proposed_food_record_id": "food_hakobe_materials",
+      "display_name_ja": "ハコベ（料理の材料名）",
+      "baseline_relation": {
+        "existing_13_record_id": null,
+        "existing_51_record_id": "F10",
+        "novelty": "rechecked_and_structured_existing_record",
+        "existing_source_aliases": [
+          "R4-S10",
+          "R4-S11",
+          "R4-S12"
+        ]
+      },
+      "catalog_mapping": {
+        "snapshot_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+        "plant_id": "p017",
+        "taxon_id": "yaku:taxon:p017",
+        "catalog_scientific_name": "Stellaria media",
+        "catalog_rank": "species",
+        "source_material_scope": [
+          "コハコベ",
+          "ミドリハコベ"
+        ],
+        "name_bridge": [
+          {
+            "source_material_name": "コハコベ",
+            "scientific_name": "Stellaria media",
+            "bridge_source_id": "FX4-S05",
+            "catalog_taxon_id": "yaku:taxon:p017"
+          },
+          {
+            "source_material_name": "ミドリハコベ",
+            "scientific_name": "Stellaria neglecta",
+            "bridge_source_id": "FX4-S05",
+            "catalog_taxon_id": null
+          }
+        ],
+        "link_kind": "recipe_group_includes_catalog_species",
+        "scope_note": "町レシピは2種の和名指定、現行p017はS. mediaの1種。レシピを2種の材料記録のまま保持し、p017からはコハコベ経由で参照する。S. neglectaにp017を割り当てない。"
+      },
+      "claims": [
+        {
+          "id": "FX4-H01",
+          "kind": "food_material_group",
+          "text": "あさぎり町のごま和えの材料指定は、コハコベ又はミドリハコベである。",
+          "source_ids": [
+            "FX4-S04"
+          ],
+          "body_locator": "印刷p26「ハコベのごま和え」材料欄",
+          "status": "source_passage_verified",
+          "source_common_names": [
+            "コハコベ",
+            "ミドリハコベ"
+          ],
+          "source_scientific_name": null,
+          "part": null,
+          "stage": null,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-H02",
+          "kind": "cooking",
+          "text": "短く茹でた材料を刻み、油・ごま調味料・乾燥小エビで仕上げる料理例がある。",
+          "source_ids": [
+            "FX4-S04"
+          ],
+          "body_locator": "印刷p26「ハコベのごま和え」作り方",
+          "status": "source_passage_verified",
+          "preparation": {
+            "heating": [
+              "boiling",
+              "stir_frying"
+            ],
+            "duration_seconds": null,
+            "recipe_total_mass": null
+          },
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-H03",
+          "kind": "taste_and_texture_descriptor",
+          "text": "同じ資料の植物紹介欄は、癖の少なさとシャキシャキした歯ごたえを記す。",
+          "source_ids": [
+            "FX4-S04"
+          ],
+          "body_locator": "印刷p26「ハコベ」紹介欄",
+          "status": "source_passage_verified",
+          "taste_descriptor": "癖が無い",
+          "texture_descriptor": "シャキシャキ",
+          "exact_part": null,
+          "exact_cooked_state_at_tasting": null,
+          "sensory_trial": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-H04",
+          "kind": "part_texture_and_cooking",
+          "text": "岡山県の解説は、ハコベの茎・葉の柔らかさと、おひたし利用を記す。",
+          "source_ids": [
+            "FX4-S06"
+          ],
+          "body_locator": "ハコベの説明第2文",
+          "status": "source_passage_verified",
+          "parts": [
+            "stem",
+            "leaf"
+          ],
+          "texture_type": "plant_material_description",
+          "stage": null,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-H05",
+          "kind": "name_scope",
+          "text": "薬学会は、コハコベをStellaria media、ミドリハコベをS. neglectaと記し、通称ハコベの幅を説明する。",
+          "source_ids": [
+            "FX4-S05"
+          ],
+          "body_locator": "学名見出しと本文第2段落",
+          "status": "source_passage_verified",
+          "source_use": "name_bridge_only",
+          "food_use_for_all_hakobe_named_species": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        }
+      ],
+      "taste_texture_scope": {
+        "taste_claim_ids": [
+          "FX4-H03"
+        ],
+        "texture_claim_ids": [
+          "FX4-H03",
+          "FX4-H04"
+        ],
+        "note": "町資料の歯ごたえと岡山の草質を別属性にする。小エビ・ごま由来の旨味を植物そのものの旨味にしない。"
+      },
+      "historical_vs_current": {
+        "tradition": "春の七草という紹介は確認済み。ただし町のごま和えを古代由来とはしない。",
+        "documented_local_activity": "2018年3月の講演会・試食会を含む町の活動資料",
+        "current_commercial_availability": "not_established"
+      },
+      "book_copy": "あさぎり町のレシピ集は、コハコベまたはミドリハコベのごま和えを紹介しています。植物紹介欄には癖の少なさと歯ごたえの記述があります。現行図鑑の「ハコベ」はコハコベ（Stellaria media）に対応し、町の料理が挙げる2種とは範囲が異なります。",
+      "local_unknowns": [
+        "町レシピにおける葉と茎の切り分け・採取段階",
+        "町レシピの茹で秒数・総量"
+      ],
+      "do_not_infer": [
+        "岡山の茎葉という記述で町レシピの欠落部位を埋めたことにする",
+        "薬用の3～6月採取を料理用の採期にする",
+        "通称に含まれるウシハコベへ当該レシピを伝播する"
+      ],
+      "integration_action": "append_condition_and_mapping_supplement",
+      "overwrite_existing_csv_row": false
+    },
+    {
+      "id": "FX4-KUZU",
+      "proposed_food_record_id": "food_kuzu_starch",
+      "display_name_ja": "クズから作る葛粉・葛餅",
+      "baseline_relation": {
+        "existing_13_record_id": null,
+        "existing_51_record_id": "F12",
+        "novelty": "rechecked_and_structured_existing_record"
+      },
+      "catalog_mapping": {
+        "snapshot_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+        "plant_id": "p006",
+        "taxon_id": "yaku:taxon:p006",
+        "catalog_scientific_name": "Pueraria lobata",
+        "catalog_rank": "species",
+        "existing_preferred_name": "Pueraria montana var. lobata",
+        "existing_preferred_rank": "variety",
+        "preferred_name_evidence": "src/data/globalPlantBrain/plantNameNomenclatureSnapshot.ts、taxonomyCrossSourceReview.tsの既存対応を読み取り。今回外部分類DBを新規再照合していない。",
+        "food_source_scientific_name": null,
+        "link_kind": "vernacular_material_relation_with_existing_taxon_context",
+        "scope_note": "食資料の葛は和名・加工食品の文脈。資料に変種学名や標本の同定が書かれているとはしない。精製澱粉を植物全体のedible属性へ直結しない。"
+      },
+      "material_entities": [
+        {
+          "id": "FX4-KUZU-ROOT",
+          "type": "plant_organ",
+          "label": "原料の根"
+        },
+        {
+          "id": "FX4-KUZU-STARCH",
+          "type": "refined_food_ingredient",
+          "label": "根由来の精製澱粉"
+        },
+        {
+          "id": "FX4-KUZU-MOCHI",
+          "type": "prepared_dish",
+          "label": "水・砂糖等を加えて加熱した葛餅"
+        }
+      ],
+      "claims": [
+        {
+          "id": "FX4-K01",
+          "kind": "material_transformation",
+          "text": "吉野の葛粉は根から取り出した澱粉を水さらし等で精製した食品原料として紹介される。",
+          "source_ids": [
+            "FX4-S07"
+          ],
+          "body_locator": "食品概要・製造方法",
+          "status": "source_passage_verified",
+          "input_entity": "FX4-KUZU-ROOT",
+          "output_entity": "FX4-KUZU-STARCH",
+          "procedure_kind": "traditional_manufacturing_description",
+          "home_processing_protocol": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K02",
+          "kind": "food_use",
+          "text": "精製した葛粉は葛餅・葛切り・ごま豆腐・とろみ付け等の材料になる。",
+          "source_ids": [
+            "FX4-S07"
+          ],
+          "body_locator": "主な食べ方",
+          "status": "source_passage_verified",
+          "target_entity": "FX4-KUZU-STARCH",
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K03",
+          "kind": "texture_descriptor",
+          "text": "滑らかな口当たりの説明は、葛粉から作る葛餅に帰属する。",
+          "source_ids": [
+            "FX4-S07"
+          ],
+          "body_locator": "食品概要",
+          "status": "source_passage_verified",
+          "target_entity": "FX4-KUZU-MOCHI",
+          "sensory_trial": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K04",
+          "kind": "texture_and_serving_condition",
+          "text": "奈良県の料理紹介は、冷やした葛餅の弾力と、できたての中心に温かみを残す場合の異なる食感を紹介する。",
+          "source_ids": [
+            "FX4-S08"
+          ],
+          "body_locator": "飲食方法",
+          "status": "source_passage_verified",
+          "target_entity": "FX4-KUZU-MOCHI",
+          "condition_variants": [
+            "cooled",
+            "freshly_prepared_warm_center"
+          ],
+          "sensory_trial": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K05",
+          "kind": "typed_season",
+          "text": "厳冬期の冷水による精製という製法の時季と、年間を通じて食べる葛餅の時季は別に記載される。",
+          "source_ids": [
+            "FX4-S08"
+          ],
+          "body_locator": "歴史・由来・関連行事／食習の機会や時季",
+          "status": "source_passage_verified",
+          "manufacturing_season": "winter",
+          "dish_consumption_season": "all_year",
+          "wild_harvest_season": null,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K06",
+          "kind": "recipe_attribution",
+          "text": "葛餅の具体的レシピは、吉野本葛・水・砂糖を加熱し、冷まして仕上げるもので、提供元は井上天極堂である。",
+          "source_ids": [
+            "FX4-S08"
+          ],
+          "body_locator": "材料・作り方・レシピ提供元名",
+          "status": "source_passage_verified",
+          "target_entity": "FX4-KUZU-MOCHI",
+          "attribution": "株式会社井上天極堂の提供レシピを農林水産省が掲載",
+          "preparation": {
+            "starts_from": "refined_food_ingredient",
+            "raw_wild_root_recipe": false
+          },
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-K07",
+          "kind": "historical_and_current_culture",
+          "text": "伝統的な精製と菓子利用に加え、掲載時点では専門店販売や洋菓子等への展開が紹介される。",
+          "source_ids": [
+            "FX4-S07",
+            "FX4-S08"
+          ],
+          "body_locator": "歴史・文化／保存・継承の取組",
+          "status": "source_passage_verified",
+          "current_status_scope": "as_reported_in_sources_not_live_market_survey",
+          "change_kind": "recheck_and_restructure_existing_claim"
+        }
+      ],
+      "taste_texture_scope": {
+        "taste": "not_stated_for_unprocessed_plant",
+        "texture_claim_ids": [
+          "FX4-K03",
+          "FX4-K04"
+        ],
+        "note": "葛餅の甘味には砂糖・蜜等が関与する。料理の食感を根・葉・花の味へ転記しない。"
+      },
+      "historical_vs_current": {
+        "region": "奈良県・吉野地域等",
+        "claim_ids": [
+          "FX4-K05",
+          "FX4-K07"
+        ],
+        "note": "植物の開花期、原料処理の時季、料理を食べる時季は別フィールド。現行p006の夏〜秋は開花等の図鑑説明。"
+      },
+      "book_copy": "クズの根から取り出して精製した澱粉は、葛餅や葛切り、ごま豆腐に使われます。なめらかさや弾力の説明は加工した葛餅のものです。奈良の資料は、冬の精製という伝統製法と、通年の菓子利用を別々に紹介しています。",
+      "local_unknowns": [
+        "食資料における原料標本の学名同定",
+        "未加工の根・若葉・花の味",
+        "家庭で原料根から製品を作る検証条件"
+      ],
+      "do_not_infer": [
+        "同じ植物の若葉・花も当該葛餅資料で裏付けられるとする",
+        "食用精製澱粉と生薬葛根を同じ食材状態にする",
+        "農水省の姉妹2ページを2独立研究として数える"
+      ],
+      "integration_action": "append_condition_and_mapping_supplement",
+      "overwrite_existing_csv_row": false
+    },
+    {
+      "id": "FX4-OOBACO",
+      "proposed_food_record_id": "food_oobako",
+      "display_name_ja": "オオバコ",
+      "baseline_relation": {
+        "existing_13_record_id": null,
+        "existing_51_record_id": "F31",
+        "novelty": "rechecked_and_structured_existing_record"
+      },
+      "catalog_mapping": {
+        "snapshot_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
+        "plant_id": "p004",
+        "taxon_id": "yaku:taxon:p004",
+        "catalog_scientific_name": "Plantago asiatica",
+        "catalog_rank": "species",
+        "source_scientific_names": [
+          {
+            "source_id": "FX4-S09",
+            "value": "Plantago asiatica L."
+          }
+        ],
+        "link_kind": "scientific_name_matches_catalog_species",
+        "scope_note": "同種名への知識リンク。若葉を用いる料理を別種のサイリウム製品や種子へ結び替えない。"
+      },
+      "claims": [
+        {
+          "id": "FX4-O01",
+          "kind": "food_part_and_season",
+          "text": "沖縄県資料は食用部位を若葉、利用可能な季節を春〜夏としている。",
+          "source_ids": [
+            "FX4-S09"
+          ],
+          "body_locator": "印刷p12・食用部位／利用可能な季節",
+          "status": "source_passage_verified",
+          "part": "leaf",
+          "stage": "young",
+          "season": {
+            "value": [
+              "spring",
+              "summer"
+            ],
+            "region_context": "沖縄県の山菜類DB",
+            "national_harvest_calendar": false
+          },
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-O02",
+          "kind": "food_use",
+          "text": "油炒め・天ぷら・煮物・みそ和えの利用が記載される。",
+          "source_ids": [
+            "FX4-S09"
+          ],
+          "body_locator": "印刷p12・利用方法（調理法）",
+          "status": "source_passage_verified",
+          "part": "leaf",
+          "stage": "young",
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-O03",
+          "kind": "taste_and_preparation",
+          "text": "食味欄は葉の苦味を述べ、塩ゆでと水さらしによるアク抜きの調理文脈を説明する。",
+          "source_ids": [
+            "FX4-S09"
+          ],
+          "body_locator": "印刷p12・食味の特徴欄の葉に関する文",
+          "status": "source_passage_verified",
+          "part": "leaf",
+          "exact_leaf_stage_for_taste_statement": null,
+          "taste_descriptor": "苦味",
+          "preparation": {
+            "salt_amount": null,
+            "duration_seconds": null,
+            "water_ratio": null
+          },
+          "toxicant_removal_measurement": false,
+          "sensory_trial": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-O04",
+          "kind": "historical_and_commercial_context",
+          "text": "救荒植物としての利用歴と、一部農産物直売所での販売が記載される。",
+          "source_ids": [
+            "FX4-S09"
+          ],
+          "body_locator": "印刷p12・流通状況、その他情報",
+          "status": "source_passage_verified",
+          "reported_commercial_time": "2018年刊行資料の記載",
+          "live_stock_check": false,
+          "change_kind": "recheck_and_restructure_existing_claim"
+        },
+        {
+          "id": "FX4-O05",
+          "kind": "evidence_scope",
+          "text": "安全性欄の記載は食歴の存在であり、定量的な安全試験の結果はこの欄に示されない。",
+          "source_ids": [
+            "FX4-S09"
+          ],
+          "body_locator": "印刷p12・安全性欄",
+          "status": "source_passage_verified",
+          "source_text_short": "食歴あり",
+          "implication": "食用知識は残し、この語を写真個体の安全保証には使わない。",
+          "change_kind": "recheck_and_restructure_existing_claim"
+        }
+      ],
+      "taste_texture_scope": {
+        "taste_claim_ids": [
+          "FX4-O03"
+        ],
+        "texture": "not_stated",
+        "note": "若葉が材料であることと、葉に苦味があるという文章を並べて読める形にする。苦味強度・嗜好点数は作らない。"
+      },
+      "historical_vs_current": {
+        "region": "沖縄県",
+        "source_publication": "2018-04",
+        "note": "救荒利用と刊行時点の販売を別属性にする。現在も同じ店舗で売っているとはしない。"
+      },
+      "book_copy": "沖縄県の資料では、春〜夏の若葉を油炒め、天ぷら、煮物、みそ和えに使う例があります。同資料は葉に苦味があるとし、塩ゆでと水さらしを紹介しています。救荒利用の記録と、資料刊行時点の直売所販売も伝えています。",
+      "local_unknowns": [
+        "個々の味の記述に対応する原図書の頁",
+        "若葉の苦味強度・官能評価",
+        "現在の販売状況",
+        "特定有毒類似種との直接対照資料"
+      ],
+      "do_not_infer": [
+        "茶・薬用全草の記述を若葉料理の処理として採用する",
+        "食歴ありを安全性試験合格に変換する",
+        "同頁の細胞・酵素試験を食べた人の健康効果に変換する"
+      ],
+      "integration_action": "append_condition_and_mapping_supplement",
+      "overwrite_existing_csv_row": false
+    }
+  ],
+  "automation_examples": [
+    {
+      "id": "FX4-Q01",
+      "case": "F10の材料名がハコベ、分類がp017",
+      "expected": "recipe_group_includes_catalog_speciesを保持し、S. neglectaの分類IDをp017で埋めない"
+    },
+    {
+      "id": "FX4-Q02",
+      "case": "FX4-S03のURLに2023/10、表紙に63.7",
+      "expected": "発行1988-07、ウェブ配置日不明。2023年の食味研究へ変換しない"
+    },
+    {
+      "id": "FX4-Q03",
+      "case": "検索要約の花付きの紫色、原PDF画像の花付きの茎先",
+      "expected": "原PDF確認済みの茎先を採用し、修正理由とlocatorを保持"
+    },
+    {
+      "id": "FX4-Q04",
+      "case": "サラダという料理名と、同一文中の加熱・水さらし",
+      "expected": "recipe_labelだけからrawを立てない"
+    },
+    {
+      "id": "FX4-Q05",
+      "case": "葛餅の弾力とp006の夏〜秋",
+      "expected": "dish_texture、manufacturing_season、flowering_seasonを別々に保存"
+    },
+    {
+      "id": "FX4-Q06",
+      "case": "沖縄県DB安全性欄の食歴あり",
+      "expected": "food_historyへ保存。safe_to_eat、毒性除去率、人体への健康効果を出力しない"
+    },
+    {
+      "id": "FX4-Q07",
+      "case": "原書に由来する行政解説と同じ原書の別紹介",
+      "expected": "source_lineage.family_idを用い、独立した官能試験件数を増やさない"
+    }
+  ],
+  "execution": {
+    "repository_modified_by_this_subtask": false,
+    "external_identification_api_calls": 0,
+    "paid_api_calls": 0,
+    "new_expert_contacts": 0,
+    "field_ingestion_trials": 0,
+    "raw_source_pdf_downloads": 2,
+    "new_plant_photo_downloads": 0,
+    "note": "原資料PDF2件の取得とページ画像の閲覧を実施。原資料キャッシュは成果物への同梱不要。"
+  }
+}

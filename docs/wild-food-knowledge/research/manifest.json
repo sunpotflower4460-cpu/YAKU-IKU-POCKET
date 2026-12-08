@@ -1,11 +1,11 @@
 {
   "date": "2026-12-08",
-  "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+  "base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
   "csv_rows": 51,
   "food_culture_rows": 43,
   "toxic_comparison_rows": 8,
   "csv_columns": 14,
-  "csv_distinct_urls_without_fragment": 173,
+  "csv_distinct_urls_without_fragment": 176,
   "real_image_evaluations": 0,
   "runtime_files_changed": false,
   "third_party_documents_redistributed": false,
@@ -14,9 +14,13 @@
     "URLや資料エントリの数は独立した研究数ではない。",
     "過去の報告は調査時点の内容を保持し、現在の比較CSVと追加調査で更新する。",
     "CSVの分類ID照合は未完了。写真個体の食用評価は全行で行っていない。",
-    "原資料PDF・第三者写真は再配布していない。原典URLと要約・確認範囲を保持する。",
     "履歴報告には参照先の案内を追加し、Markdownの改行・末尾空白を整えた。元ファイルのハッシュはoriginal_inputsに保持する。",
-    "最新の追加調査は食知識2項目・8主張、公開8観察19写真の素材監査、ブックと候補・観察の接続監査。画像を閲覧したことと識別性能を評価したことは別。過去の件数はfollowup_historyに保持する。"
+    "今回の統合では原資料PDF・API全文は再配布しない。明示許諾を記録したCC0画像2枚とCC BY 4.0画像2枚を同梱した。",
+    "既存51行とv3の13食記録は12項目が重なる。アシタバ・ツユクサを加えた53索引テーマは種数や食用承認数ではない。",
+    "v3原本35ファイルはSHA256SUMSとintegration-provenanceで照合する。現在の設計と第5版表示参照が実装の入口。",
+    "inventoryExclusionsは自己参照と検証で再生成するレポート。コード・資料の実体はgitの版で追跡する。",
+    "先行する写真素材監査の19画像はこのリポジトリへ同梱せず、今回の写真2枚・v3のCC0画像2枚と出自と許諾確認範囲を分ける。",
+    "最新の追加調査は食知識2項目・8主張、主張から表示への接続5例、カメラ文脈4判断。前回閲覧した8観察19写真を開発入力の参照に固定し、今回のカメラ評価用写真の追加閲覧・識別実行は0。食品研究PDFの確認をカメラ評価数に含めない。過去の件数はfollowup_historyに保持する。"
   ],
   "original_inputs": [
     {
@@ -51,6 +55,12 @@
       "date": "2026-12-08",
       "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
       "sha256": "e7080713c24b0303435765ea63a9045e73e6a7ac69038369ac0dc74c569b1436"
+    },
+    {
+      "name": "comparison_csv_before_implementation_ready_followup",
+      "date": "2026-12-08",
+      "base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "94f25c8a8d1b2012d9ca321b2985d1a382620a7e8e6648c9c419c84765989d5a"
     }
   ],
   "files": [
@@ -58,6 +68,16 @@
       "path": "2026-12-07-initial-research.md",
       "bytes": 28379,
       "sha256": "5f3902dda298f1f8147bb7f417baaabe5f37d5f64f0d5cfc873941bf3311474e"
+    },
+    {
+      "path": "2026-12-08-camera-context-lifecycle.json",
+      "bytes": 45137,
+      "sha256": "9836af64e13f79a1693c75f9863b8736377223a718bf008cf89306ddfbf86822"
+    },
+    {
+      "path": "2026-12-08-camera-context-lifecycle.md",
+      "bytes": 17603,
+      "sha256": "7f1c9f04ce49ff590ba111664c5cd8d22b4e68722883a8fa5c3786477c081d14"
     },
     {
       "path": "2026-12-08-camera-evaluation-readiness.json",
@@ -80,6 +100,16 @@
       "sha256": "397e651c1327325e8acb43ceae0ef52f19d627ec5caf434f57e3d7fc4ad9b06c"
     },
     {
+      "path": "2026-12-08-content-projection-audit.json",
+      "bytes": 37190,
+      "sha256": "2057a1e541759b8db3c684c6498812d32e7a7c2c9a3fc660f1986cd8dddb2a5f"
+    },
+    {
+      "path": "2026-12-08-content-projection-audit.md",
+      "bytes": 15905,
+      "sha256": "341f1eb44402ed64bc388662732de0a7e09b83d1c8b0762af65b40dbc4c765dd"
+    },
+    {
       "path": "2026-12-08-deepening.md",
       "bytes": 56266,
       "sha256": "4fc704a6cc2b3e44f612b80a0c8b508997100b3337691cdc3062b69b2d2ae19c"
@@ -91,8 +121,8 @@
     },
     {
       "path": "2026-12-08-evaluation-measures.md",
-      "bytes": 13597,
-      "sha256": "4acce7ef0c3da4269178633e4e8e6d613490e1c663ae931fb5c46fe38fbd8045"
+      "bytes": 13961,
+      "sha256": "1b66c5d7b1d6698dfc2db046870277458b9dd19f80a540c4a219fa2f602f6180"
     },
     {
       "path": "2026-12-08-food-book-followup.json",
@@ -125,6 +155,26 @@
       "sha256": "b0e6d9a4450a300a745e8c0c2e58051cb8f150952a33a626ab0028714b4c8af3"
     },
     {
+      "path": "2026-12-08-food-expansion.json",
+      "bytes": 46181,
+      "sha256": "4fa24e2c86dfd18e2eb3dc0fc81e5acf983ed07420b228a44ad01c8595c75544"
+    },
+    {
+      "path": "2026-12-08-food-expansion.md",
+      "bytes": 13415,
+      "sha256": "a9c8248c08a9dcfc5e9c01c067d8be614ab197bc3230514541565452b92073de"
+    },
+    {
+      "path": "2026-12-08-food-followup.json",
+      "bytes": 26319,
+      "sha256": "ac0958586ed58b18d78bd9c23ad5bb93c03df6b3212d6d90ebd2d498cd986bda"
+    },
+    {
+      "path": "2026-12-08-food-followup.md",
+      "bytes": 12475,
+      "sha256": "37b22100a40776774a82e73bf4ec820567d849d55064e24a10054f2aa54ba663"
+    },
+    {
       "path": "2026-12-08-food-materials-followup.json",
       "bytes": 34551,
       "sha256": "84c8f966272052a9d5746498cf5067795166b6037b5430e9f06bf073dc28482f"
@@ -143,6 +193,16 @@
       "path": "2026-12-08-implementation-handoff-audit.md",
       "bytes": 25263,
       "sha256": "7f0f95ffb03d02586f1a52dc9700244d227a8b3db2be79bfca0575fd5e8783d4"
+    },
+    {
+      "path": "2026-12-08-integration-boundaries.md",
+      "bytes": 20487,
+      "sha256": "fe0dbce513de82c04e49303e99c6c2b85645909f8414e1dafec9fdc6f8d756d7"
+    },
+    {
+      "path": "2026-12-08-knowledge-update-contract.json",
+      "bytes": 23385,
+      "sha256": "2973dd3384b84b36687005704a61e7c480690a77ff89093bb5d0ea35488d31a8"
     },
     {
       "path": "2026-12-08-lookalike-evidence-audit.json",
@@ -171,8 +231,8 @@
     },
     {
       "path": "2026-12-08-photo-sample-audit.md",
-      "bytes": 16584,
-      "sha256": "ce5d6ca26365f516e69dd50499db33978365cdcef581cd966160eb0a96a6cde2"
+      "bytes": 17044,
+      "sha256": "89b469e5bb8b0610afc2a7595d308b2aea7b0adace8908e9f37723f4ccee24f6"
     },
     {
       "path": "2026-12-08-preparation-and-texture.json",
@@ -205,14 +265,234 @@
       "sha256": "382ef5b48c42e287fd7d256534464ad7d6320221635a1918711b081b642b17a0"
     },
     {
+      "path": "2026-12-08-ui-policy-check.json",
+      "bytes": 3385,
+      "sha256": "6e23af735989f4e661aa38d6874efef0d36d12454ea2a958821cfcef23e16ab6"
+    },
+    {
       "path": "README.md",
-      "bytes": 16025,
-      "sha256": "0bcbb8c537e40a84b08305d8aa4ba5ad0cfc7c6324c004560357d0f46aa1f03d"
+      "bytes": 23574,
+      "sha256": "356f0fb59e3cdc3540c77dc5479115a23df2a69507a0394469b982282f4aa609"
+    },
+    {
+      "path": "decision-reference-check.json",
+      "bytes": 3173,
+      "sha256": "eabae1986f5046dafda121e1c40fd2a60129aae95d5186f3220985b58eb4a0fb"
+    },
+    {
+      "path": "evidence-corpus-index.json",
+      "bytes": 26750,
+      "sha256": "05cf90f03af4fd5ecc698b320ed92aece515b2c30ff3e3598005fedde21d12d1"
     },
     {
       "path": "food-evidence-51.csv",
-      "bytes": 77092,
-      "sha256": "94f25c8a8d1b2012d9ca321b2985d1a382620a7e8e6648c9c419c84765989d5a"
+      "bytes": 79739,
+      "sha256": "c2627b38cccd3a8eab331dcef80bdba4d0ffc1683193d195e9cd7c326f4e582b"
+    },
+    {
+      "path": "integration-provenance.json",
+      "bytes": 8300,
+      "sha256": "a9aa1e82792695c7f70b2676776567cfade83dca82531e07bda1bf9d67cc8877"
+    },
+    {
+      "path": "photo-trace/README.md",
+      "bytes": 4887,
+      "sha256": "dfa06b66ff366bb352215fd6a465680998bcf391a89609c1e0aff8ae6d999bdf"
+    },
+    {
+      "path": "photo-trace/download-facts.json",
+      "bytes": 827,
+      "sha256": "7d3bb39990d53565617ebfbff61f34a81d510f8a74b8a961246b6eb78ae853e6"
+    },
+    {
+      "path": "photo-trace/manifest.json",
+      "bytes": 11409,
+      "sha256": "ea5a2c96912114c53024f96031006471012455b52848dd47e6d0c52b351780dc"
+    },
+    {
+      "path": "photo-trace/trace-001.jpg",
+      "bytes": 1406748,
+      "sha256": "ba37be8d41c16f3b8643b985af5198dfabf3271b37ef82b3ef5a1e743aea85a8"
+    },
+    {
+      "path": "photo-trace/trace-002.jpg",
+      "bytes": 442348,
+      "sha256": "2d64755b1bfe0de7317aff6ea659a3ced0635d499dfe8119091fd36d60c8a82a"
+    },
+    {
+      "path": "pr64-pr65-v3/README.md",
+      "bytes": 5667,
+      "sha256": "60d82144464dc8db187518bff14d7402447a19a749bd3835b06c41f1f99a9a2e"
+    },
+    {
+      "path": "pr64-pr65-v3/SHA256SUMS.txt",
+      "bytes": 3349,
+      "sha256": "a96585e0e8618446c912b5c3275a07a1a50ed93a46abfaf9ae684c8598bbdf35"
+    },
+    {
+      "path": "pr64-pr65-v3/YAKU_IKU_POCKET_AUTOMATIC_FOOD_GUIDE_DESIGN_2026-12-08.md",
+      "bytes": 74385,
+      "sha256": "42997a9cc96d7f933abc0c7bc4c871bbfd928a9b5898b62eb78cdfb9756d4eb6"
+    },
+    {
+      "path": "pr64-pr65-v3/YAKU_IKU_POCKET_CODEX_AUTOMATIC_FOOD_GUIDE_2026-12-08.md",
+      "bytes": 40270,
+      "sha256": "3baaaa885289782fa7b281498fadd682ed3ed8719757b88e65c3bc873af4b595"
+    },
+    {
+      "path": "pr64-pr65-v3/automatic-evaluation-plan.json",
+      "bytes": 4262,
+      "sha256": "565f6efb09d6a27ef6c1b86ddf5acc168eab5ff04cde26350500de248caf942a"
+    },
+    {
+      "path": "pr64-pr65-v3/benchmark-observation.schema.json",
+      "bytes": 11138,
+      "sha256": "07f4737370b1e83a197adf1df631431ec15dbef16f1e5e50729623977c57cc1e"
+    },
+    {
+      "path": "pr64-pr65-v3/catalog-food-scope-audit.json",
+      "bytes": 6417,
+      "sha256": "8ee59ce78aacaafef07ee727970a292b683cb3cec533d681d1c50e8a5c932f14"
+    },
+    {
+      "path": "pr64-pr65-v3/cost-plan.csv",
+      "bytes": 553,
+      "sha256": "d1232b241c46f893cc637e793b094300c25da687b35f9c63f355f76e2d30b53e"
+    },
+    {
+      "path": "pr64-pr65-v3/evaluation-result.template.json",
+      "bytes": 2504,
+      "sha256": "593c71bdf3945657f8a79d2c31c2901971b7b9255340fb20f80beb74b9abbddd"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/artifact-check.json",
+      "bytes": 9959,
+      "sha256": "74801cdaa700776ce9e598ae6d9130f7752504a95f972f5f16cb7aa06b1e4019"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/decision-reference-check.json",
+      "bytes": 2816,
+      "sha256": "7a2001ae9550c524a4b57426f571b71d2ce5974dd2b602a5a0ef7ff88d78b6f6"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/design-change-log.json",
+      "bytes": 1380,
+      "sha256": "f0ba3284aa478877cdaee5c20231cf4f6f657252977846ee4a704564a543d47a"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/design-v3-change-log.json",
+      "bytes": 577,
+      "sha256": "9e23e669299e271d39a4324b8d422c602d56bd7f8d159ad27b9b93d254e63d62"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/field-confusion-artifact-check.json",
+      "bytes": 764,
+      "sha256": "e4ff55a439cc576f702c53fae5468666a35b970f2cbdb860c31558c4e9b2960c"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/field-evaluation-checks.json",
+      "bytes": 3712,
+      "sha256": "92c5af9dae5befef724790ce2a063f42bb992ab18b70ccf1eca74be2b901af11"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/food-evidence-change-log.json",
+      "bytes": 12748,
+      "sha256": "67b4879486650851e9876b8765f73d887ca2b0d4b429e485fe83aa0b7e685760"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/food-evidence-v3-change-log.json",
+      "bytes": 896,
+      "sha256": "67e398b6293785a5e7e0a15ef33e95affb37c717241626c27ae0ba9e524402f6"
+    },
+    {
+      "path": "pr64-pr65-v3/evidence/repository-state.json",
+      "bytes": 1846,
+      "sha256": "767d49a15548b9dfefa981f6941238b48ce572e889712c59fc64cdd5fba7b9f3"
+    },
+    {
+      "path": "pr64-pr65-v3/field-confusion-cases.json",
+      "bytes": 75299,
+      "sha256": "a22b510c3350901531ed4ebad04375535ff4287509a1f43cf2f6f210939e5e4e"
+    },
+    {
+      "path": "pr64-pr65-v3/field-confusion-research.md",
+      "bytes": 18818,
+      "sha256": "732f7c519298f9d5929c70ca159bd7bf679982387dd370b536ecc3fdb01a5615"
+    },
+    {
+      "path": "pr64-pr65-v3/field-evaluation-extension.json",
+      "bytes": 20434,
+      "sha256": "7db21344146bb2d3f01068af375586f1a6c46789366a00247cb1abd554281e67"
+    },
+    {
+      "path": "pr64-pr65-v3/field_evaluation_extension.md",
+      "bytes": 23043,
+      "sha256": "c8fadd5ab04ef6f44e8e2104fad758145affc9be8856f8c890b8ca7e17529799"
+    },
+    {
+      "path": "pr64-pr65-v3/food_evidence.json",
+      "bytes": 74116,
+      "sha256": "15a1f19ad17d0698ad5ca8f49870ca399e3b080b8a0e1ac7c10949d9a662330c"
+    },
+    {
+      "path": "pr64-pr65-v3/food_evidence.md",
+      "bytes": 26486,
+      "sha256": "6fca6b153e1daf4be6f56c35395ed5df409082053cc48715e7b6bca931d3b090"
+    },
+    {
+      "path": "pr64-pr65-v3/implementation-decision-contract.json",
+      "bytes": 10027,
+      "sha256": "5573bc10ce135447b6533b20d22060b9984a325f764b0233cb88b50d4bbd059b"
+    },
+    {
+      "path": "pr64-pr65-v3/knowledge-transformation-cases.json",
+      "bytes": 11031,
+      "sha256": "a2ff77ef758ad61c592b94b5064ce4b414b6c2cb3e26d5eaea6e252f12dbb03e"
+    },
+    {
+      "path": "pr64-pr65-v3/photo-metadata-examples.json",
+      "bytes": 32779,
+      "sha256": "876aa38de10346bfa7d1839970db2a9b6d1b3ad7bbc12839d24d3a696258512f"
+    },
+    {
+      "path": "pr64-pr65-v3/photo-probe/README.md",
+      "bytes": 1641,
+      "sha256": "1fe0332b17d3c769e25dacfcb0251608af41f57633425ff5c93584307bb0dc46"
+    },
+    {
+      "path": "pr64-pr65-v3/photo-probe/download-audit.json",
+      "bytes": 10062,
+      "sha256": "8348700efab66b4c1b9a53c1fd0a955964a6d52145eb94fdb5136a22e83e404e"
+    },
+    {
+      "path": "pr64-pr65-v3/photo-probe/media-probe-001.jpg",
+      "bytes": 5050813,
+      "sha256": "764ef2cfbd3964e6778ad2378181590de5ed8cfdf4574b98f91352cdb80d5692"
+    },
+    {
+      "path": "pr64-pr65-v3/photo-probe/media-probe-002.jpg",
+      "bytes": 3154316,
+      "sha256": "9843a97fc5040887a5ce9d9613867bc01cd59be6ad48b660c53658bc7ec1c5d9"
+    },
+    {
+      "path": "pr64-pr65-v3/reference/decision-fixtures.json",
+      "bytes": 70402,
+      "sha256": "3f3351c239b2abe315cc42c09905496a9f6bb98e241927157f884e7900e651eb"
+    },
+    {
+      "path": "pr64-pr65-v3/reference/decision_reference.py",
+      "bytes": 29201,
+      "sha256": "e71635541a9b84d6aeb535b195bc4c22629e6b1151f1f6a86b9a456a424fb01f"
+    },
+    {
+      "path": "pr64-pr65-v3/reference/decision_reference_notes.md",
+      "bytes": 15420,
+      "sha256": "542c4973b975093c1054129cfa085429bfc3a8a3308ae57e32c610b5273e7770"
+    },
+    {
+      "path": "pr64-pr65-v3/reference/field_eval_offline.py",
+      "bytes": 12350,
+      "sha256": "1e355429da14c4fe56dc15e3cea4c697ed215c88cfe97fcb56839a8a6f1ec2b7"
     }
   ],
   "previous_handoff_counts": {
@@ -224,42 +504,47 @@
   },
   "code_audit_base_commit": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
   "latest_followup": {
-    "scope": "consolidated_implementation_handoff_book_discovery_and_photo_material_audit",
+    "scope": "implementation_ready_instruction_content_projection_camera_context_and_food_followup",
     "updated_csv_rows": [
-      "F14",
-      "F15"
+      "F16",
+      "F41"
     ],
-    "updated_csv_fields": 21,
-    "food_book_records": 2,
-    "food_book_claims": 8,
-    "navigation_audit_findings": 6,
-    "navigation_code_and_input_sources": 34,
+    "updated_csv_fields": 20,
+    "food_records": 2,
+    "food_claims": 8,
+    "projection_input_sources": 21,
+    "projection_findings": 5,
+    "projection_examples": 5,
+    "research_json_pointers_resolved": 30,
+    "external_research_source_references_resolved": 13,
+    "camera_context_sources": 17,
+    "camera_context_decisions": 4,
+    "camera_transition_scenarios_not_implemented_tests": 8,
     "planned_implementation_units": 6,
-    "public_observations_with_images_viewed": 8,
-    "real_images_viewed": 19,
-    "qa_content_candidate_observations": 8,
-    "source_label_development_candidate_observations": 8,
-    "same_individual_incremental_capture_cohort_observations": 0,
+    "development_observation_references": 8,
+    "previously_viewed_photo_references": 19,
+    "additional_camera_photo_views_this_followup": 0,
+    "native_joint_inputs_admitted_by_this_manifest": 0,
     "real_image_evaluations": 0,
     "external_identification_requests": 0,
-    "acceptance_scenarios_total_not_implemented_tests": 51,
-    "source_entries": 48,
-    "resolved_structured_source_links": 100,
+    "acceptance_scenarios_total_not_implemented_tests": 68,
+    "source_entries": 44,
+    "resolved_local_structured_source_links": 92,
     "source_checks": [
       {
-        "path": "2026-12-08-food-book-followup.json",
-        "source_entries": 7,
-        "resolved_references": 8
+        "path": "2026-12-08-food-followup.json",
+        "source_entries": 6,
+        "resolved_local_source_references": 18
       },
       {
-        "path": "2026-12-08-implementation-handoff-audit.json",
-        "source_entries": 34,
-        "resolved_references": 92
+        "path": "2026-12-08-content-projection-audit.json",
+        "source_entries": 21,
+        "resolved_local_source_references": 30
       },
       {
-        "path": "2026-12-08-photo-sample-audit.json",
-        "source_entries": 7,
-        "resolved_references": 0
+        "path": "2026-12-08-camera-context-lifecycle.json",
+        "source_entries": 17,
+        "resolved_local_source_references": 44
       }
     ],
     "runtime_files_changed": false
@@ -361,11 +646,107 @@
         }
       ],
       "runtime_files_changed": false
+    },
+    {
+      "base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
+      "scope": "consolidated_implementation_handoff_book_discovery_and_photo_material_audit",
+      "updated_csv_rows": [
+        "F14",
+        "F15"
+      ],
+      "updated_csv_fields": 21,
+      "food_book_records": 2,
+      "food_book_claims": 8,
+      "navigation_audit_findings": 6,
+      "navigation_code_and_input_sources": 34,
+      "planned_implementation_units": 6,
+      "public_observations_with_images_viewed": 8,
+      "real_images_viewed": 19,
+      "qa_content_candidate_observations": 8,
+      "source_label_development_candidate_observations": 8,
+      "same_individual_incremental_capture_cohort_observations": 0,
+      "real_image_evaluations": 0,
+      "external_identification_requests": 0,
+      "acceptance_scenarios_total_not_implemented_tests": 51,
+      "source_entries": 48,
+      "resolved_structured_source_links": 100,
+      "source_checks": [
+        {
+          "path": "2026-12-08-food-book-followup.json",
+          "source_entries": 7,
+          "resolved_references": 8
+        },
+        {
+          "path": "2026-12-08-implementation-handoff-audit.json",
+          "source_entries": 34,
+          "resolved_references": 92
+        },
+        {
+          "path": "2026-12-08-photo-sample-audit.json",
+          "source_entries": 7,
+          "resolved_references": 0
+        }
+      ],
+      "runtime_files_changed": false
     }
   ],
   "latest_evaluation_read_base_commit": "51b6557160a4bff9a56ab0246055c3171e96de45",
   "latest_navigation_read_base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
   "latest_photo_material_audit_base_commit": "73378cd2b7fd56ace9f5960868c238d71213ada0",
   "real_images_viewed": 19,
-  "csv_url_count_method": "Distinct HTTP(S) URLs in URL columns, excluding fragments and the explicit uncollected-source placeholder."
+  "csv_url_count_method": "Distinct HTTP(S) URLs in URL columns, excluding fragments and the explicit uncollected-source placeholder.",
+  "designRevision": "2026-12-08.5",
+  "third_party_photos_redistributed": true,
+  "third_party_photo_count": 4,
+  "third_party_pdf_documents_redistributed": false,
+  "latest_integration": {
+    "v3_archive_files": 35,
+    "v3_digest_entries": 34,
+    "research_index_topics": 53,
+    "v4_supplement_topics": 4,
+    "new_food_topic_in_v4": "ツユクサ",
+    "v4_rechecked_topics": [
+      "ハコベ",
+      "クズ",
+      "オオバコ"
+    ],
+    "v4_supplement_source_entries": 9,
+    "v4_supplement_claims": 24,
+    "knowledge_update_decision_rows": 14,
+    "knowledge_update_fixture_specs": 22,
+    "knowledge_update_fixture_runs": 0,
+    "ui_reference_checks_passed": 49,
+    "ui_reference_checks_failed": 0,
+    "new_traceable_photo_candidates": 2,
+    "new_photo_candidate_source_taxa": 1,
+    "locked_real_image_benchmark_observations": 0,
+    "image_identification_api_calls": 0,
+    "runtime_files_changed": false,
+    "integration_report": "integration-check.json",
+    "upstream_supplement_topic_links": 15,
+    "included_upstream_pull_requests": [
+      69,
+      70
+    ],
+    "copied_images_in_repository": 4,
+    "implementation_ready_food_claims": 8,
+    "ui_reference_revision": "2026-12-08.5"
+  },
+  "inventoryExclusions": [
+    "manifest.json",
+    "integration-check.json"
+  ],
+  "integration_base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "latest_projection_read_base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "latest_camera_context_read_base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "implementation_ready_followup": {
+    "date": "2026-12-08",
+    "canonical_instruction": "../AI_IMPLEMENTATION_PROMPT.md",
+    "integration_parent_commit": "cde9325be3ae2d868a4f2bacc6dff58f1cdfd417",
+    "code_audit_base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+    "runtime_files_changed": false,
+    "ui_reference_revision": "2026-12-08.5",
+    "previous_ui_reference_report": "decision-reference-check.json",
+    "current_ui_reference_report": "2026-12-08-ui-policy-check.json"
+  }
 }

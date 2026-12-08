@@ -1,0 +1,18 @@
+{
+  "designRevision": "2026-12-08.3",
+  "check_scope": "artifact consistency only; no classifier performance tests",
+  "case_count": 7,
+  "source_count": 18,
+  "dangling_source_refs": 0,
+  "next_photo_feature_refs_valid": true,
+  "photos_downloaded_and_visually_inspected": 2,
+  "image_transformations": 0,
+  "external_identification_api_calls": 0,
+  "benchmark_admitted": 0,
+  "product_client_server_image_path_executed": false,
+  "artifacts": {
+    "field-confusion-cases.json": "a22b510c3350901531ed4ebad04375535ff4287509a1f43cf2f6f210939e5e4e",
+    "field-confusion-research.md": "732f7c519298f9d5929c70ca159bd7bf679982387dd370b536ecc3fdb01a5615",
+    "photo-probe/download-audit.json": "8348700efab66b4c1b9a53c1fd0a955964a6d52145eb94fdb5136a22e83e404e"
+  }
+}

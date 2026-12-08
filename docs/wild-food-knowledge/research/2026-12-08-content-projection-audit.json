@@ -1,0 +1,737 @@
+{
+  "schema_version": "1.0",
+  "id": "content-projection-audit",
+  "date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "repository": "sunpotflower4460-cpu/YAKU-IKU-POCKET",
+  "base_commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+  "status": {
+    "design_only": true,
+    "runtime_changes": false,
+    "app_ui_exercised": false,
+    "tests_executed": false,
+    "external_scientific_sources_reverified_this_audit": false,
+    "specimen_identification_performed": false
+  },
+  "scope": "Minimal evidence-to-display integration for the existing field book. Existing research is an input, not new external scientific verification.",
+  "sources": [
+    {
+      "id": "CP-I01",
+      "kind": "repository_file",
+      "path": "src/types/knowledgeClaim.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "d3969a752a6dba14c1fd4e47faba4e5f754eddf968cad56141994bc47e605abe",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/knowledgeClaim.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I02",
+      "kind": "repository_file",
+      "path": "src/types/sourceRef.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "3c032300783aa579539b7920972a767a127434aa7ec9265abc6ae9dddee2b125",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/sourceRef.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I03",
+      "kind": "repository_file",
+      "path": "src/types/canonicalIds.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "2f4a9bf709679a6c73c9045a7ffd02c34e48dddbbf396b2823f368df308d0734",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/canonicalIds.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I04",
+      "kind": "repository_file",
+      "path": "src/types/provenance.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "101fad3ab9bec68b8e6e3c183203768d8b706cd3fecde6c4e7be04af7a1e0bcd",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/provenance.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I05",
+      "kind": "repository_file",
+      "path": "src/types/rights.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "bfe58fde675038ec162da6d1b79e368dae82edc3974b953756202e43ddc6664e",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/rights.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I06",
+      "kind": "repository_file",
+      "path": "src/types/knowledgeLifecycle.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "28026379355e95cbf12375d1151e83932ccd6818c06093c708f598f0989d96d7",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/knowledgeLifecycle.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I07",
+      "kind": "repository_file",
+      "path": "src/types/sourceRegistry.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "82007a921723aedbd5a44cf92a6601e49aac0ba26ad6da8554b677a26def687a",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/sourceRegistry.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I08",
+      "kind": "repository_file",
+      "path": "src/utils/sourceRefValidation.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "0bfa9cd1c2ea8183ec7dc7191108a3c2b2360ba2214012bd7612ee84f2790bdd",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/utils/sourceRefValidation.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I09",
+      "kind": "repository_file",
+      "path": "src/data/fieldGuide.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "547d43aa8d9a8096672a1534fc1c7271162321e5fc354133e38f1b6d9f599f69",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/data/fieldGuide.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I10",
+      "kind": "repository_file",
+      "path": "src/data/plantFieldProfiles.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "832f464fd158e537f7b363e1141e61664ab3549b57c637ddbed9e1bc73aa745e",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/data/plantFieldProfiles.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I11",
+      "kind": "repository_file",
+      "path": "src/data/fieldBookSections.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "65f67509cf0b2bc69fddece3962907fd6b26d8b42a9898baa401e3c08dfbfdb3",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/data/fieldBookSections.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I12",
+      "kind": "repository_file",
+      "path": "src/components/GuideReadingTeaser.tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "41e7e57b71f3dc1db9352bb54bd247c9f930455fdd1285008d844d5d61cec421",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/components/GuideReadingTeaser.tsx",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I13",
+      "kind": "repository_file",
+      "path": "app/read/[id].tsx",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "6a69a5a7a51d3791c11df483e97f0699eb4cd4b718ea37ccb781df7b49e77963",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/app/read/%5Bid%5D.tsx",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I14",
+      "kind": "repository_file",
+      "path": "src/store/useGameStore.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "7608281463f075482d437001ac9365cb25adcfb807af1157e215b6825ec36c66",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/store/useGameStore.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I15",
+      "kind": "repository_file",
+      "path": "src/store/persistSanitizer.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "96b983d92427c025107a8b592f662fc35c079d71ee7cda71ff50fecc62b628d9",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/store/persistSanitizer.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I16",
+      "kind": "repository_file",
+      "path": "src/types/__tests__/globalPlantBrainFoundation.test.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "c1a03511ceda24d0cde6199564cc8665946cb56ec2738f8f40a25c45f188cad9",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/__tests__/globalPlantBrainFoundation.test.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I17",
+      "kind": "repository_file",
+      "path": "src/types/__tests__/knowledgeLifecycle.test.ts",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "d5dc5ae07969e6709398091d49723c27517395e413bf7752d32f5c05d18d61b2",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/src/types/__tests__/knowledgeLifecycle.test.ts",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I18",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "dcd775260f4cb71050eb4d185111a348b288b6e330cc26c048c4cbed3afd84e4",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I19",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "2e80399d54610c3a55947c7c159e0c98f7f24a280e879de48345d2cb8518bede",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I20",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "a8092d37f29ff515af84d03a7305bbeb76c6250886965d30be5bb86a65b18016",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    },
+    {
+      "id": "CP-I21",
+      "kind": "repository_file",
+      "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+      "commit": "a3c8c216f5cefdcfd534e45b6bc2acbd637817cb",
+      "sha256": "f1cff4e541123e5e474a53f063b7a6d8c04b2a782a877f3e0bf2274bec88abeb",
+      "url": "https://github.com/sunpotflower4460-cpu/YAKU-IKU-POCKET/blob/a3c8c216f5cefdcfd534e45b6bc2acbd637817cb/docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+      "read_scope": "focused static reading or exact research record; no runtime exercise or external scientific re-verification"
+    }
+  ],
+  "findings": [
+    {
+      "id": "CP-F01",
+      "title": "既存validatorは型・必須欄等の局所検査である",
+      "source_ids": [
+        "CP-I01",
+        "CP-I02",
+        "CP-I04",
+        "CP-I16"
+      ],
+      "observed": "KnowledgeClaimはsubject/predicate/sourceRefIds/createdAt等、SourceRefV2はtitle/scope/retrievedAt/HTTPS/locator、provenanceはsource/agent/dateを検査する。参照先実在・主張と資料の適合・材料と分類の対応を横断していない。",
+      "design": "局所validatorを再利用し、選んだ少数データに対する参照・適用範囲・表示の関係検査を足す。通過をexpert_reviewedに変換しない。"
+    },
+    {
+      "id": "CP-F02",
+      "title": "プロフィールの代表資料は、食主張の資料とは限らない",
+      "source_ids": [
+        "CP-I10",
+        "CP-I09",
+        "CP-I13"
+      ],
+      "observed": "plantReferenceは専用資料またはreading.sources[0]を選び、なければWFO/COLを参照する。GuideSourceはlabel/urlのみ、本文段落は文字列である。",
+      "design": "食カードが支持するclaim IDとSourceRefV2を持ち、引用箇所・読取範囲へ遡れる導出処理を用意する。プロフィール代表資料・記事末尾資料一覧だけで全主張の出典を代用しない。"
+    },
+    {
+      "id": "CP-F03",
+      "title": "写真や完全レシピが未準備でも知識を載せられる形が必要",
+      "source_ids": [
+        "CP-I09",
+        "CP-I11",
+        "CP-I12",
+        "CP-I13"
+      ],
+      "observed": "ReadingBase.photoは必須。recipeはyield/ingredients/stepsが必須。表示、一覧画像、写真の検索文、目次がphoto存在を前提にする。plantのobservationはoptional。",
+      "design": "plant/culture節や小さな食カードを使い、写真の任意化等を選ぶなら同じ変更で依存箇所を扱う。写真・学名・調理分量を枠埋めのために補作しない。"
+    },
+    {
+      "id": "CP-F04",
+      "title": "lifecycleは移行と直接依存の部品で、内容の公開条件ではない",
+      "source_ids": [
+        "CP-I06",
+        "CP-I17"
+      ],
+      "observed": "rawからstaging経由でproductionへ進む遷移は存在する。transitionKnowledgeStageは内容を検査しない。findClaimsDependingOnは指定targetに対する直接のedgeだけを返す。",
+      "design": "既存遷移を使う場合は検査結果を別に結び付ける。少数の表示用導出には明示的なclaim/source対応で足り、全知識グラフを作らない。孫依存がある構成だけはそれを含む再評価が必要。"
+    },
+    {
+      "id": "CP-F05",
+      "title": "静的ブックの更新と将来の動的更新を区別する",
+      "source_ids": [
+        "CP-I09",
+        "CP-I10",
+        "CP-I11",
+        "CP-I13",
+        "CP-I14",
+        "CP-I15"
+      ],
+      "observed": "FIELD_READINGSとプロフィール索引はモジュール読込時のデータ。本文検索キャッシュはarticle.idをキーにする。節IDはtext:見出し。保存するしおりは記事IDで、sanitizerが既知IDへ絞る。",
+      "design": "初期は同梱データのビルド単位で本文と検索をそろえる。将来動的差替えを作るときだけversion key/invalidationを加える。記事IDや節名の変更でしおり・既存リンクへ起こる影響を確認する。現状のキャッシュ不具合という主張ではない。"
+    }
+  ],
+  "minimum_contract": [
+    {
+      "id": "CP-D01",
+      "name": "出典と読取範囲",
+      "minimum": "SourceRefV2の出典ID・書誌・scope・取得日を再利用し、主張に対応する頁/節/表とread scopeを関連レコードまたは拡張で保持。",
+      "flexible": "型拡張かsidecarかは実装AIが選ぶ。scopeに味の独立列がなくてもfood_use/otherとpredicate等で意味を保てる。"
+    },
+    {
+      "id": "CP-D02",
+      "name": "主張と材料の適用",
+      "minimum": "claim ID、資料に書かれた対象、部位/段階/加工、原資料の主張IDを保持。材料/料理のunknownを別資料の値で埋めない。",
+      "flexible": "食材料を薬用材料に意味上転用せず、小さな中立の材料表・関連型を選べる。すべての材料候補の事前生成は不要。"
+    },
+    {
+      "id": "CP-D03",
+      "name": "掲載判断",
+      "minimum": "実施したreview状態、関係検査の結果、表示できる範囲と局所保留理由を別々に保持。出典や材料参照切れを検出。",
+      "flexible": "Boolean一つやreview statusの順位だけで公開を決めない。小さいルール関数・ビルド時レポートでよい。人の専門家承認や二出典の一律条件は置かない。"
+    },
+    {
+      "id": "CP-D04",
+      "name": "表示用の導出",
+      "minimum": "短い本文、材料・料理のラベル、直接支えるclaim/source IDs、必要な留保、検索特徴を同じ公開対象から導く。",
+      "flexible": "既存FieldReadingへの薄い接続か新しい小カードを選べる。一般知識の導出へ観察の確認状態やAI同意を入力しない。"
+    },
+    {
+      "id": "CP-D05",
+      "name": "版と更新の範囲",
+      "minimum": "主張/材料/引用/表示/検索の組合せの版を追えるようにする。訂正対象に依存した表示を一緒に更新。",
+      "flexible": "最初はgitの同一ビルドとデータ版で十分。動的配信を採用するまで独自キャッシュ同期サービスは不要。"
+    },
+    {
+      "id": "CP-D06",
+      "name": "権利と対象物",
+      "minimum": "原資料本文、写真、独自要約、外部リンク等、実際に使う対象と用途に権利判断を対応させる。",
+      "flexible": "公開URLや引用元というだけでsource全体の再配布/AI学習をallowedにしない。画像の未調達だけで、別途掲載できる短い知識の公開を止めない。"
+    }
+  ],
+  "examples": [
+    {
+      "id": "CP-E01",
+      "csv_id": "F02",
+      "title": "ツクシの胞子茎の味を、スギナの栄養茎へ移さない",
+      "evidence_refs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "pointer": "/claims/0",
+          "claim_id": "TASTE5-F02-C01",
+          "research_input_source_id": "CP-I18",
+          "source_refs": [
+            {
+              "source_id": "TASTE5-S01",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+              "pointer": "/sources/0",
+              "url": "https://www1.ous.ac.jp/garden/hada/plantsdic/pteridophyta/equisetaceae/sugina/sugina.htm"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+          "pointer": "/claims/3",
+          "claim_id": "TASTE5-F02-C04",
+          "research_input_source_id": "CP-I18",
+          "source_refs": [
+            {
+              "source_id": "TASTE5-S04",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-taste-and-stage-followup.json",
+              "pointer": "/sources/3",
+              "url": "https://gn.nbkbooks.com/?p=5991"
+            }
+          ]
+        }
+      ],
+      "binding": {
+        "catalog_direct": "p009",
+        "catalog_related_not_same_material": "p005",
+        "material": "胞子茎。胞子残存状態の観察と、穂が閉じた材料の粕漬けは別条件。",
+        "selection_is_specimen_confirmation": false
+      },
+      "displayable": [
+        {
+          "copy": "ツクシには、穂に残る胞子と苦味の関係を記した観察資料があります。",
+          "supports": [
+            "TASTE5-F02-C01"
+          ],
+          "context": "統一した調理条件の比較ではない観察記録。"
+        },
+        {
+          "copy": "愛媛の粕漬けの記録では、歯ごたえと甘み、ほのかな苦味を楽しんでいます。",
+          "supports": [
+            "TASTE5-F02-C04"
+          ],
+          "context": "愛媛県西予市、胞子茎、穂を残す粕漬け、現地取材と試食。"
+        }
+      ],
+      "withheld_only": [
+        "p005の緑の栄養茎に同じ料理・味を直接付けること",
+        "胞子が落ちたことによる安全保証",
+        "食感目的の加熱時間を安全閾値にすること"
+      ],
+      "expected_meaning": "p005から関連する別の姿としてツクシを読める。直接の味フィルターはp009の対象材料・料理に付く。"
+    },
+    {
+      "id": "CP-E02",
+      "csv_id": "F14",
+      "title": "料理別の感想を、写真なしの小さな読みものから使う",
+      "evidence_refs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+          "pointer": "/claims/0",
+          "claim_id": "R6-F14-C01",
+          "research_input_source_id": "CP-I19",
+          "source_refs": [
+            {
+              "source_id": "R6-FOOD-S01",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+              "pointer": "/sources/0",
+              "url": "https://kinki.env.go.jp/blog/2025/01/page_00168.html"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+          "pointer": "/claims/2",
+          "claim_id": "R6-F14-C03",
+          "research_input_source_id": "CP-I19",
+          "source_refs": [
+            {
+              "source_id": "R6-FOOD-S03",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+              "pointer": "/sources/2",
+              "url": "https://www.nintenkai.net/kuramochi/news/%E3%83%8F%E3%83%8F%E3%82%B3%E3%82%B0%E3%82%B5%E3%81%AE%E8%8D%89%E5%9B%A3%E5%AD%90/"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+          "pointer": "/claims/4",
+          "claim_id": "R6-F14-C05",
+          "research_input_source_id": "CP-I19",
+          "source_refs": [
+            {
+              "source_id": "R6-FOOD-S05",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+              "pointer": "/sources/4",
+              "url": "https://powo.science.kew.org/taxon/209057-1"
+            }
+          ]
+        }
+      ],
+      "binding": {
+        "catalog_direct": null,
+        "knowledge_key": "F14",
+        "taxon_name_from_research": "Pseudognaphalium affine",
+        "material": "水炊きの部位は厳密未記載。草団子は若葉と白玉粉・きな粉を含む料理。"
+      },
+      "displayable": [
+        {
+          "copy": "水炊きでは、繊維を比較的強く感じたという筆者の記録があります。",
+          "supports": [
+            "R6-F14-C01"
+          ],
+          "context": "一人の調理・食味記録。"
+        },
+        {
+          "copy": "若葉を混ぜた草団子では、ほのかな香りをきな粉と楽しんだ記録があります。",
+          "supports": [
+            "R6-F14-C03"
+          ],
+          "context": "若葉、白玉粉の団子、きな粉を含む出来上がりの感想。"
+        }
+      ],
+      "withheld_only": [
+        "現行カタログにない植物IDの推測",
+        "毛が繊維感の原因であるという確定",
+        "団子の弾力を葉単体の性質にすること"
+      ],
+      "expected_meaning": "plant/cultureの読みものや専用カードとして先に掲載できる。写真必須を小さく見直す場合は本文・検索・目次・一覧を同時に扱う。",
+      "can_proceed_without": [
+        "new photo procurement",
+        "complete executable recipe"
+      ]
+    },
+    {
+      "id": "CP-E03",
+      "csv_id": "F15",
+      "title": "同じホトケノザという検索名を、一つの食材にしない",
+      "evidence_refs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+          "pointer": "/claims/5",
+          "claim_id": "R6-F15-C01",
+          "research_input_source_id": "CP-I19",
+          "source_refs": [
+            {
+              "source_id": "R6-FOOD-S01",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+              "pointer": "/sources/0",
+              "url": "https://kinki.env.go.jp/blog/2025/01/page_00168.html"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+          "pointer": "/claims/6",
+          "claim_id": "R6-F15-C02",
+          "research_input_source_id": "CP-I19",
+          "source_refs": [
+            {
+              "source_id": "R6-FOOD-S06",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-book-followup.json",
+              "pointer": "/sources/5",
+              "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981300-1"
+            }
+          ]
+        }
+      ],
+      "binding": {
+        "catalog_direct": "p068",
+        "explicitly_distinct_catalog_ids": [
+          "p023",
+          "p069"
+        ],
+        "material": "記事の水炊き。厳密な葉齢・部位・加熱条件は未記載。",
+        "taxonomy_relation": "既存旧名Lapsana apogonoidesとLapsanastrum apogonoidesの対応。"
+      },
+      "displayable": [
+        {
+          "copy": "コオニタビラコを水炊きにし、レタスに近い味と苦味を楽しんだ筆者の記録があります。",
+          "supports": [
+            "R6-F15-C01"
+          ],
+          "context": "コオニタビラコの記録であり、現行和名ホトケノザの別植物の味ではない。"
+        }
+      ],
+      "withheld_only": [
+        "名前検索だけでp023へ食主張を結ぶこと",
+        "Kewの分類資料を味の直接出典にすること",
+        "記事内の葉の外観を調理後の柔らかさの実測に変えること"
+      ],
+      "expected_meaning": "味の出典と分類対応の出典を別に持つ。ユーザーは両方を必要に応じてたどれる。"
+    },
+    {
+      "id": "CP-E04",
+      "csv_id": "F09",
+      "title": "食感研究を完成レシピや無毒化手順に変換しない",
+      "evidence_refs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+          "pointer": "/records/0/claims/0",
+          "claim_id": "PT-C01",
+          "research_input_source_id": "CP-I20",
+          "source_refs": [
+            {
+              "source_id": "PT-S02",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+              "pointer": "/sources/1",
+              "url": "https://www.pref.wakayama.lg.jp/prefg/070100/070109/gaiyou/006/seika/pamphlet/d00157498_d/fil/Itadori_Kako.pdf"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+          "pointer": "/records/0/claims/1",
+          "claim_id": "PT-C02",
+          "research_input_source_id": "CP-I20",
+          "source_refs": [
+            {
+              "source_id": "PT-S01",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+              "pointer": "/sources/0",
+              "url": "https://www.wakayama-kg.jp/pub/docs/kenhou_r2v30.pdf#page=7"
+            }
+          ]
+        }
+      ],
+      "binding": {
+        "catalog_direct": "p019",
+        "materials": [
+          "PT-M02",
+          "PT-M01"
+        ],
+        "material_pointers": [
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+            "pointer": "/records/0/materials/1"
+          },
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-preparation-and-texture.json",
+            "pointer": "/records/0/materials/0"
+          }
+        ]
+      },
+      "displayable": [
+        {
+          "copy": "下処理した若い茎の歯ごたえを、炒め物や煮物で楽しむ利用が紹介されています。",
+          "supports": [
+            "PT-C01"
+          ],
+          "context": "皮を剥いた若い茎、和歌山の活用資料。"
+        },
+        {
+          "copy": "栽培試料の実験では、煮沸前の水浸漬の有無で、形や物性の違いが報告されています。",
+          "supports": [
+            "PT-C02"
+          ],
+          "context": "2019年4月の栽培試料、皮と節を除いた茎、冷凍・解凍を含む実験条件。"
+        }
+      ],
+      "withheld_only": [
+        "物性の結果からおいしさの順位を付けること",
+        "研究の時間・分量を家庭での安全な処理基準へ転用すること",
+        "recipe型を埋めるための分量・工程の生成"
+      ],
+      "expected_meaning": "料理の紹介と研究の補足を分けて読める。完全なrecipeを作らずとも価値のある情報を掲載できる。"
+    },
+    {
+      "id": "CP-E05",
+      "csv_id": "F26",
+      "title": "食品番号の資料を材料別に見せ、分類や生食の意味にしない",
+      "evidence_refs": [
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+          "pointer": "/records/6/claims/0",
+          "claim_id": "F26-composition-mapping",
+          "research_input_source_id": "CP-I21",
+          "source_refs": [
+            {
+              "source_id": "MEXT_TABLE",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+              "pointer": "/sources/2",
+              "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_02.xlsx"
+            },
+            {
+              "source_id": "MEXT_BODY",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+              "pointer": "/sources/1",
+              "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_0001.pdf"
+            },
+            {
+              "source_id": "DB_06256",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+              "pointer": "/sources/15",
+              "url": "https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=6_06256_7"
+            }
+          ]
+        },
+        {
+          "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+          "pointer": "/records/6/claims/1",
+          "claim_id": "F26-sample-origin",
+          "research_input_source_id": "CP-I21",
+          "source_refs": [
+            {
+              "source_id": "MEXT_BODY",
+              "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+              "pointer": "/sources/1",
+              "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_0001.pdf"
+            }
+          ]
+        }
+      ],
+      "binding": {
+        "catalog_direct": null,
+        "mapping_status": "composition report did not resolve app taxon ID; this example does not complete that mapping",
+        "food_rows": [
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+            "pointer": "/records/6/foods/0",
+            "food_number": "06256"
+          },
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+            "pointer": "/records/6/foods/1",
+            "food_number": "06257"
+          },
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+            "pointer": "/records/6/foods/2",
+            "food_number": "06258"
+          },
+          {
+            "path": "docs/wild-food-knowledge/research/2026-12-08-food-composition-links.json",
+            "pointer": "/records/6/foods/3",
+            "food_number": "06259"
+          }
+        ]
+      },
+      "displayable": [
+        {
+          "copy": "フキの葉柄とフキノトウの花序には、それぞれ「生」と「ゆで」の食品成分資料があります。",
+          "supports": [
+            "F26-composition-mapping"
+          ],
+          "context": "正式食品名・食品番号・版・可食部100g基準を資料欄に保持。"
+        }
+      ],
+      "withheld_only": [
+        "同名だけで写真個体へ成分値を接続すること",
+        "生という分析状態を生食推奨にすること",
+        "葉柄と花序の数値・味・廃棄率を混ぜること",
+        "この設計例に含めていない成分数値を生成すること"
+      ],
+      "expected_meaning": "材料別の資料として閲覧可能。分類への完全自動接続が未解決でも、食品表の対応そのものは読める。"
+    }
+  ],
+  "update_scenarios": [
+    {
+      "id": "CP-U01",
+      "event": "原典URLが一時的に開けない",
+      "expected": "取得履歴・書誌・その版の確認済み要約を保持。リンク不達を主張の撤回に変換しない。",
+      "scope": "その出典の到達性。現在の静的ブックでオンライン確認が毎回必須という状態は作らない。"
+    },
+    {
+      "id": "CP-U02",
+      "event": "主張が訂正・撤回されたことを確認",
+      "expected": "依存する主張と表示・味索引を同じ更新へ含める。影響しない別主張は残す。旧版は追跡可能にする。",
+      "scope": "変更の適用範囲。公開本文を無言で消すだけにせず、既存リンクには変更の説明か適切な入口を残す。"
+    },
+    {
+      "id": "CP-U03",
+      "event": "同梱データの更新",
+      "expected": "同じビルドで本文・引用・材料対応・検索を作る。静的データならarticle.idキャッシュは再起動/再読込で更新される。",
+      "scope": "現行コードに動的差替えを導入していない状態。"
+    },
+    {
+      "id": "CP-U04",
+      "event": "将来、起動中の本文を動的差替え",
+      "expected": "新しいデータの検証後に本文と索引を同時に差替える。IDだけをキーにした旧キャッシュを使い続けない。",
+      "scope": "動的機構を採用した場合のみ。version keyか明示invalidationは実装AIが選ぶ。"
+    },
+    {
+      "id": "CP-U05",
+      "event": "ネット接続が失われる",
+      "expected": "すでに同梱/起動済みの知識を外部リンク不達だけで非表示にしない。取得していない更新は確認済みと表示しない。",
+      "scope": "Webのオフライン新規起動・再読込や即時の撤回反映を保証した設計ではない。その要件がある場合だけ配信・保存方式を追加する。"
+    },
+    {
+      "id": "CP-U06",
+      "event": "記事名・節名・記事の構成を変更",
+      "expected": "記事の安定IDを必要なく変更しない。見出し由来の節IDとしおりのknown-ID検査への影響を確認する。",
+      "scope": "一つのclaim撤回だけで記事全体のIDを消す必要はない。別種の記事への無言置換をしない。"
+    }
+  ],
+  "completion_evidence": [
+    "少数の主張を一般ブックで読み、表示位置から直接の出典と材料条件へ戻れる。",
+    "写真なし・完全レシピなしの資料を適切な読みものとして掲載できる。",
+    "同じ材料に適用する主張から味の絞込みを作り、本文と結果の根拠が一致する。",
+    "一つの主張の訂正がその表示と検索だけへ反映され、別の確認済み主張は読める。",
+    "今回変更した意味に対応する検査と画面確認を行い、未実施を未実施と報告する。"
+  ],
+  "not_required": [
+    "全51行の移行",
+    "専用DB/クローラー/知識グラフの完成",
+    "すべての植物への実写真評価",
+    "すべての資料の専門家承認",
+    "写真・完成レシピを全記事へそろえること"
+  ],
+  "validation": {
+    "json_parse": true,
+    "unique_input_source_ids": true,
+    "all_research_json_pointers_resolve_at_base": true,
+    "all_research_claim_ids_match": true,
+    "all_research_source_ids_and_urls_match": true,
+    "code_and_input_sha256_entries": 21,
+    "examples": 5,
+    "new_runtime_data": false
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.1-draft",
+  "asOfJST": "2026-12-08",
+  "status": "proposed_not_executed",
+  "baselineMain": "b63d3eb0e53c74db4b2da6ce015dbbc4a3d4c657",
+  "pr64Merged": true,
+  "pr65Merged": true,
+  "requiresNewExpertReview": false,
+  "expertCommissionBudgetJPY": 0,
+  "stages": {
+    "pilot": 30,
+    "calibration": 80,
+    "locked": 160
+  },
+  "lockedStrata": {
+    "ordinary": 96,
+    "dangerous_lookalike_group": 48,
+    "insufficient_mixed_or_out_of_scope": 16
+  },
+  "lockedDangerousGroupTarget": {
+    "toxic_side": 24,
+    "confusable_comparison_side": 24
+  },
+  "metricLabel": "資料ラベル一致率",
+  "labelStrengths": {
+    "A": "linked specimen or managed-individual determination record",
+    "B": "traceable current community identifications",
+    "C": "single label",
+    "U": "unknown or AI-only"
+  },
+  "speciesMetricEligibleLabelStrengths": [
+    "A",
+    "B"
+  ],
+  "reportABSeparately": true,
+  "imageAPIBudgetUSD": 8,
+  "baseCallsPerProvider": 270,
+  "maximumCallsPerProviderIncludingRetries": 324,
+  "retryAllowancePercent": 20,
+  "defaultClientHourlyQuota": 20,
+  "defaultClientDailyQuota": 60,
+  "defaultGlobalDailyQuota": 300,
+  "defaultMode": "dry_run",
+  "requestedClaudeModelForCostBaseline": "claude-haiku-4-5-20251001",
+  "assumedPromptAndSchemaTokens": 2000,
+  "assumedVisualTokensPerImage": 1568,
+  "maximumOutputTokens": 1650,
+  "liveImageAPICallsExecuted": 0,
+  "benchmarkObservationsAcquired": 0,
+  "foodKnowledgeSeedRecords": 10,
+  "foodKnowledgeSources": 23,
+  "excludeFromImageBudget": [
+    "text search/extraction API",
+    "hosting",
+    "tax/payment minimums"
+  ],
+  "knowledgeAccessRequiresObservationSaved": false,
+  "knowledgeAccessRequiresExpertVerified": false,
+  "specimenEdibilityAssessedByImage": false,
+  "notes": [
+    "Research corpus does not measure wild-use safety.",
+    "270 is a plan, not collected observations.",
+    "One source-based knowledge record is not a labeled benchmark photograph.",
+    "10 metadata examples are not 10 approved benchmark observations.",
+    "The extra 54 calls are shared, not a second separate allowance for each experiment.",
+    "A model or image-input change requires a new provider response; replay measures only downstream changes."
+  ],
+  "designRevision": "2026-12-08.3",
+  "foodKnowledgeClaims": 71,
+  "metadataExamplesInspected": 10,
+  "plantPhotoBytesDownloaded": 0,
+  "callAllocationPerProvider": {
+    "baseline": 270,
+    "sharedExtra": 54,
+    "maximum": 324,
+    "sharedExtraUses": [
+      "retries",
+      "preregistered_image_input_comparisons",
+      "additional_calibration_observations"
+    ],
+    "extraPoolsAreNotAdditive": true
+  },
+  "stageStrata": {
+    "pilot": {
+      "ordinary": 18,
+      "toxic": 4,
+      "comparison": 4,
+      "insufficient_or_ood": 4
+    },
+    "calibration": {
+      "ordinary": 48,
+      "toxic": 12,
+      "comparison": 12,
+      "insufficient_or_ood": 8
+    },
+    "locked": {
+      "ordinary": 96,
+      "toxic": 24,
+      "comparison": 24,
+      "insufficient_or_ood": 16
+    }
+  },
+  "maxChallengersPerCycle": 3,
+  "fixedConfirmationCandidates": 1,
+  "optionalAdditionalCalibration": {
+    "blockSize": 20,
+    "maximumBlocks": 2,
+    "sharesExtra54": true,
+    "guaranteedBudgetAvailability": false
+  },
+  "measurementStatus": "not_run",
+  "measuredSpeciesAccuracy": null,
+  "zeroFailureBoundIllustration": {
+    "status": "mathematical_example_not_result",
+    "alpha": 0.05,
+    "formula": "1 - alpha ** (1/n)",
+    "toxicNExample": 24,
+    "upperBound": 0.11734615615494881
+  },
+  "lockedTestConsumedByTuningBecomes": "regression_only",
+  "imageComparisonBudgetRule": "Comparisons within the shared 54-call allowance are charged to the same USD 8 cap. Work beyond the allowance is outside this execution plan, not uncounted spend.",
+  "fieldExtensionFile": "field-evaluation-extension.json",
+  "ingestionInspection": {
+    "licensedOriginalImagesDownloaded": 2,
+    "benchmarkObservationsAdmitted": 0,
+    "liveIdentificationCalls": 0,
+    "audit": "photo-probe/download-audit.json"
+  },
+  "sharedExtraAllocationExample": {
+    "retry": 14,
+    "sequential_photo": 20,
+    "adaptation_or_version_bridge": 20,
+    "mutuallyExclusiveWithFull20x2AdditionUnlessUnusedPhotoBudgetReallocated": true
+  }
+}
